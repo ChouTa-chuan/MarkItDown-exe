@@ -1,10 +1,10 @@
 {
   "updated": "2026-12-03",
   "environment": "Linux 混合／獨立模組完整回歸與 hosted Windows 的 GEOS 預載及凍結 worker 驗證。",
-  "tests_passed": 1000,
-  "headline": "B3-7a 設計已修訂待複查，B3-2b 與採用 v6 的決定已合併",
-  "blocker": "B3-7b 只做 hosted Windows 驗收。實機 CPU 需等 B3-12／13 獲准交付同批基本包、簽章目錄與 ZIP。v6 已選定，授權、字表及是否排除 v4 rec 須在 B3-6 開工前確認。",
-  "next": "Claude reviewer 複查 B3-7a，Claude 據此提供教學，使用者完成金鑰及 secret 後再實作 B3-7b。B3-5、B3-6 依 STATUS 進行。",
+  "tests_passed": 1003,
+  "headline": "B3-5 CPU 缺口揭露及模型授權檢查待複查，B3-7b 持續進行",
+  "blocker": "實機 CPU 需等 B3-12／13 獲准交付同批基本包、簽章目錄與 ZIP。B3-9 重核揭露與實際候選。v6 已選定，授權、字表及是否排除 v4 rec 須在 B3-6 開工前確認。",
+  "next": "Claude reviewer 查驗 B3-5。B3-7b 實作中，B3-6 依 STATUS 先確認授權、字表及是否排除 v4 rec。Windows 觀測留至 B3-9。",
   "milestones": [
     {
       "id": "m0",
@@ -262,7 +262,7 @@
     "RAM 是軟性預算，無法保證瞬間不超量；模型負載尚未校準。",
     "本頁為可離線開啟的資料快照，不會自動連線取得最新狀態。"
   ],
-  "tests_run": 1001,
+  "tests_run": 1004,
   "tests_expected_failures": 1,
   "component_rollout": {
     "version": "0.4",
@@ -1299,11 +1299,11 @@
   "full_regression": {
     "source_version": "0.19.1",
     "architecture_version": "0.4",
-    "source_commit": "3090c3931cba50e853515ab3a547e2c4724a152e",
+    "source_commit": "4bdef6fcd0b7aede975312348f2c2ecded68cd67",
     "date_taipei": "2026-12-03",
     "accepted": true,
-    "run": 1001,
-    "passed": 1000,
+    "run": 1004,
+    "passed": 1003,
     "failed": 0,
     "errors": 0,
     "skipped": 0,
@@ -1315,15 +1315,15 @@
     "mixed_process_exit": 0,
     "isolated_modules": 62,
     "isolated_all_exits_zero": true,
-    "python": "3.12.3",
-    "tesseract": "5.3.4",
+    "python": "3.12.14",
+    "tesseract": "5.5.0",
     "windows_executed_this_run": false,
     "gpu_executed": false,
     "traditional_chinese_onnx_quality_passed": false,
     "clean_machine_accepted": false,
     "release_ready": false,
-    "evidence": "development-records/runs/b3-2c-itt-notice-2026-12-03/README.md",
-    "note": "以 7254f8f（main 033c5b7 加 STATUS D 節）為基底，加入 B3-2c 未提交變更（ITT BSD-3-Clause 原文、雜湊同步、pin 與突變相關測試）後的完整混合與逐模組回歸；本機 Python 3.12.3、tesseract 5.3.4，tessdata 以 pinned 模型安裝器取得。提交後 source_commit 以實際提交為準。"
+    "evidence": "development-records/runs/b3-5-cpu-known-gaps-2026-12-03/README.md",
+    "note": "B3-5 程式與測試以 source_commit 為準。Linux 完整混合／逐模組回歸均使用 B3-5 的最新揭露及已重建索引。"
   },
   "tests_failed": 0,
   "tests_skipped": 0,
@@ -2915,8 +2915,8 @@
           {
             "id": "B3-5",
             "title": "CPU 揭露檔與揭露規則補強",
-            "status": "pending",
-            "note": "B3-1、B3-2 之後"
+            "status": "active",
+            "note": "CPU 揭露已新增，Decision A 模型缺漏有反例，待 Claude reviewer。B3-9 重核實際隨包揭露與雜湊。"
           },
           {
             "id": "B3-6",

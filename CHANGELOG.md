@@ -4,6 +4,8 @@
 
 ## 更新中
 
+- 2026-12-03：B3-5 從 CPU 來源盤點與 inventory 產生[已知缺口揭露](docs/development-records/runs/b3-5-cpu-known-gaps-2026-12-03/README.md)，加上 Decision A 模型逐檔反例。B3-9 重核新候選內的揭露檔與雜湊。
+
 - 2026-12-03：B3-7a [設計修訂](docs/development-records/runs/b3-7-cpu-channel-design-2026-11-24/README.md)補齊 hosted Windows 範圍、不傳輸 ZIP 的雙 job 簽署、Windows 剪貼簿與本機金鑰善後、版次復原及公開 gates。待 Claude reviewer 複查，實機交付歸 B3-12／13。
 - 2026-12-03：B3-2c 原文補件：OpenCV 5.0.0.93 靜態編入的 Intel ITT（ittnotify 3.25.4）依使用者決定採 BSD-3-Clause，補 `opencv-ittapi-bsd3.txt`（intel/ittapi v3.25.4 `LICENSES/BSD-3-Clause.txt`，綁 opencv-python，雜湊同步）；ITT 版本仍為建置宣告、未執行期觀測。證據見 docs/development-records/runs/b3-2c-itt-notice-2026-12-03/README.md。
 - 2026-11-24：B3-7 提交 CPU 測試通道[設計說明](docs/development-records/runs/b3-7-cpu-channel-design-2026-11-24/README.md)，含 Ed25519 金鑰教學草案、目錄簽署、版次門檻、離線匯入與驗收。待查驗與使用者設定 secret 後再實作。
