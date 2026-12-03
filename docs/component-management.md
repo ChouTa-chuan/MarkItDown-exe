@@ -27,7 +27,18 @@
 
 測試版基本包以建置輸入 `MARKITDOWN_BASE_CHANNEL=cpu-test` 產生；未設定或空值為正式包，其他值建置失敗。正式包由 `packaging/base.spec` 排除 `desktop_app.components.test_channel`，測試版才收錄並要求該模組存在。建置 profile 的 `test_channel` 欄位記錄同一個值，`scripts/check_test_channel_isolation.py` 在驗收前核對凍結成品：正式包不得含測試模組或公鑰的原始 32 bytes、Base64 或 OpenSSH 形式；測試包必須含兩者，且 profile 與建置輸入一致。檢查只讀取原始碼文字，不匯入測試模組。
 
-掃描範圍：真實的 PyInstaller 凍結包把 PYZ 放在可執行檔內嵌的 CArchive（PKG）中，磁碟上沒有獨立 `.pyz`。檢查會以 PyInstaller 的 `CArchiveReader` 打開每個 `.exe`（以及帶 MZ／ELF 標頭且含 cookie 的檔案），逐一解出內嵌 PYZ 的模組與其他封存條目後掃描；獨立 `.pyz` 與 zip、loose 檔案仍照常掃描。任何封存無法解析即拒絕，掃到 0 個 CArchive 或 0 個 PYZ 也拒絕，報告以 `carchive_files_scanned`、`pyz_archives_scanned` 等欄位標明範圍。PyInstaller 由 `packaging/requirements-*.txt` 鎖定（6.22.3），檢查不新增依賴。**仍需 hosted Windows 驗證**：以真實 Windows 建置成品（MarkItDownBase.exe）執行檢查，本機只以合成的 CArchive 與 Linux 上以 PyInstaller 6.22.3 實際凍結的樣本（審查者提供，未入庫）驗證。
+掃描範圍：真實的 PyInstaller 凍結包把 PYZ 放在主程式內嵌的 CArchive（PKG）中，磁碟上沒有獨立 `.pyz`。
+
+- **主程式**：名稱由 build profile 的 `native_ocr_integrated` 決定（真為 `MarkItDownBase`，假為 `MarkItDownBaseCore`，與 `packaging/base.spec` 的 name 規則相同，測試會核對 spec 文字）。主程式必須存在、帶 PyInstaller cookie、且 CArchive 可解析，否則拒絕。
+- **封存**：只有帶 PyInstaller cookie 的 PE／ELF 才以 `CArchiveReader` 打開；開不了（含損毀）即拒絕。PKG 內 typecode `z` 的 PYZ 逐一解出模組掃描（以產生器逐條進行），其他條目解出後掃描。
+- **非封存的 exe**：沒有 cookie 的 `.exe` 或 ELF（例如隨包的 `tesseract.exe`）不是 PyInstaller 封存，只做位元組掃描；命中公鑰的任何形式仍視為洩漏。
+- **獨立 `.pyz`、zip 成員與 loose 檔案**：照常掃描。
+- **公鑰形式**：`openssh_line`、原始 32 bytes、以及 Base64（原始與 SSH wire blob）在前置 0／1／2 個位元組的三種分組偏移下，取頭尾不穩定字元之外的中段比對（`key_forms_found` 只報告形式名稱）。
+- **失敗規則**：主程式缺失、無 cookie、無法解析，或封存與 PYZ 掃到 0 個，都拒絕；報告以 `carchive_files_scanned`、`pyz_archives_scanned` 等欄位標明範圍。
+
+PyInstaller 由 `packaging/requirements-*.txt` 鎖定（6.22.3），檢查不新增依賴。**仍需 hosted Windows 驗證**：（1）以真實 Windows 建置成品執行檢查（主程式 `MarkItDownBase.exe` 的 CArchive 解析）；（2）Windows 包內非 PyInstaller 的 `.exe`（`tesseract.exe` 等）只做位元組掃描，實機包內的實際命中結果；（3）`run_windows_base_ci.py` 的 `test-channel-isolation` 步驟在 hosted Windows 上的結果。本機只以合成的 CArchive 與 Linux 上以 PyInstaller 6.22.3 實際凍結的樣本（審查者提供，未入庫）驗證。
+
+**通道值流向（b2 接口）**：workflow 只需在 job 層設定環境變數 `MARKITDOWN_BASE_CHANNEL`（`''` 或 `cpu-test`，其他值失敗）。讀取者：`scripts/prepare_base_assets.py` 的 `main()` 透過 `base_channel.from_environment()` 取得通道，寫入 build-profile.json 的 `test_channel`；`packaging/base.spec` 於 PyInstaller 執行時以同一函式決定排除或收錄測試模組；`scripts/run_windows_base_ci.py` 的 `test-channel-isolation` 步驟以 `base_channel.from_environment()` 傳入 `--channel`（子程序繼承環境）；`scripts/base_test_build.py` 固定以 `expected='none'` 核對（測試建置為正式包）。
 
 - **誰會啟用**：只有 Windows 凍結應用程式、且 profile 宣告 `cpu-test`，桌面與 CLI 的預設來源才會是固定的測試政策（`components/channel_source.py`）。原始碼執行與正式包都沒有測試來源。環境變數、設定檔與匯入的目錄都不能新增金鑰或 URL。
 - **介面**：對話框上方顯示「CPU 元件測試通道」、目錄狀態、版次與到期時間。「下載並安裝」、「修復此版本」、「更新線上目錄」停用；「匯入簽章目錄」、「匯入包檔並安裝」、「移除此版本」與授權查看維持可用。

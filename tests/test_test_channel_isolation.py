@@ -17,7 +17,7 @@ import unittest
 from unittest.mock import patch
 import zipfile
 
-from PyInstaller.archive.readers import CArchiveReader
+from PyInstaller.archive.readers import CArchiveReader, ZlibArchiveReader
 from PyInstaller.archive.writers import CArchiveWriter, ZlibArchiveWriter
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -53,7 +53,8 @@ class BundleFixture(unittest.TestCase):
     def profile(self, declared='none'):
         target = self.internal/'desktop_app/data/build-profile.json'
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(json.dumps(dict(id='base', test_channel=declared)), encoding='utf-8')
+        # native_ocr_integrated 決定主程式名稱（與 packaging/base.spec 相同）；基本包為 True，主程式為 MarkItDownBase.exe。
+        target.write_text(json.dumps(dict(id='base', test_channel=declared, native_ocr_integrated=True)), encoding='utf-8')
 
     def embed(self, modules=None, *, extra=(), header=b'MZ', name=EXE_NAME, pyz_bytes=None):
         """寫出與 PyInstaller 相同佈局的可執行檔。
@@ -145,10 +146,11 @@ class FormalBundleTests(BundleFixture):
         self.embed({OTHER_MODULE: 'VALUE = 1\n'}, extra=[('desktop_app/key.bin', b'\x00' + RAW + b'\x01')])
         self.assertRejected(self.check('none'), '測試公鑰')
 
-    def test_elf_executable_without_suffix_is_scanned(self):
-        # Linux 形式的可執行檔沒有 .exe 副檔名；有 ELF 標頭與 cookie 時仍須掃描其內嵌 PYZ。
+    def test_helper_elf_archive_without_suffix_is_scanned(self):
+        # 非主程式的 ELF 封存（沒有 .exe 副檔名）只要帶 cookie，仍須掃描其內嵌 PYZ。
         self.profile('none')
-        self.embed({OTHER_MODULE: f'K = {KEY_LINE!r}\n'}, header=b'\x7fELF', name='MarkItDownBase')
+        self.pyz()
+        self.embed({OTHER_MODULE: f'K = {KEY_LINE!r}\n'}, header=b'\x7fELF', name='helper-bin')
         self.assertRejected(self.check('none'), '測試公鑰')
 
     def test_formal_bundle_with_key_in_loose_file_is_rejected(self):
@@ -222,7 +224,7 @@ class ProfileAgreementTests(BundleFixture):
     def test_profile_without_field_counts_as_none(self):
         target = self.internal/'desktop_app/data/build-profile.json'
         target.parent.mkdir(parents=True)
-        target.write_text(json.dumps(dict(id='base')), encoding='utf-8')
+        target.write_text(json.dumps(dict(id='base', native_ocr_integrated=True)), encoding='utf-8')
         self.pyz()
         self.assertTrue(self.check('none')['accepted'])
 
@@ -244,11 +246,12 @@ class ScanFailureTests(BundleFixture):
         self.embed(pyz_bytes=b'not a pyz archive at all')
         self.assertRejected(self.check('none'), '內嵌 PYZ')
 
-    def test_exe_without_carchive_is_rejected(self):
+    def test_main_exe_that_is_not_archive_is_rejected(self):
+        # 主程式必須是 PyInstaller 封存；只有 MZ 標頭而沒有 cookie 的主程式直接拒絕。
         self.profile('none')
         target = self.bundle/EXE_NAME
         target.write_bytes(b'MZ' + b'\x00' * 256)
-        self.assertRejected(self.check('none'), '可執行封存')
+        self.assertRejected(self.check('none'), '主程式不是 PyInstaller 封存')
 
     def test_exe_with_damaged_carchive_is_rejected(self):
         self.profile('none')
@@ -291,12 +294,132 @@ class ScanFailureTests(BundleFixture):
             self.assertRejected(self.check('none'), 'PyInstaller')
 
 
+class MainExecutableTests(BundleFixture):
+    """主程式規則：名稱來自 build profile（與 base.spec 相同），必須存在、帶 cookie、可解析。"""
+
+    def test_base_spec_name_rule_matches_the_checker(self):
+        spec = (ROOT/'packaging/base.spec').read_text(encoding='utf-8')
+        self.assertIn("name = 'MarkItDownBase' if profile['native_ocr_integrated'] else 'MarkItDownBaseCore'", spec)
+        self.assertEqual(check.main_executable_name({'native_ocr_integrated': True}), 'MarkItDownBase')
+        self.assertEqual(check.main_executable_name({'native_ocr_integrated': False}), 'MarkItDownBaseCore')
+        with self.assertRaises(ValueError):
+            check.main_executable_name({})
+
+    def test_core_profile_expects_core_executable(self):
+        target = self.internal/'desktop_app/data/build-profile.json'
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(json.dumps(dict(id='base', test_channel='none', native_ocr_integrated=False)), encoding='utf-8')
+        self.embed({OTHER_MODULE: 'VALUE = 1\n'}, name='MarkItDownBaseCore.exe')
+        report = self.check('none')
+        self.assertTrue(report['accepted'], report['reasons'])
+        self.assertEqual(report['main_executable'], 'MarkItDownBaseCore.exe')
+
+    def test_missing_main_executable_is_rejected(self):
+        self.profile('none')
+        self.embed({OTHER_MODULE: 'VALUE = 1\n'}, name='Other.exe')
+        self.assertRejected(self.check('none'), '主程式缺失：MarkItDownBase.exe')
+
+    def test_main_with_cookie_but_broken_length_field_is_rejected_as_unparseable(self):
+        self.profile('none')
+        target = self.embed({OTHER_MODULE: 'VALUE = 1\n'})
+        data = bytearray(target.read_bytes())
+        cookie = data.rfind(check.COOKIE_MAGIC)
+        # cookie 格式 '!8sIIII64s'：魔術值之後第一個 4 bytes 是封存長度；改成超出檔案的值，PyInstaller 讀取時會失敗。
+        # 帶 cookie 的主程式必須因此被拒絕，不可因為「看起來不是封存」而略過。
+        data[cookie + 8:cookie + 12] = (0xFFFFFFF0).to_bytes(4, 'big')
+        target.write_bytes(bytes(data))
+        self.assertRejected(self.check('none'), '可執行封存無法解析：MarkItDownBase.exe')
+
+
+class NonArchiveExecutableTests(BundleFixture):
+    """沒有 cookie 的 exe（例如隨包的 tesseract.exe）不是封存：只做 loose 位元組掃描，不因此拒絕。"""
+
+    def write_tesseract(self, payload=b''):
+        target = self.internal/'desktop_app/data/native/bin/tesseract.exe'
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(b'MZ' + b'\x00' * 256 + payload)
+        return target
+
+    def test_formal_bundle_with_non_archive_exe_is_accepted(self):
+        self.profile('none')
+        self.pyz()
+        self.write_tesseract()
+        report = self.check('none')
+        self.assertTrue(report['accepted'], report['reasons'])
+
+    def test_cpu_test_bundle_with_non_archive_exe_is_accepted(self):
+        self.profile('cpu-test')
+        self.pyz(test_module=f'KEY = {KEY_LINE!r}\n')
+        self.write_tesseract()
+        report = self.check('cpu-test')
+        self.assertTrue(report['accepted'], report['reasons'])
+
+    def test_non_archive_exe_containing_public_key_forms_is_rejected(self):
+        for label, payload in (('openssh', KEY_LINE.encode('ascii')), ('base64', BLOB.encode('ascii')),
+                               ('raw', b'\x00' + RAW + b'\x01')):
+            with self.subTest(form=label):
+                self.profile('none')
+                self.pyz()
+                self.write_tesseract(payload)
+                self.assertRejected(self.check('none'), '測試公鑰')
+                (self.internal/'desktop_app/data/native/bin/tesseract.exe').unlink()
+
+    def test_non_archive_exe_is_never_opened_as_carchive(self):
+        self.profile('none')
+        self.pyz()
+        self.write_tesseract()
+        with patch.object(check, 'open_carchive', wraps=check.open_carchive) as opener:
+            self.check('none')
+        opened = [Path(call.args[0]).name for call in opener.call_args_list]
+        self.assertNotIn('tesseract.exe', opened)
+
+
+class PyzModuleFailureTests(BundleFixture):
+    def test_corrupt_module_data_inside_a_healthy_pyz_is_rejected(self):
+        # PYZ 目錄正常，但某個模組的資料區被破壞：不可略過該模組，必須拒絕。
+        self.profile('none')
+        self.embed({OTHER_MODULE: 'VALUE = 1\n'})
+        pyz_path = self.internal/'PYZ-00.pyz'
+        write_pyz(pyz_path, {OTHER_MODULE: 'VALUE = 1\n', 'desktop_app.third': 'THIRD = 3\n' * 50})
+        reader = ZlibArchiveReader(str(pyz_path))
+        typecode, offset, length = reader.toc['desktop_app.third']
+        data = bytearray(pyz_path.read_bytes())
+        start = reader._start_offset + offset
+        data[start:start + length] = b'\xff' * length
+        pyz_path.write_bytes(bytes(data))
+        self.assertRejected(self.check('none'), 'PYZ 模組無法解出')
+
+
+class KeyAlignmentTests(BundleFixture):
+    """Base64 公鑰嵌在不同偏移時仍須命中（前置 0／1／2 個位元組的三種分組）。"""
+
+    def test_key_needles_have_all_alignments(self):
+        needles = check.key_needles(SOURCE_TEXT)
+        for name in ('openssh_line', 'raw_key', 'raw_key_base64@0', 'raw_key_base64@1', 'raw_key_base64@2',
+                     'blob_base64@0', 'blob_base64@1', 'blob_base64@2'):
+            self.assertIn(name, needles)
+        self.assertEqual(needles['raw_key'], RAW)
+
+    def test_base64_forms_are_found_at_every_offset(self):
+        wire = base64.b64decode(BLOB)
+        for k in range(3):
+            for m in range(3):
+                for label, data in (('raw', RAW), ('wire', wire)):
+                    with self.subTest(offset=(k, m), form=label):
+                        encoded = base64.b64encode(b'x' * k + data + b'y' * m).decode('ascii')
+                        self.profile('none')
+                        self.pyz(other=f'B = "{encoded}"\n')
+                        report = self.check('none')
+                        self.assertRejected(report, '測試公鑰')
+                        self.assertIn('blob_base64' if label == 'wire' else 'raw_key_base64', report['key_forms_found'])
+
+
 class ReportAndInputTests(BundleFixture):
     def test_key_needles_come_from_the_source_text_and_reject_bad_source(self):
         needles = check.key_needles(SOURCE_TEXT)
-        self.assertEqual(set(needles), {'openssh_line', 'blob_base64', 'raw_key', 'raw_key_base64'})
         self.assertEqual(needles['raw_key'], RAW)
         self.assertEqual(len(needles['raw_key']), 32)
+        self.assertEqual(needles['openssh_line'], KEY_LINE.encode('ascii'))
         with self.assertRaises(ValueError):
             check.key_needles('PUBLIC_KEY_OPENSSH = "missing"\n')
 
