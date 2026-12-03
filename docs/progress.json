@@ -1,10 +1,10 @@
 {
-  "updated": "2026-11-23",
+  "updated": "2026-12-03",
   "environment": "Linux 混合／獨立模組完整回歸與 hosted Windows 的 GEOS 預載及凍結 worker 驗證。",
   "tests_passed": 998,
-  "headline": "B3-3（GEOS 替換）完成；下一步 B3-7 設計、B3-2b 查證，真實掃描測試包待使用者交回",
-  "blocker": "CPU 元件在實機無法安裝（程式沒有信任公鑰與正式目錄），B3-7 要建立測試通道，使用者需建立金鑰與 GitHub secret。換 v6 small 要先完成真實掃描複驗（等使用者列印掃描）。乾淨機與人工驗收使用 B3 後的新版本。",
-  "next": "Codex 提交 B3-7 設計說明；B3-2b（OpenCV、onnxruntime、NumPy）待指派 GPT；使用者列印並掃描測試 PDF；B3-5 揭露檔排在 B3-2b 之後。",
+  "headline": "B3-7a 設計已修訂待複查，B3-2b 與採用 v6 的決定已合併",
+  "blocker": "B3-7b 只做 hosted Windows 驗收。實機 CPU 需等 B3-12／13 獲准交付同批基本包、簽章目錄與 ZIP。v6 已選定，授權、字表及是否排除 v4 rec 須在 B3-6 開工前確認。",
+  "next": "Claude reviewer 複查 B3-7a，Claude 據此提供教學，使用者完成金鑰及 secret 後再實作 B3-7b。B3-5、B3-6 依 STATUS 進行。",
   "milestones": [
     {
       "id": "m0",
@@ -2928,7 +2928,7 @@
             "id": "B3-7",
             "title": "CPU 交付通道（測試通道簽章）",
             "status": "next",
-            "note": "GPT 設計已提交（PR 61），reviewer 查驗有 3 項必須修正（ZIP 實機交付路徑、簽署 job 與建置隔離、教學剪貼簿步驟）待 GPT 修正，之後 Claude 寫逐步教學，使用者建立金鑰與 secret 後才實作"
+            "note": "PR 61 已補交付範圍、簽署與建置隔離及金鑰教學，等 Claude reviewer 複查。B3-7b 只做 hosted Windows 驗收，實機需等 B3-12／13 獲准交付。"
           },
           {
             "id": "B3-9",

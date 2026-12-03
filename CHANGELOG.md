@@ -4,6 +4,8 @@
 
 ## 更新中
 
+- 2026-12-03：B3-7a [設計修訂](docs/development-records/runs/b3-7-cpu-channel-design-2026-11-24/README.md)補齊 hosted Windows 範圍、不傳輸 ZIP 的雙 job 簽署、Windows 剪貼簿與本機金鑰善後、版次復原及公開 gates。待 Claude reviewer 複查，實機交付歸 B3-12／13。
+
 - 2026-11-24：B3-7 提交 CPU 測試通道[設計說明](docs/development-records/runs/b3-7-cpu-channel-design-2026-11-24/README.md)，含 Ed25519 金鑰教學草案、目錄簽署、版次門檻、離線匯入與驗收。待查驗與使用者設定 secret 後再實作。
 
 - 2026-11-23：B3-2b 原文補件 II 後半：OpenCV 5.0.0.93 的 cv2.pyd 靜態編入 zlib 1.3.2、libpng 1.6.57，補 `opencv-zlib.txt`、`opencv-libpng.txt`（綁 opencv-python，雜湊同步）；onnxruntime、NumPy 查證無可確認缺口未補；ITT 雙授權待使用者決定。證據見 docs/development-records/runs/b3-2b-opencv-onnxruntime-numpy-notices-2026-11-23/README.md。
