@@ -10,8 +10,8 @@
 
 | 項目 | 狀態 |
 | --- | --- |
-| `main` | 已同步 `72a1d0e`（PR 62 的 v6 決定、PR 63 的 B3-2b、PR 64 的 B3-2c 原文補件）。B1b 公開開關已關。 |
-| 本輪分支 | `codex/b3-7-cpu-channel-design`。[PR 61](https://github.com/ChouTa-chuan/MarkItDown-exe/pull/61) 已修訂設計，交 Claude reviewer 複查。 |
+| `main` | 已同步 `ba3e781`（PR 65：B3-7 金鑰教學與決定紀錄；此前 PR 61 設計、PR 62–64）。B1b 公開開關已關。 |
+| 本輪分支 | `claude/b3-7b1-impl`（B3-7b1 讀取端：信任政策、服務層離線與已見版次、入口介面診斷與打包隔離；reviewer 已通過，待開 PR 跑 CI 與 hosted Windows）。父分支 `main`。 |
 | 下一棒 | B3-7b 實作中：b1 讀取端（b1-1 信任政策與驗證器 → b1-2 服務層離線與已見版次 → b1-3 入口介面診斷與打包隔離）→ b2 簽署端與 hosted 驗收 → b3 從 main 實跑存證（需使用者在 Environment 核准）。B3-5（CPU 揭露檔）、B3-6（換 v6，開工前仍須確認授權、字表附檔、是否排除 v4 rec）可先進行。Windows 觀測延到 B3-9。|
 | 固定來源 | A13b `b17d51bc99f8402f16b99f98bbe3b3370530bc6c`（base run 44295039865、cpu run 44295044417、Microsoft 探測 run 44300296037） |
 
