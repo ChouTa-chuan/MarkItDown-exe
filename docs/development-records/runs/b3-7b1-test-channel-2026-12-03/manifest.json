@@ -2,11 +2,28 @@
   "schema_version": 1,
   "id": "b3-7b1-test-channel",
   "date": "2026-12-03",
-  "keywords": ["B3-7b1", "B3-7", "測試通道", "Ed25519", "TrustPolicy", "observe_saved", "效期上限", "offline_only", "CatalogVerifier"],
-  "base_commit": "b3c3c04f26505a93dcaad71ded8470a26134a848",
+  "keywords": [
+    "B3-7b1",
+    "B3-7",
+    "測試通道",
+    "Ed25519",
+    "TrustPolicy",
+    "observe_saved",
+    "效期上限",
+    "offline_only",
+    "CatalogVerifier",
+    "reset_catalog",
+    "catalog_file_name",
+    "損毀隔離"
+  ],
+  "base_commit": "5c902f45628a552ead42b83a8bc3a54ab8aa6700",
+  "baseline_main": "b3c3c04f26505a93dcaad71ded8470a26134a848",
   "branch": "claude/b3-7b1-impl",
-  "commit_status": "未提交；提交後由協調者依實際提交更新 source_commit",
-  "stage": "B3-7b1-1",
+  "commit_status": "B3-7b1-2 未提交；提交後由協調者依實際提交更新 source_commit",
+  "stages": [
+    "B3-7b1-1 (2e6bffc)",
+    "B3-7b1-2 (未提交)"
+  ],
   "fixed_candidate": {
     "source_commit": "b17d51bc99f8402f16b99f98bbe3b3370530bc6c",
     "changed": false
@@ -19,28 +36,136 @@
     "minimum_revision": 1,
     "max_validity_seconds": 2592000,
     "offline_only": true,
-    "allowed_origins": ["https://example.invalid"]
+    "allowed_origins": [
+      "https://example.invalid"
+    ]
   },
   "results": {
-    "baseline_mixed": {"commit": "b3c3c04", "run": 1001, "passed": 1000, "expected_failures": 1, "failures": 0, "errors": 0, "accepted": true},
-    "baseline_isolated": {"commit": "b3c3c04", "modules": 62, "run": 1001, "passed": 1000, "expected_failures": 1, "all_child_exits_zero": true, "accepted": true},
-    "final_mixed": {"run": 1023, "passed": 1022, "expected_failures": 1, "failures": 0, "errors": 0, "skipped": 0, "accepted": true},
-    "final_isolated": {"modules": 63, "run": 1023, "passed": 1022, "expected_failures": 1, "all_child_exits_zero": true, "accepted": true},
-    "expected_test_count_before": 1001,
-    "expected_test_count_after": 1023
+    "baseline_main_mixed": {
+      "commit": "b3c3c04",
+      "run": 1001,
+      "passed": 1000,
+      "expected_failures": 1,
+      "failures": 0,
+      "errors": 0,
+      "accepted": true
+    },
+    "baseline_main_isolated": {
+      "commit": "b3c3c04",
+      "modules": 62,
+      "run": 1001,
+      "passed": 1000,
+      "expected_failures": 1,
+      "all_child_exits_zero": true,
+      "accepted": true
+    },
+    "b1_1_final_mixed": {
+      "run": 1023,
+      "passed": 1022,
+      "expected_failures": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "accepted": true
+    },
+    "b1_1_final_isolated": {
+      "modules": 63,
+      "run": 1023,
+      "passed": 1022,
+      "expected_failures": 1,
+      "all_child_exits_zero": true,
+      "accepted": true
+    },
+    "b1_2_final_mixed": {
+      "expected_count": 1043,
+      "run": 1043,
+      "passed": 1042,
+      "expected_failures": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "accepted": true,
+      "note": "提交前工作樹，EXPECTED_TESTS 1043"
+    },
+    "b1_2_final_isolated": {
+      "modules": 64,
+      "run": 1043,
+      "passed": 1042,
+      "expected_failures": 1,
+      "all_child_exits_zero": true,
+      "accepted": true
+    },
+    "b1_2_related_modules": {
+      "run": 324,
+      "result": "OK",
+      "interpreter": "scratchpad venv"
+    },
+    "expected_test_count_before": 1023,
+    "expected_test_count_after": 1043,
+    "new_tests": {
+      "test_component_test_channel": 6,
+      "test_component_channel_service": 14
+    }
   },
   "mutations": {
-    "M1_drop_max_validity_check": {"failing_tests": 2, "detected": true},
-    "M2_reduce_drops_new_fields": {"failing_tests": 1, "detected": true},
-    "M3_drop_same_revision_payload_check": {"failing_tests": 3, "detected": true},
-    "restored_identical": true
+    "b1_1": {
+      "M1_drop_max_validity_check": {
+        "failing_tests": 2,
+        "detected": true
+      },
+      "M2_reduce_drops_new_fields": {
+        "failing_tests": 1,
+        "detected": true
+      },
+      "M3_drop_same_revision_payload_check": {
+        "failing_tests": 3,
+        "detected": true
+      },
+      "restored_identical": true
+    },
+    "b1_2": {
+      "M1_remove_offline_guards": {
+        "failing_tests": 2,
+        "detected": true,
+        "note": "同時移除 management run 入口與 network 兩處；未逐層驗證"
+      },
+      "M2_damaged_saved_catalog_as_unusable": {
+        "failing_tests": 3,
+        "detected": true
+      },
+      "M3_reset_takes_shared_worker_guard": {
+        "failing_tests": 1,
+        "detected": true
+      },
+      "M4_clock_skew_zero": {
+        "errors": 2,
+        "detected": true
+      },
+      "M5_reset_ignores_maintenance_journal": {
+        "failing_tests": 1,
+        "detected": true
+      },
+      "restored_identical": true
+    }
   },
   "files": {
-    "src/desktop_app/components/catalog.py": "9d678f0883791cf40c6420cdc5532449a6f4cbc0011e4f8ce7055ea9bca8326c",
+    "src/desktop_app/components/catalog.py": "e91ce4e35f4d3951b788b2578ef2d7477e0d9d30d48fc117cb15447756ab6ea2",
+    "src/desktop_app/components/network.py": "efe49cd0a139dc4cf41f0842cf304eefab3179d51a0980de3e09a54b1d545dd1",
+    "src/desktop_app/components/downloads.py": "aeee7f27827111ee47008551191c2b0fc43ca0963bac9798b71f158e5f6d7f94",
+    "src/desktop_app/components/management.py": "73155a57c9ac9d311c02e15f129cd36bb9aa7eaebed2455bcfe94b2aae268fd3",
     "src/desktop_app/components/test_channel.py": "eec269621f79b00d23a18b66295bbc9c41f4f0c4a58786bb4cd4063c356e6dfb",
-    "tests/test_component_test_channel.py": "d540d1b9398f8903d6a483edb8ce548e3ea41b64cb4647eb57ad39e1f450595a",
-    ".github/workflows/linux-regression.yml": "0abe56de4d91527bd6fc97998394e4a88e58ed95481369e85f6b29182ffca517"
+    "tests/test_component_test_channel.py": "4570fe6e2c79014962775b11184a4397877305fe4eb473aafd5e089f363083a6",
+    "tests/test_component_channel_service.py": "e2b620c8274ed40aa7546e4673de3e304398e77cc72b0be93c56845a02285e47",
+    ".github/workflows/linux-regression.yml": "f8a2d210a8a5879b41bdbd5d309053b8729a5b48cca7d07f14374edc9dedc6bf",
+    "CHANGELOG.md": "e217dc037912c79b407ac2fa38acc7d5a1cba54a52ac5330abeee71cf9401a33",
+    "docs/progress.json": "a8df90e1cf9d02a2d3ecbc360619287b8793836b29c5a7485c53399304acab8d"
   },
-  "artifacts": "no CI artifact, no Windows run, no upload; raw logs remain outside the repository",
-  "limits": ["offline_only has no enforcement yet (b1-2)", "observe_saved keeps state in memory only (persistence in a later stage)", "no Windows or hosted Windows run"]
+  "artifacts": "no CI artifact, no Windows run, no upload; raw logs remain in scratchpad outside the repository",
+  "limits": [
+    "未在 Windows 或 hosted Windows 驗證",
+    "spawn 子程序未另行啟動實測；ManagedOCRSession._start 於父程序驗證",
+    "保存檔可由本機使用者刪除或回滾；本機紀錄無法防止刻意竄改",
+    "observe_saved 不套用效期上限（b1-2 設計調整）",
+    "offline_only 接線到桌面、CLI、診斷屬 b1-3"
+  ]
 }

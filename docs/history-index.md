@@ -11,7 +11,7 @@
 | 日期 | 類型 | 主題 | 來源 | 結果 | 關鍵字 | 路徑 |
 | --- | --- | --- | --- | --- | --- | --- |
 | 2026-12-03 | 證據 | B3-2c 原文補件：OpenCV 靜態編入的 Intel ITT（ittnotify 3.25.4）BSD-3-Clause 原文 |  |  | B3-2c、ITT、ittnotify、BSD-3-Clause、OpenCV、原文補件、intel/ittapi | [development-records/runs/b3-2c-itt-notice-2026-12-03/README.md](development-records/runs/b3-2c-itt-notice-2026-12-03/README.md) |
-| 2026-12-03 | 證據 | B3-7b1-1 CPU 測試通道信任政策與驗證器 |  |  | B3-7b1、B3-7、測試通道、Ed25519、TrustPolicy、observe_saved、效期上限、offline_only、CatalogVerifier | [development-records/runs/b3-7b1-test-channel-2026-12-03/README.md](development-records/runs/b3-7b1-test-channel-2026-12-03/README.md) |
+| 2026-12-03 | 證據 | B3-7b1 CPU 測試通道：信任政策、驗證器與服務層限制 |  |  | B3-7b1、B3-7、測試通道、Ed25519、TrustPolicy、observe_saved、效期上限、offline_only、CatalogVerifier、reset_catalog、catalog_file_name、損毀隔離 | [development-records/runs/b3-7b1-test-channel-2026-12-03/README.md](development-records/runs/b3-7b1-test-channel-2026-12-03/README.md) |
 | 2026-12-03 | 現況存檔 | 現況 |  |  |  | [history/status/2026-12-03-before-b3-7-design-review-fixes.md](history/status/2026-12-03-before-b3-7-design-review-fixes.md) |
 | 2026-11-24 | 證據 | B3-7 CPU 測試通道設計 |  |  | B3-7、CPU 測試通道、Ed25519、離線匯入、版次回滾、Actions secret | [development-records/runs/b3-7-cpu-channel-design-2026-11-24/README.md](development-records/runs/b3-7-cpu-channel-design-2026-11-24/README.md) |
 | 2026-11-24 | 現況存檔 | 現況 |  |  |  | [history/status/2026-11-24-before-b3-7-design.md](history/status/2026-11-24-before-b3-7-design.md) |

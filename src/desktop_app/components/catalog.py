@@ -19,6 +19,28 @@ class CatalogError(ValueError):
     """目錄來源、簽章、時間或契約未通過，不得提供給下載／執行服務。"""
 
 
+# 下列子類別讓呼叫端能分辨「目錄本身是否損毀」與「目錄合法但目前不能使用」。
+# 沒有列出的 CatalogError（簽章錯、解析失敗、schema、來源或容量不符）一律視為損毀。
+class CatalogExpiredError(CatalogError):
+    """目錄已過期；只能用來設定拒絕門檻，不能授權安裝、修復或新的 worker 租約。"""
+
+
+class CatalogRevokedError(CatalogError):
+    """目錄由已撤銷的金鑰簽署。"""
+
+
+class CatalogRollbackError(CatalogError):
+    """版次低於政策下限、低於已見版次，或同版次內容不同。"""
+
+
+class CatalogNotYetValidError(CatalogError):
+    """發行時間超過時鐘誤差容許值，仍在未來。"""
+
+
+class CatalogValidityError(CatalogError):
+    """有效期間超過信任政策的上限。"""
+
+
 def canonical_json(value):
     """簽署格式固定為 UTF-8／排序鍵／無空白；拒絕非 JSON 浮點常數。"""
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(',', ':'), allow_nan=False).encode('utf-8')
@@ -131,6 +153,11 @@ class CatalogVerifier:
         self._highest_revision = policy.minimum_revision
         self._highest_payload_hash = None
 
+    def reset_high_water(self):
+        """把已見版次退回政策下限。只由呼叫端在持有服務層鎖時使用；本身不讀寫檔案。"""
+        self._highest_revision = self.policy.minimum_revision
+        self._highest_payload_hash = None
+
     def load(self, envelope):
         """每次重新驗證；不信任呼叫端自行建立的 VerifiedCatalog 物件。
 
@@ -163,8 +190,10 @@ class CatalogVerifier:
             if not isinstance(raw, dict) or set(raw) != {'payload', 'signature'}:
                 raise CatalogError('目錄封套欄位無效。')
             signature = Signature(**raw['signature'])
-            if signature.key_id in self.policy.revoked_keys or signature.key_id not in self.policy.keys:
-                raise CatalogError('目錄簽章金鑰未受信任或已撤銷。')
+            if signature.key_id in self.policy.revoked_keys:
+                raise CatalogRevokedError('目錄簽章金鑰已撤銷。')
+            if signature.key_id not in self.policy.keys:
+                raise CatalogError('目錄簽章金鑰未受信任。')
             payload = raw['payload']
             public = Ed25519PublicKey.from_public_bytes(self.policy.keys[signature.key_id])
             public.verify(base64.b64decode(signature.value, validate=True), canonical_json(payload))
@@ -177,18 +206,25 @@ class CatalogVerifier:
                     or payload['trust_policy_version'] != self.policy.policy_version):
                 raise CatalogError('目錄 schema、識別或信任政策版本不符。')
             revision = payload['revision']
-            if type(revision) is not int or revision < self._highest_revision:
-                raise CatalogError('拒絕低於最低版本或本次已見版本的目錄。')
+            if type(revision) is not int:
+                raise CatalogError('目錄版次無效。')
+            if revision < self.policy.minimum_revision:
+                raise CatalogRollbackError('拒絕低於最低版本（信任政策下限）的目錄。')
+            if revision < self._highest_revision:
+                raise CatalogRollbackError('拒絕低於最低版本或本次已見版本的目錄。')
             issued, expires = _time(payload['issued_at']), _time(payload['expires_at'])
-            # 效期上限是政策約束：即使目錄由可信金鑰簽署，超過上限也不接受，避免長期有效的舊目錄被重放。
-            if (self.policy.max_validity_seconds is not None
+            # 效期上限只約束「授權安裝」的目錄；已保存目錄只設門檻時不套用，
+            # 否則政策調降上限後，舊目錄會被誤當損毀而遺失已見版次。
+            if (not accept_expired and self.policy.max_validity_seconds is not None
                     and (expires - issued).total_seconds() > self.policy.max_validity_seconds):
-                raise CatalogError('目錄有效期超過信任政策上限。')
+                raise CatalogValidityError('目錄有效期超過信任政策上限。')
             now = self.clock()
-            if now.tzinfo is None or issued > now + timedelta(minutes=5) or not issued < expires:
-                raise CatalogError('目錄尚未生效或有效期間無效。')
+            if now.tzinfo is None or not issued < expires:
+                raise CatalogError('目錄有效期間無效。')
+            if issued > now + timedelta(minutes=5):
+                raise CatalogNotYetValidError('目錄尚未生效（發行時間超過時鐘誤差容許值）。')
             if not accept_expired and expires <= now:
-                raise CatalogError('目錄已過期。')
+                raise CatalogExpiredError('目錄已過期。')
             items = payload['components']
             if not isinstance(items, list) or not 0 < len(items) <= 256:
                 raise CatalogError('元件目錄數量無效。')
@@ -201,7 +237,7 @@ class CatalogVerifier:
                     raise CatalogError('元件容量超過信任政策上限。')
             payload_hash = hashlib.sha256(canonical_json(payload)).hexdigest()
             if revision == self._highest_revision and self._highest_payload_hash not in (None, payload_hash):
-                raise CatalogError('相同目錄版本不能替換成不同內容。')
+                raise CatalogRollbackError('相同目錄版本不能替換成不同內容。')
             self._highest_revision = revision
             self._highest_payload_hash = payload_hash
             if accept_expired:

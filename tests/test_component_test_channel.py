@@ -13,7 +13,9 @@ import unittest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from desktop_app.components import test_channel
-from desktop_app.components.catalog import CatalogError, CatalogVerifier, TrustPolicy, canonical_json
+from desktop_app.components.catalog import (CatalogError, CatalogExpiredError, CatalogNotYetValidError,
+                                            CatalogRevokedError, CatalogRollbackError, CatalogValidityError,
+                                            CatalogVerifier, TrustPolicy, canonical_json)
 from test_components import descriptor
 
 NOW = datetime(2026, 12, 2, tzinfo=timezone.utc)
@@ -224,8 +226,6 @@ class SavedCatalogThresholdTests(unittest.TestCase):
             'bad signature': canonical_json(envelope),
             'wrong channel': seal(self.key, make_payload(revision=3, catalog_id='other-catalog',
                                                        issued_at='2026-11-01T00:00:00Z', expires_at='2026-11-30T00:00:00Z')),
-            'too long validity': seal(self.key, make_payload(revision=3, issued_at='2026-11-01T00:00:00Z',
-                                                           expires_at='2026-12-02T00:00:01Z')),
         }
         for name, raw in bad_inputs.items():
             with self.subTest(name=name):
@@ -237,6 +237,70 @@ class SavedCatalogThresholdTests(unittest.TestCase):
     def test_observe_saved_revoked_key_is_rejected(self):
         policy = replace(self.policy, revoked_keys=frozenset({KEY_ID}))
         with self.assertRaises(CatalogError):CatalogVerifier(policy, lambda: NOW).observe_saved(self.expired)
+
+
+class ClockSkewAndCategoryTests(unittest.TestCase):
+    """B3-7b1-2：時鐘誤差邊界、observe_saved 的版次倒退，以及各種拒絕原因的子類別。"""
+
+    def setUp(self):
+        self.key = Ed25519PrivateKey.generate()
+        self.policy = channel_policy({KEY_ID: self.key})
+
+    def at(self, issued_at, *, expires_at=EXPIRES, clock=NOW):
+        return CatalogVerifier(self.policy, lambda: clock), seal(self.key, make_payload(issued_at=issued_at, expires_at=expires_at))
+
+    def test_issued_exactly_five_minutes_ahead_is_accepted(self):
+        verifier, raw = self.at('2026-12-02T00:05:00Z')
+        self.assertEqual(verifier.load(raw).revision, 1)
+
+    def test_issued_one_second_beyond_skew_is_not_yet_valid(self):
+        verifier, raw = self.at('2026-12-02T00:05:01Z')
+        with self.assertRaises(CatalogNotYetValidError):verifier.load(raw)
+
+    def test_observe_saved_clock_skew_boundary_matches_load(self):
+        verifier, raw = self.at('2026-12-02T00:05:00Z')
+        self.assertIsNone(verifier.observe_saved(raw))
+        verifier, raw = self.at('2026-12-02T00:05:01Z')
+        with self.assertRaises(CatalogNotYetValidError):verifier.observe_saved(raw)
+
+    def test_observe_saved_higher_revision_then_lower_is_rejected(self):
+        verifier = CatalogVerifier(self.policy, lambda: NOW)
+        verifier.observe_saved(seal(self.key, make_payload(revision=3)))
+        with self.assertRaises(CatalogRollbackError):verifier.observe_saved(seal(self.key, make_payload(revision=2)))
+        with self.assertRaises(CatalogRollbackError):verifier.load(seal(self.key, make_payload(revision=2)))
+
+    def test_rejection_categories_are_distinguishable(self):
+        expired = seal(self.key, make_payload(issued_at='2026-10-01T00:00:00Z', expires_at='2026-10-31T00:00:00Z'))
+        revoked = channel_policy({KEY_ID: self.key}, revoked_keys=frozenset({KEY_ID}))
+        cases = [
+            (CatalogVerifier(self.policy, lambda: NOW), expired, CatalogExpiredError),
+            (CatalogVerifier(revoked, lambda: NOW), seal(self.key, make_payload()), CatalogRevokedError),
+            (CatalogVerifier(channel_policy({KEY_ID: self.key}, minimum_revision=5), lambda: NOW),
+             seal(self.key, make_payload(revision=4)), CatalogRollbackError),
+            (CatalogVerifier(self.policy, lambda: NOW), seal(self.key, make_payload(expires_at='2027-02-01T00:00:00Z')),
+             CatalogValidityError),
+            (CatalogVerifier(self.policy, lambda: NOW), seal(self.key, make_payload(issued_at='2026-12-02T00:10:00Z')),
+             CatalogNotYetValidError),
+        ]
+        for verifier, raw, expected in cases:
+            with self.subTest(expected=expected.__name__), self.assertRaises(expected) as caught:
+                verifier.load(raw)
+            self.assertIs(type(caught.exception), expected)
+        # 簽章錯、他鑰與 schema 錯都只是一般 CatalogError，不屬於合法但不可用的類別，呼叫端視為損毀。
+        verifier = CatalogVerifier(self.policy, lambda: NOW)
+        for raw in (seal(Ed25519PrivateKey.generate(), make_payload()), seal(self.key, make_payload(), OTHER_KEY_ID)):
+            with self.subTest(raw=raw[:16]), self.assertRaises(CatalogError) as caught:
+                verifier.load(raw)
+            self.assertIs(type(caught.exception), CatalogError)
+            self.assertNotIsInstance(caught.exception, (CatalogExpiredError, CatalogRevokedError, CatalogRollbackError,
+                                                        CatalogNotYetValidError, CatalogValidityError))
+
+    def test_observe_saved_sets_threshold_for_over_cap_catalog_but_load_rejects_it(self):
+        raw = seal(self.key, make_payload(revision=4, issued_at='2026-11-01T00:00:00Z', expires_at='2026-12-02T00:00:01Z'))
+        verifier = CatalogVerifier(self.policy, lambda: NOW)
+        self.assertIsNone(verifier.observe_saved(raw))
+        with self.assertRaises(CatalogValidityError):verifier.load(raw)
+        with self.assertRaises(CatalogRollbackError):verifier.load(seal(self.key, make_payload(revision=3)))
 
 
 if __name__ == '__main__':

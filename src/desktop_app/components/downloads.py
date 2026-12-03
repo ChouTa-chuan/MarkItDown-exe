@@ -16,7 +16,7 @@ import urllib.request
 from ..core import Cancelled
 from .contracts import ComponentState
 from .registry import IntegrityError, _chain, _plain, verify_file
-from .network import opener_for
+from .network import opener_for, require_online
 from .cache import CacheStore
 from .locks import ComponentBusy
 from .archives import sync_directory
@@ -178,6 +178,8 @@ class DownloadService:
 
     def download(self, catalog, component_id, version, *, cancel=None, checkpoint=lambda: None,
                  progress=lambda received, total: None, wait=None):
+        # 離線通道在任何檔案、鎖或 opener 呼叫之前就拒絕；注入的 opener 也不例外。
+        require_online(self.verifier.policy)
         spec = self.verifier.load(catalog).component(component_id, version)
         cancel = cancel if cancel is not None else Event()
         check = lambda: self._checkpoint(cancel, checkpoint)

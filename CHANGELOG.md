@@ -4,6 +4,7 @@
 
 ## 更新中
 
+- 2026-12-03：B3-7b1-2 離線測試通道的服務層：`network`／`downloads` 在請求前拒絕離線政策（含注入 opener）；`ComponentManagement` 拒絕線上目錄、下載安裝與下載修復，保存目錄依政策分檔，過期只設門檻，損毀阻擋匯入與受管 OCR 直到明確「重設測試目錄」；新增 20 項測試（EXPECTED_TESTS 1023→1043）。證據見 docs/development-records/runs/b3-7b1-test-channel-2026-12-03/README.md。
 - 2026-12-03：B3-7b1-1 CPU 測試通道信任政策：新增 `components/test_channel.py`（固定 Ed25519 公鑰、指紋、目錄 ID、版次下限、30 天效期上限、離線旗標），`TrustPolicy` 新增 `max_validity_seconds`、`offline_only`（預設維持原行為，pickle 同步），`CatalogVerifier` 加效期上限與 `observe_saved`（已過期目錄只設拒絕門檻）；新增 22 項測試（EXPECTED_TESTS 1001→1023）。證據見 docs/development-records/runs/b3-7b1-test-channel-2026-12-03/README.md。
 - 2026-12-03：B3-7a [設計修訂](docs/development-records/runs/b3-7-cpu-channel-design-2026-11-24/README.md)補齊 hosted Windows 範圍、不傳輸 ZIP 的雙 job 簽署、Windows 剪貼簿與本機金鑰善後、版次復原及公開 gates。待 Claude reviewer 複查，實機交付歸 B3-12／13。
 - 2026-12-03：B3-2c 原文補件：OpenCV 5.0.0.93 靜態編入的 Intel ITT（ittnotify 3.25.4）依使用者決定採 BSD-3-Clause，補 `opencv-ittapi-bsd3.txt`（intel/ittapi v3.25.4 `LICENSES/BSD-3-Clause.txt`，綁 opencv-python，雜湊同步）；ITT 版本仍為建置宣告、未執行期觀測。證據見 docs/development-records/runs/b3-2c-itt-notice-2026-12-03/README.md。
