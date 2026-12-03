@@ -307,7 +307,7 @@
     ".github/workflows/linux-regression.yml": "e2b3edbb7900eeafd8710f5e56eef100f4d82b92b87725b023c0c26235e12853",
     "CHANGELOG.md": "5e32c4e16fade44a453eb6294020a7a5b94c52a591489a6280d738cd7b4af82c",
     "docs/progress.json": "98cf629af9938567a3f938ac9e979a68d341101a3b8e47b55bc882e58bcbf628",
-    "docs/component-management.md": "dd6111917bef96f3369c41841b39789ce63705f17054e57f962bb9e96cd43e36",
+    "docs/component-management.md": "109fa9930179099236bb493b3e5beaaaca2e6a2bf971659ee7bf95b993583937",
     "packaging/base.spec": "3b3ffa3f982e60ef8a7e80d61a092b247c6af325c436f6dba52ab3da312d3794",
     "scripts/base_test_build.py": "ae7c5ea7572e62138c1299dc58e7a8723492fba13b63a3358b7fca6d9baa91bc",
     "scripts/prepare_base_assets.py": "0a815332eea3270a9adda291857e989a6997e0708ad612bd467a8023c618a5d8",

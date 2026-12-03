@@ -289,7 +289,7 @@ M1 的失敗項來自 `network`（注入 opener 的測試）與 `management`（�
 | M8 | 非封存 exe 一律視為封存（`return True`） | 失敗 6 項 |
 | M9 | 略過主程式檢查 | 失敗 3 項 |
 | M6 | PYZ 模組解出失敗時 `return` 而非拒絕 | 失敗 1 項 |
-| M10 | 公鑰 Base64 只比對第一個偏移 | 失敗 7 項 |
+| M10 | 公鑰 Base64 只比對第一個偏移 | 失敗 13 項（第三次複查實測；coder 原記 7 項） |
 
 `restored_identical`：True。
 

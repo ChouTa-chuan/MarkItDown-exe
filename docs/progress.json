@@ -2928,7 +2928,7 @@
             "id": "B3-7",
             "title": "CPU 交付通道（測試通道簽章）",
             "status": "next",
-            "note": "B3-7a 設計已合併（PR 61）；金鑰與 secret 已由使用者設定。B3-7b 分三步：b1 讀取端、b2 簽署端與 hosted 驗收、b3 從 main 實跑存證。b1-1（信任政策與驗證器）、b1-2（服務層離線限制與已見版次）reviewer 通過，b1-3（入口、介面、診斷與打包隔離）reviewer 第一輪查驗出隔離檢查讀不到內嵌 PYZ，已修；複查又發現 1 項必須修正（非 PyInstaller 的 .exe，如 tesseract.exe，會讓檢查誤拒真實包），退回 coder 再修。實機測試仍等 B3-12／13。"
+            "note": "B3-7a 設計已合併（PR 61）；金鑰與 secret 已由使用者設定。B3-7b 分三步：b1 讀取端、b2 簽署端與 hosted 驗收、b3 從 main 實跑存證。b1-1（信任政策與驗證器）、b1-2（服務層離線限制與已見版次）reviewer 通過，b1-3（入口、介面、診斷與打包隔離）b1 讀取端三批（含兩輪退回修正：內嵌 PYZ、非 PyInstaller 的 .exe）已通過 reviewer，待合併 main 後開 PR 跑 CI 與 hosted Windows。實機測試仍等 B3-12／13。"
           },
           {
             "id": "B3-9",

@@ -36,7 +36,7 @@
 - **公鑰形式**：`openssh_line`、原始 32 bytes、以及 Base64（原始與 SSH wire blob）在前置 0／1／2 個位元組的三種分組偏移下，取頭尾不穩定字元之外的中段比對（`key_forms_found` 只報告形式名稱）。
 - **失敗規則**：主程式缺失、無 cookie、無法解析，或封存與 PYZ 掃到 0 個，都拒絕；報告以 `carchive_files_scanned`、`pyz_archives_scanned` 等欄位標明範圍。
 
-PyInstaller 由 `packaging/requirements-*.txt` 鎖定（6.22.3），檢查不新增依賴。**仍需 hosted Windows 驗證**：（1）以真實 Windows 建置成品執行檢查（主程式 `MarkItDownBase.exe` 的 CArchive 解析）；（2）Windows 包內非 PyInstaller 的 `.exe`（`tesseract.exe` 等）只做位元組掃描，實機包內的實際命中結果；（3）`run_windows_base_ci.py` 的 `test-channel-isolation` 步驟在 hosted Windows 上的結果。本機只以合成的 CArchive 與 Linux 上以 PyInstaller 6.22.3 實際凍結的樣本（審查者提供，未入庫）驗證。
+PyInstaller 由 `packaging/requirements-*.txt` 鎖定（6.22.3），檢查不新增依賴。**仍需 hosted Windows 驗證**：（1）以真實 Windows 建置成品執行檢查（主程式 `MarkItDownBase.exe` 的 CArchive 解析）；（2）Windows 包內非 PyInstaller 的 `.exe`（`tesseract.exe` 等）只做位元組掃描，實機包內的實際命中結果；（3）`run_windows_base_ci.py` 的 `test-channel-isolation` 步驟在 hosted Windows 上的結果；（4）PyInstaller 在 Windows PE 上的 cookie 位置與 `CArchiveReader` 的行為（目前只在 Linux ELF 驗證）。本機只以合成的 CArchive 與 Linux 上以 PyInstaller 6.22.3 實際凍結的樣本（審查者提供，未入庫）驗證。**限制**：本檢查防的是誤混入，不防刻意去除 cookie；壓縮在無 cookie 檔案內的內容無法掃描。其他防線是 `base.spec` 的 excludes（無通道時排除測試模組）與 `python-modules.json` 的模組名稱檢查。
 
 **通道值流向（b2 接口）**：workflow 只需在 job 層設定環境變數 `MARKITDOWN_BASE_CHANNEL`（`''` 或 `cpu-test`，其他值失敗）。讀取者：`scripts/prepare_base_assets.py` 的 `main()` 透過 `base_channel.from_environment()` 取得通道，寫入 build-profile.json 的 `test_channel`；`packaging/base.spec` 於 PyInstaller 執行時以同一函式決定排除或收錄測試模組；`scripts/run_windows_base_ci.py` 的 `test-channel-isolation` 步驟以 `base_channel.from_environment()` 傳入 `--channel`（子程序繼承環境）；`scripts/base_test_build.py` 固定以 `expected='none'` 核對（測試建置為正式包）。
 
