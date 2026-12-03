@@ -55,30 +55,31 @@ ssh-keygen.exe -E sha256 -lf $publicKey
 
 1. 打開 repo 網頁，點 **Settings → Environments → New environment**。
 2. 名稱輸入 `cpu-test-signing`，建立。
-3. 在 **Deployment branches and tags** 選 **Selected branches and tags**，只加入 `main`。
+3. 在 **Deployment branches and tags** 選 **Selected branches and tags**。選了之後畫面會顯示「No branch or tag rules applied yet」，這時**所有分支仍可部署**，一定要再加規則：點 **Add deployment branch or tag rule**，**Ref type** 選 **Branch**，名稱欄**自己輸入** `main`（畫面不會預先列出），按 **Add rule**。完成後清單只能有 `main` 一筆。
 4. 打開 **Required reviewers**，把**你自己的 GitHub 帳號**加進去，儲存。
 5. 如果你有看到 **Prevent self-review** 選項：**不要勾**。勾了你就無法核准自己啟動的簽署流程。
 6. 如果找不到 Required reviewers：先截圖回報（可能是 repo 方案或權限限制），不要跳過這一步。
 
 ## 步驟 5：把私鑰放進 GitHub secret（有複製貼上，最容易出錯）
 
+**順序很重要：先複製，再開 GitHub 的視窗貼上。** GitHub 的視窗要名稱和值都有內容才能儲存，Value 空著按 Add secret 會出現「Name and value are required」。
+
 1. 先到 Windows **設定 → 系統 → 剪貼簿**，把「剪貼簿歷程記錄」和「跨裝置同步」都**關閉**。
-2. 在 GitHub 這個環境頁面，找到 **Environment secrets → Add environment secret**。**Name 輸入（照抄，大小寫要一樣）：**
-
-   ```
-   CPU_TEST_ED25519_PRIVATE_KEY_B64
-   ```
-
-   先不要按儲存，**Value 欄先空著**。
-3. 回到 PowerShell，貼這一段（它會把私鑰編碼後放進剪貼簿，畫面不會顯示內容）：
+2. 到 PowerShell，貼這一段後按 Enter（它會把私鑰編碼後放進剪貼簿，畫面不會顯示內容）：
 
    ```powershell
    $key = Join-Path $env:LOCALAPPDATA 'MarkItDown-KeySetup\cpu-test-ed25519'
    Set-Clipboard -Value ([Convert]::ToBase64String([IO.File]::ReadAllBytes($key)))
    ```
 
-4. 回到 GitHub 的 **Value** 欄，按 **Ctrl+V** 貼上，**立刻**按 **Add secret**。
-5. 確認 secret 清單出現 `CPU_TEST_ED25519_PRIVATE_KEY_B64` 這個名稱（值看不到是正常的）。
+3. 到 GitHub 這個環境頁面，找到 **Environment secrets → Add environment secret**。**Name 輸入（照抄，大小寫要一樣）：**
+
+   ```
+   CPU_TEST_ED25519_PRIVATE_KEY_B64
+   ```
+
+4. 在 **Value** 欄按 **Ctrl+V** 貼上（會看到一長串字，正常），**立刻**按 **Add secret**。
+5. 確認 secret 清單出現這個名稱（值看不到是正常的）。
 
 ## 步驟 6：清掉剪貼簿，並刪除本機私鑰
 
