@@ -90,7 +90,7 @@
     "verify_render": "scripts/license_inventory.py --verify --render：Verified 58 locked packages and 226 notice/metadata files"
   },
   "regression": {
-    "base_commit": "7254f8f0b059b1ecc6ac1b87aef5dd2109271a93（未提交變更於其上）",
+    "base_commit": "3090c3931cba50e853515ab3a547e2c4724a152e（未提交變更於其上）",
     "mixed": {"command": "scripts/run_mixed_regression.py --expected-count 1001", "expected_count": 1001, "run": 1001, "passed": 1000, "failures": 0, "errors": 0, "skipped": 0, "expected_failures": 1, "expected_failure_ids": ["test_onnx_ocr.OnnxIntegrationTests.test_traditional_chinese_quality_known_gap"], "unexpected_successes": 0, "exit": 0, "accepted": true},
     "isolated": {"command": "scripts/check_isolated_tests.py --expected-count 1001", "modules": 62, "run": 1001, "passed": 1000, "expected_failures": 1, "all_child_exits_zero": true, "accepted": true},
     "targeted_modules": {"tests.test_bundle_provenance": "全部通過", "tests.test_license_inventory": "全部通過", "tests": 53},

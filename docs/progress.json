@@ -1299,7 +1299,7 @@
   "full_regression": {
     "source_version": "0.19.1",
     "architecture_version": "0.4",
-    "source_commit": "7254f8f0b059b1ecc6ac1b87aef5dd2109271a93",
+    "source_commit": "3090c3931cba50e853515ab3a547e2c4724a152e",
     "date_taipei": "2026-12-03",
     "accepted": true,
     "run": 1001,
