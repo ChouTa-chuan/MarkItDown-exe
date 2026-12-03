@@ -2927,8 +2927,8 @@
           {
             "id": "B3-7",
             "title": "CPU 交付通道（測試通道簽章）",
-            "status": "next",
-            "note": "PR 61 已補交付範圍、簽署與建置隔離及金鑰教學，等 Claude reviewer 複查。B3-7b 只做 hosted Windows 驗收，實機需等 B3-12／13 獲准交付。"
+            "status": "active",
+            "note": "B3-7a 設計已合併（PR 61）；金鑰與 secret 已由使用者設定（2026-12-03）。B3-7b 分三步：b1 讀取端、b2 簽署端與 hosted 驗收、b3 從 main 實跑存證。b1-1 交 coder 中。實機測試仍等 B3-12／13。"
           },
           {
             "id": "B3-9",
