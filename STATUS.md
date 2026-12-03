@@ -206,5 +206,6 @@
 | 2026-11-22 | 使用者決定 | 開放 `aomedia.googlesource.com`（取得 libaom v3.14.1 的 LICENSE 與 PATENTS）；libyuv 的 PATENTS 不補 |
 | 2026-11-23 | 使用者決定 | Claude 協調者每次 reviewer 複查完成後，要同步更新線上視覺進度頁（`docs/progress.json` 與 `docs/progress.html`）；寫入 CLAUDE.md 流程 |
 | 2026-11-24 | 使用者決定 | 之後直接採用 v6（官方 small）（使用者初測一份真實繁中掃描後的指示；模型卡授權、字表附檔方式、是否排除 v4 rec 仍於 B3-6 開工前確認） |
+| 2026-12-03 | 使用者決定 | OpenCV 靜態編入的 Intel ITT（ittnotify）採用 BSD-3-Clause 授權（選擇 BSD-3-Clause，不選 GPL-2.0-only、不兩者並附）；由 Claude coder 補入該授權原文（B3-2c） |
 
 接手先列 PR，再讀最新分支的 AGENTS.md 與 STATUS.md。B3-3 已合併；下一步 Codex 做 B3-7 設計說明，B3-2b 待指派 GPT，B3b6 等使用者交回掃描檔。每次查驗完成要同步線上進度頁。不建 Release／tag。
