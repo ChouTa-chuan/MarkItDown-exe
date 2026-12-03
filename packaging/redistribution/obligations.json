@@ -196,7 +196,7 @@
           "evidence": [
             {
               "path": "packaging/embedded/base-windows.json",
-              "sha256": "f8c60552c05fb063420fca37d6aa26de72167c6fb03787c5cb5d0e1bccfa41e8"
+              "sha256": "a24cb8cfdfa48f185bccffbe33ad87aac1d7b228fd6f0c49af5f6401c9000876"
             },
             {
               "path": "docs/development-records/runs/a12d-runtime-versions-2026-11-18/embedded-runtime-decoded.json",
@@ -282,7 +282,7 @@
           "evidence": [
             {
               "path": "packaging/embedded/base-windows.json",
-              "sha256": "f8c60552c05fb063420fca37d6aa26de72167c6fb03787c5cb5d0e1bccfa41e8"
+              "sha256": "a24cb8cfdfa48f185bccffbe33ad87aac1d7b228fd6f0c49af5f6401c9000876"
             },
             {
               "path": "src/desktop_app/data/licenses/known-gaps.json",
@@ -324,7 +324,7 @@
           "evidence": [
             {
               "path": "packaging/embedded/base-windows.json",
-              "sha256": "f8c60552c05fb063420fca37d6aa26de72167c6fb03787c5cb5d0e1bccfa41e8"
+              "sha256": "a24cb8cfdfa48f185bccffbe33ad87aac1d7b228fd6f0c49af5f6401c9000876"
             },
             {
               "path": "docs/development-records/runs/a12d-runtime-versions-2026-11-18/embedded-runtime-decoded.json",
@@ -373,7 +373,7 @@
           "evidence": [
             {
               "path": "packaging/embedded/base-windows.json",
-              "sha256": "f8c60552c05fb063420fca37d6aa26de72167c6fb03787c5cb5d0e1bccfa41e8"
+              "sha256": "a24cb8cfdfa48f185bccffbe33ad87aac1d7b228fd6f0c49af5f6401c9000876"
             },
             {
               "path": "docs/development-records/runs/a12d-runtime-versions-2026-11-18/embedded-runtime-decoded.json",
@@ -416,7 +416,7 @@
           "evidence": [
             {
               "path": "packaging/embedded/base-windows.json",
-              "sha256": "f8c60552c05fb063420fca37d6aa26de72167c6fb03787c5cb5d0e1bccfa41e8"
+              "sha256": "a24cb8cfdfa48f185bccffbe33ad87aac1d7b228fd6f0c49af5f6401c9000876"
             },
             {
               "path": "docs/development-records/runs/a9b-openssl-2026-11-18/windows-observation.json",
@@ -459,7 +459,7 @@
           "evidence": [
             {
               "path": "packaging/embedded/base-windows.json",
-              "sha256": "f8c60552c05fb063420fca37d6aa26de72167c6fb03787c5cb5d0e1bccfa41e8"
+              "sha256": "a24cb8cfdfa48f185bccffbe33ad87aac1d7b228fd6f0c49af5f6401c9000876"
             },
             {
               "path": "src/desktop_app/data/licenses/known-gaps.json",
@@ -496,7 +496,7 @@
           "evidence": [
             {
               "path": "packaging/embedded/base-windows.json",
-              "sha256": "f8c60552c05fb063420fca37d6aa26de72167c6fb03787c5cb5d0e1bccfa41e8"
+              "sha256": "a24cb8cfdfa48f185bccffbe33ad87aac1d7b228fd6f0c49af5f6401c9000876"
             },
             {
               "path": "src/desktop_app/data/licenses/known-gaps.json",
@@ -542,7 +542,7 @@
           "evidence": [
             {
               "path": "packaging/embedded/base-windows.json",
-              "sha256": "f8c60552c05fb063420fca37d6aa26de72167c6fb03787c5cb5d0e1bccfa41e8"
+              "sha256": "a24cb8cfdfa48f185bccffbe33ad87aac1d7b228fd6f0c49af5f6401c9000876"
             },
             {
               "path": "src/desktop_app/data/licenses/known-gaps.json",
@@ -579,7 +579,7 @@
           "evidence": [
             {
               "path": "packaging/embedded/base-windows.json",
-              "sha256": "f8c60552c05fb063420fca37d6aa26de72167c6fb03787c5cb5d0e1bccfa41e8"
+              "sha256": "a24cb8cfdfa48f185bccffbe33ad87aac1d7b228fd6f0c49af5f6401c9000876"
             }
           ],
           "status": "evidence_complete",
@@ -605,7 +605,7 @@
           "evidence": [
             {
               "path": "packaging/embedded/base-windows.json",
-              "sha256": "f8c60552c05fb063420fca37d6aa26de72167c6fb03787c5cb5d0e1bccfa41e8"
+              "sha256": "a24cb8cfdfa48f185bccffbe33ad87aac1d7b228fd6f0c49af5f6401c9000876"
             }
           ],
           "status": "evidence_complete",
@@ -1188,7 +1188,7 @@
           "evidence": [
             {
               "path": "packaging/embedded/cpu-windows.json",
-              "sha256": "5572b8ad47ef5149764c5bff0637c2706622875ea03217a8c0a8c76878e06273"
+              "sha256": "9a7aa92b7ce5b135cb503188ea409f2b45e66c3aaf02168ed1109193d34cea3c"
             },
             {
               "path": "docs/development-records/runs/b3c-cpu-native-review-2026-11-20/notice-audit.json",
@@ -1269,7 +1269,7 @@
           "evidence": [
             {
               "path": "packaging/embedded/cpu-windows.json",
-              "sha256": "5572b8ad47ef5149764c5bff0637c2706622875ea03217a8c0a8c76878e06273"
+              "sha256": "9a7aa92b7ce5b135cb503188ea409f2b45e66c3aaf02168ed1109193d34cea3c"
             },
             {
               "path": "docs/development-records/runs/b3c-cpu-native-review-2026-11-20/cpu-native-observation.json",

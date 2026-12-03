@@ -12,7 +12,7 @@
 | --- | --- |
 | `main` | PR 1–59 已合併（B3-3，PR 58，`8b75589`）。B1b 公開開關已關。目前沒有開啟中的 PR。 |
 | 本輪分支 | `claude/progress-sync-b33`：同步進度與 STATUS，新增「每次查驗完同步線上進度」流程規則，只改文件與 Claude 專用說明 |
-| 下一棒 | **Codex（GPT）做 B3-7 設計說明**；B3-2b 待指派 GPT；B3-5（CPU 揭露檔）待 B3-2b；使用者列印掃描 B3b6 測試 PDF |
+| 下一棒 | **Codex（GPT）做 B3-7 設計說明**；B3-2b、B3-2c 已完成（ITT 採 BSD-3-Clause 原文補入；Orbbec、onnxruntime 逐成員比對待 Windows 觀測，IPP 版本留 B3-9）；B3-7 設計經 reviewer 查驗有 3 項必須修正，待 GPT 修；使用者列印掃描 B3b6 測試 PDF |
 | 固定來源 | A13b `b17d51bc99f8402f16b99f98bbe3b3370530bc6c`（base run 44295039865、cpu run 44295044417、Microsoft 探測 run 44300296037） |
 
 ## B. 這個階段完成了什麼
@@ -208,4 +208,4 @@
 | 2026-11-24 | 使用者決定 | 之後直接採用 v6（官方 small）（使用者初測一份真實繁中掃描後的指示；模型卡授權、字表附檔方式、是否排除 v4 rec 仍於 B3-6 開工前確認） |
 | 2026-12-03 | 使用者決定 | OpenCV 靜態編入的 Intel ITT（ittnotify）採用 BSD-3-Clause 授權（選擇 BSD-3-Clause，不選 GPL-2.0-only、不兩者並附）；由 Claude coder 補入該授權原文（B3-2c） |
 
-接手先列 PR，再讀最新分支的 AGENTS.md 與 STATUS.md。B3-3 已合併；下一步 Codex 做 B3-7 設計說明，B3-2b 待指派 GPT，B3b6 等使用者交回掃描檔。每次查驗完成要同步線上進度頁。不建 Release／tag。
+接手先列 PR，再讀最新分支的 AGENTS.md 與 STATUS.md。B3-3 已合併；下一步 Codex 做 B3-7 設計說明，B3-2b、B3-2c 已完成並合併，B3b6 等使用者交回掃描檔。每次查驗完成要同步線上進度頁。不建 Release／tag。
