@@ -12,7 +12,7 @@
 | --- | --- |
 | `main` | 已同步 `72a1d0e`（PR 62 的 v6 決定、PR 63 的 B3-2b、PR 64 的 B3-2c 原文補件）。B1b 公開開關已關。 |
 | 本輪分支 | `codex/b3-7-cpu-channel-design`。[PR 61](https://github.com/ChouTa-chuan/MarkItDown-exe/pull/61) 已修訂設計，交 Claude reviewer 複查。 |
-| 下一棒 | Claude reviewer 複查 B3-7a，Claude 據此完成金鑰操作教學。使用者回報金鑰與 secret 已設定後開始 B3-7b。B3-5、B3-6 依 C 節進行。 |
+| 下一棒 | B3-7b 實作中：b1 讀取端（b1-1 信任政策與驗證器 → b1-2 服務層離線與已見版次 → b1-3 入口介面診斷與打包隔離）→ b2 簽署端與 hosted 驗收 → b3 從 main 實跑存證（需使用者在 Environment 核准）。B3-5（CPU 揭露檔）、B3-6（換 v6，開工前仍須確認授權、字表附檔、是否排除 v4 rec）可先進行。Windows 觀測延到 B3-9。|
 | 固定來源 | A13b `b17d51bc99f8402f16b99f98bbe3b3370530bc6c`（base run 44295039865、cpu run 44295044417、Microsoft 探測 run 44300296037） |
 
 ## B. 這個階段完成了什麼
@@ -209,5 +209,9 @@
 | 2026-11-23 | 使用者決定 | Claude 協調者每次 reviewer 複查完成後，要同步更新線上視覺進度頁（`docs/progress.json` 與 `docs/progress.html`）；寫入 CLAUDE.md 流程 |
 | 2026-11-24 | 使用者決定 | 之後直接採用 v6（官方 small）（使用者初測一份真實繁中掃描後的指示；模型卡授權、字表附檔方式、是否排除 v4 rec 仍於 B3-6 開工前確認） |
 | 2026-12-03 | 使用者決定 | OpenCV 靜態編入的 Intel ITT（ittnotify）採用 BSD-3-Clause 授權（選擇 BSD-3-Clause，不選 GPL-2.0-only、不兩者並附）；由 Claude coder 補入該授權原文（B3-2c） |
+| 2026-12-03 | 使用者決定 | Windows 觀測（Orbbec、onnxruntime 建置資訊、ITT 與 IPP 建置行、numpy OpenBLAS 版本、cv2.pyd 雜湊）延到 B3-9 重新固定候選時一起做，現在不另排暫時 job |
+| 2026-12-03 | 使用者決定 | B3-7b 實作決定（planner 計畫後詢問）：D1 同意基本包新增「通道」建置輸入（`base.spec` 與 build profile 各加一個輸入），只有測試版收錄測試政策與公鑰，正式版排除，release gates 查成品；D2 hosted 驗收用 Core 版基本包（不含 Tesseract，與 CPU worker 在同一 runner 建置，無模型跨 job）；D3 簽署 job 在無 secret 的前置步驟以 `--require-hashes --only-binary` 安裝固定版 cryptography，secret 只注入簽署步驟，不自建 GHCR 映像；D4 GUI 驗收採「同提交非凍結控制端以內建政策跑 Qt 匯入，凍結包驗模組收錄、指紋、`--cli` 受管 CPU 轉換與他鑰被拒」，不替凍結包加測試入口 |
+| 2026-12-03 | 使用者決定 | B3-7 金鑰已建立並設定：Environment `cpu-test-signing`（Required reviewers 為使用者本人、未勾 Prevent self-review、部署分支限 `main`、保留「管理員可略過保護規則」預設）與 Environment secret `CPU_TEST_ED25519_PRIVATE_KEY_B64`；本機私鑰已刪除；公鑰 `ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDbRlUf5alq4FS3N7SbdiaNoIJkdUy4GPP7wqn+X/DJW`、指紋 `SHA256:WvmpCMIoCohrXB4McVTQaZfh2ePsAGEa64cbXqH761E`、key_id `cpu-test-2026-01` |
+| 2026-12-03 | 協調者選擇（非使用者決定） | B3-7b 其餘參數沿用 planner 建議：D5 建置 job 等簽章最多 60 分鐘、整個 job 90 分鐘，簽署 job 等建置紀錄最多 60 分鐘；D6 從原始碼執行不啟用測試通道，只有 profile 宣告測試通道的凍結包才啟用；D7 簽署目錄與報告 artifact 保留 7 天。「不配對 ZIP」做法留到 B3-7b2 實作時再定 |
 
 接手先列 PR，再讀最新分支的 AGENTS.md 與 STATUS.md。B3-3 已合併；下一步 Codex 做 B3-7 設計說明，B3-2b、B3-2c 已完成並合併，B3b6 等使用者交回掃描檔。每次查驗完成要同步線上進度頁。不建 Release／tag。
