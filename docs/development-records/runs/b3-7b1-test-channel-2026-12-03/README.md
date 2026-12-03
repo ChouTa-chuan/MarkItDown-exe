@@ -250,3 +250,62 @@ M1 的失敗項來自 `network`（注入 opener 的測試）與 `management`（�
 - cpu-test 建置的真實包：公鑰與模組出現於內嵌 PYZ，正式包沒有。
 - 本機沒有 Windows；spawn 子程序未另行啟動實測，沿用既有結論。
 - gates、`verify_runtime` 未修改。
+
+## B3-7b1-5：主程式規則、非封存 exe、Base64 偏移與 PYZ 逐模組失敗（查驗必須修正 M1'，基底 `029e665c7632406ae6f0a89d354b080fc712eaaa`）
+
+查驗者指出：`is_carchive_candidate` 對所有 `.exe` 一律視為封存，但基本包的 `tesseract.exe`（`prepare_bundled_ocr.py` 收入 `desktop_app/data/native/bin/`）不是 PyInstaller 封存；開不了即拒絕，真實 Windows 包會失敗。b1-4 的測試把這行為當預期，所以沒被發現。
+
+### 修正規則
+
+- **cookie 判斷**：只有「帶 PyInstaller cookie」的 `.exe` 或 PE／ELF 才以 `CArchiveReader` 打開，開失敗（含損毀）即拒絕。沒有 cookie 的 `.exe` 或 ELF（例如 `tesseract.exe`）不是封存，只做 loose 位元組掃描；公鑰的 bytes、Base64、OpenSSH 字串命中仍視為洩漏。
+- **主程式規則**：主程式名稱由 build profile 的 `native_ocr_integrated` 決定，與 `packaging/base.spec` 的 `name = 'MarkItDownBase' if profile['native_ocr_integrated'] else 'MarkItDownBaseCore'` 相同（`main_executable_name`；測試核對 spec 文字，spec 本身未改）。主程式必須存在、帶 cookie、可解析，否則拒絕（訊息：`主程式缺失：…`、`主程式不是 PyInstaller 封存（沒有 cookie）：…`、`可執行封存無法解析：…`）。報告新增 `main_executable`。
+- **保留的規則**：`carchive_files_scanned == 0` 與 `pyz_archives_scanned == 0` 仍拒絕。
+- **(a) PYZ 模組失敗**：`_pyz_items` 逐一解出模組；任何模組資料無法解出即丟出 `PYZ 模組無法解出：…`，不靜默略過。
+- **(b) 記憶體**：PYZ 模組改為產生器逐條掃描，不一次把整個 PYZ 放進記憶體。
+- **(c) Base64 偏移**：選擇「實作」而非改為範圍限制。公鑰的原始 32 bytes 與 SSH wire blob 各以前置 0／1／2 個位元組產生 Base64 中段（去掉頭尾不穩定字元）；報告的 `key_forms_found` 只列形式名稱（`raw_key_base64`、`blob_base64`）。測試以 offset 0–2（前後各 0–2 個位元組的組合）逐一嵌入，皆被命中。理由：成本低（三組字串），且嵌入位置由外層 Base64 的分組決定，無法保證在 0 偏移。
+- **(d)**：progress.json 與 manifest 的 `source_commit`／`base_commit` 使用 40 字元完整 hash。
+- **(f) 通道值流向**：`scripts/base_channel.py` 的 `ENV_NAME = 'MARKITDOWN_BASE_CHANNEL'` 是唯一的讀取點，經 `from_environment()` 取得：
+  - `scripts/prepare_base_assets.py` 的 `main()` 以 `channel=base_channel.from_environment()` 傳入 `prepare()`，寫入 build-profile.json 的 `test_channel`（所以 reviewer 搜不到字面量 `BASE_CHANNEL`，它是透過 `base_channel` 模組讀取）。
+  - `packaging/base.spec` 第 24 行於 PyInstaller 執行時以同一函式決定排除或收錄測試模組。
+  - `scripts/run_windows_base_ci.py` 的 `test-channel-isolation` 步驟以 `--channel base_channel.from_environment()` 傳入（子程序繼承環境）。
+  - `scripts/base_test_build.py` 固定以 `expected='none'` 核對（測試建置為正式包）。
+  - **b2 接口**：workflow 只需在 job 層設定 `MARKITDOWN_BASE_CHANNEL`（`''` 或 `cpu-test`，其他值建置失敗）；上述四個步驟讀取它，不需要其他參數。
+
+### 測試與突變
+
+- `tests/test_test_channel_isolation.py`：34 → 45 項（+11）。新增：
+  - `MainExecutableTests`：spec 文字核對、Core 主程式、主程式缺失、主程式 cookie 欄位損壞（長度欄位超出檔案，PyInstaller 拒絕）。
+  - `NonArchiveExecutableTests`：帶非封存 `tesseract.exe` 的正式包與 cpu-test 包被接受；非封存 exe 內含公鑰的 OpenSSH／Base64／原始 bytes 形式被拒；非封存 exe 不會被 `open_carchive` 開啟。
+  - `PyzModuleFailureTests`：PYZ 目錄正常、某模組資料區損毀 → 拒絕。
+  - `KeyAlignmentTests`：Base64 公鑰在偏移 0–2 的組合下皆被命中。
+  - `test_exe_without_carchive_is_rejected` 改為 `test_main_exe_that_is_not_archive_is_rejected`（主程式不是封存才拒絕）。
+  - `test_elf_executable_without_suffix_is_scanned` 改為非主程式的 ELF 封存（`helper-bin`）仍被掃描。
+- `EXPECTED_TESTS`：1122 → 1133。
+
+突變（每組只改一處，跑 `test_test_channel_isolation`，結束後還原並核對位元組相同）：
+
+| 突變 | 內容 | 結果 |
+| --- | --- | --- |
+| M8 | 非封存 exe 一律視為封存（`return True`） | 失敗 6 項 |
+| M9 | 略過主程式檢查 | 失敗 3 項 |
+| M6 | PYZ 模組解出失敗時 `return` 而非拒絕 | 失敗 1 項 |
+| M10 | 公鑰 Base64 只比對第一個偏移 | 失敗 7 項 |
+
+`restored_identical`：True。
+
+### 回歸
+
+| 項目 | 結果 |
+| --- | --- |
+| 混合（工作樹，基底 `029e665`，EXPECTED_TESTS 1133） | run 1133、passed 1132、預期失敗 1（`test_onnx_ocr.OnnxIntegrationTests.test_traditional_chinese_quality_known_gap`）、failures 0、errors 0、skipped 0、accepted |
+| 逐模組隔離 | 68 模組、run 1133、passed 1132、預期失敗 1、全部子程序退出碼 0、accepted |
+
+預期失敗為既有的 ONNX 繁體品質缺口，不是品質通過。
+
+### 仍需 hosted Windows 驗證
+
+- 真實 Windows 建置成品的主程式 `MarkItDownBase.exe`（PyInstaller 6.22.3）的 CArchive 解析。
+- Windows 包內非 PyInstaller 的 `.exe`（`tesseract.exe` 等）只做位元組掃描，實機包內的實際命中結果。
+- `run_windows_base_ci.py` 的 `test-channel-isolation` 步驟在 hosted Windows 上的結果。
+- cpu-test 真實包：公鑰與模組出現於內嵌 PYZ；正式包沒有。
+- 本機沒有 Windows；spawn 子程序未另行實測。gates、`verify_runtime` 未修改。

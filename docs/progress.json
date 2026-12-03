@@ -1,7 +1,7 @@
 {
   "updated": "2026-12-03",
   "environment": "Linux 混合／獨立模組完整回歸與 hosted Windows 的 GEOS 預載及凍結 worker 驗證。",
-  "tests_passed": 1121,
+  "tests_passed": 1132,
   "headline": "B3-7a 設計已修訂待複查，B3-2b 與採用 v6 的決定已合併",
   "blocker": "B3-7b 只做 hosted Windows 驗收。實機 CPU 需等 B3-12／13 獲准交付同批基本包、簽章目錄與 ZIP。v6 已選定，授權、字表及是否排除 v4 rec 須在 B3-6 開工前確認。",
   "next": "Claude reviewer 複查 B3-7a，Claude 據此提供教學，使用者完成金鑰及 secret 後再實作 B3-7b。B3-5、B3-6 依 STATUS 進行。",
@@ -262,7 +262,7 @@
     "RAM 是軟性預算，無法保證瞬間不超量；模型負載尚未校準。",
     "本頁為可離線開啟的資料快照，不會自動連線取得最新狀態。"
   ],
-  "tests_run": 1122,
+  "tests_run": 1133,
   "tests_expected_failures": 1,
   "component_rollout": {
     "version": "0.4",
@@ -1299,11 +1299,11 @@
   "full_regression": {
     "source_version": "0.19.1",
     "architecture_version": "0.4",
-    "source_commit": "9870cf7",
+    "source_commit": "029e665c7632406ae6f0a89d354b080fc712eaaa",
     "date_taipei": "2026-12-03",
     "accepted": true,
-    "run": 1122,
-    "passed": 1121,
+    "run": 1133,
+    "passed": 1132,
     "failed": 0,
     "errors": 0,
     "skipped": 0,
@@ -1323,7 +1323,7 @@
     "clean_machine_accepted": false,
     "release_ready": false,
     "evidence": "development-records/runs/b3-7b1-test-channel-2026-12-03/README.md",
-    "note": "以 9870cf7（含 B3-7b1-3 的 5145ed3）為基底，加入 B3-7b1-4 未提交變更（隔離檢查改掃內嵌 CArchive 的 PYZ、失敗規則與報告欄位、對話框背景讀取失敗處理、診斷常數化、EXPECTED_TESTS 1122）後的完整混合與逐模組回歸；本機 Python 3.12.3、tesseract 5.3.4。source_commit 為基底；提交後由協調者更新為實際提交。"
+    "note": "以 029e665（含 222120b 的 B3-7b1-4）為基底，加入 B3-7b1-5 未提交變更（非封存 exe 不視為封存、主程式規則、PYZ 模組逐條失敗拒絕、Base64 三種偏移、EXPECTED_TESTS 1133）後的完整混合與逐模組回歸；本機 Python 3.12.3、tesseract 5.3.4。source_commit 為基底；提交後由協調者更新為實際提交。"
   },
   "tests_failed": 0,
   "tests_skipped": 0,
