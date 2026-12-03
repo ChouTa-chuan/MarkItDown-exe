@@ -12,7 +12,7 @@
 | --- | --- |
 | `main` | 已同步 `72a1d0e`（PR 62 的 v6 決定、PR 63 的 B3-2b、PR 64 的 B3-2c 原文補件）。B1b 公開開關已關。 |
 | 本輪分支 | `codex/b3-7-cpu-channel-design`。[PR 61](https://github.com/ChouTa-chuan/MarkItDown-exe/pull/61) 已修訂設計，交 Claude reviewer 複查。 |
-| 下一棒 | Claude reviewer 複查 B3-7a，Claude 據此完成金鑰操作教學。使用者回報金鑰與 secret 已設定後開始 B3-7b。B3-5、B3-6 依 C 節進行。 |
+| 下一棒 | **使用者**依 [金鑰教學](docs/guides/b3-7-key-setup-tutorial.md) 建立金鑰與 Actions secret 並回報後，開始 B3-7b。B3-5（CPU 揭露檔）、B3-6（換 v6，開工前仍須確認授權、字表附檔、是否排除 v4 rec）可先進行。Windows 觀測延到 B3-9。|
 | 固定來源 | A13b `b17d51bc99f8402f16b99f98bbe3b3370530bc6c`（base run 44295039865、cpu run 44295044417、Microsoft 探測 run 44300296037） |
 
 ## B. 這個階段完成了什麼
@@ -209,5 +209,6 @@
 | 2026-11-23 | 使用者決定 | Claude 協調者每次 reviewer 複查完成後，要同步更新線上視覺進度頁（`docs/progress.json` 與 `docs/progress.html`）；寫入 CLAUDE.md 流程 |
 | 2026-11-24 | 使用者決定 | 之後直接採用 v6（官方 small）（使用者初測一份真實繁中掃描後的指示；模型卡授權、字表附檔方式、是否排除 v4 rec 仍於 B3-6 開工前確認） |
 | 2026-12-03 | 使用者決定 | OpenCV 靜態編入的 Intel ITT（ittnotify）採用 BSD-3-Clause 授權（選擇 BSD-3-Clause，不選 GPL-2.0-only、不兩者並附）；由 Claude coder 補入該授權原文（B3-2c） |
+| 2026-12-03 | 使用者決定 | Windows 觀測（Orbbec、onnxruntime 建置資訊、ITT 與 IPP 建置行、numpy OpenBLAS 版本、cv2.pyd 雜湊）延到 B3-9 重新固定候選時一起做，現在不另排暫時 job |
 
 接手先列 PR，再讀最新分支的 AGENTS.md 與 STATUS.md。B3-3 已合併；下一步 Codex 做 B3-7 設計說明，B3-2b、B3-2c 已完成並合併，B3b6 等使用者交回掃描檔。每次查驗完成要同步線上進度頁。不建 Release／tag。
