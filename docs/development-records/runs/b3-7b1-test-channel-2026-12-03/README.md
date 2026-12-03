@@ -179,3 +179,74 @@ M1 的失敗項來自 `network`（注入 opener 的測試）與 `management`（�
 - 未觸發 CI workflow、未建立 Release、tag 或發行。
 - 未提交、未推送；`source_commit` 先寫基底 `b71256a`，提交後由協調者更新。
 - 沒有列出任何私鑰、secret 或使用者文件。
+
+## B3-7b1-4：隔離檢查改掃內嵌 CArchive（查驗必須修正，基底 `9870cf7`）
+
+查驗者用 PyInstaller 6.22.3 實際凍結小包（含一個內含公鑰行的模組）發現：真實凍結包沒有獨立 `.pyz` 檔，PYZ 嵌在可執行檔的 CArchive（PKG）內，原始位元組搜尋看不到公鑰（PYZ 條目經 zlib 壓縮）。b1-3 的檢查只掃磁碟上的 `*.pyz`，因此對真實 cpu-test 包會誤判為「缺少公鑰」，對正式包的「公鑰不得出現」規則也形同無效。測試當時是以 `ZlibArchiveWriter` 寫獨立 `PYZ-00.pyz` 放進 `_internal`，與真實佈局不同，所以沒有被發現。
+
+### 修正方式
+
+- **CArchive 掃描**（`scripts/check_test_channel_isolation.py`）：
+  - 凡是 `.exe`，或帶 MZ／ELF 標頭且含 PyInstaller cookie 的檔案，都以 `PyInstaller.archive.readers.CArchiveReader` 打開。
+  - PKG 中 typecode 為 `z` 的條目以 `open_embedded_archive` 開啟為 PYZ，再逐一解出模組（`extract(name, raw=True)`）掃描模組名稱、公鑰原始 32 bytes、Base64、OpenSSH 行。
+  - PKG 的其他條目用 `extract(name)` 解出後同樣掃描。
+  - 獨立 `*.pyz`、zip 成員與 loose 檔案的串流掃描保留。
+- **失敗規則（fail closed）**：
+  - `.exe` 不是可解析的 CArchive，拒絕。
+  - 內嵌 PYZ 或 PKG 條目無法解出，拒絕。
+  - PyInstaller 無法匯入，拒絕。
+  - 掃到 0 個 CArchive，或 0 個 PYZ（含獨立與內嵌），拒絕。
+  - `check_bundle` 在掃描失敗時仍回傳報告（已掃描的計數保留），不讓例外穿過 CLI 或建置流程。
+- **報告欄位**：`schema_version` 升為 2，新增 `pyz_archives_scanned`、`pyz_modules_scanned`、`carchive_files_scanned`、`carchive_entries_scanned`、`loose_files_scanned`。`evidence` 只含相對路徑（例如 `a3!PYZ.pyz!pkg.keymod`）。
+- **PyInstaller 在 CI 的可用性**：`packaging/requirements-linux.txt` 與 `requirements-windows.txt` 都鎖定 `pyinstaller==6.22.3`，`linux-regression.yml` 以 `--require-hashes` 安裝該檔；Windows 基本包建置也會安裝。檢查腳本沿用同一套 reader，**沒有新增依賴，未修改鎖檔**。
+- **真實樣本**：審查者提供的凍結樣本以 `--channel cpu-test` 執行後，公鑰在 `PYZ.pyz!pkg.keymod` 中被找到（`key_present=true`）；缺少測試模組名稱是樣本本身的特性，不是檢查錯誤。以 `--channel none` 執行則因 profile 宣告不符與公鑰存在而拒絕。
+- **對話框（reviewer 建議 b）**：`ManagementThread.run` 把 `catalog_status()` 包在 try 中；失敗時發出狀態訊息，`channel` 送出 `None`，對話框顯示「無法讀取目錄狀態」且不啟用重設；`QThread.finished` 仍會正常發出。
+- **診斷（reviewer 建議 a）**：`diagnostics.channel_report_section` 改用 `channel_source.TEST_CHANNEL_MODULE` 常數動態匯入，不再以字面量寫在 diagnostics 內（仍依賴 `packaging/base.spec` 的 excludes 排除）。
+- **workflow 設定**（reviewer 建議 c）：b2 會在 job 層設定 `MARKITDOWN_BASE_CHANNEL=cpu-test`，本階段未處理。
+
+### 測試與突變
+
+- `tests/test_test_channel_isolation.py`：改為以 `CArchiveWriter` 寫出 `MZ`／ELF 標頭加 PKG 的合成可執行檔（PKG 內含 typecode `z` 的 PYZ），共 34 項（原 21 項）。涵蓋：
+  - 正式包含測試模組名稱、Base64、OpenSSH、原始 32 bytes 於內嵌 PYZ 或 PKG 普通條目時被拒。
+  - 無副檔名的 ELF 可執行檔仍被掃描。
+  - cpu-test 缺模組或缺公鑰被拒。
+  - 內嵌 PYZ 損毀被拒。
+  - `.exe` 不是 CArchive、或 CArchive cookie 被破壞被拒。
+  - 0 個 PYZ、0 個 CArchive 被拒。
+  - 獨立 `.pyz` 仍被掃描。
+  - cookie 常數與 PyInstaller 的 `_COOKIE_MAGIC_PATTERN` 相等。
+  - `_readers` 失敗時封閉式拒絕。
+- `tests/test_component_channel_dialog.py`：新增 `test_failed_background_status_read_shows_message_and_keeps_dialog_usable`（+1 項）。
+- **不加入 PyInstaller 整合測試**：CI 雖有 PyInstaller，但每次建置會拖慢 linux-regression 並依賴 bootloader 行為；依查驗者指示，真實凍結驗證記為需 hosted Windows 驗證。
+- `EXPECTED_TESTS`：1108 → 1122（`.github/workflows/linux-regression.yml`）。
+
+突變（最終程式，每組只做一處替換，跑 `test_test_channel_isolation`、`test_component_channel_dialog`、`test_channel_wiring`、`test_channel_diagnostics`、`test_component_channel_service`，結束後還原並核對位元組相同）：
+
+| 突變 | 內容 | 結果 |
+| --- | --- | --- |
+| M1 | 隔離檢查忽略金鑰命中（`key_present = False`） | 失敗 11 項 |
+| M2 | 工廠無條件建立測試來源 | 失敗 2 項 |
+| M3 | 對話框非 `corrupt` 也可重設 | 失敗 8 項 |
+| M4 | profile 宣告不與建置輸入比對 | 失敗 2 項 |
+| M5（新） | 略過 CArchive 掃描（`if False:`） | 失敗 13 項 |
+| M6（新） | 內嵌 PYZ 解析失敗時略過而不拒絕（`continue`） | 失敗 1 項 |
+| M7（新） | 掃描範圍為零（0 個 CArchive）不拒絕 | 失敗 1 項 |
+
+`restored_identical`：三個被突變的檔案均與快照位元組相同。
+
+### 回歸
+
+| 項目 | 結果 |
+| --- | --- |
+| 混合（工作樹，基底 `9870cf7`，EXPECTED_TESTS 1122） | run 1122、passed 1121、預期失敗 1（`test_onnx_ocr.OnnxIntegrationTests.test_traditional_chinese_quality_known_gap`）、failures 0、errors 0、skipped 0、accepted |
+| 逐模組隔離 | 68 模組、run 1122、passed 1121、預期失敗 1、全部子程序退出碼 0、accepted |
+
+預期失敗為既有的 ONNX 繁體品質缺口，不是品質通過。
+
+### 仍需 hosted Windows 驗證
+
+- 以真實 Windows 建置成品（`MarkItDownBase.exe`，PyInstaller 6.22.3）執行 `check_test_channel_isolation.py`，確認 MZ 標頭與 CArchive 解析。
+- `windows-validation` 與 `run_windows_base_ci.py` 的 `test-channel-isolation` 步驟在 hosted Windows 上的實際結果。
+- cpu-test 建置的真實包：公鑰與模組出現於內嵌 PYZ，正式包沒有。
+- 本機沒有 Windows；spawn 子程序未另行啟動實測，沿用既有結論。
+- gates、`verify_runtime` 未修改。
