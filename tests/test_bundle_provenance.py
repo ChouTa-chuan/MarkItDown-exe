@@ -146,6 +146,18 @@ class ProvenanceTests(unittest.TestCase):
                                  (record['owner'], record['owner_version'], record['url'], record['sha256'], record['bytes']))
                 self.assertEqual(sha256(WINDOWS_LICENSES/'supplemental'/f'{key}.txt'), pin.sha256)
 
+    def test_b3_2c_pins_match_the_recorded_evidence_manifest(self):
+        # B3-2c 的 OpenCV 靜態 ITT（ittnotify 3.25.4）BSD-3-Clause 原文必須與證據清單的 owner、URL、雜湊與大小一致。
+        # 來源是 intel/ittapi 標籤 v3.25.4 的 LICENSES/BSD-3-Clause.txt（不是 BSD 副本或 GPL 選項）。
+        evidence = json.loads((PROJECT/'docs/development-records/runs/b3-2c-itt-notice-2026-12-03'
+                               /'manifest.json').read_text(encoding='utf-8'))
+        key = 'opencv-ittapi-bsd3'
+        pin = WORKER_NOTICE_PINS[key]
+        record = evidence['originals'][key]
+        self.assertEqual((pin.owner, pin.version, pin.url, pin.sha256, pin.size),
+                         (record['owner'], record['owner_version'], record['url'], record['sha256'], record['bytes']))
+        self.assertEqual(sha256(WINDOWS_LICENSES/'supplemental'/f'{key}.txt'), pin.sha256)
+
     def test_prepared_worker_reuses_original_paths_and_records_package_owners(self):
         from importlib.metadata import PathDistribution
 
@@ -224,6 +236,9 @@ class ProvenanceTests(unittest.TestCase):
             'opencv-libpng-extra-owner': ('Invalid worker notice binding: opencv-libpng', 'manifest-extra-opencv-libpng'),
             'opencv-zlib-extra-inventory-owner': ('Worker notice source mismatch: opencv-zlib', 'inventory-extra-opencv-zlib'),
             'opencv-libpng-source-url': ('Worker notice source mismatch: opencv-libpng', 'sources-opencv-libpng'),
+            # B3-2c：ITT BSD-3 原文綁 opencv-python；錯綁到 pillow、來源 URL 被改都必須拒絕。
+            'itt-bsd3-on-pillow': ('Invalid worker notice binding: opencv-ittapi-bsd3', 'manifest-move-itt-bsd3'),
+            'itt-bsd3-source-url': ('Worker notice source mismatch: opencv-ittapi-bsd3', 'sources-itt-bsd3'),
         }
         for case, (message, kind) in cases.items():
             with self.subTest(case=case):
@@ -261,6 +276,15 @@ class ProvenanceTests(unittest.TestCase):
                     target['supplemental_sources'].append(dict(next(
                         row for row in inventory['packages'] if row['name'] == 'opencv-python')['supplemental_sources'][0]))
                     self.save(inventory_path, inventory)
+                elif kind == 'manifest-move-itt-bsd3':
+                    rows['opencv-python']['notice_files'].remove('licenses/windows/supplemental/opencv-ittapi-bsd3.txt')
+                    rows['pillow']['notice_files'].append('licenses/windows/supplemental/opencv-ittapi-bsd3.txt')
+                elif kind == 'sources-itt-bsd3':
+                    sources = json.loads(pristine[sources_path].decode('utf-8'))
+                    next(row for row in sources if row['name'] == 'opencv-ittapi-bsd3')['url'] = (
+                        'https://raw.githubusercontent.com/intel/ittapi/'
+                        '0000000000000000000000000000000000000000/LICENSES/BSD-3-Clause.txt')
+                    self.save(sources_path, sources)
                 elif kind == 'sources-opencv-libpng':
                     sources = json.loads(pristine[sources_path].decode('utf-8'))
                     next(row for row in sources if row['name'] == 'opencv-libpng')['url'] = (

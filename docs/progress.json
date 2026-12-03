@@ -1,7 +1,7 @@
 {
   "updated": "2026-12-03",
   "environment": "Linux 混合／獨立模組完整回歸與 hosted Windows 的 GEOS 預載及凍結 worker 驗證。",
-  "tests_passed": 998,
+  "tests_passed": 1000,
   "headline": "B3-7a 設計已修訂待複查，B3-2b 與採用 v6 的決定已合併",
   "blocker": "B3-7b 只做 hosted Windows 驗收。實機 CPU 需等 B3-12／13 獲准交付同批基本包、簽章目錄與 ZIP。v6 已選定，授權、字表及是否排除 v4 rec 須在 B3-6 開工前確認。",
   "next": "Claude reviewer 複查 B3-7a，Claude 據此提供教學，使用者完成金鑰及 secret 後再實作 B3-7b。B3-5、B3-6 依 STATUS 進行。",
@@ -262,7 +262,7 @@
     "RAM 是軟性預算，無法保證瞬間不超量；模型負載尚未校準。",
     "本頁為可離線開啟的資料快照，不會自動連線取得最新狀態。"
   ],
-  "tests_run": 999,
+  "tests_run": 1001,
   "tests_expected_failures": 1,
   "component_rollout": {
     "version": "0.4",
@@ -1299,11 +1299,11 @@
   "full_regression": {
     "source_version": "0.19.1",
     "architecture_version": "0.4",
-    "source_commit": "05cac08a377182b9abb1961594ec8231850006e9",
-    "date_taipei": "2026-11-23",
+    "source_commit": "3090c3931cba50e853515ab3a547e2c4724a152e",
+    "date_taipei": "2026-12-03",
     "accepted": true,
-    "run": 1000,
-    "passed": 999,
+    "run": 1001,
+    "passed": 1000,
     "failed": 0,
     "errors": 0,
     "skipped": 0,
@@ -1315,15 +1315,15 @@
     "mixed_process_exit": 0,
     "isolated_modules": 62,
     "isolated_all_exits_zero": true,
-    "python": "3.12.14",
-    "tesseract": "5.5.0",
+    "python": "3.12.3",
+    "tesseract": "5.3.4",
     "windows_executed_this_run": false,
     "gpu_executed": false,
     "traditional_chinese_onnx_quality_passed": false,
     "clean_machine_accepted": false,
     "release_ready": false,
-    "evidence": "development-records/runs/b3-2b-opencv-onnxruntime-numpy-notices-2026-11-23/README.md",
-    "note": "以 77f2d80（含 B3-3）為基底，加入 B3-2b 未提交變更（OpenCV zlib／libpng 原文、雜湊同步、新增 pin 測試）後的完整混合與逐模組回歸；提交後 source_commit 以實際提交為準。"
+    "evidence": "development-records/runs/b3-2c-itt-notice-2026-12-03/README.md",
+    "note": "以 7254f8f（main 033c5b7 加 STATUS D 節）為基底，加入 B3-2c 未提交變更（ITT BSD-3-Clause 原文、雜湊同步、pin 與突變相關測試）後的完整混合與逐模組回歸；本機 Python 3.12.3、tesseract 5.3.4，tessdata 以 pinned 模型安裝器取得。提交後 source_commit 以實際提交為準。"
   },
   "tests_failed": 0,
   "tests_skipped": 0,
@@ -2895,7 +2895,7 @@
             "id": "B3-2",
             "title": "原文補件 II：Pillow、OpenCV、pyclipper",
             "status": "active",
-            "note": "B3-2a（Pillow、pyclipper）已合併：libaom、dav1d、Raqm、Clipper、BSL-1.0 原文補入，libyuv PATENTS 不補，FriBiDi 未編入。B3-2b 完成（reviewer 無必須修正）：OpenCV zlib、libpng 原文補入；ITT 授權選擇、Orbbec、onnxruntime 逐成員比對待使用者決定或 Windows 觀測；NumPy 無缺口",
+            "note": "B3-2a（Pillow、pyclipper）已合併：libaom、dav1d、Raqm、Clipper、BSL-1.0 原文補入，libyuv PATENTS 不補，FriBiDi 未編入。B3-2b 完成（reviewer 無必須修正）：OpenCV zlib、libpng 原文補入；NumPy 無缺口。B3-2c 完成：OpenCV 靜態 ITT（ittnotify 3.25.4）依 2026-12-03 使用者決定補 BSD-3-Clause 原文；版本仍為建置宣告，未執行期觀測。待處理：Orbbec、onnxruntime 逐成員比對、IPP 原文版本，待另案或 Windows 觀測；B3-9 重新核對",
             "pr": 59
           },
           {

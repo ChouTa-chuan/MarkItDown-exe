@@ -106,5 +106,11 @@
     "url": "https://raw.githubusercontent.com/pnggroup/libpng/95ab3fdca83ea294efd3b092e9a53c5a39886444/LICENSE",
     "sha256": "bdb0a645ea18c60507d0368379b1ac5474b92255fcc2d115e07486a7672ba526",
     "bytes": 5345
+  },
+  {
+    "name": "opencv-ittapi-bsd3",
+    "url": "https://raw.githubusercontent.com/intel/ittapi/854e7c6c95efa4d9a06f5ce88a202561f1bf68e8/LICENSES/BSD-3-Clause.txt",
+    "sha256": "cf48cdd9ed87c2031b68fb1b9f4cfb55d00dcf815b21a30bf8304aa1e5e6f76a",
+    "bytes": 1485
   }
 ]

@@ -53,7 +53,10 @@ class InventoryTests(unittest.TestCase):
         # 若整筆從固定表移除，上面的迴圈不會檢查，因此另外直接斷言表內容。
         self.assertEqual(inventory.SUPPLEMENT_OWNERS.get('opencv-zlib'), 'opencv-python')
         self.assertEqual(inventory.SUPPLEMENT_OWNERS.get('opencv-libpng'), 'opencv-python')
-        for key in ('dav1d','raqm','libaom','libaom-PATENTS','clipper-header','bsl-1.0','opencv-zlib','opencv-libpng'):
+        # B3-2c：OpenCV 靜態 ITT 的 BSD-3-Clause 原文同樣必須綁到 opencv-python。
+        self.assertEqual(inventory.SUPPLEMENT_OWNERS.get('opencv-ittapi-bsd3'), 'opencv-python')
+        for key in ('dav1d','raqm','libaom','libaom-PATENTS','clipper-header','bsl-1.0','opencv-zlib','opencv-libpng',
+                    'opencv-ittapi-bsd3'):
             with self.subTest(original=key):
                 with patch.dict(inventory.SUPPLEMENT_OWNERS,{key:'fixture'}):
                     with self.assertRaisesRegex(ValueError,'Supplement owner binding mismatch'):inventory.verify(self.lock,self.output)

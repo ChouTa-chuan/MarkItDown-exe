@@ -85,6 +85,13 @@ WORKER_NOTICE_PINS = {
         'opencv-python', '5.0.0.93', '20749df4e7500c53075dee344cd02f63d4df0dce93526e49e7e1c90fbc094e3e',
         'https://raw.githubusercontent.com/pnggroup/libpng/95ab3fdca83ea294efd3b092e9a53c5a39886444/LICENSE',
         'bdb0a645ea18c60507d0368379b1ac5474b92255fcc2d115e07486a7672ba526', 5345),
+    # B3-2c：OpenCV 5.0.0.93 的 cv2.pyd 靜態編入 Intel ITT（ittnotify 3.25.4）。上游 SPDX 為 GPL-2.0-only OR BSD-3-Clause，
+    # 使用者 2026-12-03 決定採 BSD-3-Clause；原文取自 intel/ittapi 標籤 v3.25.4 的 LICENSES/BSD-3-Clause.txt。
+    # 版本依據為建置宣告與 API_VERSION_NUM 3.25.4，未經 Windows 執行期觀測；見 B3-2c 證據。
+    'opencv-ittapi-bsd3': WorkerNoticePin(
+        'opencv-python', '5.0.0.93', '20749df4e7500c53075dee344cd02f63d4df0dce93526e49e7e1c90fbc094e3e',
+        'https://raw.githubusercontent.com/intel/ittapi/854e7c6c95efa4d9a06f5ce88a202561f1bf68e8/LICENSES/BSD-3-Clause.txt',
+        'cf48cdd9ed87c2031b68fb1b9f4cfb55d00dcf815b21a30bf8304aa1e5e6f76a', 1485),
 }
 
 
