@@ -6,10 +6,11 @@
 出錯或需要追溯時：先用日期、主題或關鍵字在下表找到那一筆，再打開它的路徑。
 「來源」是當次受測的提交；「結果」只列該筆清單檔實際記錄的欄位，空白表示沒有記錄，不代表通過。
 
-共 170 筆。
+共 171 筆。
 
 | 日期 | 類型 | 主題 | 來源 | 結果 | 關鍵字 | 路徑 |
 | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-03 | 證據 | B3-2c 原文補件：OpenCV 靜態編入的 Intel ITT（ittnotify 3.25.4）BSD-3-Clause 原文 |  |  | B3-2c、ITT、ittnotify、BSD-3-Clause、OpenCV、原文補件、intel/ittapi | [development-records/runs/b3-2c-itt-notice-2026-12-03/README.md](development-records/runs/b3-2c-itt-notice-2026-12-03/README.md) |
 | 2026-11-23 | 證據 | B3-2b 原文補件 II 後半：OpenCV（zlib、libpng）、onnxruntime、NumPy 查證 |  |  | B3-2b、OpenCV、zlib、libpng、onnxruntime、NumPy、OpenBLAS、ittnotify、Windows CPU、原文補件 | [development-records/runs/b3-2b-opencv-onnxruntime-numpy-notices-2026-11-23/README.md](development-records/runs/b3-2b-opencv-onnxruntime-numpy-notices-2026-11-23/README.md) |
 | 2026-11-23 | 現況存檔 | 現況 |  |  |  | [history/status/2026-11-23-before-b33-merged.md](history/status/2026-11-23-before-b33-merged.md) |
 | 2026-11-22 | 現況存檔 | 現況 |  |  |  | [history/status/2026-11-22-before-geos-opt-in.md](history/status/2026-11-22-before-geos-opt-in.md) |

@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "id": "b3-2c-itt-notice",
+  "date": "2026-12-03",
+  "keywords": ["B3-2c", "ITT", "ittnotify", "BSD-3-Clause", "OpenCV", "原文補件", "intel/ittapi"],
+  "base_branch": "origin/claude/b3-2c-itt-notice (main 033c5b7 + STATUS D 節 7254f8f)",
+  "branch": "claude/b3-2c-itt-notice-impl",
+  "fixed_candidate": {
+    "source_commit": "b17d51bc99f8402f16b99f98bbe3b3370530bc6c",
+    "refixed": false,
+    "status_changed": false,
+    "obligations_status_changed": false
+  },
+  "decision": {
+    "date": "2026-12-03",
+    "source": "使用者決定（已寫入 STATUS.md D 節）",
+    "content": "OpenCV 靜態編入的 Intel ITT（ittnotify）採用 BSD-3-Clause；不選 GPL-2.0-only，不兩者並附"
+  },
+  "upstream": {
+    "repository": "https://github.com/intel/ittapi",
+    "tag": "v3.25.4",
+    "tag_type": "lightweight (ls-remote 無 peeled 列，tag 物件即 commit)",
+    "commit": "854e7c6c95efa4d9a06f5ce88a202561f1bf68e8",
+    "api_version_declared": "src/ittnotify/ittnotify_config.h API_VERSION_NUM 3.25.4 (API_VERSION_BUILD 20250113)",
+    "spdx": "GPL-2.0-only OR BSD-3-Clause（src/ittnotify/ittnotify_static.c 檔頭）",
+    "bsd_license_path": "LICENSES/BSD-3-Clause.txt（注意：不是 LICENSE.BSD；上游 LICENSE.BSD 路徑 404）",
+    "gpl_license_path": "LICENSES/GPL-2.0-only.txt"
+  },
+  "opencv_consumer": {
+    "package": "opencv-python",
+    "version": "5.0.0.93",
+    "tag": "93",
+    "tag_commit": "b83046cda41133f1bf2e73e99dba16a1248f103a",
+    "opencv_submodule_commit": "40738fb16ceddb5fb3fea747585f7ce6abb0605b",
+    "itt_source_dir": "3rdparty/ittnotify",
+    "itt_build_option": "WITH_ITT（CMakeLists.txt 375 行，預設 ON）；ocv_install_3rdparty_licenses 安裝 BSD-3-Clause.txt 與 GPL-2.0-only.txt",
+    "wheel_sha256": "f90ba04b8f73bc5c3814037699739f0156f597338a98f05956c684e7c3ca10d2",
+    "cv2_pyd_sha256": "f1e76ab01cf4d33af780adf8ada1a26c5eaeecc55d2cbe8a5e288195e8f9b0dd",
+    "cv2_pyd_bytes": 86293504
+  },
+  "originals": {
+    "opencv-ittapi-bsd3": {
+      "owner": "opencv-python",
+      "owner_version": "5.0.0.93",
+      "component": "Intel ITT（ittnotify 3.25.4，靜態編入 cv2/cv2.pyd，Windows）",
+      "url": "https://raw.githubusercontent.com/intel/ittapi/854e7c6c95efa4d9a06f5ce88a202561f1bf68e8/LICENSES/BSD-3-Clause.txt",
+      "upstream_tag": "v3.25.4",
+      "upstream_commit": "854e7c6c95efa4d9a06f5ce88a202561f1bf68e8",
+      "upstream_filename": "LICENSES/BSD-3-Clause.txt",
+      "sha256": "cf48cdd9ed87c2031b68fb1b9f4cfb55d00dcf815b21a30bf8304aa1e5e6f76a",
+      "bytes": 1485,
+      "license": "BSD-3-Clause",
+      "path": "src/desktop_app/data/licenses/windows/supplemental/opencv-ittapi-bsd3.txt",
+      "cross_check": "與 opencv 固定 commit 40738fb1 的 3rdparty/ittnotify/src/ittnotify/BSD-3-Clause.txt 位元組相同（sha256 cf48cdd9…）"
+    }
+  },
+  "gpl_option_not_supplemented": {
+    "file": "LICENSES/GPL-2.0-only.txt",
+    "sha256": "cbe0f9505c5ca02ee34bfca453df31a98e31e6d56afcdf8ab0f87f4c94f1181b",
+    "bytes": 17599,
+    "note": "依使用者決定不補；opencv 3rdparty 副本 sha256 相同，僅供核對"
+  },
+  "components": {
+    "intel-itt-ittnotify": {
+      "status": "included-windows-static",
+      "version": "3.25.4",
+      "version_basis": "build-declaration-and-binary-string（未經執行期觀測）：cv2.pyd 內 'ITT-API-Version 3.25.4 (20250113)' 1 次、'Trace:  YES (with Intel ITT(3.25.4))' 1 次（B3-2b 已記錄 build declaration）、'ittnotify' 2 次、'__itt_' 178 次；上游 API_VERSION_NUM 3.25.4",
+      "runtime_observed": false,
+      "wheel_text": "cv2/LICENSE-3RD-PARTY.txt 與 dist-info 同檔不含 ITT 或 ittnotify 字樣（以 word 比對 ITT 0 次、ittnotify 0 次）",
+      "action": "supplemented: BSD-3-Clause 原文（上游 LICENSES/BSD-3-Clause.txt）綁 opencv-python"
+    }
+  },
+  "hash_sync": {
+    "inventory_sha256_old": "40cfea354ed982dcb51833e789d0fec73e34dcc8648eced951114f26cbc4f5e6",
+    "inventory_sha256_new": "e9d9ef9d0bc73e4d888d82b22e2eea9b341e005d6f8386f59f9a8d51e7691c10",
+    "sources_json_sha256_old": "8ecf9740d3c81bdf4e7bf736bf1dbe3985f4c8310c875c19a163d8a503dddff0",
+    "sources_json_sha256_new": "c3e396a4eb55add0134c175efa7561f3d061c4d49feec5f62a91d44922909367",
+    "base_windows_json_sha256_old": "f8c60552c05fb063420fca37d6aa26de72167c6fb03787c5cb5d0e1bccfa41e8",
+    "base_windows_json_sha256_new": "a24cb8cfdfa48f185bccffbe33ad87aac1d7b228fd6f0c49af5f6401c9000876",
+    "cpu_windows_json_sha256_old": "5572b8ad47ef5149764c5bff0637c2706622875ea03217a8c0a8c76878e06273",
+    "cpu_windows_json_sha256_new": "9a7aa92b7ce5b135cb503188ea409f2b45e66c3aaf02168ed1109193d34cea3c",
+    "obligations_refs": {"base_windows_json_sha256": 10, "cpu_windows_json_sha256": 2},
+    "obligations_status_changed": false,
+    "closure": "packaging/profiles/cpu-windows-closure.json 新增 supplemental/opencv-ittapi-bsd3.txt 一列（cpu_worker_profiles.py --generate 重生）",
+    "index_html": "src/desktop_app/data/licenses/index.html 重新渲染（render，sha256 7c96f872…；third-party.md 未變）"
+  },
+  "generation": {
+    "command": "scripts/license_inventory.py --lock packaging/requirements-windows.txt --wheels <58 locked wheels> --supplements src/desktop_app/data/licenses/windows/supplemental --output <fresh dir>",
+    "result": "Verified 58 locked packages and 226 notice/metadata files（B3-2b 為 225，+1 為本次原文）；產物與 repo 比對：只有 inventory.json 位元組不同（新增 supplemental/opencv-ittapi-bsd3.txt 一列與 opencv-python 的 supplemental_sources 一筆），sources.json 與其他 224 個檔位元組相同；已將產物的 inventory.json 原樣複製回 repo",
+    "verify_render": "scripts/license_inventory.py --verify --render：Verified 58 locked packages and 226 notice/metadata files"
+  },
+  "regression": {
+    "base_commit": "3090c3931cba50e853515ab3a547e2c4724a152e（未提交變更於其上）",
+    "mixed": {"command": "scripts/run_mixed_regression.py --expected-count 1001", "expected_count": 1001, "run": 1001, "passed": 1000, "failures": 0, "errors": 0, "skipped": 0, "expected_failures": 1, "expected_failure_ids": ["test_onnx_ocr.OnnxIntegrationTests.test_traditional_chinese_quality_known_gap"], "unexpected_successes": 0, "exit": 0, "accepted": true},
+    "isolated": {"command": "scripts/check_isolated_tests.py --expected-count 1001", "modules": 62, "run": 1001, "passed": 1000, "expected_failures": 1, "all_child_exits_zero": true, "accepted": true},
+    "targeted_modules": {"tests.test_bundle_provenance": "全部通過", "tests.test_license_inventory": "全部通過", "tests": 53},
+    "environment": {"python": "3.12.3（scratch venv，依 packaging/requirements-linux.txt 安裝）", "tesseract": "5.3.4（本機；CI 基線為 5.5.0）", "tessdata": "desktop_app.models.install 取得 pinned 四語模型，inspect 結果全部 valid", "qt": "QT_QPA_PLATFORM=offscreen"},
+    "history_index": "scripts/build_history_index.py 重建後 test_history_index 通過",
+    "profile_verify": "license_inventory --verify、packaging_profiles、cpu_worker_profiles、verify_upstream 皆通過",
+    "note": "首次混合執行時因未取得 pinned 模型，chi_tra 相關測試跳過、6 項跳過且 test_actual_cpu_bilingual_probe_offline 失敗；取得模型後重跑全部通過。history index 過期則於重建後重跑。"
+  },
+  "mutations": [
+    {"id": "M1", "change": "移除 SUPPLEMENT_OWNERS 的 opencv-ittapi-bsd3 綁定", "result": "失敗 1 項（test_supplement_owner_binding_is_checked_when_owner_present）"},
+    {"id": "M2", "change": "略過原文 SHA-256 檢查（只比大小）", "result": "失敗 37 項，其中 opencv-ittapi-bsd3 3 項"}
+  ],
+  "to_b3_9_recheck": [
+    "ITT 版本 3.25.4 仍為建置宣告與二進位字串，未執行期觀測；B3-9 候選固定後，可擴充 hosted Windows 觀測 cv2.getBuildInformation() 的 Trace 行（B3-2b README 的觀測清單已列）。",
+    "上游 LICENSE.BSD 路徑在 v3.25.4 不存在，實際路徑為 LICENSES/BSD-3-Clause.txt；若重新固定來源，以 LICENSES 路徑為準。",
+    "Intel IPP 原文段落版本（2021 Update 10）與 build 宣告 2026.0.0 不一致（B3-2b 已記，本次未處理）。",
+    "Orbbec、onnxruntime、IPP 版本依使用者指示另案，本次未碰。"
+  ]
+}
