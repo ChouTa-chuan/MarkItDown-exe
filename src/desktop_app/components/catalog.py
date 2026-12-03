@@ -57,6 +57,10 @@ class TrustPolicy:
     allowed_origins: tuple[str, ...]
     max_download_bytes: int = 4 * 1024**3
     max_unpacked_bytes: int = 64 * 1024**3
+    # 目錄 expires_at 減 issued_at 的上限（秒）；None 表示不額外限制，舊政策維持原行為。
+    max_validity_seconds: int | None = None
+    # 只允許離線匯入的通道。本欄位只宣告政策；網路入口的拒絕由後續的服務層接線負責。
+    offline_only: bool = False
 
     def __post_init__(self):
         _name(self.catalog_id)
@@ -78,6 +82,11 @@ class TrustPolicy:
         for value in (self.max_download_bytes, self.max_unpacked_bytes):
             if type(value) is not int or not 0 < value <= 2**40:
                 raise CatalogError('信任政策容量上限無效。')
+        if self.max_validity_seconds is not None and (
+                type(self.max_validity_seconds) is not int or not 0 < self.max_validity_seconds <= 2**31):
+            raise CatalogError('信任政策目錄效期上限無效。')
+        if type(self.offline_only) is not bool:
+            raise CatalogError('信任政策離線旗標無效。')
         object.__setattr__(self, 'keys', MappingProxyType(keys))
 
     def check_url(self, url):
@@ -87,7 +96,8 @@ class TrustPolicy:
     def __reduce__(self):
         """僅供可信本機 spawn 傳遞公鑰政策；重建時仍執行完整契約驗證。"""
         return (type(self),(self.policy_version,self.catalog_id,self.minimum_revision,dict(self.keys),
-                self.revoked_keys,self.allowed_origins,self.max_download_bytes,self.max_unpacked_bytes))
+                self.revoked_keys,self.allowed_origins,self.max_download_bytes,self.max_unpacked_bytes,
+                self.max_validity_seconds,self.offline_only))
 
 
 def _time(value):
@@ -122,7 +132,28 @@ class CatalogVerifier:
         self._highest_payload_hash = None
 
     def load(self, envelope):
-        """每次重新驗證；不信任呼叫端自行建立的 VerifiedCatalog 物件。"""
+        """每次重新驗證；不信任呼叫端自行建立的 VerifiedCatalog 物件。
+
+        只有通過全部檢查、且在有效期間內的目錄，才會更新已見版次並回傳可授權安裝的物件。
+        """
+        return self._verify(envelope, accept_expired=False)
+
+    def observe_saved(self, envelope):
+        """用已保存的目錄設定拒絕門檻（重啟後仍防回滾）。
+
+        與 load 使用同一套簽章、通道、政策版本、撤銷與內容驗證，唯一差別是允許已過期的目錄。
+        成功時只更新已見的最高版次與其 canonical payload 的 SHA-256，不回傳任何可授權安裝或執行的物件；
+        已過期的目錄因此不能用來安裝、修復或啟動 worker。
+        """
+        self._verify(envelope, accept_expired=True)
+        return None
+
+    def _verify(self, envelope, *, accept_expired):
+        """load 與 observe_saved 共用的驗證流程。
+
+        accept_expired 只放寬「已過期」這一項判斷；其餘（含尚未生效的時鐘誤差）兩者相同。
+        任何一步失敗都不會改變已見版次，只有全部通過才提交新的高水位。
+        """
         if isinstance(envelope, VerifiedCatalog):
             envelope = envelope.envelope
         if not isinstance(envelope, bytes) or not 0 < len(envelope) <= MAX_CATALOG_BYTES:
@@ -149,9 +180,15 @@ class CatalogVerifier:
             if type(revision) is not int or revision < self._highest_revision:
                 raise CatalogError('拒絕低於最低版本或本次已見版本的目錄。')
             issued, expires = _time(payload['issued_at']), _time(payload['expires_at'])
+            # 效期上限是政策約束：即使目錄由可信金鑰簽署，超過上限也不接受，避免長期有效的舊目錄被重放。
+            if (self.policy.max_validity_seconds is not None
+                    and (expires - issued).total_seconds() > self.policy.max_validity_seconds):
+                raise CatalogError('目錄有效期超過信任政策上限。')
             now = self.clock()
-            if now.tzinfo is None or issued > now + timedelta(minutes=5) or expires <= now or not issued < expires:
-                raise CatalogError('目錄已過期、尚未生效或有效期間無效。')
+            if now.tzinfo is None or issued > now + timedelta(minutes=5) or not issued < expires:
+                raise CatalogError('目錄尚未生效或有效期間無效。')
+            if not accept_expired and expires <= now:
+                raise CatalogError('目錄已過期。')
             items = payload['components']
             if not isinstance(items, list) or not 0 < len(items) <= 256:
                 raise CatalogError('元件目錄數量無效。')
@@ -167,6 +204,8 @@ class CatalogVerifier:
                 raise CatalogError('相同目錄版本不能替換成不同內容。')
             self._highest_revision = revision
             self._highest_payload_hash = payload_hash
+            if accept_expired:
+                return None
             return VerifiedCatalog(payload['catalog_id'], revision, hashlib.sha256(envelope).hexdigest(), specs, envelope)
         except CatalogError:
             raise

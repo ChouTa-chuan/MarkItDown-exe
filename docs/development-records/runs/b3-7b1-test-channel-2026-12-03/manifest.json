@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "id": "b3-7b1-test-channel",
+  "date": "2026-12-03",
+  "keywords": ["B3-7b1", "B3-7", "測試通道", "Ed25519", "TrustPolicy", "observe_saved", "效期上限", "offline_only", "CatalogVerifier"],
+  "base_commit": "b3c3c04f26505a93dcaad71ded8470a26134a848",
+  "branch": "claude/b3-7b1-impl",
+  "commit_status": "未提交；提交後由協調者依實際提交更新 source_commit",
+  "stage": "B3-7b1-1",
+  "fixed_candidate": {
+    "source_commit": "b17d51bc99f8402f16b99f98bbe3b3370530bc6c",
+    "changed": false
+  },
+  "test_channel": {
+    "key_id": "cpu-test-2026-01",
+    "public_key_fingerprint": "SHA256:WvmpCMIoCohrXB4McVTQaZfh2ePsAGEa64cbXqH761E",
+    "catalog_id": "markitdown-cpu-test",
+    "policy_version": 1,
+    "minimum_revision": 1,
+    "max_validity_seconds": 2592000,
+    "offline_only": true,
+    "allowed_origins": ["https://example.invalid"]
+  },
+  "results": {
+    "baseline_mixed": {"commit": "b3c3c04", "run": 1001, "passed": 1000, "expected_failures": 1, "failures": 0, "errors": 0, "accepted": true},
+    "baseline_isolated": {"commit": "b3c3c04", "modules": 62, "run": 1001, "passed": 1000, "expected_failures": 1, "all_child_exits_zero": true, "accepted": true},
+    "final_mixed": {"run": 1023, "passed": 1022, "expected_failures": 1, "failures": 0, "errors": 0, "skipped": 0, "accepted": true},
+    "final_isolated": {"modules": 63, "run": 1023, "passed": 1022, "expected_failures": 1, "all_child_exits_zero": true, "accepted": true},
+    "expected_test_count_before": 1001,
+    "expected_test_count_after": 1023
+  },
+  "mutations": {
+    "M1_drop_max_validity_check": {"failing_tests": 2, "detected": true},
+    "M2_reduce_drops_new_fields": {"failing_tests": 1, "detected": true},
+    "M3_drop_same_revision_payload_check": {"failing_tests": 3, "detected": true},
+    "restored_identical": true
+  },
+  "files": {
+    "src/desktop_app/components/catalog.py": "9d678f0883791cf40c6420cdc5532449a6f4cbc0011e4f8ce7055ea9bca8326c",
+    "src/desktop_app/components/test_channel.py": "eec269621f79b00d23a18b66295bbc9c41f4f0c4a58786bb4cd4063c356e6dfb",
+    "tests/test_component_test_channel.py": "d540d1b9398f8903d6a483edb8ce548e3ea41b64cb4647eb57ad39e1f450595a",
+    ".github/workflows/linux-regression.yml": "0abe56de4d91527bd6fc97998394e4a88e58ed95481369e85f6b29182ffca517"
+  },
+  "artifacts": "no CI artifact, no Windows run, no upload; raw logs remain outside the repository",
+  "limits": ["offline_only has no enforcement yet (b1-2)", "observe_saved keeps state in memory only (persistence in a later stage)", "no Windows or hosted Windows run"]
+}
