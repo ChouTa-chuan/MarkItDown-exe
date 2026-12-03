@@ -1,10 +1,10 @@
 {
-  "updated": "2026-11-24",
+  "updated": "2026-11-23",
   "environment": "Linux 混合／獨立模組完整回歸與 hosted Windows 的 GEOS 預載及凍結 worker 驗證。",
   "tests_passed": 998,
-  "headline": "B3-7 CPU 測試通道設計待查驗，真實掃描測試包待使用者交回",
+  "headline": "B3-3（GEOS 替換）完成；下一步 B3-7 設計、B3-2b 查證，真實掃描測試包待使用者交回",
   "blocker": "CPU 元件在實機無法安裝（程式沒有信任公鑰與正式目錄），B3-7 要建立測試通道，使用者需建立金鑰與 GitHub secret。換 v6 small 要先完成真實掃描複驗（等使用者列印掃描）。乾淨機與人工驗收使用 B3 後的新版本。",
-  "next": "Claude reviewer 查驗 B3-7 設計，Claude 據此寫教學，使用者回報 secret 設定完成後再實作。B3-2b 與掃描複驗依 STATUS 處理。",
+  "next": "Codex 提交 B3-7 設計說明；B3-2b（OpenCV、onnxruntime、NumPy）待指派 GPT；使用者列印並掃描測試 PDF；B3-5 揭露檔排在 B3-2b 之後。",
   "milestones": [
     {
       "id": "m0",
@@ -1299,11 +1299,11 @@
   "full_regression": {
     "source_version": "0.19.1",
     "architecture_version": "0.4",
-    "source_commit": "298f3a8be4c08d740c9b1fac6ccb41cd2935456e",
-    "date_taipei": "2026-11-22",
+    "source_commit": "05cac08a377182b9abb1961594ec8231850006e9",
+    "date_taipei": "2026-11-23",
     "accepted": true,
-    "run": 999,
-    "passed": 998,
+    "run": 1000,
+    "passed": 999,
     "failed": 0,
     "errors": 0,
     "skipped": 0,
@@ -1322,8 +1322,8 @@
     "traditional_chinese_onnx_quality_passed": false,
     "clean_machine_accepted": false,
     "release_ready": false,
-    "evidence": "development-records/runs/b3-3-geos-replacement-2026-11-21/README.md",
-    "note": "與含 B3-2a 的 main 合併，再加入 GEOS 明確啟用與載入拒絕測試後的完整混合及逐模組回歸。"
+    "evidence": "development-records/runs/b3-2b-opencv-onnxruntime-numpy-notices-2026-11-23/README.md",
+    "note": "以 77f2d80（含 B3-3）為基底，加入 B3-2b 未提交變更（OpenCV zlib／libpng 原文、雜湊同步、新增 pin 測試）後的完整混合與逐模組回歸；提交後 source_commit 以實際提交為準。"
   },
   "tests_failed": 0,
   "tests_skipped": 0,
@@ -2874,7 +2874,7 @@
             "id": "B3b6",
             "title": "真實掃描複驗（v4 對 v6）",
             "status": "active",
-            "note": "第一步完成：列印 PDF 與使用者說明已交給使用者，等使用者列印掃描後交回影像，再比較 v4 與官方 v6",
+            "note": "第一步完成：列印 PDF 與使用者說明已交給使用者，使用者另交一份真實繁中掃描，初測 v6 較佳（召回 58.5% 對 51.3%）；使用者 2026-11-24 決定直接採用 v6",
             "pr": 54
           },
           {
@@ -2895,7 +2895,7 @@
             "id": "B3-2",
             "title": "原文補件 II：Pillow、OpenCV、pyclipper",
             "status": "active",
-            "note": "B3-2a（Pillow、pyclipper）已合併：libaom、dav1d、Raqm、Clipper、BSL-1.0 原文補入，libyuv PATENTS 不補，FriBiDi 未編入。B3-2b（OpenCV、onnxruntime、NumPy 查證）待 GPT",
+            "note": "B3-2a（Pillow、pyclipper）已合併：libaom、dav1d、Raqm、Clipper、BSL-1.0 原文補入，libyuv PATENTS 不補，FriBiDi 未編入。B3-2b 完成（reviewer 無必須修正）：OpenCV zlib、libpng 原文補入；ITT 授權選擇、Orbbec、onnxruntime 逐成員比對待使用者決定或 Windows 觀測；NumPy 無缺口",
             "pr": 59
           },
           {
@@ -2922,13 +2922,13 @@
             "id": "B3-6",
             "title": "換用官方 PP-OCRv6 small＋外部字表",
             "status": "pending",
-            "note": "須 B3b6 通過並再確認簡中差異、授權、字表附檔方式"
+            "note": "使用者 2026-11-24 已決定採用 v6；開工前仍須確認授權、字表附檔方式、是否排除 v4 rec"
           },
           {
             "id": "B3-7",
             "title": "CPU 交付通道（測試通道簽章）",
             "status": "next",
-            "note": "設計稿已提交，等 Claude reviewer 查驗與教學。使用者完成金鑰與 secret 後才實作"
+            "note": "GPT 設計已提交（PR 61），reviewer 查驗有 3 項必須修正（ZIP 實機交付路徑、簽署 job 與建置隔離、教學剪貼簿步驟）待 GPT 修正，之後 Claude 寫逐步教學，使用者建立金鑰與 secret 後才實作"
           },
           {
             "id": "B3-9",
