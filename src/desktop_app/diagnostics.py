@@ -95,14 +95,14 @@ def channel_report_section(profile, service=None):
     不列私鑰、簽章原文、目錄內容或任何本機路徑。profile 沒有宣告 cpu-test 時只回報 declared，
     且不匯入測試政策模組。service 由呼叫端傳入（預設來源），本函式不自行讀取使用者目錄。
     """
-    from .components.channel_source import DECLARED_CPU_TEST, declared_channel
+    from .components.channel_source import DECLARED_CPU_TEST, TEST_CHANNEL_MODULE, declared_channel
     declared = declared_channel(profile)
     section = {'declared': declared}
     if declared != DECLARED_CPU_TEST:
         return section
-    # 動態匯入：與 channel_source 相同，避免 PyInstaller 把測試模組收進正式包。
+    # 動態匯入：模組名稱引用 channel_source 的常數，不以字面量寫在這裡，避免 PyInstaller 把測試模組收進正式包。
     import importlib
-    test_channel = importlib.import_module('desktop_app.components.test_channel')
+    test_channel = importlib.import_module(TEST_CHANNEL_MODULE)
     section.update(catalog_id=test_channel.CATALOG_ID, key_id=test_channel.KEY_ID,
                    policy_version=test_channel.POLICY_VERSION, minimum_revision=test_channel.MINIMUM_REVISION,
                    fingerprint=test_channel.public_fingerprint())

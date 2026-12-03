@@ -41,7 +41,12 @@ class ManagementThread(QThread):
                                          status=self.status.emit,progress=report))
         status_reader=getattr(self.service,'catalog_status',None)
         if status_reader is not None:
-            self.channel.emit(status_reader())
+            # 讀取失敗時不讓執行緒例外結束：改送 None，對話框顯示無法讀取的訊息，QThread 仍會正常發出 finished。
+            try:
+                self.channel.emit(status_reader())
+            except Exception as exc:
+                self.status.emit('讀取測試目錄狀態失敗：' + type(exc).__name__)
+                self.channel.emit(None)
 
 
 class ComponentDialog(QDialog):
@@ -163,7 +168,10 @@ class ComponentDialog(QDialog):
 
     def on_channel(self, status):
         self.channel_status=status
-        if self.channel_mode and status is not None:
+        if self.channel_mode and status is None:
+            # 背景讀取失敗：不顯示舊的「正在讀取」文字，也不啟用重設。
+            self.channel_label.setText('CPU 元件測試通道：無法讀取目錄狀態，請重新開啟元件管理。')
+        elif self.channel_mode:
             label=CATALOG_STATE_LABELS.get(status.state,status.state)
             revision='—' if status.revision is None else str(status.revision)
             expires='—' if status.expires_at is None else status.expires_at

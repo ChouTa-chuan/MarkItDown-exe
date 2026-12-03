@@ -140,6 +140,17 @@ class ChannelDialogTests(ChannelServiceFixture):
         self.assertEqual(len(quarantined), 1)
         self.assertEqual(quarantined[0].read_bytes(), b'damaged')
 
+    def test_failed_background_status_read_shows_message_and_keeps_dialog_usable(self):
+        # 背景讀取目錄狀態丟出例外：對話框要顯示無法讀取的訊息、不啟用重設，且背景作業仍會結束（busy 為假）。
+        self.write_state('corrupt', self.directory)
+        service = self.channel_service()
+        with patch.object(service, 'catalog_status', side_effect=RuntimeError('boom')):
+            dialog = self.open_dialog(service)
+        self.assertIn('無法讀取', dialog.channel_label.text())
+        self.assertFalse(dialog.reset_button.isEnabled())
+        self.assertFalse(dialog.busy())
+        self.assertIsNone(dialog.channel_status)
+
     def test_expired_channel_keeps_license_and_remove_but_blocks_install(self):
         self.write_state('expired', self.directory)
         dialog = self.open_dialog(self.channel_service())
