@@ -16,13 +16,14 @@
     "catalog_file_name",
     "損毀隔離"
   ],
-  "base_commit": "5c902f45628a552ead42b83a8bc3a54ab8aa6700",
+  "base_commit": "b71256a60ab42002789aceaed1bce0dda349e89e",
   "baseline_main": "b3c3c04f26505a93dcaad71ded8470a26134a848",
   "branch": "claude/b3-7b1-impl",
-  "commit_status": "B3-7b1-2 未提交；提交後由協調者依實際提交更新 source_commit",
+  "commit_status": "B3-7b1-3 未提交；基底 b71256a，提交後由協調者依實際提交更新 source_commit",
   "stages": [
     "B3-7b1-1 (2e6bffc)",
-    "B3-7b1-2 (未提交)"
+    "B3-7b1-2 (b71256a，已由協調者提交)",
+    "B3-7b1-3 (未提交)"
   ],
   "fixed_candidate": {
     "source_commit": "b17d51bc99f8402f16b99f98bbe3b3370530bc6c",
@@ -105,6 +106,35 @@
     "new_tests": {
       "test_component_test_channel": 6,
       "test_component_channel_service": 14
+    },
+    "new_tests_b1_3": {
+      "test_channel_wiring": 20,
+      "test_test_channel_isolation": 21,
+      "test_component_channel_dialog": 6,
+      "test_channel_diagnostics": 6,
+      "test_component_test_channel_observe_saved": 3,
+      "test_component_channel_service": 8,
+      "test_build_profile": 1
+    },
+    "b1_3_final_mixed": {
+      "base_commit": "b71256a60ab42002789aceaed1bce0dda349e89e",
+      "expected_count": 1108,
+      "run": 1108,
+      "passed": 1107,
+      "expected_failures": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "accepted": true,
+      "note": "工作樹（基底 b71256a），EXPECTED_TESTS 1108"
+    },
+    "b1_3_final_isolated": {
+      "modules": 68,
+      "run": 1108,
+      "passed": 1107,
+      "expected_failures": 1,
+      "all_child_exits_zero": true,
+      "accepted": true
     }
   },
   "mutations": {
@@ -146,26 +176,67 @@
         "detected": true
       },
       "restored_identical": true
+    },
+    "b1_3": {
+      "M1_isolation_ignores_key_hits": {
+        "failing_tests": 5,
+        "detected": true
+      },
+      "M2_factory_creates_test_source_unconditionally": {
+        "failing_tests": 2,
+        "detected": true
+      },
+      "M3_dialog_reset_when_not_corrupt": {
+        "failing_tests": 7,
+        "detected": true
+      },
+      "M4_profile_declaration_unchecked": {
+        "failing_tests": 2,
+        "detected": true
+      },
+      "restored_identical": true
     }
   },
   "files": {
-    "src/desktop_app/components/catalog.py": "e91ce4e35f4d3951b788b2578ef2d7477e0d9d30d48fc117cb15447756ab6ea2",
+    "src/desktop_app/components/catalog.py": "e32e8e4a79786b40eb3386f5b5a25dad8f25c1a566e477c9e3486c2bd0f36408",
     "src/desktop_app/components/network.py": "efe49cd0a139dc4cf41f0842cf304eefab3179d51a0980de3e09a54b1d545dd1",
     "src/desktop_app/components/downloads.py": "aeee7f27827111ee47008551191c2b0fc43ca0963bac9798b71f158e5f6d7f94",
-    "src/desktop_app/components/management.py": "73155a57c9ac9d311c02e15f129cd36bb9aa7eaebed2455bcfe94b2aae268fd3",
+    "src/desktop_app/components/management.py": "de3d6d038cc4af2d01e4ced79e619824f21e777d36969ed2c5767a6964da583f",
     "src/desktop_app/components/test_channel.py": "eec269621f79b00d23a18b66295bbc9c41f4f0c4a58786bb4cd4063c356e6dfb",
-    "tests/test_component_test_channel.py": "4570fe6e2c79014962775b11184a4397877305fe4eb473aafd5e089f363083a6",
-    "tests/test_component_channel_service.py": "e2b620c8274ed40aa7546e4673de3e304398e77cc72b0be93c56845a02285e47",
-    ".github/workflows/linux-regression.yml": "f8a2d210a8a5879b41bdbd5d309053b8729a5b48cca7d07f14374edc9dedc6bf",
-    "CHANGELOG.md": "e217dc037912c79b407ac2fa38acc7d5a1cba54a52ac5330abeee71cf9401a33",
-    "docs/progress.json": "a8df90e1cf9d02a2d3ecbc360619287b8793836b29c5a7485c53399304acab8d"
+    "tests/test_component_test_channel.py": "6f25f395119adad2532750d459775264ae6a65e205e184c00aa936a5ffbd7f85",
+    "tests/test_component_channel_service.py": "a8352a9b643a87ceea6f1e96cdf4a231a2e6f63268c7ca417b986442bc29b228",
+    ".github/workflows/linux-regression.yml": "9bac52a0cd7858ce9597e6a57974316eed279036a50ff08991f05d2fce94fca9",
+    "CHANGELOG.md": "a282f32a6576b84fb54e23147b006bb04b262ae477443b46b2d8f1c1d2cab0ec",
+    "docs/progress.json": "2af92442ab87cc4e84f4d69a735882d00591d5a48cadab16e8d99942ff3bf475",
+    "docs/component-management.md": "b010e105b9b269040a06a2f2a2c4e637d2bef2bbf7012d4db0b797e0471a4014",
+    "packaging/base.spec": "3b3ffa3f982e60ef8a7e80d61a092b247c6af325c436f6dba52ab3da312d3794",
+    "scripts/base_test_build.py": "ae7c5ea7572e62138c1299dc58e7a8723492fba13b63a3358b7fca6d9baa91bc",
+    "scripts/prepare_base_assets.py": "0a815332eea3270a9adda291857e989a6997e0708ad612bd467a8023c618a5d8",
+    "scripts/run_windows_base_ci.py": "3705ceec7ff144e4093059716375498df9f4fb269bca089dc73617eecd30bb00",
+    "scripts/base_channel.py": "1889cb15266cde15f194503a9c3f1eb76925f4c15416b86c9e1895bbc26bfc39",
+    "scripts/check_test_channel_isolation.py": "d436d91e67347ff8c613d0a5ddbc3baf0fb1959ef6bdda3d6fafd4bc0db5a5f9",
+    "src/desktop_app/build_profile.py": "98a017e9f617685c29179a18845257cb6d1cd96800b28edae7a18caa313c587f",
+    "src/desktop_app/cli.py": "0e0a33d63e964d713f85e013129a1c59e41ce7a9898c8ae14d1f37cc35282768",
+    "src/desktop_app/component_dialog.py": "32cb7284243ce338c6c8edf6da971f44dbae313676ad1270199df2834faab45d",
+    "src/desktop_app/components/channel_source.py": "0501cf03883b9f03773e7b7ec4255622d22a040bd8d933ddb4c4f9fe2e0de1e5",
+    "src/desktop_app/desktop.py": "71f5ed792ec59f29e3a222fe35f8cfcedd9f576c9d85374b40658607f319a279",
+    "src/desktop_app/diagnostics.py": "a485b390e303949f1bd28218400e41af4aee020469c0fad02fe168eb49a6b6e5",
+    "tests/test_base_test_build.py": "50be69b1ea5468f7f95c36a63376865f8233c0bb1513ca813c72ea5fdb64a5dc",
+    "tests/test_build_profile.py": "3d1258d652668ddadb4b2ef6eea6b1afad0abde8d693572d2c45fb1f0dacd43d",
+    "tests/test_channel_diagnostics.py": "7d0f847b0d2f2fdea47606f05f2abe1847f90e862b6a294df7ad885dfeca684b",
+    "tests/test_channel_wiring.py": "980715bb876d9aafb2463342a28d6a5837365f2399e60dab4e0f8edf5dad53f1",
+    "tests/test_component_channel_dialog.py": "afe9d0a298fc766cde1cf70fc0a3c45d67f221954b36213a3b44c38d181ab516",
+    "tests/test_test_channel_isolation.py": "cae01603e3094f5105928fbd4662e2e77e4f9663462b38674ebdca8f3fcc9b24"
   },
   "artifacts": "no CI artifact, no Windows run, no upload; raw logs remain in scratchpad outside the repository",
   "limits": [
-    "未在 Windows 或 hosted Windows 驗證",
+    "未在 Windows 或 hosted Windows 驗證；未執行 PyInstaller 建置",
     "spawn 子程序未另行啟動實測；ManagedOCRSession._start 於父程序驗證",
     "保存檔可由本機使用者刪除或回滾；本機紀錄無法防止刻意竄改",
-    "observe_saved 不套用效期上限（b1-2 設計調整）",
-    "offline_only 接線到桌面、CLI、診斷屬 b1-3"
-  ]
+    "observe_saved 不套用效期上限（b1-2 設計調整）；unusable（尚未生效、已撤銷）不設門檻，超上限仍設門檻但不授權",
+    "未修改 redistribution_gates.py；gates 未新增產品層級測試通道檢查；verify_runtime 未改",
+    "未觸發 CI workflow、未建立 Release 或 tag"
+  ],
+  "expected_test_count_before": 1043,
+  "expected_test_count_after": 1108
 }

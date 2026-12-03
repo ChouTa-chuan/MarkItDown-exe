@@ -13,12 +13,17 @@ STATE_LABELS = {'missing':'尚未安裝', 'downloaded':'已下載，未驗證', 
                 'installed':'已安裝，待檢查', 'unchecked':'上次健康通過（使用前重驗）',
                 'unhealthy':'健康未通過', 'incompatible':'不相容', 'corrupt':'完整性異常',
                 'unapproved':'目前目錄未核准'}
+# 測試通道目錄狀態的顯示文字；狀態值來自 ComponentManagement.catalog_status()，介面不解析訊息。
+CATALOG_STATE_LABELS = {'unavailable':'未提供', 'absent':'尚未匯入目錄', 'valid':'有效',
+                        'expired':'已過期', 'unusable':'目前不可用', 'corrupt':'已損毀'}
 
 
 class ManagementThread(QThread):
     status = Signal(str)
     progress = Signal(object, object)
     result = Signal(object)
+    # 每次操作結束後在背景讀取一次目錄狀態；Qt 主執行緒不做磁碟讀取。
+    channel = Signal(object)
 
     def __init__(self, service, operation, key=None, path=None, parent=None):
         super().__init__(parent)
@@ -34,6 +39,9 @@ class ManagementThread(QThread):
                 last[0]=now; self.progress.emit(received,total)
         self.result.emit(self.service.run(self.operation,self.key,self.path,cancel=self.cancel,
                                          status=self.status.emit,progress=report))
+        status_reader=getattr(self.service,'catalog_status',None)
+        if status_reader is not None:
+            self.channel.emit(status_reader())
 
 
 class ComponentDialog(QDialog):
@@ -41,10 +49,20 @@ class ComponentDialog(QDialog):
         super().__init__(parent)
         self.service=service; self.job=None; self.rows=(); self.last_result=None
         self.save_geos_preference = save_geos_preference
+        # 離線測試通道：只允許匯入與查看、移除；線上目錄、下載安裝與修復一律停用。
+        source=getattr(service,'source',None)
+        self.channel_mode=bool(source is not None and source.policy.offline_only)
+        self.channel_status=None
         self.setWindowTitle('選配元件管理'); self.resize(1040,720)
         layout=QVBoxLayout(self)
         summary=QLabel('基本功能與原模型管理可繼續使用。選配元件由此明確下載／匯入；開啟視窗不會自動連網。')
         summary.setWordWrap(True); layout.addWidget(summary)
+        self.channel_label=QLabel('')
+        self.channel_label.setTextFormat(Qt.TextFormat.PlainText)
+        self.channel_label.setWordWrap(True)
+        self.channel_label.setVisible(self.channel_mode)
+        if self.channel_mode: self.channel_label.setText('CPU 元件測試通道：正在讀取目錄狀態…')
+        layout.addWidget(self.channel_label)
         self.geos_enabled = QCheckBox('啟用 GEOS 使用者替換（進階，未驗證）')
         self.geos_enabled.setChecked(service.settings.geos_replacement_enabled)
         self.geos_enabled.setToolTip('只適用 Windows 的受管 CPU OCR。變更後立即儲存。')
@@ -59,7 +77,10 @@ class ComponentDialog(QDialog):
         self.catalog_button=QPushButton('匯入簽章目錄')
         self.online_button=QPushButton('更新線上目錄')
         self.recover_button=QPushButton('恢復未完成維護')
-        for button in (self.refresh_button,self.catalog_button,self.online_button,self.recover_button): toolbar.addWidget(button)
+        self.reset_button=QPushButton('重設損毀的測試目錄')
+        self.reset_button.setVisible(self.channel_mode)
+        for button in (self.refresh_button,self.catalog_button,self.online_button,self.recover_button,self.reset_button):
+            toolbar.addWidget(button)
         layout.addLayout(toolbar)
         splitter=QSplitter(Qt.Orientation.Vertical)
         self.table=QTreeWidget(); self.table.setRootIsDecorated(False)
@@ -87,6 +108,7 @@ class ComponentDialog(QDialog):
         self.catalog_button.clicked.connect(self.import_catalog)
         self.online_button.clicked.connect(lambda:self.start('catalog_online'))
         self.recover_button.clicked.connect(lambda:self.start('recover'))
+        self.reset_button.clicked.connect(self.confirm_reset)
         self.cancel_button.clicked.connect(self.cancel); self.close_button.clicked.connect(self.reject)
         self.start('refresh')
 
@@ -122,12 +144,41 @@ class ComponentDialog(QDialog):
                      activate=approved and owned,license=owned,
                      rollback=approved and owned and selected.active and any(row.previous and row.spec.component_id==selected.spec.component_id for row in self.rows),
                      remove=owned and not selected.spec.required)
+        if self.channel_mode:
+            # 測試通道只允許離線匯入、查看與移除；下載安裝與修復是會走網路的操作，停用。
+            actions['install']=False
+            actions['repair']=False
         for operation,button in self.buttons.items(): button.setEnabled(idle and actions[operation])
         self.refresh_button.setEnabled(idle); self.recover_button.setEnabled(idle)
         self.catalog_button.setEnabled(idle and self.service.source is not None)
-        self.online_button.setEnabled(idle and self.service.source is not None and self.service.source.catalog_url is not None)
+        self.online_button.setEnabled(idle and self.service.source is not None and self.service.source.catalog_url is not None
+                                      and not self.channel_mode)
+        self.reset_button.setEnabled(idle and self.reset_allowed())
         self.geos_enabled.setEnabled(idle and self.save_geos_preference is not None)
         self.table.setEnabled(idle); self.cancel_button.setEnabled(not idle)
+
+    def reset_allowed(self):
+        """只有測試通道的保存目錄確定損毀時才能重設；其他狀態（包括過期）一律不提供。"""
+        return self.channel_mode and self.channel_status is not None and self.channel_status.state=='corrupt'
+
+    def on_channel(self, status):
+        self.channel_status=status
+        if self.channel_mode and status is not None:
+            label=CATALOG_STATE_LABELS.get(status.state,status.state)
+            revision='—' if status.revision is None else str(status.revision)
+            expires='—' if status.expires_at is None else status.expires_at
+            self.channel_label.setText(f'CPU 元件測試通道｜目錄：{label}｜版次：{revision}｜到期：{expires}\n{status.message}')
+        self.update_controls()
+
+    def confirm_reset(self):
+        """重設會降低防回滾保護，因此必須經過明確確認；預設選項是取消。"""
+        if self.busy() or not self.reset_allowed(): return
+        answer=QMessageBox.warning(self,'重設損毀的測試目錄',
+            '損毀的測試目錄會移到隔離檔案保留，其他已安裝資料不受影響。\n\n'
+            '重設後本機已見的版次會清除，防回滾保護降到基本包內建的最低版次。\n'
+            '請只在確定要重新匯入最新的簽章目錄時執行。',
+            QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No,QMessageBox.StandardButton.No)
+        if answer==QMessageBox.StandardButton.Yes: self.start('reset_catalog')
 
     def selection_changed(self):
         row=self.selected()
@@ -149,6 +200,7 @@ class ComponentDialog(QDialog):
         self.job=ManagementThread(self.service,operation,key,path,self)
         self.job.status.connect(self.status.setText); self.job.progress.connect(self.on_progress)
         self.job.result.connect(self.on_result); self.job.finished.connect(self.finished_operation)
+        self.job.channel.connect(self.on_channel)
         self.job.start(); self.update_controls()
 
     def on_progress(self, received,total):

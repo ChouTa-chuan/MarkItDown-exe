@@ -7,6 +7,7 @@ from PyInstaller.utils.hooks import collect_all, collect_submodules, copy_metada
 root = Path(SPECPATH).parent
 sys.path.insert(0, str(root/'scripts'))
 from prepare_base_assets import refresh_manifest
+import base_channel
 from prepare_worker_assets import native_notices
 from python_archive_inventory import BASE_EXCLUDED_MODULES, verify_base_runtime_modules, write_pure_manifest
 from bundle_filters import drop_os_ucrt, drop_untracked_openssl, find_vc_redist, official_vc_runtime
@@ -19,8 +20,16 @@ if profile is None:
 if profile['platform'] != {'linux':'linux','win32':'windows'}.get(sys.platform):
     raise RuntimeError('Profile assets must be prepared for the native build platform')
 verify_assets(profile, assets)
+# 測試通道是建置輸入：正式基本包排除測試政策模組，cpu-test 才收錄；兩者都必須與 profile 宣告一致。
+channel = base_channel.from_environment()
+if profile.get('test_channel', 'none') != channel:
+    raise RuntimeError('建置輸入的測試通道與資產 profile 宣告不符，請重新執行 prepare_base_assets.py。')
+if channel == 'cpu-test' and not (root/base_channel.TEST_MODULE_PATH).is_file():
+    raise RuntimeError('cpu-test 建置缺少測試政策模組：' + base_channel.TEST_MODULE_PATH)
 datas, binaries, hiddenimports = collect_all('magika')
 hiddenimports += collect_submodules('markitdown')
+if channel == 'cpu-test':
+    hiddenimports += [base_channel.TEST_MODULE]
 for name in [*profile['runtime_packages'], 'markitdown-desktop', 'markitdown']:
     datas += copy_metadata(name)
 if profile['native_ocr_integrated']:
@@ -40,7 +49,7 @@ analysis = Analysis([str(root/'packaging/desktop_entry.py')], pathex=[str(root/'
               'PySide6.QtWebEngineCore','PySide6.QtWebEngineWidgets','tkinter','pytest',
               # urllib3 的選用 backports 匯入可經 PyInstaller 別名拉入整套 setuptools。
               # 基本包只使用預建 runtime；保留建置環境的工具，排除 frozen 程式中的副本。
-              *BASE_EXCLUDED_MODULES], noarchive=False)
+              *BASE_EXCLUDED_MODULES, *base_channel.excluded_modules(channel)], noarchive=False)
 # 排除 Qt OpenSSL TLS 外掛及它從建置機系統路徑帶進來、來源不可追溯的 OpenSSL；
 # 必須在記錄 binary 來源之前做，隨包清單才與實際內容一致。
 analysis.binaries, dropped_openssl = drop_untracked_openssl(analysis.binaries)

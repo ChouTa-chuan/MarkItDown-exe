@@ -22,7 +22,8 @@ from desktop_app.components.catalog import CatalogError, CatalogVerifier, canoni
 from desktop_app.components.downloads import DownloadService
 from desktop_app.components.lifecycle_store import LifecycleError, LifecycleStore
 from desktop_app.components.locks import file_lock
-from desktop_app.components.management import ComponentManagement, TrustedSource, catalog_file_name
+from desktop_app.components.management import (CORRUPT_MESSAGE, ComponentManagement, TrustedSource,
+                                                catalog_file_name)
 from desktop_app.components.network import OfflineOnlyError, fetch_catalog, opener_for
 from desktop_app.component_workers.managed import ManagedContext, ManagedOCRSession
 from test_component_lifecycle import HOST, bundle, health
@@ -130,12 +131,14 @@ class ChannelServiceTests(ChannelServiceFixture):
         result = self.import_(service, catalog_bytes(self.key, [self.spec], revision=2))
         self.assertEqual(result.state, 'failed')
         self.assertIn('損毀', result.message)
-        with self.assertRaises(CatalogError) as caught:service._catalog()
-        self.assertIn('重設測試目錄', str(caught.exception))
+        with self.assertRaises(CatalogError) as caught:
+            service._catalog()
+        self.assertIn('重設損毀的測試目錄', str(caught.exception))
         session = ManagedOCRSession(ManagedContext(str(self.directory), self.policy),
                                     SimpleNamespace(component_id=None, component_version=None, cpu_threads=1),
                                     checkpoint=lambda: None, progress=lambda message: None)
-        with self.assertRaises(CatalogError) as ocr:session._start()
+        with self.assertRaises(CatalogError) as ocr:
+            session._start()
         self.assertIn('損毀', str(ocr.exception))
         self.assertEqual(self.service().catalog_path.read_bytes(), b'not a catalog')  # 未被偷偷覆寫或刪除
 
@@ -204,13 +207,42 @@ class ChannelServiceTests(ChannelServiceFixture):
         retry = service.run('catalog_file', path=self.catalog('e.json', catalog_bytes(self.key, [self.spec], revision=3)))
         self.assertEqual(retry.state, 'completed', retry.message)
 
+    def test_failed_replace_leaves_no_residual_high_water_on_same_instance(self):
+        # 同一實例先讓 rev3 的替換失敗，保存檔仍是 rev2；再匯入 rev2 必須成功。
+        # 若 _saved_status 不再每次重建高水位，殘留的 rev3 會把 rev2 擋下，這個測試就會失敗。
+        self.assertEqual(self.import_(self.service(), catalog_bytes(self.key, [self.spec], revision=2)).state, 'completed')
+        before = self.saved()
+        service = self.service()
+        real_replace = os.replace
+        target = service.catalog_path
+
+        def fail_for_catalog(source, destination, *args, **kwargs):
+            if Path(destination) == target:
+                raise OSError('模擬寫入失敗')
+            return real_replace(source, destination, *args, **kwargs)
+
+        with patch('desktop_app.components.management.os.replace', side_effect=fail_for_catalog):
+            failed = service.run('catalog_file', path=self.catalog('rev3.json', catalog_bytes(self.key, [self.spec], revision=3)))
+        self.assertEqual(failed.state, 'failed')
+        self.assertEqual(self.saved(), before)
+        again = service.run('catalog_file', path=self.catalog('rev2.json', catalog_bytes(self.key, [self.spec], revision=2)))
+        self.assertEqual(again.state, 'completed', again.message)
+
     def test_offline_channel_refuses_online_install_repair_without_any_request(self):
         self.assertEqual(self.import_(self.service(opener=self.recorder), catalog_bytes(self.key, [self.spec], revision=2)).state,
                          'completed')
         service = self.service(opener=self.recorder)
-        for result in (service.run('catalog_online'), service.run('install', self.spec.key), service.run('repair', self.spec.key)):
-            self.assertEqual(result.state, 'failed')
-            self.assertIn('離線', result.message)
+        # 底層的網路入口與下載服務都換成會失敗的替身：若只拔掉 run() 入口，結果會變成別的訊息或觸發替身。
+        # run() 把例外格式化為「類別名: 訊息」；精確比對可分辨 run() 入口與底層網路入口的拒絕。
+        guard_message = 'OfflineOnlyError: 此測試通道只允許離線匯入；線上目錄、下載安裝與下載修復已停用。'
+        with patch('desktop_app.components.management.fetch_catalog', side_effect=AssertionError('網路入口不得被呼叫')) as fetch:
+            with patch.object(DownloadService, 'download', side_effect=AssertionError('下載不得被呼叫')) as download:
+                for result in (service.run('catalog_online'), service.run('install', self.spec.key),
+                               service.run('repair', self.spec.key)):
+                    self.assertEqual(result.state, 'failed')
+                    self.assertEqual(result.message, guard_message)
+        self.assertEqual(fetch.call_count, 0)
+        self.assertEqual(download.call_count, 0)
         self.assertEqual(self.calls, [])
 
     def test_injected_opener_is_never_called_by_download_fetch_or_opener_paths(self):
@@ -231,7 +263,8 @@ class ChannelServiceTests(ChannelServiceFixture):
                                     SimpleNamespace(component_id=None, component_version=None, cpu_threads=1),
                                     checkpoint=lambda: None, progress=lambda message: None)
         with patch('urllib.request.OpenerDirector.open', side_effect=AssertionError('no request')) as opened:
-            with self.assertRaises(LifecycleError):session._start()  # 目錄有效但沒有已啟用版本，停在租約前
+            with self.assertRaises(LifecycleError):
+                session._start()  # 目錄有效但沒有已啟用版本，停在租約前
         self.assertEqual(opened.call_count, 0)
 
     def test_offline_import_install_license_remove_work(self):
@@ -258,6 +291,69 @@ class ChannelServiceTests(ChannelServiceFixture):
         lower = catalog_bytes(self.key, [self.spec], revision=1, catalog_id='test-catalog')
         result = dev.run('catalog_file', path=self.catalog('dev.json', lower))
         self.assertEqual(result.state, 'completed', result.message)
+
+
+class CatalogStatusTests(ChannelServiceFixture):
+    """B3-7b1-3：公開的 catalog_status() 供介面與診斷使用；只讀、不寫檔、只含可公開欄位。"""
+
+    def test_status_is_unavailable_without_an_offline_channel(self):
+        status = ComponentManagement(self.directory, host=HOST).catalog_status()
+        self.assertEqual(status.state, 'unavailable')
+        self.assertIsNone(status.revision)
+        self.assertIsNone(status.expires_at)
+
+    def test_status_absent_has_no_revision_or_expiry(self):
+        status = self.service().catalog_status()
+        self.assertEqual(status.state, 'absent')
+        self.assertIsNone(status.revision)
+        self.assertIsNone(status.expires_at)
+
+    def test_status_valid_reports_revision_and_utc_expiry(self):
+        self.assertEqual(self.import_(self.service(), catalog_bytes(self.key, [self.spec], revision=4)).state, 'completed')
+        status = self.service().catalog_status()
+        self.assertEqual(status.state, 'valid')
+        self.assertEqual(status.revision, 4)
+        self.assertEqual(status.expires_at, '2026-12-05T00:00:00Z')
+
+    def test_status_expired_reports_facts_without_authorizing(self):
+        self.service().catalog_path.parent.mkdir(parents=True, exist_ok=True)
+        self.service().catalog_path.write_bytes(catalog_bytes(self.key, [self.spec], revision=3, window=EXPIRED))
+        service = self.service()
+        status = service.catalog_status()
+        self.assertEqual(status.state, 'expired')
+        self.assertEqual(status.revision, 3)
+        self.assertEqual(status.expires_at, '2026-09-30T00:00:00Z')
+        self.assertIn('已過期', status.message)
+        self.assertEqual(service.run('offline', self.spec.key, self.archive).state, 'failed')
+
+    def test_status_corrupt_has_fixed_message_and_no_revision(self):
+        self.service().catalog_path.parent.mkdir(parents=True, exist_ok=True)
+        self.service().catalog_path.write_bytes(b'not a catalog')
+        status = self.service().catalog_status()
+        self.assertEqual(status.state, 'corrupt')
+        self.assertIsNone(status.revision)
+        self.assertIsNone(status.expires_at)
+        self.assertEqual(status.message, CORRUPT_MESSAGE)
+        self.assertNotIn(str(self.root), status.message)
+
+    def test_status_unusable_when_the_signing_key_is_revoked(self):
+        self.assertEqual(self.import_(self.service(), catalog_bytes(self.key, [self.spec], revision=2)).state, 'completed')
+        revoked = replace(self.policy, revoked_keys=frozenset({KEY_ID}))
+        service = ComponentManagement(self.directory, source=TrustedSource(revoked, 'https://example.invalid/catalog'),
+                                      host=HOST)
+        service.verifier.clock = lambda: NOW
+        status = service.catalog_status()
+        self.assertEqual(status.state, 'unusable')
+        self.assertIsNone(status.revision)
+        self.assertNotIn(str(self.root), status.message)
+
+    def test_status_read_never_writes_the_saved_file(self):
+        self.assertEqual(self.import_(self.service(), catalog_bytes(self.key, [self.spec], revision=2)).state, 'completed')
+        before = self.saved()
+        for _ in range(2):
+            self.service().catalog_status()
+        self.assertEqual(self.saved(), before)
+        self.assertFalse(any('.damaged-' in item.name for item in self.service().catalog_path.parent.iterdir()))
 
 
 if __name__ == '__main__':

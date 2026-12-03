@@ -51,8 +51,8 @@ def main():
         )
         context=None
         if settings.ocr_backend=='managed_cpu' and args.settings:
-            from .components.management import ComponentManagement
-            context=ComponentManagement(args.settings.parent,settings=settings).conversion_context()
+            from .components.channel_source import management_service
+            context=management_service(args.settings.parent,settings=settings).conversion_context()
         choice=next((item for item in settings.component_preferences if item.capability=='ocr.onnx.cpu'),None)
         component_id=args.component_id or (choice.component_id if choice and settings.ocr_backend=='managed_cpu' else None)
         version=args.component_version or (choice.version if choice and settings.ocr_backend=='managed_cpu' else None)

@@ -22,7 +22,15 @@ class CatalogError(ValueError):
 # 下列子類別讓呼叫端能分辨「目錄本身是否損毀」與「目錄合法但目前不能使用」。
 # 沒有列出的 CatalogError（簽章錯、解析失敗、schema、來源或容量不符）一律視為損毀。
 class CatalogExpiredError(CatalogError):
-    """目錄已過期；只能用來設定拒絕門檻，不能授權安裝、修復或新的 worker 租約。"""
+    """目錄已過期；只能用來設定拒絕門檻，不能授權安裝、修復或新的 worker 租約。
+
+    簽章與版次檢查已通過後才會丟出，因此可附上版次與到期時間供介面顯示；
+    這些欄位只用於顯示，不影響任何授權判斷。
+    """
+    def __init__(self, message, *, revision=None, expires_at=None):
+        super().__init__(message)
+        self.revision = revision
+        self.expires_at = expires_at
 
 
 class CatalogRevokedError(CatalogError):
@@ -138,6 +146,8 @@ class VerifiedCatalog:
     digest: str
     components: tuple[ComponentSpec, ...]
     envelope: bytes
+    # 已驗證目錄的到期時間（UTC），只供介面顯示。
+    expires_at: datetime | None = None
 
     def component(self, component_id, version):
         matches = [item for item in self.components if item.key == (component_id, str(version))]
@@ -224,7 +234,7 @@ class CatalogVerifier:
             if issued > now + timedelta(minutes=5):
                 raise CatalogNotYetValidError('目錄尚未生效（發行時間超過時鐘誤差容許值）。')
             if not accept_expired and expires <= now:
-                raise CatalogExpiredError('目錄已過期。')
+                raise CatalogExpiredError('目錄已過期。', revision=revision, expires_at=expires)
             items = payload['components']
             if not isinstance(items, list) or not 0 < len(items) <= 256:
                 raise CatalogError('元件目錄數量無效。')
@@ -242,7 +252,8 @@ class CatalogVerifier:
             self._highest_payload_hash = payload_hash
             if accept_expired:
                 return None
-            return VerifiedCatalog(payload['catalog_id'], revision, hashlib.sha256(envelope).hexdigest(), specs, envelope)
+            return VerifiedCatalog(payload['catalog_id'], revision, hashlib.sha256(envelope).hexdigest(), specs, envelope,
+                                   expires_at=expires)
         except CatalogError:
             raise
         except (ValueError, TypeError, KeyError, RecursionError, InvalidSignature) as exc:

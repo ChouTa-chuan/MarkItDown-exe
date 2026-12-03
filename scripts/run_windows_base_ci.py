@@ -13,6 +13,7 @@ import traceback
 from cryptography_notice import REPORT as CRYPTO_REPORT, publish as publish_crypto_notice
 from qt_sources import STAGED as QT_SOURCES, publish_annotation as publish_qt_sources
 from check_qt_replacement import publish as publish_qt_replacement
+import base_channel
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -105,6 +106,10 @@ def main():
         call('pyinstaller', [python,'-m','PyInstaller','--noconfirm','--clean','--distpath',args.output/'dist',
                             '--workpath',args.output/'work','packaging/base.spec'])
         summary['build_verified'] = True
+        # 驗收前先核對測試通道隔離：正式包不得含測試政策或公鑰，測試包必須含；失敗即整體失敗。
+        call('test-channel-isolation', [python,'scripts/check_test_channel_isolation.py','--bundle',
+             args.output/'dist/MarkItDownBase','--channel',base_channel.from_environment(),
+             '--output',reports/'test-channel-isolation.json'])
         call('windows-validation', [python,'scripts/check_windows_base.py','--executable',
              args.output/'dist/MarkItDownBase/MarkItDownBase.exe','--output',reports/'acceptance'])
         acceptance = json.loads((reports/'acceptance/windows-acceptance.json').read_text(encoding='utf-8'))

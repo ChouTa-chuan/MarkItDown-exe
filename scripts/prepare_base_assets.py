@@ -18,6 +18,7 @@ from build_provenance import bootloader_notices, is_notice_entry
 from base_own_license import OWN_PACKAGE, OWN_LICENSE, stage_own_license, verify_own_license
 from qt_sources import STAGED as QT_SOURCES, stage as stage_qt_sources, publish_annotation as publish_qt_sources
 from qt_components import stage as stage_qt_components
+import base_channel
 
 
 QT_NOTICE = 'qt-lgpl-notice.md'
@@ -78,7 +79,7 @@ def attach_native(staged, native_assets, target):
     validate_payload(staged / 'native', expected_platform=target)
 
 
-def prepare(output, root=ROOT, *, native_assets=None):
+def prepare(output, root=ROOT, *, native_assets=None, channel='none'):
     if output.exists(): raise FileExistsError(output)
     target = {'Linux':'linux', 'Windows':'windows'}.get(platform.system())
     if target is None or sys.version_info[:2] != (3, 12):
@@ -166,6 +167,7 @@ def prepare(output, root=ROOT, *, native_assets=None):
         save_json(staged/'build-profile.json', dict(schema_version=2 if native_assets is not None else 1,id='base',source_version=installed['markitdown-desktop'],
             platform=target,python=platform.python_version(),native_ocr_required=True,native_ocr_integrated=native_assets is not None,
             native_ocr_manifest='native/manifest.json' if native_assets is not None else None,release_ready=False,
+            test_channel=channel,
             runtime_packages={name:record['version'] for name,record in runtime.items()},
             local_packages={name:installed[name] for name in ['markitdown-desktop','markitdown']},
             notice_packages=len(notices), assets={}))
@@ -179,5 +181,6 @@ if __name__ == '__main__':
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--native-assets', type=Path, help='已離線驗證且與建置平台相符的四語 OCR payload')
     args = parser.parse_args()
-    result = prepare(args.output, native_assets=args.native_assets)
+    # 測試通道由建置輸入決定；未設定即正式建置，拼錯的值直接失敗。
+    result = prepare(args.output, native_assets=args.native_assets, channel=base_channel.from_environment())
     print('Prepared base assets:', len(result['runtime_packages']), 'runtime packages;', len(result['assets']), 'assets')

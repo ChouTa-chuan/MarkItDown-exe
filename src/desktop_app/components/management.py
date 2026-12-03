@@ -1,5 +1,6 @@
 """C08 桌面用服務：固定信任來源、背景操作、可重驗狀態與既有交易 API 的橋接。"""
 from dataclasses import dataclass
+from datetime import timezone
 from importlib import metadata
 import os
 from pathlib import Path
@@ -29,6 +30,23 @@ from .registry import ComponentRegistry, RegistryError, _chain, _plain, verify_f
 # 其餘 CatalogError（簽章錯、解析失敗、schema、來源或容量不符）一律視為損毀，需明確重設。
 NONDAMAGE_ERRORS = (CatalogExpiredError, CatalogRevokedError, CatalogRollbackError,
                     CatalogNotYetValidError, CatalogValidityError)
+# 損毀訊息只在這裡定義，介面按鈕名稱與拒絕訊息共用同一詞彙。
+CORRUPT_MESSAGE = '已保存的測試目錄損毀，已停止匯入與受管 OCR；請到元件管理執行「重設損毀的測試目錄」後重新匯入。'
+
+
+@dataclass(frozen=True)
+class CatalogStatus:
+    """介面與診斷共用的唯讀目錄狀態（B3-7b1-3）。
+
+    只含可公開顯示的欄位：狀態、可直接顯示的繁中說明、版次與到期時間（UTC）。
+    版次與到期時間只在簽章已驗證後才提供，損毀或未驗證時為 None。
+    不含路徑、金鑰、簽章原文；介面不得為了取得狀態而讀私有方法或解析訊息。
+    state 取值：unavailable（此來源沒有離線測試通道）、absent、valid、expired、unusable、corrupt。
+    """
+    state: str
+    message: str
+    revision: int | None = None
+    expires_at: str | None = None
 
 
 def catalog_file_name(policy=None):
@@ -36,6 +54,13 @@ def catalog_file_name(policy=None):
     if policy is not None and policy.offline_only:
         return f'component-catalog-{policy.catalog_id}-v{policy.policy_version}.json'
     return 'component-catalog.json'
+
+
+def _utc_text(moment):
+    """到期時間轉成與目錄內容相同格式的 UTC 文字；沒有時間就回傳 None。"""
+    if moment is None:
+        return None
+    return moment.astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 
 
 @dataclass(frozen=True)
@@ -128,10 +153,32 @@ class ComponentManagement:
         if status == 'valid':
             return catalog
         if status == 'corrupt':
-            raise CatalogError('已保存的測試通道目錄損毀，已停止匯入與受管 OCR；請到元件管理執行「重設測試目錄」。')
+            raise CatalogError(CORRUPT_MESSAGE)
         if status == 'expired':
             raise CatalogExpiredError('測試通道目錄已過期；已安裝元件仍可查看與移除，匯入新的簽章目錄後才能安裝或使用。')
         raise error
+
+    def catalog_status(self):
+        """唯讀取得離線測試通道的目錄狀態，供介面與診斷顯示。
+
+        只讀保存檔、不寫檔、不授權任何操作。會同步記憶體中的已見版次，
+        與 OCR 路徑相同，因此可在 management lock 外呼叫；原子替換保證讀到完整的舊檔或新檔。
+        非離線來源直接回傳 unavailable，不讀磁碟。
+        """
+        if not self._offline:
+            return CatalogStatus('unavailable', '此元件來源沒有離線測試通道狀態。')
+        status, catalog, error = self._saved_status()
+        if status == 'valid':
+            return CatalogStatus('valid', '目錄有效，可授權安裝與使用。', catalog.revision, _utc_text(catalog.expires_at))
+        if status == 'expired':
+            return CatalogStatus('expired', '目錄已過期：已安裝元件仍可查看與移除；匯入新的簽章目錄後才能安裝或使用。',
+                                 getattr(error, 'revision', None), _utc_text(getattr(error, 'expires_at', None)))
+        if status == 'unusable':
+            # 不可用的原因訊息由本模組的固定中文字串產生，不含本機路徑。
+            return CatalogStatus('unusable', str(error))
+        if status == 'corrupt':
+            return CatalogStatus('corrupt', CORRUPT_MESSAGE)
+        return CatalogStatus('absent', '尚未匯入簽章目錄；匯入後才能查看版次與到期日。')
 
     def _saved_status(self):
         """讀取離線測試通道的保存目錄，並同步已見版次。回傳 (狀態, 可用目錄或 None, 錯誤或 None)。
@@ -275,7 +322,7 @@ class ComponentManagement:
                         if self._offline:
                             # 先依保存檔同步已見版次；損毀時阻擋匯入，直到明確重設。
                             if self._saved_status()[0] == 'corrupt':
-                                raise CatalogError('已保存的測試通道目錄損毀，已停止匯入；請先執行「重設測試目錄」。')
+                                raise CatalogError(CORRUPT_MESSAGE)
                         else:
                             if self.verifier is None: self._catalog()
                             # 同一服務先讀已保存目錄，保留 C05 的版次／同版摘要檢查。

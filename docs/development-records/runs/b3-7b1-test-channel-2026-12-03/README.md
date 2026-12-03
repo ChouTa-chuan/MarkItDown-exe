@@ -105,3 +105,77 @@ M1 的失敗項來自 `network`（注入 opener 的測試）與 `management`（�
 - 保存檔仍可被本機使用者刪除或回滾，這在設計中已列為限制；本機紀錄無法防止刻意竄改。
 - 仍在提交前的工作樹上驗證；提交後 `source_commit` 由協調者更新。
 - 沒有列出任何私鑰、secret 或使用者文件。
+
+## B3-7b1-3：入口接線、對話框、診斷與打包隔離（基底 `b71256a`）
+
+### 做了什麼
+
+- **入口接線**：`desktop.py` 的 `manage_components` 與 `start`、`cli.py` 的受管 CPU 分支，統一改用 `components/channel_source.management_service`。正式路徑不靜態匯入 `test_channel`（以測試掃描 `src/` 原始碼確認）；`component_service_factory` 注入點保留。
+- **測試通道來源**：`channel_source.default_source()` 只在「凍結執行 + Windows + 建置設定宣告 `cpu-test`」三者同時成立時，以 `importlib.import_module` 動態載入 `test_channel`，並回傳 `TrustedSource(module.policy(), catalog_url=None)`。環境變數與設定檔無法加入金鑰或網址。
+- **元件對話框**（`component_dialog.py`）：
+  - 測試通道模式顯示「CPU 元件測試通道」標籤，含目錄狀態、版次、到期與說明訊息。
+  - 停用「下載並安裝」「修復此版本」「更新線上目錄」。
+  - 新增「重設損毀的測試目錄」，僅在狀態為 `corrupt` 時啟用；按下後以警告對話框確認（預設「否」），說明重設會降低回滾保護、版次下限回到內建最小值。
+  - 保留「匯入目錄」「匯入套件並安裝」「移除」。
+  - 目錄狀態由 `ManagementThread` 在背景執行緒讀取（`channel` 訊號於 `result` 之後發出），主執行緒不讀磁碟。
+- **公開狀態 API**：`ComponentManagement.catalog_status()` 回傳 `CatalogStatus(state, message, revision, expires_at)`，state 為 `unavailable`、`absent`、`valid`、`expired`、`unusable`、`corrupt`。`corrupt` 的訊息為 `CORRUPT_MESSAGE`（指示使用者到元件管理執行「重設損毀的測試目錄」）。過期目錄的版次與到期時間只在簽章與版本檢查通過後，由 `CatalogExpiredError` 攜帶，`observe_saved` 的回傳行為不變。
+- **診斷**（`diagnostics.py`）：只輸出公開欄位，包含 `catalog_id`、`key_id`、`policy_version`、`minimum_revision`、SHA256 指紋、狀態、版次與到期時間。不輸出私鑰、簽章、本機路徑。`--component-dir` 只用於查詢狀態。
+- **建置設定**：`build-profile.json` 新增選填欄位 `test_channel`（`none` 或 `cpu-test`，缺省視為 `none`），`build_profile.load_profile` 驗證其值。
+- **打包隔離**：
+  - `scripts/base_channel.py`（標準庫）：讀取 `MARKITDOWN_BASE_CHANNEL`，只接受空字串（`none`）或 `cpu-test`，其他值拋出 `ValueError`。`excluded_modules()` 在 `none` 時排除 `desktop_app.components.test_channel`。
+  - `packaging/base.spec`：`none` 排除測試模組；`cpu-test` 要求測試模組檔案存在並加入 hiddenimports；建置設定的 `test_channel` 必須與輸入一致。
+  - `scripts/prepare_base_assets.py` 把通道寫入 `build-profile.json`。
+  - `scripts/check_test_channel_isolation.py`（新）：掃描建置成品（PYZ TOC 與原始位元組、zip 成員、loose 檔案、`python-modules.json`），檢查公開金鑰的 32 位元組原始值、base64 字串與 OpenSSH 公鑰行。正式包不得出現測試模組或金鑰；`cpu-test` 必須同時有模組與金鑰；建置設定必須與輸入一致。金鑰由原始碼文字以正規表示式取得，不匯入模組。PYZ 讀取失敗一律視為不通過（fail closed）。報告只含相對路徑。
+  - 接線：`scripts/run_windows_base_ci.py` 於 `build_verified` 之後、`windows-validation` 之前執行隔離檢查；`scripts/base_test_build.py` 的 `collect()` 以 `expected='none'` 執行檢查。兩者都沒有新增公開報告檔（`REPORT_NAMES` 白名單不變）。
+- **規則**：不觸發任何 workflow，不改 B1b 公開流程、`PUBLIC_UPLOAD_ENABLED`、b17d51 參考。`redistribution_gates.py` 未修改。
+
+### 審查項目處理（b1-2 複查）
+
+1. **離線防線測試**：改為斷言精確訊息 `OfflineOnlyError: 此測試通道只允許離線匯入；線上目錄、下載安裝與下載修復已停用。`，並 patch `management.fetch_catalog` 與 `DownloadService.download`，確認兩者未被呼叫。
+2. **同一實例替換失敗後的 rev2 匯入**：新增 `test_failed_replace_leaves_no_residual_high_water_on_same_instance`。
+3. **公開 `catalog_status()`**：見上。`CatalogStatusTests` 7 項。
+4. **不可用的未生效與已撤銷情形**：`observe_saved` 對「尚未生效」與「已撤銷」的目錄不設門檻。超過效期上限但仍有效的情形會設門檻，但不授權安裝。此規則已寫入本節與 `docs/component-management.md`。
+5. **with 陳述式格式**：新增與修改的測試中，冒號後接續的 with 陳述式已改為分行。
+
+### 新增與修改的測試
+
+- `tests/test_channel_wiring.py`（新，20 項）：輸入值解析、`channel_source` 的條件與設定欺騙、pickle、正式路徑無靜態匯入（正規表示式掃描）、`base.spec` 文字檢查、CI 步驟順序、`base_test_build` 檢查接線、`desktop`／`cli` 使用 `management_service`。
+- `tests/test_test_channel_isolation.py`（新，21 項）：以 `ZlibArchiveWriter` 合成 PYZ，涵蓋 zip、loose 檔案、只在 manifest 出現的模組、profile 一致性、損毀 PYZ、CLI 報告不含絕對路徑、既有報告拒絕覆寫、從環境變數取得預設通道。含合成反例。
+- `tests/test_component_channel_dialog.py`（新，6 項，Qt offscreen）：通道標籤與網路動作停用、正式對話框無通道控制項、重設只在 `corrupt` 時啟用、取消不改檔案也不建立新工作、確認後隔離並重新啟用匯入、`expired` 時阻擋安裝與重設。
+- `tests/test_channel_diagnostics.py`（新，6 項）：正式包只宣告 none、cpu-test 只輸出公開欄位、指紋等於 `SHA256:WvmpCMIoCohrXB4McVTQaZfh2ePsAGEa64cbXqH761E`、狀態來自服務、輸出不含路徑／金鑰／簽章、未知宣告被拒絕。
+- `tests/test_component_test_channel.py`：新增 `ObserveSavedStateTests` 3 項（撤銷、未生效不設門檻；超上限設門檻但不授權）。現 31 項。
+- `tests/test_component_channel_service.py`：新增 `test_failed_replace_leaves_no_residual_high_water_on_same_instance` 與 `CatalogStatusTests` 7 項；離線防線測試改為精確訊息。現 22 項。
+- `tests/test_build_profile.py`：新增 `test_test_channel_declaration_is_optional_and_validated`。
+- `tests/test_base_test_build.py`：collect 成功測試 patch `isolation_check.check_bundle`，因合成成品沒有建置設定。
+- `EXPECTED_TESTS`：1043 → 1108（`.github/workflows/linux-regression.yml`）。
+
+### 驗證結果
+
+| 項目 | 結果 |
+| --- | --- |
+| **最終 mixed（工作樹，基底 `b71256a`，EXPECTED_TESTS 1108）** | run 1108、passed 1107、預期失敗 1（`test_onnx_ocr.OnnxIntegrationTests.test_traditional_chinese_quality_known_gap`）、failures 0、errors 0、skipped 0、accepted |
+| **最終 isolated** | 68 模組、run 1108、passed 1107、預期失敗 1、全部退出碼 0、accepted |
+| 本階段直接相關模組 | 含 `test_channel_wiring`、`test_test_channel_isolation`、`test_component_channel_dialog`、`test_channel_diagnostics`、`test_base_test_build`、`test_build_profile` 在內的模組皆通過（併入上列 mixed 與 isolated） |
+
+預期失敗為既有的 ONNX 繁體品質缺口，不是品質通過。
+
+### 突變驗證
+
+每組突變只做指定替換，跑相關模組，結束後還原並核對位元組相同（`restored_identical`）。
+
+| 突變 | 內容 | 結果 |
+| --- | --- | --- |
+| M1 | 隔離檢查忽略金鑰命中（`key_present = bool(hits)` 改為 `False`） | 失敗 5 項 |
+| M2 | 工廠無條件建立測試來源 | 失敗 2 項 |
+| M3 | 對話框在非 `corrupt` 狀態也啟用重設 | 失敗 7 項 |
+| M4 | 建置設定的 `test_channel` 宣告不檢查 | 失敗 2 項 |
+
+### 限制與未做的事
+
+- 未在 Windows 或 hosted Windows 驗證；本機未執行 PyInstaller 建置，隔離檢查以合成 PYZ 測試。
+- 未實機啟動 `spawn` 子程序；子程序路徑沿用父程序已驗證的 `ManagedOCRSession._start`。
+- 未修改 `redistribution_gates.py`，因此 gates 未新增「產品層級測試通道」檢查。
+- 未修改 `verify_runtime`；執行期不檢查通道宣告。
+- 未觸發 CI workflow、未建立 Release、tag 或發行。
+- 未提交、未推送；`source_commit` 先寫基底 `b71256a`，提交後由協調者更新。
+- 沒有列出任何私鑰、secret 或使用者文件。
