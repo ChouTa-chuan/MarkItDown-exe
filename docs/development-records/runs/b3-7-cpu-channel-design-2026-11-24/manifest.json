@@ -1,0 +1,25 @@
+{
+  "date_taipei": "2026-11-24",
+  "reviewed_source": "77f2d80d4b2702315b8940bb457955effc549a50",
+  "result": "review findings addressed in design, awaiting re-review",
+  "keywords": [
+    "B3-7",
+    "CPU 測試通道",
+    "Ed25519",
+    "離線匯入",
+    "版次回滾",
+    "Actions secret"
+  ],
+  "validation": {
+    "linux_openssh_format_probe": "passed",
+    "windows_walkthrough": "not_run",
+    "hosted_windows_integration": "not_run",
+    "linux_simulated_openssh_crlf": "passed",
+    "actions_metadata_roundtrip": "not_run"
+  },
+  "files": {
+    "README.md": "d196b17339d86aba37c398163aa24cb083ebb42a30ca10da79a2bc08e4d84587"
+  },
+  "revised_date_taipei": "2026-12-03",
+  "revision_reviewed_source": "033c5b784c8994dc373f1b5b067225234d11c111"
+}
