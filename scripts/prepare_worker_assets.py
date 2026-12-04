@@ -11,6 +11,15 @@ import sys
 import sysconfig
 import subprocess
 from build_provenance import bootloader_notices, distribution_sources, is_notice_entry, sha256
+from fetch_ppocrv6_models import check_file, load_pin, verify_model_files, ONNX_NAME
+
+# B3-6a：固定 PP-OCRv6 small 識別模型與字表隨 worker 一起保存；v4 rec 此階段仍保留（不在這裡移除）。
+# 模型檔與字表由 --models 目錄提供（fetch_ppocrv6_models.py 產生）；這裡只做離線驗證與複製，不連網。
+OCR_PIN = 'packaging/ocr-models/ppocrv6-small-rec.json'
+OCR_NOTE = 'packaging/ocr-models/MODEL-NOTICE.md'
+OCR_LICENSE = 'packaging/ocr-models/PaddleOCR-LICENSE.txt'
+OCR_TARGETS = dict(onnx='models/ppocrv6-small-rec.onnx', keys='models/ppocrv6-small-rec-keys.txt',
+                   note='models/MODEL-NOTICE.md', license='models/PaddleOCR-LICENSE.txt')
 
 
 # 固定 CPU 候選的 METADATA 與 repo 原文共同約束套件；原文已在 worker 的 licenses 內。
@@ -142,9 +151,27 @@ def verify_worker_notice_bindings(assets, manifest):
             raise ValueError(f'Invalid worker notice binding: {key}')
 
 
-def prepare(output, project):
+def ocr_model_sources(models, project, pin):
+    """離線核對 --models 目錄與 repo 內的模型說明、授權原文；回傳 {隨包相對路徑: 來源檔}。
+
+    任何大小、雜湊、字表行數或字表與 yml 不一致都拒絕，且在建立輸出目錄之前完成，不留下半成品。
+    """
+    models = Path(models)
+    verify_model_files(models, pin)
+    note = project/OCR_NOTE
+    license_path = project/OCR_LICENSE
+    check_file(note, pin['note']['bytes'], pin['note']['sha256'], 'MODEL-NOTICE.md')
+    check_file(license_path, pin['license']['bytes'], pin['license']['sha256'], 'PaddleOCR-LICENSE.txt')
+    return {OCR_TARGETS['onnx']: models/ONNX_NAME, OCR_TARGETS['keys']: models/pin['keys']['file'],
+            OCR_TARGETS['note']: note, OCR_TARGETS['license']: license_path}
+
+
+def prepare(output, project, models, *, ocr_pin=None):
     from packaging_profiles import read_lock
 
+    project = Path(project)
+    pin = load_pin(project/OCR_PIN) if ocr_pin is None else ocr_pin
+    ocr_sources = ocr_model_sources(models, project, pin)
     if output.exists():
         raise ValueError('Output exists; choose a fresh worker assets directory')
     output.mkdir(parents=True)
@@ -188,6 +215,12 @@ def prepare(output, project):
         row = next(row for row in packages if row['name'] == name)
         row['notice_files'].append(path)
         stored[path] = digest
+    # OCR 模型、字表與其說明／授權原文：複製後以實際位元組登記，verify_tree 與稽核會逐檔比對。
+    for relative, source in ocr_sources.items():
+        target = output/relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, target)
+        stored[relative] = sha256(target)
     manifest=dict(scope='Actual installed build-environment notices plus existing locked dependency superset; native final release clearance remains pending',packages=packages,files=stored)
     (output/'installed-manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
     print('Prepared actual installed notices:',len(packages),'packages,',len(stored),'files')
@@ -251,5 +284,7 @@ def native_notices(binaries, output):
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--output',type=Path,required=True)
+    # --models 必填：由 scripts/fetch_ppocrv6_models.py 產生的目錄（ONNX、inference.yml、字表），只離線核對與複製。
+    parser.add_argument('--models',type=Path,required=True)
     args=parser.parse_args()
-    prepare(args.output,Path(__file__).resolve().parents[1])
+    prepare(args.output,Path(__file__).resolve().parents[1],args.models)

@@ -220,11 +220,16 @@ class InventoryTests(unittest.TestCase):
         self.assertIn('Candidate inventory differs',result.stdout)
 
     def package(self,bundle=None):
+        from unittest.mock import patch
+        import package_cpu_worker
         from package_cpu_worker import package
         output=Path(tempfile.mkdtemp())
         output.rmdir()
         self.addCleanup(shutil.rmtree,output,ignore_errors=True)
-        package(bundle or self.root,output)
+        # 合成 fixture 不含官方 v6 模型，這裡只驗證 ZIP 清單與 inventory；
+        # 打包前的 OCR 資產檢查由 test_ocr_model_prepare.PackagedOcrBundleTests 以假固定值逐項覆蓋。
+        with patch.object(package_cpu_worker,'verify_ocr_bundle',return_value={}):
+            package(bundle or self.root,output)
         return output
 
     def refresh_descriptor_archive_hash(self,output):
