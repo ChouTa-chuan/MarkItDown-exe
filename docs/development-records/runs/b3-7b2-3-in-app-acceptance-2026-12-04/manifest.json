@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "id": "b3-7b2-3-in-app-acceptance",
+  "date": "2026-12-04",
+  "keywords": [
+    "B3-7b2-3",
+    "B3-7",
+    "應用程式內驗收",
+    "cpu_test_channel_acceptance",
+    "臨時金鑰",
+    "不配對",
+    "錯鑰",
+    "frozen --cli",
+    "空轉修正",
+    "PDF precise",
+    "CORRUPT_MESSAGE",
+    "hosted 未執行"
+  ],
+  "base_commit": "b4a6cf3",
+  "branch": "claude/b3-7b2-3-impl",
+  "implementation_commit": "7708b1e07b75443041d854b6362adf7af2a71116",
+  "tested_source": "2eb7131a51a1066ade4e487557bb422ec618ce5a",
+  "commit_status": "tested_source 為 reviewer 查驗後的修正提交（2eb7131），已在該提交跑完整混合與逐模組回歸（1370）。本證據提交只改記錄檔與 progress，不改被測程式與測試。",
+  "stage": "B3-7b2-3：控制端服務層驗收、反例與凍結端拒絕（PR 與 dispatch 都執行，無 secret）；修正凍結端空轉；hosted Windows 未執行",
+  "review_status": "修正後待複查",
+  "windows_executed": false,
+  "hosted_executed": false,
+  "workflow_triggered": false,
+  "secret_touched": false,
+  "release_or_tag": false,
+  "full_regression_run": 1370,
+  "full_regression_passed": 1369,
+  "full_regression_expected_failures": 1,
+  "isolated_modules": 75,
+  "isolated_all_exits_zero": true,
+  "new_tests": {
+    "modules": {
+      "tests/test_cpu_test_channel_acceptance.py": 47,
+      "tests/test_windows_cpu_test_catalog_workflow.py（新增類別 InAppAcceptanceStepTest）": 6
+    },
+    "count": 53,
+    "expected_count_before": 1317,
+    "expected_count_after": 1370
+  },
+  "fix_after_review": {
+    "finding": "凍結端以 PNG 輸入，受管 CPU OCR 只走 PDF＋precise，PNG 回 UnsupportedFormat 而空轉通過",
+    "changes": [
+      "凍結端輸入改為 Pillow 產生的單頁 PDF（不用 reportlab：base-venv 無該套件），並指定 --quality precise",
+      "rejected 判定須含實測的 CORRUPT_MESSAGE，且不含 UnsupportedFormat、崩潰、缺模組、無來源、無目錄等無關失敗",
+      "record_failure（不配對 ZIP）只接受 CatalogError 家族與 IntegrityError",
+      "新增真實子程序測試（純 CLI 與凍結端替身），並以真實的 FileNotFoundError 取代 patch error_class 的反例"
+    ],
+    "measured_messages": {
+      "wrong_key_in_frozen_stub": "CatalogError: 已保存的測試目錄損毀…（CORRUPT_MESSAGE）",
+      "no_catalog": "CatalogError: 請先匯入受信任簽章目錄，或明確更新目錄。",
+      "no_trusted_source": "ManagedOCRUnavailable: 尚無受信任選配來源；…",
+      "png_input": "UnsupportedFormat: 尚未整合 .png 格式。",
+      "unpaired_zip": "IntegrityError",
+      "tampered_file_health": "IntegrityError"
+    }
+  },
+  "mutations": {
+    "original_round": {
+      "M1": "拿掉內建政策拒絕他鑰目錄的步驟：測試失敗",
+      "M2": "拿掉不配對 ZIP 拒絕的步驟：測試失敗",
+      "M3": "私鑰 secret 引進 build job 的驗收步驟：測試失敗",
+      "M4": "改一個位元組後的健康失敗檢查永遠記為通過：第一版未被抓到，新增測試後被抓到",
+      "M5": "拒絕判定不再檢查錯誤類別：測試失敗"
+    },
+    "fix_round": {
+      "N1": "frozen_check 改回 PNG 輸入：失敗 3 項",
+      "N2": "rejected 不查拒絕訊息：失敗 7 項",
+      "N3": "record_failure 放寬為任何失敗：失敗 2 項",
+      "N4": "拿掉 --quality precise：錯誤 2 項",
+      "N5": "refusal_marker 不排除無關失敗：失敗 2 項",
+      "N6": "信任標記加入「請先匯入」：第一輪未抓到（與無關清單重疊，行為等價）；新增標記內容鎖定測試後失敗 1 項"
+    }
+  },
+  "file_sha256": {
+    "scripts/cpu_test_channel_acceptance.py": "0eea274e731bc588f8cd09d65d213e56db6421d8c7c3310a238927153892537f",
+    "tests/test_cpu_test_channel_acceptance.py": "97bfbf14fb4a48c2f25f808637542af0b7f769219141df314e90b30339b263b1",
+    ".github/workflows/windows-cpu-test-catalog.yml": "a977a1e35833408c6c307338f85aff2303b9c6704620b25c3abbcbc4a6ffcea0",
+    "scripts/make_cpu_test_build_records.py": "648645d996f24de8b5c100e34b4f64aa93f7d381bb6988ff3641a9e7fe537e0a",
+    "tests/test_windows_cpu_test_catalog_workflow.py": "a98ca20d8c53b37687d7c91aa014801b56845e276334fe1741cebe5baa110f0c",
+    ".github/workflows/linux-regression.yml": "285120d339a53121e3b0622fcd0aa1f1dd6013564239c99db7886edc57248d3c"
+  }
+}

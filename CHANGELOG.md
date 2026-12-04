@@ -4,6 +4,8 @@
 
 ## 更新中
 
+- 2026-12-04：B3-7b2-3 修正 reviewer 發現的空轉：凍結端檢查改以 PDF＋precise 進入受管 CPU OCR（原 PNG 只會得到 UnsupportedFormat 而空轉通過），拒絕判定須含實測的信任拒絕訊息並排除無關失敗；不配對 ZIP 只接受 CatalogError 家族與 IntegrityError；補真實子程序與凍結端替身測試，EXPECTED_TESTS 1352→1370（實跑）。證據見 [B3-7b2-3](docs/development-records/runs/b3-7b2-3-in-app-acceptance-2026-12-04/README.md)。
+- 2026-12-04：B3-7b2-3 CPU 測試通道應用程式內驗收：新增 `scripts/cpu_test_channel_acceptance.py`（一次性金鑰簽出目錄，臨時政策經 ComponentManagement 匯入目錄、離線匯入 ZIP、健康、移除；反例含內建政策拒絕他鑰、不配對 ZIP 拒絕、改一個位元組後健康失敗）與 build_and_verify 步驟（PR 與 dispatch 都執行、不讀 secret，報告白名單化）；凍結端拒絕臨時目錄的檢查只在 hosted Windows 執行。EXPECTED_TESTS 1317→1352。hosted Windows 與真實簽章目錄驗收未執行，留 B3-7b3。證據見 [B3-7b2-3](docs/development-records/runs/b3-7b2-3-in-app-acceptance-2026-12-04/README.md)。
 - 2026-12-04：B3-6b 的 Windows 驗收改檔測試改為把受管驗證丟出的 `IntegrityError` 也視為「被拒」（hosted Windows 實測 `run_managed` 在 lease 階段直接丟例外，而非回傳 FAILED）。
 - 2026-12-04：B3-6b 受管 CPU 識別改用官方 PP-OCRv6 small（ONNX＋外部字表，雜湊串流核對、CTC 類別數檢查），v4 rec 並存、非受管 onnx 後端維持 v4；移除 ONNX 繁中預期失敗並新增簡中與英文固定樣本測試；凍結驗收新增三圖辨識與 v6 改檔拒絕（Windows 檢查數 13）；EXPECTED_TESTS 1344。本機 3 項 v6 真實辨識未驗證跳過，待 CI。證據見 docs/development-records/runs/b3-6b-v6-recognition-2026-12-04/README.md。
 - 2026-12-04：B3-7b2-2 workflow 合併 main（含 B3-6a）後，`build_and_verify` 在 prepare 之前以 CPU venv 執行 `fetch_ppocrv6_models.py --output out/ocr-models`，prepare 改帶 `--models`；新增 3 項 workflow 靜態檢查（EXPECTED_TESTS 1314→1317），B3-7b2 兩個測試模組對合成 bundle 跳過 v6 核對（由 PackagedOcrBundleTests 覆蓋）。hosted 未執行，真實模型取得未驗證。

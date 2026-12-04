@@ -53,7 +53,7 @@ WORKER_REPORT_CHECK = 'cpu-worker-test-channel-isolation'
 # 各 workflow 步驟允許的產物名稱；測試會核對 workflow 的 upload 路徑與這些常數一致。
 BUILD_ARTIFACT_FILES = frozenset({
     'build-record.json', 'verify-record.json', 'isolation-report.json',
-    'worker-isolation-report.json', 'rehearsal-report.json'})
+    'worker-isolation-report.json', 'rehearsal-report.json', 'cpu-test-acceptance-report.json'})
 SIGN_ARTIFACT_FILES = frozenset({'cpu-test-catalog.json', 'sign-summary.json'})
 
 

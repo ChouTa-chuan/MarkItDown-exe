@@ -9,8 +9,9 @@ name: Windows CPU test catalog
 # - sign_catalog（ubuntu-24.04）：唯一引用 environment cpu-test-signing 與私鑰 secret 的 job，只在 main 的 workflow_dispatch 執行。
 #   它只接收 JSON 紀錄，不接收 ZIP；secret 只注入簽署那一個步驟。
 #
-# 已知未實作（見 docs/development-records/runs/b3-7b2-workflow-2026-12-04/README.md）：Qt 匯入、受管 CPU 安裝、
-# 他鑰目錄在應用程式內被拒、不配對 ZIP 在應用程式內被拒，以及 build_and_verify 等待簽章的 60 分鐘。
+# B3-7b2-3 起 build_and_verify 會在一次性金鑰下做應用程式內驗收（服務層匯入、安裝、健康、移除，錯鑰與不配對拒絕，
+# 凍結端拒絕臨時目錄）。仍未實作：真實簽章目錄的驗收、build_and_verify 等待簽章的 60 分鐘（見 B3-7b3）。
+# 證據與邊界見 docs/development-records/runs/b3-7b2-3-in-app-acceptance-2026-12-04/README.md。
 
 on:
   pull_request:
@@ -122,10 +123,16 @@ jobs:
           RUNNER_TEMP_DIR: ${{ runner.temp }}
         run: |
           out/base-venv/Scripts/python.exe scripts/cpu_test_channel_rehearsal.py --template packaging/cpu-test-channel/component-template.json --build-record out/records/build-record.json --verify-record out/records/verify-record.json --published-revisions packaging/cpu-test-channel/published-revisions.json --zip out/cpu-package/onnx-cpu-ocr-development.zip --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" --commit "$GITHUB_SHA" --work "$RUNNER_TEMP_DIR/cpu-test-rehearsal" --report out/records/rehearsal-report.json
+      # B3-7b2-3 應用程式內驗收（PR 與 workflow_dispatch 都執行）：控制端以一次性金鑰簽出目錄，用臨時政策經
+      # ComponentManagement 匯入、安裝、健康、移除；另做錯鑰、不配對與一個位元組改動的反例；再以 Core 基本包 --cli
+      # 驗證凍結端拒絕臨時目錄。不讀任何 secret；工作目錄在 out/ 下但不在上傳白名單。真實簽章目錄的驗收留給 B3-7b3。
+      - name: In-app acceptance with a one-time key (no secret)
+        run: |
+          out/base-venv/Scripts/python.exe scripts/cpu_test_channel_acceptance.py --template packaging/cpu-test-channel/component-template.json --build-record out/records/build-record.json --verify-record out/records/verify-record.json --published-revisions packaging/cpu-test-channel/published-revisions.json --zip out/cpu-package/onnx-cpu-ocr-development.zip --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" --commit "$GITHUB_SHA" --work out/cpu-test-acceptance --report out/records/cpu-test-acceptance-report.json --frozen-exe out/base-dist/MarkItDownBaseCore/MarkItDownBaseCore.exe --frozen-expect rejected
       # 上傳前確認目錄只含白名單 JSON，且沒有私鑰標記；不符即失敗，不上傳。
       - name: Check build artifact list and scan for key markers
         run: |
-          out/cpu-venv/Scripts/python.exe scripts/make_cpu_test_build_records.py --mode check-artifact --dir out/records --allow build-record.json,verify-record.json,isolation-report.json,worker-isolation-report.json,rehearsal-report.json
+          out/cpu-venv/Scripts/python.exe scripts/make_cpu_test_build_records.py --mode check-artifact --dir out/records --allow build-record.json,verify-record.json,isolation-report.json,worker-isolation-report.json,rehearsal-report.json,cpu-test-acceptance-report.json
           out/cpu-venv/Scripts/python.exe scripts/make_cpu_test_build_records.py --mode scan-text --dir out/records
       - uses: actions/upload-artifact@v4
         if: success()
@@ -138,6 +145,7 @@ jobs:
             out/records/isolation-report.json
             out/records/worker-isolation-report.json
             out/records/rehearsal-report.json
+            out/records/cpu-test-acceptance-report.json
           retention-days: 7
           if-no-files-found: error
 
@@ -199,7 +207,7 @@ jobs:
       # 下載後再次核對：白名單、JSON 可解析、兩份紀錄的綁定欄位一致。
       - name: Check downloaded records (no secret)
         run: |
-          "$RUNNER_TEMP/sign-venv/bin/python" scripts/make_cpu_test_build_records.py --mode check-artifact --dir out/records --allow build-record.json,verify-record.json,isolation-report.json,worker-isolation-report.json,rehearsal-report.json
+          "$RUNNER_TEMP/sign-venv/bin/python" scripts/make_cpu_test_build_records.py --mode check-artifact --dir out/records --allow build-record.json,verify-record.json,isolation-report.json,worker-isolation-report.json,rehearsal-report.json,cpu-test-acceptance-report.json
           "$RUNNER_TEMP/sign-venv/bin/python" scripts/make_cpu_test_build_records.py --mode compare --build-record out/records/build-record.json --verify-record out/records/verify-record.json
       # 步驟 B：只有這一步注入私鑰 secret。簽署腳本以 python -I 執行，不 import 工作樹模組。
       - name: Sign catalog with the test-channel key (only this step receives the secret)
