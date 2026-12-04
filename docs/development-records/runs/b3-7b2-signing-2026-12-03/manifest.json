@@ -18,7 +18,7 @@
     "run_attempt",
     "GITHUB_RUN_ID"
   ],
-  "tested_source": "MERGE_COMMIT_PENDING",
+  "tested_source": "1bd30efd9f83b3fa96da8ae3d0531ace695b4d39",
   "base_commit": "b56145b",
   "branch": "claude/b3-7b2-impl",
   "commit_status": "已合併 origin/main b56145b（PR #66 B3-5）到 B3-7b2（676dc46）。tested_source 為合併提交；由協調者在該提交後補入。",
