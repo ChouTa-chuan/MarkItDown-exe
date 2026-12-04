@@ -10,9 +10,9 @@
 
 | 項目 | 狀態 |
 | --- | --- |
-| `main` | 本輪同步 `80ce100`（PR 70，B3-6 計畫決定已記錄）。PR 69 的 B3-7b2-1 簽署腳本已合併，B1b 公開開關已關。 |
-| 本輪分支 | `codex/b3-12-design`（PR 71，[B3-12 設計](docs/development-records/runs/b3-12-design-2026-12-04/README.md)，父分支 `main`，修訂後待 Claude reviewer 複查）。 |
-| 下一棒 | 查驗 B3-12 設計。B3-7b2-2 接建置及簽署 workflow，b3 從 main 實跑存證（需使用者在 Environment 核准）。B3-6 接續 v6 識別，移除 v4 前須驗證真實簡中掃描。B3-9 固定 X；B3-13 上傳待另行授權。 |
+| `main` | 本輪同步 `b4a6cf3`（PR 72，B3-7b2-2 簽署 workflow 與建置紀錄已合併）。PR 73 的 B3-6a（固定 v6 與字表、接上取得與打包）、PR 71 的 B3-12 設計、PR 69 的 B3-7b2-1 簽署腳本皆已合併，B1b 公開開關已關。 |
+| 本輪分支 | `claude/status-after-72`（只改 STATUS 與紀錄，父分支 `main`）。 |
+| 下一棒 | B3-7b2-3 補應用程式內驗收（見 C 節），完成後 B3-7b3 從 main 實跑簽署存證（需使用者在 Environment 核准）。B3-6b 切換 v6 識別並移除預期失敗，B3-6c 揭露與文件，B3-6d 排除 v4 前須驗證真實簡中掃描。B3-9 固定 X；B3-12 實作接線與 B3-13 上傳待另行授權。 |
 | 固定來源 | A13b `b17d51bc99f8402f16b99f98bbe3b3370530bc6c`（base run 44295039865、cpu run 44295044417、Microsoft 探測 run 44300296037） |
 
 ## B. 這個階段完成了什麼
@@ -93,7 +93,7 @@
 | | B3-4 CPU Microsoft 再散布依據（只做證據）：CPython 14.42 vcruntime 對 python.org 官方安裝檔、delvewheel 改名 msvcp140 的依據與 RECORD、兩份 MSVCP 與官方一致沿用；不換 DLL | 完成並合併（PR 55）；B3-4b（PR 56）：兩個根 `vcruntime` 與 python.org 官方 3.12.10 embeddable 包逐位元相同，仍非 Microsoft 直接授權，由使用者在 B3-10 決定 |
 | | B3-5 CPU 揭露檔與揭露規則補強：`known_gaps.py` 支援 cpu、`known-gaps.md` 加 CPU 一節；補一道檢查讓模型授權揭露（決定 A）被 gates 或測試核對（目前 gates 對 `cpu-rapidocr-models` 推導缺口為空，不強制）。排在 B3-1、B3-2 之後 | 完成並合併（PR 66）：CPU 缺口揭露、模型授權及補充原文缺漏反例均通過查驗與 CI。B3-9 重核隨包揭露、雜湊及模型 |
 | | B3-6 識別模型更換為官方 PP-OCRv6 small ONNX＋外部字表（`rec_model_path`、`rec_keys_path`）；移除 ONNX 繁中預期失敗並改寫已知缺口與限制文字；Windows 驗收。| 三題已決定，可進入實作（見 D 節）。授權依據為官方模型卡的 Apache-2.0 宣告。LICENSE 連結曾回 404，CPU ZIP 內無逐檔 LICENSE；連結現況、逐檔授權及轉檔授權範圍須在 CPU 揭露（known-gaps）保持「待確認」。v6 ONNX 與字表同放受管 CPU ZIP，各驗 SHA-256，一次離線安裝。v4 rec 與 v6 先並存，B3b6 的真實簡中掃描驗證 v6 未退步後，才從 CPU ZIP 排除 v4 rec。`PUBLIC_UPLOAD_ENABLED` 維持 `False`，上傳仍待 B3-12／13 另行授權。[前置調查](docs/development-records/runs/b3-6-research-2026-12-04/README.md) |
-| | B3-7 CPU 交付通道（B3-D2 方案 1）：程式內固定「測試通道」Ed25519 公鑰與離線匯入信任政策，私鑰由使用者建立並存為 GitHub Actions secret，CI 簽署 CPU 元件目錄；不內建私鑰、不讓使用者輸入金鑰；錯簽、過期、版次倒退、他鑰簽名皆拒絕；hosted Windows 安裝、辨識、移除；改寫 `docs/component-management.md`「未發布正式目錄」敘述。**使用者需依逐步教學建立金鑰與 secret（教學隨 B3-7 設計提供）** | B3-7a 已合併，使用者已設定 secret。B3-7b1 讀取端已合併（PR 67），接續 b2 與 b3。**B3-7b 只在 hosted Windows 驗收，不分發 ZIP。使用者要等 B3-12／13 另獲上傳授權並通過門檻後，才能在實機匯入成對 ZIP 與目錄** |
+| | B3-7 CPU 交付通道（B3-D2 方案 1）：程式內固定「測試通道」Ed25519 公鑰與離線匯入信任政策，私鑰由使用者建立並存為 GitHub Actions secret，CI 簽署 CPU 元件目錄；不內建私鑰、不讓使用者輸入金鑰；錯簽、過期、版次倒退、他鑰簽名皆拒絕；hosted Windows 安裝、辨識、移除；改寫 `docs/component-management.md`「未發布正式目錄」敘述。**使用者需依逐步教學建立金鑰與 secret（教學隨 B3-7 設計提供）** | B3-7a 已合併，使用者已設定 secret。B3-7b1 讀取端已合併（PR 67），接續 b2 與 b3。**B3-7b 只在 hosted Windows 驗收，不分發 ZIP。使用者要等 B3-12／13 另獲上傳授權並通過門檻後，才能在實機匯入成對 ZIP 與目錄**。**B3-7b2-2 已合併（PR 72）**：workflow `windows-cpu-test-catalog.yml` 兩個 job、建置紀錄產生程式、PR 演練已在 hosted Windows 通過（簽署 job 因只在 main 手動觸發而略過）。**仍缺，不滿足 2026-12-03 D4，排為 B3-7b2-3**：非凍結控制端以內建政策做目錄匯入、受管安裝、固定樣本 OCR、移除、他鑰與不配對 ZIP 在應用程式內被拒，以及凍結包 `--cli` 受管轉換（repo 目前沒有 CI 可呼叫的匯入 CLI，由 ComponentManagement 介面做 harness）；build job 不等簽章，等待亦於 b2-3 補。PR 演練用合成 GITHUB_REF／event，結果不代表真實簽署已執行。範圍內小風險：簽署 job 的 action 以 `@v4`／`@v5` 而非 sha 固定。 |
 | | B3-9 以內容變更合併後的提交 X 重新固定候選（base 與 cpu 一起）：重綁目錄與登記表 `source_commit`、重新審閱；**必須附 evidence 逐條綁定稽核表**，核對每個非 open 條目與每份目錄引用的證據屬於 X（A13c 陷阱，gates 偵測不到）；揭露檔 hash 與 `known_gaps.py --check` 用 X 的審閱重驗；base 四旗標須維持 | 待開始 |
 | | B3-9b CPU 逐列來源對照（28 個 origin-known 列，比照 A12b／A13c）與 `cpu-archives` 改 evidence_complete | 待開始 |
 | | B3-10 CPU 門檻確認（比照 A13，不寫程式）：cpu-microsoft、cpu-geos、cpu-cpython（libffi）、cpu-wheels（unknown 清單）、cpu-rapidocr-models（含 v6 模型卡授權）、cpu-redistribution-decision 逐條請使用者決定，寫入 D 節並存固定檔；B3-11 依此接線 `decision_source`、`accepted_gaps`、`requires_user_decision` 與狀態（只改登記表與證據，加反例） | 待開始（B3-9 之後） |
