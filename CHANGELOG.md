@@ -4,6 +4,7 @@
 
 ## 更新中
 
+- 2026-12-04：B3-6a 固定官方 PP-OCRv6 small 識別模型（revision `b8f84f0b…`）與字表，新增 `scripts/fetch_ppocrv6_models.py`（https、串流雜湊、32 MiB 上限、原子寫入）與固定值 `packaging/ocr-models/ppocrv6-small-rec.json`；`prepare_worker_assets.py --models` 離線核對後複製進 worker 資產，`package_cpu_worker.py` 打包前後核對；v4 rec 保留、識別行為不變。真實檔案取得未在雲端驗證（待 hosted Windows）。新增 43 項測試（EXPECTED_TESTS 1189→1232）。證據見 docs/development-records/runs/b3-6a-v6-pin-2026-12-04/README.md。
 - 2026-12-04：B3-12 設計依查驗簡化為開啟 PR、單次手動核准與結案 PR，補上 GitHub 排隊上限、b2-2 群組分流及舊簽章目錄的輪替處理。
 - 2026-12-04：提交 [B3-12 測試版產出流程設計](docs/development-records/runs/b3-12-design-2026-12-04/README.md)，說明 B3-9 候選、同批 CPU 成套對照、版次序列化與 B3-13 上傳授權前提。
 - 2026-12-04：STATUS D 節記錄使用者對 B3-6 計畫三題的決定（限制文字、v4 排除門檻、非受管後端維持 v4）。

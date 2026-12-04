@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "model": "PP-OCRv6 small 識別模型（官方 ONNX）",
+  "source": {
+    "repo": "PaddlePaddle/PP-OCRv6_small_rec_onnx",
+    "revision": "b8f84f0b80c529de40b4fbb3544b84fa7233a513",
+    "evidence": "docs/development-records/runs/b3b5-official-onnx-rerun-2026-11-20/official-onnx-check.json",
+    "provenance_evidence": "docs/development-records/runs/b3b4-v6-official-provenance-2026-11-20/sources.json"
+  },
+  "files": {
+    "inference.onnx": {
+      "url": "https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx/resolve/b8f84f0b80c529de40b4fbb3544b84fa7233a513/inference.onnx",
+      "bytes": 21159378,
+      "sha256": "5435fd747c9e0efe15a96d0b378d5bd157e9492ed8fd80edf08f30d02fa24634"
+    },
+    "inference.yml": {
+      "url": "https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx/raw/b8f84f0b80c529de40b4fbb3544b84fa7233a513/inference.yml",
+      "bytes": 150579,
+      "sha256": "ab078671bb49f06228eadccd34f1bb501e157f7a047095ffb943ba81512c77d1"
+    }
+  },
+  "keys": {
+    "file": "ppocrv6-small-rec-keys.txt",
+    "derived_from": "inference.yml 的 PostProcess.character_dict，每項一行、UTF-8、LF 結尾",
+    "lines": 18708,
+    "bytes": 74947,
+    "sha256": "b5f2bfe2bdd9448429e3e82b51c789775d9b42f2403d082b00662eb77e401c5d"
+  },
+  "ctc_output_classes": 18710,
+  "license": {
+    "file": "PaddleOCR-LICENSE.txt",
+    "source_url": "https://raw.githubusercontent.com/PaddlePaddle/PaddleOCR/b03f46425e8ff4442b268ce449e3eef758146cd4/LICENSE",
+    "bytes": 11376,
+    "sha256": "3840c5c0c61c294264d2dd77b8777be6ddd90121ef4e0e64abcd22edea581d6e"
+  },
+  "note": {
+    "file": "MODEL-NOTICE.md",
+    "bytes": 3588,
+    "sha256": "3d98ed08aac38afbf97a5a7e9bb2072a895bda68becd0db24ab566d247af4675"
+  }
+}

@@ -1,10 +1,10 @@
 {
   "updated": "2026-12-04",
   "environment": "Linux 混合／獨立模組完整回歸與 hosted Windows 的 GEOS 預載及凍結 worker 驗證。",
-  "tests_passed": 1188,
-  "headline": "B3-7b2-1 簽署腳本已合併，B3-12 測試版產出設計待查驗",
+  "tests_passed": 1231,
+  "headline": "B3-6a 固定 v6 與字表已查驗待合併，B3-12 設計已合併，B3-7b2-2 workflow 待 CI",
   "blocker": "B3-7b 只做 hosted Windows 驗收。實機 CPU 需等 B3-12／13 獲准交付同批基本包、簽章目錄與 ZIP。B3-9 重核揭露與實際候選。B3-6 以官方模型卡宣告作為受管 ZIP 內揭露依據。逐檔授權維持待確認，排除 v4 rec 待真實簡中掃描驗證。",
-  "next": "查驗 B3-12 設計，B3-7b2-2 接續建置紀錄與簽署 workflow。B3-6 接續 v6 識別，Windows 觀測與候選重定留至 B3-9。",
+  "next": "B3-7b2-2 workflow 的 hosted Windows 驗收與 B3-6a 合併後，接續 B3-7b2-3 應用程式內驗收與 B3-6b v6 識別切換。Windows 觀測與候選重定留至 B3-9。",
   "milestones": [
     {
       "id": "m0",
@@ -262,7 +262,7 @@
     "RAM 是軟性預算，無法保證瞬間不超量；模型負載尚未校準。",
     "本頁為可離線開啟的資料快照，不會自動連線取得最新狀態。"
   ],
-  "tests_run": 1189,
+  "tests_run": 1232,
   "tests_expected_failures": 1,
   "component_rollout": {
     "version": "0.4",

@@ -162,12 +162,23 @@ class ProvenanceTests(unittest.TestCase):
         from importlib.metadata import PathDistribution
 
         distributions = [PathDistribution(self.assets/'installed'/name) for name in NOTICE_PACKAGES]
+        from ocr_fixture import fake_pin, write_models
+        models = write_models(self.root/'ocr-models')
         with patch('prepare_worker_assets.sys.base_prefix', str(self.assets/'python-runtime')), \
                 patch('prepare_worker_assets.metadata.distributions', return_value=distributions), \
                 patch('prepare_worker_assets.bootloader_notices'):
             staged = self.root/'staged'
-            prepare(staged, PROJECT)
+            prepare(staged, PROJECT, models, ocr_pin=fake_pin())
         manifest = json.loads((staged/'installed-manifest.json').read_text(encoding='utf-8'))
+        # B3-6a：模型、字表與說明／授權原文必須登記在 installed-manifest 的 files，且位元組與來源相同。
+        for target in ('models/ppocrv6-small-rec.onnx', 'models/ppocrv6-small-rec-keys.txt',
+                       'models/MODEL-NOTICE.md', 'models/PaddleOCR-LICENSE.txt'):
+            with self.subTest(model=target):
+                self.assertEqual(manifest['files'][target], sha256(staged/target))
+                self.assertTrue((staged/target).is_file())
+        self.assertEqual(sorted(p.name for p in (staged/'models').iterdir()),
+                         ['MODEL-NOTICE.md', 'PaddleOCR-LICENSE.txt', 'ppocrv6-small-rec-keys.txt', 'ppocrv6-small-rec.onnx'])
+        shutil.copytree(staged/'models', self.assets/'models')
         expected_paths = {p.relative_to(PROJECT/'src/desktop_app/data/licenses').as_posix()
                           for p in (PROJECT/'src/desktop_app/data/licenses').rglob('*') if p.is_file()}
         self.assertEqual(expected_paths, {p.relative_to(staged/'licenses').as_posix()
