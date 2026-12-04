@@ -56,7 +56,9 @@ class RehearsalCase(unittest.TestCase):
         (bundle / 'worker' / 'onnx_worker.exe').write_bytes(b'MZ fake worker')
         (bundle / 'rec.onnx').write_bytes(bytes(range(200)))
         package_dir = self.dir / 'package'
-        quiet(packager.package, bundle.resolve(), package_dir.resolve())
+        # 合成 bundle 不含官方 v6 模型；OCR 資產核對由 test_ocr_model_prepare.PackagedOcrBundleTests 覆蓋。
+        with patch.object(packager, 'verify_ocr_bundle', return_value={}):
+            quiet(packager.package, bundle.resolve(), package_dir.resolve())
         descriptor_path = package_dir / 'component.json'
         descriptor = json.loads(descriptor_path.read_text(encoding='utf-8'))
         descriptor['platforms'] = ['windows']

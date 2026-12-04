@@ -84,7 +84,15 @@ jobs:
           out/cpu-venv/Scripts/python.exe -m pip install --require-hashes -r packaging/profiles/cpu-windows-build.txt
           out/cpu-venv/Scripts/python.exe -m pip install --no-deps --no-build-isolation .
           out/cpu-venv/Scripts/python.exe scripts/cpu_worker_profiles.py
-          out/cpu-venv/Scripts/python.exe scripts/prepare_worker_assets.py --output out/worker-assets
+      # B3-6a：先由固定 revision 取得官方 PP-OCRv6 small 模型、yml 與字表並驗雜湊，再交給 prepare 離線核對與複製。
+      # 需要 huggingface.co 連線；不使用 actions/cache，每次建置都重新取得。模型與 ZIP 都不上傳 artifact，也不讀任何 secret。
+      # 輸出目錄必須是新目錄：取得失敗即步驟失敗，不重用半成品目錄。
+      - name: Fetch pinned PP-OCRv6 models (no secret, no cache)
+        run: |
+          out/cpu-venv/Scripts/python.exe scripts/fetch_ppocrv6_models.py --output out/ocr-models
+      - name: Prepare worker assets from the fetched models
+        run: |
+          out/cpu-venv/Scripts/python.exe scripts/prepare_worker_assets.py --output out/worker-assets --models out/ocr-models
       - name: Build CPU worker with PyInstaller
         env:
           MARKITDOWN_WORKER_ASSETS: ${{ github.workspace }}/out/worker-assets

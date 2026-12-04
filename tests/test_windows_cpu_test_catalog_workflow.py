@@ -256,6 +256,38 @@ class BuildJobContentTest(WorkflowCase):
         self.assertIn('--mode build', run_text)
         self.assertIn('--mode verify', run_text)
 
+    def test_ocr_model_fetch_runs_before_prepare_without_secret_or_cache(self):
+        # B3-6a：v6 模型必須在 prepare 之前取得；取得步驟不引用 secret、不用快取，且使用 CPU venv 的 python。
+        steps = self.jobs[BUILD_JOB]['steps']
+        fetch = [i for i, s in enumerate(steps) if 'fetch_ppocrv6_models.py' in str(s.get('run', ''))]
+        prepare = [i for i, s in enumerate(steps) if 'prepare_worker_assets.py' in str(s.get('run', ''))]
+        self.assertEqual(len(fetch), 1)
+        self.assertEqual(len(prepare), 1)
+        self.assertLess(fetch[0], prepare[0])
+        fetch_step = steps[fetch[0]]
+        self.assertNotIn('env', fetch_step)
+        self.assertNotIn('secrets', yaml.safe_dump(fetch_step))
+        self.assertIn('out/cpu-venv/Scripts/python.exe scripts/fetch_ppocrv6_models.py --output out/ocr-models', fetch_step['run'])
+        # 只檢查實際的 uses 步驟；註解中說明「不使用 actions/cache」不算。
+        for job in self.jobs.values():
+            for step in job['steps']:
+                self.assertNotIn('actions/cache', str(step.get('uses', '')))
+
+    def test_every_prepare_call_passes_models_from_the_fetch_output(self):
+        # prepare 缺 --models 會失敗（B3-6a 必填），且模型目錄必須與取得步驟的輸出相同。
+        prepare_lines = [line for line in self.text.splitlines() if 'prepare_worker_assets.py' in line]
+        self.assertEqual(len(prepare_lines), 1)
+        self.assertIn('--models out/ocr-models', prepare_lines[0])
+        self.assertIn('--output out/worker-assets', prepare_lines[0])
+
+    def test_fetched_model_and_worker_asset_directories_are_not_uploaded(self):
+        for name, job in self.jobs.items():
+            for paths in upload_paths(job):
+                for path in paths:
+                    with self.subTest(job=name, path=path):
+                        self.assertNotIn('ocr-models', path)
+                        self.assertNotIn('worker-assets', path)
+
     def test_sign_job_pins_hash_locked_signing_requirements(self):
         install = next(s for s in self.jobs[SIGN_JOB]['steps'] if 'signing dependencies' in s.get('name', ''))
         self.assertIn('--require-hashes', install['run'])

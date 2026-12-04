@@ -1,10 +1,10 @@
 {
   "updated": "2026-12-04",
   "environment": "Linux 混合／獨立模組完整回歸與 hosted Windows 的 GEOS 預載及凍結 worker 驗證。",
-  "tests_passed": 1270,
-  "headline": "B3-6 三題已決定，B3-7b2-2 CPU 測試通道建置紀錄與簽署 workflow 已實作（hosted 未執行，待查驗）",
+  "tests_passed": 1316,
+  "headline": "B3-6a 固定 v6 與字表已合併，B3-12 設計已合併，B3-7b2-2 workflow 已補 v6 模型取得步驟（hosted 未執行，待 CI 與查驗）",
   "blocker": "B3-7b 只做 hosted Windows 驗收。實機 CPU 需等 B3-12／13 獲准交付同批基本包、簽章目錄與 ZIP。B3-9 重核揭露與實際候選。B3-6 以官方模型卡宣告作為受管 ZIP 內揭露依據。逐檔授權維持待確認，排除 v4 rec 待真實簡中掃描驗證。",
-  "next": "B3-7b2-2 查驗後可合併；hosted Windows 驗收（Qt 匯入、受管安裝、他鑰與不配對拒絕）另案實作後才算 B3-7b2 完成。B3-6 可做 v6 識別接線，CPU 揭露須保留授權證據限制。Windows 觀測留至 B3-9。",
+  "next": "B3-7b2-2 workflow 查驗後待 hosted CI 驗證（含 v6 取得步驟）；hosted Windows 驗收（Qt 匯入、受管安裝、他鑰與不配對拒絕）另案實作後才算 B3-7b2 完成。B3-6a 已合併，接續 B3-6b v6 識別切換，CPU 揭露須保留授權證據限制。Windows 觀測留至 B3-9。",
   "milestones": [
     {
       "id": "m0",
@@ -262,7 +262,7 @@
     "RAM 是軟性預算，無法保證瞬間不超量；模型負載尚未校準。",
     "本頁為可離線開啟的資料快照，不會自動連線取得最新狀態。"
   ],
-  "tests_run": 1271,
+  "tests_run": 1317,
   "tests_expected_failures": 1,
   "component_rollout": {
     "version": "0.4",
@@ -1302,8 +1302,8 @@
     "source_commit": "1bd30efd9f83b3fa96da8ae3d0531ace695b4d39",
     "date_taipei": "2026-12-04",
     "accepted": true,
-    "run": 1189,
-    "passed": 1188,
+    "run": 1317,
+    "passed": 1316,
     "failed": 0,
     "errors": 0,
     "skipped": 0,
@@ -2929,7 +2929,7 @@
             "id": "B3-7",
             "title": "CPU 交付通道（測試通道簽章）",
             "status": "active",
-            "note": "B3-7a 設計已合併（PR 61），金鑰與 secret 已設定。B3-7b1 讀取端已合併（PR 67）。B3-7b2 簽署端與建置紀錄 workflow 已實作於本機分支，hosted 未執行；Qt 匯入、受管安裝與應用程式內的拒絕驗收待另案。b3 從 main 實跑存證。實機測試仍等 B3-12／13。"
+            "note": "B3-7a 設計已合併（PR 61），金鑰與 secret 已設定。B3-7b1 讀取端與 b2-1 簽署腳本已合併（PR 67、69）。B3-7b2 workflow（簽署端與建置紀錄）已實作於本機分支，並補上 B3-6a 的 v6 模型取得步驟，hosted 未執行；Qt 匯入、受管安裝與應用程式內的拒絕驗收待另案。實機測試仍等 B3-12／13。"
           },
           {
             "id": "B3-9",
@@ -2952,8 +2952,8 @@
           {
             "id": "B3-12",
             "title": "測試版產出流程更新（含 CPU 產品）",
-            "status": "pending",
-            "note": "來源改為新候選；CPU 公開開關預設關"
+            "status": "active",
+            "note": "設計已提交，待查驗。X 待 B3-9 固定，公開上傳待使用者另行授權。"
           },
           {
             "id": "B3-13",

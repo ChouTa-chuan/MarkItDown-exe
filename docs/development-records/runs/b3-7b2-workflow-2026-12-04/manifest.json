@@ -19,20 +19,23 @@
     "artifact 白名單",
     "MarkItDownBaseCore",
     "2048 MiB",
-    "hosted 未執行"
+    "hosted 未執行",
+    "B3-6a",
+    "fetch_ppocrv6_models",
+    "v6 模型取得"
   ],
   "tested_source": "",
   "base_commit": "718925c",
   "branch": "claude/b3-7b2-workflow",
-  "commit_status": "實作提交的 SHA 於提交後才知道；tested_source 留空，由協調者在合併前補入。",
-  "stage": "B3-7b2-2：建置紀錄產生程式、CPU 測試通道 workflow、PR 臨時金鑰演練、測試與證據；hosted Windows 未執行",
+  "commit_status": "合併提交的 SHA 於提交後才知道；tested_source 留空，第二個小提交補入（該提交只改本 manifest 與 progress 記錄，不改被測程式與測試）。",
+  "stage": "B3-7b2-2：建置紀錄產生程式、CPU 測試通道 workflow（含 B3-6a 後的 v6 模型取得步驟）、PR 臨時金鑰演練、測試與證據；hosted Windows 未執行",
   "review_status": "待查驗",
   "windows_executed": false,
   "hosted_executed": false,
   "workflow_triggered": false,
   "secret_touched": false,
-  "full_regression_run": 1271,
-  "full_regression_passed": 1270,
+  "full_regression_run": 1317,
+  "full_regression_passed": 1316,
   "full_regression_expected_failures": 1,
   "new_tests": {
     "modules": [
@@ -43,16 +46,17 @@
     "counts": {
       "tests/test_make_cpu_test_build_records.py": 42,
       "tests/test_cpu_test_channel_rehearsal.py": 13,
-      "tests/test_windows_cpu_test_catalog_workflow.py": 27
+      "tests/test_windows_cpu_test_catalog_workflow.py": 30
     },
-    "count": 82,
+    "count": 85,
     "expected_count_before": 1189,
-    "expected_count_after": 1271
+    "expected_count_after": 1317,
+    "note": "本階段新增 85 項（含合併後補的 3 項 workflow 檢查）；expected_count_after 為合併 main 與補充後的實跑總數。"
   },
   "mixed_regression": {
-    "command": "python scripts/run_mixed_regression.py --expected-count 1271 --output <fresh file>",
-    "run": 1271,
-    "passed": 1270,
+    "command": "python scripts/run_mixed_regression.py --expected-count 1317 --output <fresh file>",
+    "run": 1317,
+    "passed": 1316,
     "failures": 0,
     "errors": 0,
     "skipped": 0,
@@ -60,30 +64,60 @@
     "accepted": true
   },
   "isolated_regression": {
-    "command": "python scripts/check_isolated_tests.py --expected-count 1271 --output <fresh directory>",
-    "modules": 72,
-    "run": 1271,
-    "passed": 1270,
+    "command": "python scripts/check_isolated_tests.py --expected-count 1317 --output <fresh directory>",
+    "modules": 74,
+    "run": 1317,
+    "passed": 1316,
     "expected_failures": 1,
     "all_child_exits_zero": true,
     "accepted": true
   },
   "mutations": [
-    {"id": "M1", "change": "把 secret 注入不引用 environment 的建置 job", "result": "失敗 2 項"},
-    {"id": "M2", "change": "簽署 job 拿掉 refs/heads/main 條件", "result": "失敗 1 項"},
-    {"id": "M3", "change": "建置 job 的 artifact 白名單加入 ZIP", "result": "失敗 2 項"},
-    {"id": "M4", "change": "兩個 job 之間加入 needs", "result": "失敗 1 項"},
-    {"id": "M5", "change": "紀錄產生程式拿掉 2048 MiB 提早失敗", "result": "失敗 1 項"}
+    {
+      "id": "M1",
+      "change": "把 secret 注入不引用 environment 的建置 job",
+      "result": "失敗 2 項"
+    },
+    {
+      "id": "M2",
+      "change": "簽署 job 拿掉 refs/heads/main 條件",
+      "result": "失敗 1 項"
+    },
+    {
+      "id": "M3",
+      "change": "建置 job 的 artifact 白名單加入 ZIP",
+      "result": "失敗 2 項"
+    },
+    {
+      "id": "M4",
+      "change": "兩個 job 之間加入 needs",
+      "result": "失敗 1 項"
+    },
+    {
+      "id": "M5",
+      "change": "紀錄產生程式拿掉 2048 MiB 提早失敗",
+      "result": "失敗 1 項"
+    },
+    {
+      "id": "M6",
+      "change": "合併後：prepare 呼叫拿掉 --models",
+      "result": "失敗 1 項"
+    },
+    {
+      "id": "M7",
+      "change": "合併後：fetch 步驟移到 prepare 之後",
+      "result": "失敗 1 項"
+    }
   ],
   "mutation_restore_identical": true,
   "sha256": {
-    ".github/workflows/windows-cpu-test-catalog.yml": "030a920fce538f157ae37c9def8d7bc57f30ddd26d62814041d6bfd3e568e489",
-    ".github/workflows/linux-regression.yml": "c7dfab0d4f5eb4b146c5137f94b512347d00e7484f378b13ed54391cf7a2b937",
+    ".github/workflows/windows-cpu-test-catalog.yml": "61200c661ce566433dfb26793f4b90e0cefc5c3bbeb2f73ebbc5a4833ad0da1d",
+    ".github/workflows/linux-regression.yml": "eaa8d7044ecd60b90d9d36cd95a906bae187d69fa56ecf9f9caec6851a397791",
     "scripts/make_cpu_test_build_records.py": "8d70a0e0ecc1fbc3168b2b44397db60ad6f4d74a7c0c73b8bc9eff85ff869365",
     "scripts/cpu_test_channel_rehearsal.py": "1a4a52cd883d1a50a29eff17de5fda908835689c5e30ac9883926b2bb28826e1",
-    "tests/test_make_cpu_test_build_records.py": "51cec0baf68a3a1e448bf5ce070c2469a9a913557c09323637c75e67484078ff",
-    "tests/test_cpu_test_channel_rehearsal.py": "4d411b145f72b08a71fa179038b6f011ca54879142c23d13941dcc4ee110e070",
-    "tests/test_windows_cpu_test_catalog_workflow.py": "173eebaedcf6c1d56003229e7e3cbc7fb33992fde2529bc52f4b778e1ec2e8ff",
+    "tests/test_make_cpu_test_build_records.py": "983bbf9c3184c498a9ecc6a82bb0c4f885ad4f867732c6ee47828b7f9a948ce3",
+    "tests/test_cpu_test_channel_rehearsal.py": "81e8a6fdee176a20b42b8162b27db8cd4fbe19a4efb16e141836898f03c4780d",
+    "tests/test_windows_cpu_test_catalog_workflow.py": "6ee59ad473dec1c70884529ee5ce864a81b39981742107017fbe86cc4f663925",
     "scripts/sign_cpu_test_catalog.py": "5052562379ba265d25a06b1be6e3d392119420b1717b2e8f53e718e5301d2597",
     "packaging/cpu-test-channel/component-template.json": "b13f3b71e345a70afa239429af7b27a8b36b261f462280dbc4ce54106a2bbfe6",
     "docs/component-management.md": "22b33e480caed23d38fc57a43ce6ba81ec81b93723defa2449cf7a1b58367f8e"
@@ -96,6 +130,24 @@
     "正式包（--channel none）的對照建置與隔離檢查（B3-12）",
     "check_bundle_provenance.py 接入 build_and_verify",
     "actionlint 未執行（本機沒有）",
-    "真實私鑰與 secret 未觸碰"
-  ]
+    "真實私鑰與 secret 未觸碰",
+    "hosted Windows 執行 fetch_ppocrv6_models.py 的真實取得與 prepare --models（huggingface.co 真實檔案未驗證）"
+  ],
+  "merged_main": {
+    "commit": "5ea5816",
+    "includes_prs": [
+      71,
+      73
+    ],
+    "conflicts": [
+      ".github/workflows/linux-regression.yml",
+      "CHANGELOG.md",
+      "docs/progress.json"
+    ],
+    "regenerated": [
+      "docs/progress.html",
+      "docs/history-index.md"
+    ],
+    "status_md": "無衝突，未手動修改"
+  }
 }

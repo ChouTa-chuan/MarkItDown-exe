@@ -64,7 +64,10 @@ def make_package(directory, members=None):
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
     output = directory / 'package'
-    quiet_call(packager.package, bundle.resolve(), output.resolve())
+    # B3-6a 之後 packager 會核對官方 v6 模型，但這裡的 bundle 是合成的，只驗證描述與 ZIP 的紀錄流程。
+    # 打包前的 OCR 資產核對由 tests/test_ocr_model_prepare.py 的 PackagedOcrBundleTests 覆蓋（與 test_candidate_inventory 同一做法）。
+    with patch.object(packager, 'verify_ocr_bundle', return_value={}):
+        quiet_call(packager.package, bundle.resolve(), output.resolve())
     descriptor_path = output / 'component.json'
     descriptor = json.loads(descriptor_path.read_text(encoding='utf-8'))
     descriptor['platforms'] = ['windows']

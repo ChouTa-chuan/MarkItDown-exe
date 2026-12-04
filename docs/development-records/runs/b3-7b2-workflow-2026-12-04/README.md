@@ -1,6 +1,6 @@
 # B3-7b2-2 CPU 測試通道：建置紀錄產生、簽署 workflow 與演練
 
-日期：2026-12-04（台北）。接續 [B3-7b2 簽署端證據](../b3-7b2-signing-2026-12-03/README.md) 與 [B3-7 設計](../b3-7-cpu-channel-design-2026-11-24/README.md) 的「CI 建置與簽署隔離」「驗收與交付拆分」兩節。基底提交 `718925c`（origin/main），分支 `claude/b3-7b2-workflow`。數字見同目錄的 [manifest.json](manifest.json) 與 `docs/progress.json`。
+日期：2026-12-04（台北）。接續 [B3-7b2 簽署端證據](../b3-7b2-signing-2026-12-03/README.md) 與 [B3-7 設計](../b3-7-cpu-channel-design-2026-11-24/README.md) 的「CI 建置與簽署隔離」「驗收與交付拆分」兩節。基底提交 `718925c`（origin/main，之後已合併至 5ea5816），分支 `claude/b3-7b2-workflow`。數字見同目錄的 [manifest.json](manifest.json) 與 `docs/progress.json`。
 
 **hosted Windows 未執行。** 本階段在雲端 Linux 開發環境完成，沒有觸發任何 workflow，沒有推送、沒有開 PR，也沒有碰真實私鑰或 secret。workflow 的結構只用 YAML 解析與靜態規則檢查；`actionlint` 在本機不存在，未執行。
 
@@ -21,6 +21,16 @@
 | `docs/history-index.md` | 以 `scripts/build_history_index.py` 重建。 |
 
 STATUS.md 未修改（依協調者指示）。
+
+## 合併 main 與 B3-6a 之後的補充（2026-12-04）
+
+- 本分支已合併 `origin/main` 5ea5816（含 PR #71 B3-12 設計與 PR #73 B3-6a）。衝突檔案：`linux-regression.yml`（EXPECTED_TESTS）、`CHANGELOG.md`、`docs/progress.json`；`docs/progress.html` 與 `docs/history-index.md` 不手解，以 `scripts/build_progress.py` 與 `scripts/build_history_index.py` 重建。STATUS.md 無衝突，未手動修改。
+- **workflow 新增 v6 模型取得**：`build_and_verify` 在建立 CPU 環境之後、prepare 之前，以 CPU venv 執行 `scripts/fetch_ppocrv6_models.py --output out/ocr-models`；`prepare_worker_assets.py` 改為帶 `--models out/ocr-models`。取得步驟不引用 secret、不用 `actions/cache`，模型與 ZIP 都不上傳 artifact（測試檢查 upload 路徑不含 `ocr-models`、`worker-assets`）。
+- **未驗證**：huggingface.co 在本雲端環境回 403，真實檔案的取得與大小、雜湊核對只能由 hosted Windows 證明。本階段只有 fetch 的假 opener 單元測試；workflow 的新步驟沒有實際執行過。
+- **測試端的語意衝突**：B3-6a 之後 `package_cpu_worker.package()` 會核對真實 v6 檔。B3-7b2 的 `test_make_cpu_test_build_records.py` 與 `test_cpu_test_channel_rehearsal.py` 以合成 bundle 呼叫真實打包器，合併後共 50 項錯誤。修正方式：這兩處以 `patch.object(packager, 'verify_ocr_bundle', return_value={})` 跳過該核對；OCR 資產核對由 `test_ocr_model_prepare.PackagedOcrBundleTests` 覆蓋，與 `test_candidate_inventory.py` 同一做法。
+- **workflow 靜態測試新增 3 項**（共 30 項）：fetch 在 prepare 之前、無 secret、無 `actions/cache`、使用 CPU venv；prepare 呼叫必帶 `--models out/ocr-models`；模型與 worker-assets 不進 artifact。突變驗證：拿掉 `--models` → 失敗 1 項；fetch 步驟移到 prepare 之後 → 失敗 1 項；還原後檔案與突變前相同，測試通過。
+- **合併後回歸（實跑）**：`python scripts/run_mixed_regression.py --expected-count 1317`：run 1317、passed 1316、failures 0、errors 0、skipped 0、expected failures 1，`accepted: true`。`python scripts/check_isolated_tests.py --expected-count 1317`：74 個模組、run 1317、passed 1316、所有子程序退出碼為 0，`accepted: true`。計數構成：1189（B3-7b2 基線）+ 82（B3-7b2-2）+ 43（B3-6a）+ 3（本補充）= 1317。
+- **仍未驗證**：hosted Windows 上 `build_and_verify` 的 fetch 與 prepare 實際結果；`actionlint` 未執行；workflow 未觸發。
 
 ## 協調者決定的參數與本階段的解讀
 

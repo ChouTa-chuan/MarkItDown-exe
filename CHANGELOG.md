@@ -4,7 +4,12 @@
 
 ## 更新中
 
+- 2026-12-04：B3-7b2-2 workflow 合併 main（含 B3-6a）後，`build_and_verify` 在 prepare 之前以 CPU venv 執行 `fetch_ppocrv6_models.py --output out/ocr-models`，prepare 改帶 `--models`；新增 3 項 workflow 靜態檢查（EXPECTED_TESTS 1314→1317），B3-7b2 兩個測試模組對合成 bundle 跳過 v6 核對（由 PackagedOcrBundleTests 覆蓋）。hosted 未執行，真實模型取得未驗證。
 - 2026-12-04：B3-7b2-2 CPU 測試通道 workflow：新增 `.github/workflows/windows-cpu-test-catalog.yml`（build_and_verify 無 secret，建 Core 測試版基本包與 CPU ZIP、隔離檢查、建置紀錄與比對、只上傳白名單 JSON；sign_catalog 只在 main 的 workflow_dispatch 進入 `cpu-test-signing`，secret 只注入簽署步驟）、`scripts/make_cpu_test_build_records.py`（紀錄產生與核對，解包超過 2048 MiB 提早失敗）與 `scripts/cpu_test_channel_rehearsal.py`（PR 上的一次性金鑰演練）。EXPECTED_TESTS 1189→1271。hosted Windows 未執行，應用程式內的 Qt 匯入、受管安裝與他鑰、不配對拒絕驗收未實作。證據見 [B3-7b2-2](docs/development-records/runs/b3-7b2-workflow-2026-12-04/README.md)。
+- 2026-12-04：B3-6a 固定官方 PP-OCRv6 small 識別模型（revision `b8f84f0b…`）與字表，新增 `scripts/fetch_ppocrv6_models.py`（https、串流雜湊、32 MiB 上限、原子寫入）與固定值 `packaging/ocr-models/ppocrv6-small-rec.json`；`prepare_worker_assets.py --models` 離線核對後複製進 worker 資產，`package_cpu_worker.py` 打包前後核對；v4 rec 保留、識別行為不變。真實檔案取得未在雲端驗證（待 hosted Windows）。新增 43 項測試（EXPECTED_TESTS 1189→1232）。證據見 docs/development-records/runs/b3-6a-v6-pin-2026-12-04/README.md。
+- 2026-12-04：B3-12 設計依查驗簡化為開啟 PR、單次手動核准與結案 PR，補上 GitHub 排隊上限、b2-2 群組分流及舊簽章目錄的輪替處理。
+- 2026-12-04：提交 [B3-12 測試版產出流程設計](docs/development-records/runs/b3-12-design-2026-12-04/README.md)，說明 B3-9 候選、同批 CPU 成套對照、版次序列化與 B3-13 上傳授權前提。
+- 2026-12-04：STATUS D 節記錄使用者對 B3-6 計畫三題的決定（限制文字、v4 排除門檻、非受管後端維持 v4）。
 - 2026-12-04：B3-7b2 CPU 測試通道簽署腳本：新增 `scripts/sign_cpu_test_catalog.py`（只用標準函式庫與固定版 cryptography、`python -I` 執行、不 import 工作樹模組；私鑰只來自 secret 並嚴格解碼，CRLF 正規化，公鑰須與已審閱值相符；版次取 `GITHUB_RUN_ID` 且要求 attempt 為 1；兩份建置紀錄須逐項一致並綁定 run、提交與範本雜湊，範本以整檔雜湊固定），新增範本、已發布版次紀錄與 Linux x86_64 簽署鎖檔（雜湊取自 repo 鎖檔並經 PyPI 核對），新增 52 項測試（EXPECTED_TESTS 1133→1185）。尚無 workflow（b2-2）。證據見 docs/development-records/runs/b3-7b2-signing-2026-12-03/README.md。
 - 2026-12-04：B3-6 記錄三題決定，補上 CPU 元件上傳限制、RapidOCR 預設模型來源與並存容量的比較基準。
 - 2026-12-04：完成 [B3-6 前置調查](docs/development-records/runs/b3-6-research-2026-12-04/README.md)，整理官方 v6 授權證據、字表附檔及 v4 去留選項，待使用者決定。
