@@ -2,9 +2,9 @@
   "updated": "2026-12-04",
   "environment": "Linux 混合／獨立模組完整回歸與 hosted Windows 的 GEOS 預載及凍結 worker 驗證。",
   "tests_passed": 1188,
-  "headline": "B3-6 三題已決定，B3-7b2-1 CPU 測試通道簽署腳本已查驗、待合併",
+  "headline": "B3-7b2-1 簽署腳本已合併，B3-12 測試版產出設計待查驗",
   "blocker": "B3-7b 只做 hosted Windows 驗收。實機 CPU 需等 B3-12／13 獲准交付同批基本包、簽章目錄與 ZIP。B3-9 重核揭露與實際候選。B3-6 以官方模型卡宣告作為受管 ZIP 內揭露依據。逐檔授權維持待確認，排除 v4 rec 待真實簡中掃描驗證。",
-  "next": "B3-7b2-1 合併後接續 b2-2 建置紀錄與簽署 workflow。B3-6 可做 v6 識別接線，CPU 揭露須保留授權證據限制。Windows 觀測留至 B3-9。",
+  "next": "查驗 B3-12 設計，B3-7b2-2 接續建置紀錄與簽署 workflow。B3-6 接續 v6 識別，Windows 觀測與候選重定留至 B3-9。",
   "milestones": [
     {
       "id": "m0",
@@ -2929,7 +2929,7 @@
             "id": "B3-7",
             "title": "CPU 交付通道（測試通道簽章）",
             "status": "active",
-            "note": "B3-7a 設計已合併（PR 61），金鑰與 secret 已設定。B3-7b1 讀取端已合併（PR 67），接續 b2 簽署端與 hosted 驗收、b3 從 main 實跑存證。實機測試仍等 B3-12／13。"
+            "note": "B3-7a 設計已合併（PR 61），金鑰與 secret 已設定。B3-7b1 讀取端與 b2-1 簽署腳本已合併（PR 67、69），續接 b2-2 workflow 與 b3 hosted 存證。實機測試仍等 B3-12／13。"
           },
           {
             "id": "B3-9",
@@ -2952,8 +2952,8 @@
           {
             "id": "B3-12",
             "title": "測試版產出流程更新（含 CPU 產品）",
-            "status": "pending",
-            "note": "來源改為新候選；CPU 公開開關預設關"
+            "status": "active",
+            "note": "設計已提交，待查驗。X 待 B3-9 固定，公開上傳待使用者另行授權。"
           },
           {
             "id": "B3-13",
