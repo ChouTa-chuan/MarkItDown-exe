@@ -14,8 +14,8 @@
   "files": [
     {
       "path": "docs/development-records/runs/b3-12-design-2026-12-04/README.md",
-      "bytes": 23898,
-      "sha256": "8940c4d9636f8c610366054dce30cc18725ab54ffb2e1abca0706aa27d309026"
+      "bytes": 25944,
+      "sha256": "2599817c688837f89fc62523090744e3eb9de05b2a8ec07a56e87f51204f0927"
     }
   ],
   "reviewed_inputs": [
@@ -110,5 +110,13 @@
     "build_executed": false,
     "hosted_windows_executed": false,
     "product_upload_executed": false
+  },
+  "review_revision": {
+    "date_taipei": "2026-12-04",
+    "main_commit": "80ce1009ecacfec41f2c6d7ee79e14f799ecf3ef",
+    "reviewed_b2_2_pr": 72,
+    "reviewed_b2_2_commit": "42e24730d52e43b56c5df4bc881a8e54b2037d3b",
+    "github_concurrency_reference": "https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency",
+    "scope": "開啟與結案 PR、預設佇列、b2-2 群組分流與舊簽章目錄處理"
   }
 }
