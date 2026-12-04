@@ -1,0 +1,244 @@
+{
+  "schema_version": 1,
+  "date_taipei": "2026-12-04",
+  "tested_source": "d38548cad04b71fd6f5fda40eed2dcf061b6b8e2",
+  "scope": "B3-6 文件調查。只擷取官方文字資料，未重跑 OCR，未下載模型。",
+  "keywords": [
+    "B3-6",
+    "PP-OCRv6 small",
+    "Apache-2.0",
+    "rec_keys_path",
+    "簡中掃描",
+    "CPU worker"
+  ],
+  "retrievals": [
+    {
+      "id": "hf-card",
+      "url": "https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx",
+      "checked_at_utc": "2026-12-04T01:17:25+00:00",
+      "http_status": 0,
+      "exit_code": 56,
+      "proxy_connect_status": 403,
+      "detail": "curl: (56) CONNECT tunnel failed, response 403"
+    },
+    {
+      "id": "hf-fixed-card",
+      "url": "https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx/raw/b8f84f0b80c529de40b4fbb3544b84fa7233a513/README.md",
+      "checked_at_utc": "2026-12-04T01:17:25+00:00",
+      "http_status": 0,
+      "exit_code": 56,
+      "proxy_connect_status": 403,
+      "detail": "curl: (56) CONNECT tunnel failed, response 403"
+    },
+    {
+      "id": "hf-license",
+      "url": "https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx/resolve/main/LICENSE",
+      "checked_at_utc": "2026-12-04T01:17:25+00:00",
+      "http_status": 0,
+      "exit_code": 56,
+      "proxy_connect_status": 403,
+      "detail": "curl: (56) CONNECT tunnel failed, response 403"
+    },
+    {
+      "id": "hf-fixed-license",
+      "url": "https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx/resolve/b8f84f0b80c529de40b4fbb3544b84fa7233a513/LICENSE",
+      "checked_at_utc": "2026-12-04T01:17:25+00:00",
+      "http_status": 0,
+      "exit_code": 56,
+      "proxy_connect_status": 403,
+      "detail": "curl: (56) CONNECT tunnel failed, response 403"
+    },
+    {
+      "id": "hf-paddle-card",
+      "url": "https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec",
+      "checked_at_utc": "2026-12-04T01:17:25+00:00",
+      "http_status": 0,
+      "exit_code": 56,
+      "proxy_connect_status": 403,
+      "detail": "curl: (56) CONNECT tunnel failed, response 403"
+    },
+    {
+      "id": "hf-fixed-yml",
+      "url": "https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx/raw/b8f84f0b80c529de40b4fbb3544b84fa7233a513/inference.yml",
+      "checked_at_utc": "2026-12-04T01:17:25+00:00",
+      "http_status": 0,
+      "exit_code": 56,
+      "proxy_connect_status": 403,
+      "detail": "curl: (56) CONNECT tunnel failed, response 403"
+    },
+    {
+      "id": "paddle-source-license",
+      "url": "https://raw.githubusercontent.com/PaddlePaddle/PaddleOCR/b03f46425e8ff4442b268ce449e3eef758146cd4/LICENSE",
+      "checked_at_utc": "2026-12-04T01:17:25+00:00",
+      "http_status": 200,
+      "exit_code": 0,
+      "proxy_connect_status": 200,
+      "sha256": "3840c5c0c61c294264d2dd77b8777be6ddd90121ef4e0e64abcd22edea581d6e",
+      "bytes": 11376
+    },
+    {
+      "id": "paddle-rec-doc",
+      "url": "https://raw.githubusercontent.com/PaddlePaddle/PaddleOCR/b03f46425e8ff4442b268ce449e3eef758146cd4/docs/version3.x/module_usage/text_recognition.en.md",
+      "checked_at_utc": "2026-12-04T01:17:25+00:00",
+      "http_status": 200,
+      "exit_code": 0,
+      "proxy_connect_status": 200,
+      "sha256": "070b9c4c0d842609f4557e1c0d75a6ca1b89b752785402b6dcad8cef827603ca",
+      "bytes": 55564
+    },
+    {
+      "id": "paddle-det-doc",
+      "url": "https://raw.githubusercontent.com/PaddlePaddle/PaddleOCR/b03f46425e8ff4442b268ce449e3eef758146cd4/docs/version3.x/module_usage/text_detection.en.md",
+      "checked_at_utc": "2026-12-04T01:17:25+00:00",
+      "http_status": 200,
+      "exit_code": 0,
+      "proxy_connect_status": 200,
+      "sha256": "b48d8108fb530296201477cd3b588643f8c6f2a9608e87a07b79a508eb0756f6",
+      "bytes": 31249
+    },
+    {
+      "id": "paddle-line-doc",
+      "url": "https://raw.githubusercontent.com/PaddlePaddle/PaddleOCR/b03f46425e8ff4442b268ce449e3eef758146cd4/docs/version3.x/module_usage/textline_orientation_classification.en.md",
+      "checked_at_utc": "2026-12-04T01:17:25+00:00",
+      "http_status": 200,
+      "exit_code": 0,
+      "proxy_connect_status": 200,
+      "sha256": "66a0de4c334342920b9ef3fa8a8897425cf14ce76cb30f159c57498115a45d17",
+      "bytes": 24229
+    },
+    {
+      "id": "paddle-readme",
+      "url": "https://raw.githubusercontent.com/PaddlePaddle/PaddleOCR/b03f46425e8ff4442b268ce449e3eef758146cd4/README.md",
+      "checked_at_utc": "2026-12-04T01:17:25+00:00",
+      "http_status": 200,
+      "exit_code": 0,
+      "proxy_connect_status": 200,
+      "sha256": "a09fd50989858c64bdfb35ec50e9b7c58dd18bd42858176dd19e0665545c743d",
+      "bytes": 25959
+    },
+    {
+      "id": "paddle-v6-technical-doc",
+      "url": "https://raw.githubusercontent.com/PaddlePaddle/PaddleOCR/b03f46425e8ff4442b268ce449e3eef758146cd4/docs/version3.x/algorithm/PP-OCRv6/PP-OCRv6.en.md",
+      "checked_at_utc": "2026-12-04T01:17:25+00:00",
+      "http_status": 200,
+      "exit_code": 0,
+      "proxy_connect_status": 200,
+      "sha256": "3c5b4d8e701b3f945ad60340cdc679d4db815f04d3176f34b750b96ce5b2468e",
+      "bytes": 14097
+    }
+  ],
+  "historical_network_evidence": [
+    {
+      "url": "https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx/raw/b8f84f0b80c529de40b4fbb3544b84fa7233a513/README.md",
+      "checked_on_taipei": "2026-11-20",
+      "historical_exact_time": null,
+      "sha256": "7d46dbd183ac09bd5a2e6b4577dcb29240751b1c00eb6813eca308d529f86806",
+      "result": "license: apache-2.0，徽章連結 ./LICENSE。"
+    },
+    {
+      "url": "https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx/resolve/main/LICENSE",
+      "checked_on_taipei": "2026-11-20",
+      "historical_exact_time": null,
+      "http_status": 404
+    }
+  ],
+  "technical_reference_only": [
+    {
+      "url": "https://arxiv.org/abs/2507.05595",
+      "source": "paddle-readme",
+      "retrieved_directly": false
+    }
+  ],
+  "model_and_dictionary_references": [
+    {
+      "name": "官方 v6 small ONNX",
+      "revision": "b8f84f0b80c529de40b4fbb3544b84fa7233a513",
+      "url": "https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx/resolve/b8f84f0b80c529de40b4fbb3544b84fa7233a513/inference.onnx",
+      "bytes": 21159378,
+      "sha256": "5435fd747c9e0efe15a96d0b378d5bd157e9492ed8fd80edf08f30d02fa24634",
+      "evidence": "docs/development-records/runs/b3b5-official-onnx-rerun-2026-11-20/official-onnx-check.json"
+    },
+    {
+      "name": "官方 v6 small inference.yml",
+      "revision": "b8f84f0b80c529de40b4fbb3544b84fa7233a513",
+      "url": "https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx/raw/b8f84f0b80c529de40b4fbb3544b84fa7233a513/inference.yml",
+      "bytes": 150579,
+      "sha256": "ab078671bb49f06228eadccd34f1bb501e157f7a047095ffb943ba81512c77d1",
+      "evidence": "docs/development-records/runs/b3b5-official-onnx-rerun-2026-11-20/official-onnx-check.json"
+    },
+    {
+      "name": "衍生的 UTF-8 LF 字表",
+      "entries": 18708,
+      "bytes": 74947,
+      "sha256": "b5f2bfe2bdd9448429e3e82b51c789775d9b42f2403d082b00662eb77e401c5d",
+      "evidence": "docs/development-records/runs/b3b5-official-onnx-rerun-2026-11-20/official-onnx-check.json"
+    },
+    {
+      "name": "現行 v4 rec ONNX",
+      "wheel_member": "rapidocr_onnxruntime/models/ch_PP-OCRv4_rec_infer.onnx",
+      "candidate_path": "_internal/rapidocr_onnxruntime/models/ch_PP-OCRv4_rec_infer.onnx",
+      "bytes": 10857958,
+      "sha256": "48fc40f24f6d2a207a2b1091d3437eb3cc3eb6b676dc3ef9c37384005483683b",
+      "evidence": "docs/development-records/runs/b3b-ppocr-model-review-2026-11-20/current-models.json"
+    }
+  ],
+  "files": [
+    {
+      "path": "docs/development-records/runs/b3-6-research-2026-12-04/README.md",
+      "bytes": 12029,
+      "sha256": "8c033499ef42802e78032da8637235495b8a2c7c38b4827b3e801c3d87b56388"
+    }
+  ],
+  "existing_evidence": [
+    {
+      "path": "docs/history/status/2026-11-21-b3-decisions.md",
+      "bytes": 49418,
+      "sha256": "3943d9969a0af8eefce420e7c83b52efafe6dba124e3c8385291b148c89e989a"
+    },
+    {
+      "path": "docs/development-records/runs/b3b-ppocr-model-review-2026-11-20/current-models.json",
+      "bytes": 14007,
+      "sha256": "14c6026dcd2ac9185e68dbb9363f61e1b5fa0ea3e96a539082028b43feeaaaa1"
+    },
+    {
+      "path": "docs/development-records/runs/b3b-ppocr-model-review-2026-11-20/PaddleOCR-v3.7.0-LICENSE.txt",
+      "bytes": 11376,
+      "sha256": "3840c5c0c61c294264d2dd77b8777be6ddd90121ef4e0e64abcd22edea581d6e"
+    },
+    {
+      "path": "docs/development-records/runs/b3b4-v6-official-provenance-2026-11-20/sources.json",
+      "bytes": 7364,
+      "sha256": "89eb631f679e37466f19fb3327461f3f16da994ba292cae819a611634b61982b"
+    },
+    {
+      "path": "docs/development-records/runs/b3b4-v6-official-provenance-2026-11-20/license-excerpts.md",
+      "bytes": 1536,
+      "sha256": "9508a1a567f27f8d1c13236fecf9c6ab4b5327e67fd5b5d9f13991a7df2e5253"
+    },
+    {
+      "path": "docs/development-records/runs/b3b4-v6-official-provenance-2026-11-20/README.md",
+      "bytes": 13452,
+      "sha256": "a7c8548eb38722c3f44fd3642bd85255c53f41b5c67ec0eec3b2a90188899df0"
+    },
+    {
+      "path": "docs/development-records/runs/b3b5-official-onnx-rerun-2026-11-20/official-onnx-check.json",
+      "bytes": 2188,
+      "sha256": "1d7a683f794d5549e2b77df5eb8d70eeef567affdad0e7f2a220780d9b18be68"
+    },
+    {
+      "path": "docs/development-records/runs/b3b5-official-onnx-rerun-2026-11-20/README.md",
+      "bytes": 12653,
+      "sha256": "e8742adb185ced2cdff5e9ae5eeb8503cdd6dcd60514514c68bf0537423fec49"
+    },
+    {
+      "path": "docs/development-records/runs/b3b6-real-scan-kit-2026-11-21/dry-run-summary.json",
+      "bytes": 4854,
+      "sha256": "3fe201e66cb52cb16fecb1fbb6a7b419f47a3c50a080f00a30752cf97c2e29b6"
+    },
+    {
+      "path": "docs/development-records/runs/b3b6-real-scan-kit-2026-11-21/README.md",
+      "bytes": 10603,
+      "sha256": "fec8b18e58d2565f1fa553dbf566d96572e9c7ddd2a7be6fb3ba5b8985664160"
+    }
+  ]
+}
