@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "id": "b3-7b2-signing",
+  "date": "2026-12-04",
+  "keywords": [
+    "B3-7b2",
+    "B3-7",
+    "簽署",
+    "sign_cpu_test_catalog",
+    "Ed25519",
+    "component-template",
+    "建置紀錄",
+    "build-record",
+    "verify-record",
+    "published-revisions",
+    "signing-requirements",
+    "cryptography",
+    "run_attempt",
+    "GITHUB_RUN_ID"
+  ],
+  "tested_source": "d38548cad04b71fd6f5fda40eed2dcf061b6b8e2",
+  "base_commit": "d38548cad04b71fd6f5fda40eed2dcf061b6b8e2",
+  "branch": "claude/b3-7b2-impl",
+  "commit_status": "未提交；基底 origin/main d38548c。提交後由協調者更新 tested_source（若提交改變內容，以實際提交為準）。",
+  "stage": "B3-7b2：簽署腳本、範本、已發布版次、簽署鎖檔、測試；不含 workflow（b2-2）",
+  "accepted": true,
+  "full_regression_run": 1185,
+  "full_regression_passed": 1184,
+  "full_regression_expected_failures": 1,
+  "test_channel": {
+    "catalog_id": "markitdown-cpu-test",
+    "key_id": "cpu-test-2026-01",
+    "public_key_fingerprint": "SHA256:WvmpCMIoCohrXB4McVTQaZfh2ePsAGEa64cbXqH761E",
+    "policy_version": 1,
+    "minimum_revision": 1,
+    "published_highest_revision": 0
+  },
+  "new_tests": {
+    "module": "tests/test_sign_cpu_test_catalog.py",
+    "count": 52,
+    "expected_count_before": 1133,
+    "expected_count_after": 1185
+  },
+  "baseline": {
+    "description": "同一工作樹去掉新測試模組後的混合回歸（B3-7b2 之前）",
+    "run": 1133,
+    "passed": 1132,
+    "expected_failures": 1,
+    "accepted": true
+  },
+  "mixed_regression": {
+    "command": "python scripts/run_mixed_regression.py --expected-count 1185 --output <fresh file>",
+    "run": 1185,
+    "passed": 1184,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "expected_failures": 1,
+    "accepted": true
+  },
+  "isolated_regression": {
+    "command": "python scripts/check_isolated_tests.py --expected-count 1185 --output <fresh directory>",
+    "modules": 69,
+    "run": 1185,
+    "passed": 1184,
+    "expected_failures": 1,
+    "all_child_exits_zero": true,
+    "accepted": true
+  },
+  "mutations": [
+    {
+      "id": "M1",
+      "change": "拿掉 GITHUB_RUN_ATTEMPT 檢查",
+      "result": "失敗 4 項（attempt 2、空字串、01 與缺值）"
+    },
+    {
+      "id": "M2",
+      "change": "拿掉公私鑰匹配檢查",
+      "result": "失敗 2 項（不匹配、洩漏測試的 mismatch 案例）"
+    },
+    {
+      "id": "M3",
+      "change": "略過範本整檔雜湊（固定欄位）檢查",
+      "result": "失敗 15 項（各固定欄位改動與新增、移除欄位）"
+    }
+  ],
+  "mutation_restore_identical": true,
+  "signing_requirements_source": {
+    "lock": "packaging/requirements-linux.txt",
+    "pypi_json": "https://pypi.org/pypi/<package>/<version>/json",
+    "retrieved_utc": "2026-12-04T01:16:33Z",
+    "pip_check": "本機 pip download --require-hashes --only-binary=:all: --no-deps 成功，選到 cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl"
+  },
+  "sha256": {
+    "scripts/sign_cpu_test_catalog.py": "9b164d0a034179fa88dafe0988a08e6f78012c4b720e4b6da6cdceabd52a7fdf",
+    "tests/test_sign_cpu_test_catalog.py": "db896e070f0a4bf3d7c383c2be8c0a4e63fa820c357db9095e4ceabc98e0e331",
+    "packaging/cpu-test-channel/component-template.json": "b13f3b71e345a70afa239429af7b27a8b36b261f462280dbc4ce54106a2bbfe6",
+    "packaging/cpu-test-channel/published-revisions.json": "a7d0fbb97b949ecff5660fa55f1097fd84d8ca5572231ac5e96cc06d7a07df9c",
+    "packaging/cpu-test-channel/signing-requirements.txt": "10163f39c9058804cc819cea711b58212d314613b57899e40d268207860dba38",
+    ".github/workflows/linux-regression.yml": "70427916da52dab7443f77ce272802e2701944f648fcf8298add1d6eb32d78bb",
+    "docs/development-records/runs/b3-7b2-signing-2026-12-03/README.md": "9dece722745fe33b2f924dd3d1fed92893d38084ba1afbf6534b22af3d75b58a"
+  },
+  "not_done": [
+    "workflow（b2-2）",
+    "建置紀錄產生程式（b2-2）",
+    "hosted Windows 與真實 ZIP 的端到端建置與簽署",
+    "真實私鑰與 secret（未觸碰）",
+    "PyInstaller 凍結包的隔離檢查（本階段不改打包）"
+  ]
+}
