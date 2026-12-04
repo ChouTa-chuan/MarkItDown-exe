@@ -301,5 +301,56 @@ class BuildJobContentTest(WorkflowCase):
         self.assertNotRegex(self.text, r'git\s+(commit|push)')
 
 
+
+class InAppAcceptanceStepTest(WorkflowCase):
+    """B3-7b2-3：應用程式內驗收步驟的靜態規則（PR 與 workflow_dispatch 都執行、不讀 secret、報告白名單化）。"""
+    STEP_NAME = 'In-app acceptance'
+    FROZEN_EXE = 'out/base-dist/MarkItDownBaseCore/MarkItDownBaseCore.exe'
+    WORK_DIR = 'out/cpu-test-acceptance'
+
+    def step(self):
+        return next(s for s in self.jobs[BUILD_JOB]['steps'] if self.STEP_NAME in s.get('name', ''))
+
+    def test_runs_for_pull_request_and_dispatch_without_any_condition(self):
+        self.assertNotIn('if', self.step())
+
+    def test_step_references_no_secret_and_no_environment(self):
+        self.assertNotIn('secrets', yaml.safe_dump(self.step()))
+        self.assertNotIn('env', self.step())
+
+    def test_harness_runs_with_frozen_rejection_and_new_paths(self):
+        run = self.step()['run']
+        self.assertIn('scripts/cpu_test_channel_acceptance.py', run)
+        self.assertIn('--frozen-exe ' + self.FROZEN_EXE, run)
+        self.assertIn('--frozen-expect rejected', run)
+        self.assertIn('--work ' + self.WORK_DIR, run)
+        self.assertIn('--report out/records/cpu-test-acceptance-report.json', run)
+        # 凍結端執行檔必須是 Core 基本包的主程式（與隔離檢查的 bundle 路徑一致）。
+        bundle = self.FROZEN_EXE.rsplit('/', 1)[0]
+        self.assertIn('--bundle ' + bundle, self.text)
+
+    def test_runs_after_the_rehearsal_and_before_the_artifact_check(self):
+        steps = self.jobs[BUILD_JOB]['steps']
+        rehearsal = next(i for i, s in enumerate(steps) if 'Rehearse signing' in s.get('name', ''))
+        acceptance = next(i for i, s in enumerate(steps) if self.STEP_NAME in s.get('name', ''))
+        check = next(i for i, s in enumerate(steps) if 'check-artifact' in str(s.get('run', '')))
+        self.assertLess(rehearsal, acceptance)
+        self.assertLess(acceptance, check)
+
+    def test_report_is_allowlisted_and_uploaded_as_the_only_new_file(self):
+        self.assertIn('cpu-test-acceptance-report.json', records.BUILD_ARTIFACT_FILES)
+        uploads = upload_paths(self.jobs[BUILD_JOB])
+        self.assertEqual(len(uploads), 1)
+        self.assertIn('out/records/cpu-test-acceptance-report.json', uploads[0])
+        self.assertEqual(len(uploads[0]), len(records.BUILD_ARTIFACT_FILES))
+
+    def test_working_directory_and_frozen_program_are_never_uploaded(self):
+        for path in upload_paths(self.jobs[BUILD_JOB])[0]:
+            with self.subTest(path=path):
+                self.assertFalse(path.startswith(self.WORK_DIR + '/'))
+                self.assertNotIn('MarkItDownBaseCore', path)
+                self.assertFalse(path.endswith('.exe'))
+
+
 if __name__ == '__main__':
     unittest.main()
