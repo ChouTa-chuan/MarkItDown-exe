@@ -4,6 +4,7 @@
 
 ## 更新中
 
+- 2026-12-04：B3-6b 的 Windows 驗收改檔測試改為把受管驗證丟出的 `IntegrityError` 也視為「被拒」（hosted Windows 實測 `run_managed` 在 lease 階段直接丟例外，而非回傳 FAILED）。
 - 2026-12-04：B3-6b 受管 CPU 識別改用官方 PP-OCRv6 small（ONNX＋外部字表，雜湊串流核對、CTC 類別數檢查），v4 rec 並存、非受管 onnx 後端維持 v4；移除 ONNX 繁中預期失敗並新增簡中與英文固定樣本測試；凍結驗收新增三圖辨識與 v6 改檔拒絕（Windows 檢查數 13）；EXPECTED_TESTS 1344。本機 3 項 v6 真實辨識未驗證跳過，待 CI。證據見 docs/development-records/runs/b3-6b-v6-recognition-2026-12-04/README.md。
 - 2026-12-04：B3-7b2-2 workflow 合併 main（含 B3-6a）後，`build_and_verify` 在 prepare 之前以 CPU venv 執行 `fetch_ppocrv6_models.py --output out/ocr-models`，prepare 改帶 `--models`；新增 3 項 workflow 靜態檢查（EXPECTED_TESTS 1314→1317），B3-7b2 兩個測試模組對合成 bundle 跳過 v6 核對（由 PackagedOcrBundleTests 覆蓋）。hosted 未執行，真實模型取得未驗證。
 - 2026-12-04：B3-7b2-2 CPU 測試通道 workflow：新增 `.github/workflows/windows-cpu-test-catalog.yml`（build_and_verify 無 secret，建 Core 測試版基本包與 CPU ZIP、隔離檢查、建置紀錄與比對、只上傳白名單 JSON；sign_catalog 只在 main 的 workflow_dispatch 進入 `cpu-test-signing`，secret 只注入簽署步驟）、`scripts/make_cpu_test_build_records.py`（紀錄產生與核對，解包超過 2048 MiB 提早失敗）與 `scripts/cpu_test_channel_rehearsal.py`（PR 上的一次性金鑰演練）。EXPECTED_TESTS 1189→1271。hosted Windows 未執行，應用程式內的 Qt 匯入、受管安裝與他鑰、不配對拒絕驗收未實作。證據見 [B3-7b2-2](docs/development-records/runs/b3-7b2-workflow-2026-12-04/README.md)。

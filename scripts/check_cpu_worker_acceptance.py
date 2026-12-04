@@ -27,7 +27,7 @@ from desktop_app.components.catalog import CatalogVerifier, TrustPolicy, canonic
 from desktop_app.components.contracts import ComponentSpec, Version
 from desktop_app.components.downloads import DownloadService
 from desktop_app.components.lifecycle import ComponentManager
-from desktop_app.components.registry import ComponentRegistry
+from desktop_app.components.registry import ComponentRegistry, IntegrityError
 from desktop_app.core import State
 from desktop_app.onnx_ocr import V6_KEYS_NAME, V6_ONNX_NAME
 from desktop_app.resources import MIB, Policy
@@ -161,8 +161,14 @@ def acceptance(package_directory, report_path, geos_replacements=None):
                 tampered_output = root/('tampered-'+name+'.md')
                 try:
                     target.write_bytes(bytes(changed))
-                    rejected = binding.run_managed(manager, envelope, source, tampered_output)
-                    require(rejected.state == State.FAILED and not tampered_output.exists(), '改檔後的 v6 資產仍被接受：'+name)
+                    # 受管驗證在啟動 worker 前（lease → verify_tree）就丟 IntegrityError，
+                    # 不一定包成 FAILED 結果；兩種形式都算「被拒」，其他例外仍視為驗收失敗。
+                    try:
+                        rejected = binding.run_managed(manager, envelope, source, tampered_output)
+                        refused = rejected.state == State.FAILED
+                    except IntegrityError:
+                        refused = True
+                    require(refused and not tampered_output.exists(), '改檔後的 v6 資產仍被接受：'+name)
                 finally:
                     target.write_bytes(original_bytes)
                 restored = binding.run_managed(manager, envelope, source, root/('restored-'+name+'.md'))
