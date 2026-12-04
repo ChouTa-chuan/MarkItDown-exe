@@ -4,6 +4,7 @@
 
 ## 更新中
 
+- 2026-12-04：B3-7b2-2 CPU 測試通道 workflow：新增 `.github/workflows/windows-cpu-test-catalog.yml`（build_and_verify 無 secret，建 Core 測試版基本包與 CPU ZIP、隔離檢查、建置紀錄與比對、只上傳白名單 JSON；sign_catalog 只在 main 的 workflow_dispatch 進入 `cpu-test-signing`，secret 只注入簽署步驟）、`scripts/make_cpu_test_build_records.py`（紀錄產生與核對，解包超過 2048 MiB 提早失敗）與 `scripts/cpu_test_channel_rehearsal.py`（PR 上的一次性金鑰演練）。EXPECTED_TESTS 1189→1271。hosted Windows 未執行，應用程式內的 Qt 匯入、受管安裝與他鑰、不配對拒絕驗收未實作。證據見 [B3-7b2-2](docs/development-records/runs/b3-7b2-workflow-2026-12-04/README.md)。
 - 2026-12-04：B3-7b2 CPU 測試通道簽署腳本：新增 `scripts/sign_cpu_test_catalog.py`（只用標準函式庫與固定版 cryptography、`python -I` 執行、不 import 工作樹模組；私鑰只來自 secret 並嚴格解碼，CRLF 正規化，公鑰須與已審閱值相符；版次取 `GITHUB_RUN_ID` 且要求 attempt 為 1；兩份建置紀錄須逐項一致並綁定 run、提交與範本雜湊，範本以整檔雜湊固定），新增範本、已發布版次紀錄與 Linux x86_64 簽署鎖檔（雜湊取自 repo 鎖檔並經 PyPI 核對），新增 52 項測試（EXPECTED_TESTS 1133→1185）。尚無 workflow（b2-2）。證據見 docs/development-records/runs/b3-7b2-signing-2026-12-03/README.md。
 - 2026-12-04：B3-6 記錄三題決定，補上 CPU 元件上傳限制、RapidOCR 預設模型來源與並存容量的比較基準。
 - 2026-12-04：完成 [B3-6 前置調查](docs/development-records/runs/b3-6-research-2026-12-04/README.md)，整理官方 v6 授權證據、字表附檔及 v4 去留選項，待使用者決定。
