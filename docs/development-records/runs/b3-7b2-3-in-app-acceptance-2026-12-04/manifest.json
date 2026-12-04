@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "id": "b3-7b2-3-in-app-acceptance",
+  "date": "2026-12-04",
+  "keywords": [
+    "B3-7b2-3",
+    "B3-7",
+    "應用程式內驗收",
+    "cpu_test_channel_acceptance",
+    "臨時金鑰",
+    "不配對",
+    "錯鑰",
+    "frozen --cli",
+    "hosted 未執行"
+  ],
+  "base_commit": "b4a6cf3",
+  "branch": "claude/b3-7b2-3-impl",
+  "tested_source": "7708b1e07b75443041d854b6362adf7af2a71116",
+  "commit_status": "tested_source 為實作提交（已跑完整混合與逐模組回歸）；本證據提交只改記錄檔，不改被測程式與測試。",
+  "stage": "B3-7b2-3：控制端服務層驗收、反例與凍結端拒絕（PR 與 dispatch 都執行，無 secret）；hosted Windows 未執行",
+  "review_status": "待查驗",
+  "windows_executed": false,
+  "hosted_executed": false,
+  "workflow_triggered": false,
+  "secret_touched": false,
+  "release_or_tag": false,
+  "full_regression_run": 1352,
+  "full_regression_passed": 1351,
+  "full_regression_expected_failures": 1,
+  "isolated_modules": 75,
+  "isolated_all_exits_zero": true,
+  "new_tests": {
+    "modules": {
+      "tests/test_cpu_test_channel_acceptance.py": 29,
+      "tests/test_windows_cpu_test_catalog_workflow.py（新增類別 InAppAcceptanceStepTest）": 6
+    },
+    "count": 35,
+    "expected_count_before": 1317,
+    "expected_count_after": 1352
+  },
+  "mutations": {
+    "M1": "拿掉內建政策拒絕他鑰目錄的步驟：測試失敗",
+    "M2": "拿掉不配對 ZIP 拒絕的步驟：測試失敗",
+    "M3": "私鑰 secret 引進 build job 的驗收步驟：測試失敗",
+    "M4": "改一個位元組後的健康失敗檢查永遠記為通過：第一版未被抓到，新增測試後被抓到",
+    "M5": "拒絕判定不再檢查錯誤類別：測試失敗"
+  },
+  "file_sha256": {
+    "scripts/cpu_test_channel_acceptance.py": "a9c712a8bdbdadb674b1b66fc1df58d15605bef829d25cfc41131605e1de6966",
+    "tests/test_cpu_test_channel_acceptance.py": "4125557937e1995256c12b15aca0b5ec38d63313fba906f988aa831f3b165430",
+    ".github/workflows/windows-cpu-test-catalog.yml": "a977a1e35833408c6c307338f85aff2303b9c6704620b25c3abbcbc4a6ffcea0",
+    "scripts/make_cpu_test_build_records.py": "648645d996f24de8b5c100e34b4f64aa93f7d381bb6988ff3641a9e7fe537e0a",
+    "tests/test_windows_cpu_test_catalog_workflow.py": "a98ca20d8c53b37687d7c91aa014801b56845e276334fe1741cebe5baa110f0c",
+    ".github/workflows/linux-regression.yml": "43732c92ef7a5198d3fb81d113e7515dee50d84228f6eae721c4478892265e35"
+  }
+}

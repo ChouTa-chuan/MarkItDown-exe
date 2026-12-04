@@ -1,7 +1,7 @@
 {
   "updated": "2026-12-04",
   "environment": "Linux 混合／獨立模組完整回歸與 hosted Windows 的 GEOS 預載及凍結 worker 驗證。",
-  "tests_passed": 1316,
+  "tests_passed": 1351,
   "headline": "B3-6a 固定 v6 與字表已合併，B3-12 設計已合併，B3-7b2-2 workflow 已補 v6 模型取得步驟（hosted 未執行，待 CI 與查驗）",
   "blocker": "B3-7b 只做 hosted Windows 驗收。實機 CPU 需等 B3-12／13 獲准交付同批基本包、簽章目錄與 ZIP。B3-9 重核揭露與實際候選。B3-6 以官方模型卡宣告作為受管 ZIP 內揭露依據。逐檔授權維持待確認，排除 v4 rec 待真實簡中掃描驗證。",
   "next": "B3-7b2-2 workflow 查驗後待 hosted CI 驗證（含 v6 取得步驟）；hosted Windows 驗收（Qt 匯入、受管安裝、他鑰與不配對拒絕）另案實作後才算 B3-7b2 完成。B3-6a 已合併，接續 B3-6b v6 識別切換，CPU 揭露須保留授權證據限制。Windows 觀測留至 B3-9。",
@@ -262,7 +262,7 @@
     "RAM 是軟性預算，無法保證瞬間不超量；模型負載尚未校準。",
     "本頁為可離線開啟的資料快照，不會自動連線取得最新狀態。"
   ],
-  "tests_run": 1317,
+  "tests_run": 1352,
   "tests_expected_failures": 1,
   "component_rollout": {
     "version": "0.4",
@@ -1299,11 +1299,11 @@
   "full_regression": {
     "source_version": "0.19.1",
     "architecture_version": "0.4",
-    "source_commit": "5ba9b2479fdd742d24b4dad69d6a5d9699e2ee60",
+    "source_commit": "7708b1e07b75443041d854b6362adf7af2a71116",
     "date_taipei": "2026-12-04",
     "accepted": true,
-    "run": 1317,
-    "passed": 1316,
+    "run": 1352,
+    "passed": 1351,
     "failed": 0,
     "errors": 0,
     "skipped": 0,
@@ -1313,7 +1313,7 @@
     ],
     "mixed_assertions_accepted": true,
     "mixed_process_exit": 0,
-    "isolated_modules": 69,
+    "isolated_modules": 75,
     "isolated_all_exits_zero": true,
     "python": "3.12.3",
     "tesseract": "5.3.4",
