@@ -301,10 +301,10 @@ class Window(QMainWindow):
     def manage_components(self):
         if self.job is not None and self.job.isRunning(): return
         from .component_dialog import ComponentDialog
-        from .components.management import ComponentManagement
+        from .components.channel_source import management_service
         try:
-            # 正式信任根尚未發布；預設只開啟本機管理，不採用使用者輸入的金鑰。
-            factory = self.component_service_factory or ComponentManagement
+            # 預設工廠只在凍結 Windows 且內建 profile 宣告測試通道時帶入測試來源；使用者輸入不能新增金鑰。
+            factory = self.component_service_factory or management_service
             service = factory(self.settings_path.parent, settings=self.preferences())
             self.component_dialog = ComponentDialog(service, self, save_geos_preference=self.save_geos_preference)
             self.component_dialog.exec()
@@ -390,10 +390,11 @@ class Window(QMainWindow):
             self.status.setText("請加入文件並選擇輸出資料夾。")
             return
         try:
-            settings=self.preferences(); component_context=None
+            settings=self.preferences()
+            component_context=None
             if settings.ocr_backend=='managed_cpu':
-                from .components.management import ComponentManagement
-                factory=self.component_service_factory or ComponentManagement
+                from .components.channel_source import management_service
+                factory=self.component_service_factory or management_service
                 component_context=factory(self.settings_path.parent,settings=settings).conversion_context()
             self.preview.clear()
             self.job = BatchThread(list(self.sources), Path(self.output.text().strip()), settings,

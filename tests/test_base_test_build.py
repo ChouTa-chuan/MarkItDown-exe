@@ -248,7 +248,9 @@ class BaseTestBuildTests(unittest.TestCase):
              mock.patch.object(build.equivalence,'provenance_input',return_value=(None,{})),\
              mock.patch.object(build.equivalence,'compare'),\
              mock.patch.object(build,'checked_file',return_value=installer),\
-             mock.patch.object(build,'assemble',return_value=dict(accepted=True)):
+             mock.patch.object(build,'assemble',return_value=dict(accepted=True)),\
+             mock.patch.object(build.isolation_check,'check_bundle',return_value=dict(accepted=True,reasons=[])):
+            # 合成 bundle 沒有 build profile；隔離規則由 test_test_channel_isolation 直接驗證，這裡只驗既有分支契約。
             result=build.collect(root/'plan.json',root/'inputs',None,root/'build',None,reports,root=ROOT)
             self.assertTrue(result['windows_executed'])  # 只驗分支契約，此 fixture 不作實際 Windows 證據。
             build.write(reports/'bundle-provenance.json',dict(source_commit=build.SOURCE))

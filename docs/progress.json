@@ -1,10 +1,10 @@
 {
-  "updated": "2026-12-03",
+  "updated": "2026-12-04",
   "environment": "Linux 混合／獨立模組完整回歸與 hosted Windows 的 GEOS 預載及凍結 worker 驗證。",
-  "tests_passed": 1003,
-  "headline": "B3-5 CPU 缺口揭露及模型授權檢查待複查，B3-7b 持續進行",
-  "blocker": "實機 CPU 需等 B3-12／13 獲准交付同批基本包、簽章目錄與 ZIP。B3-9 重核揭露與實際候選。v6 已選定，授權、字表及是否排除 v4 rec 須在 B3-6 開工前確認。",
-  "next": "Claude reviewer 查驗 B3-5。B3-7b 實作中，B3-6 依 STATUS 先確認授權、字表及是否排除 v4 rec。Windows 觀測留至 B3-9。",
+  "tests_passed": 1132,
+  "headline": "B3-5 CPU 缺口揭露已查驗，B3-7b1 讀取端已合併",
+  "blocker": "B3-7b 只做 hosted Windows 驗收。實機 CPU 需等 B3-12／13 獲准交付同批基本包、簽章目錄與 ZIP。B3-9 重核揭露與實際候選。v6 已選定，授權、字表及是否排除 v4 rec 須在 B3-6 開工前確認。",
+  "next": "B3-5 等 PR 66 最新 CI。B3-7b 接續 b2 簽署端與 hosted 驗收、b3 從 main 實跑存證。B3-6 依 STATUS 先確認授權、字表及是否排除 v4 rec。Windows 觀測留至 B3-9。",
   "milestones": [
     {
       "id": "m0",
@@ -262,7 +262,7 @@
     "RAM 是軟性預算，無法保證瞬間不超量；模型負載尚未校準。",
     "本頁為可離線開啟的資料快照，不會自動連線取得最新狀態。"
   ],
-  "tests_run": 1004,
+  "tests_run": 1133,
   "tests_expected_failures": 1,
   "component_rollout": {
     "version": "0.4",
@@ -1299,11 +1299,11 @@
   "full_regression": {
     "source_version": "0.19.1",
     "architecture_version": "0.4",
-    "source_commit": "4bdef6fcd0b7aede975312348f2c2ecded68cd67",
+    "source_commit": "029e665c7632406ae6f0a89d354b080fc712eaaa",
     "date_taipei": "2026-12-03",
     "accepted": true,
-    "run": 1004,
-    "passed": 1003,
+    "run": 1133,
+    "passed": 1132,
     "failed": 0,
     "errors": 0,
     "skipped": 0,
@@ -1313,17 +1313,17 @@
     ],
     "mixed_assertions_accepted": true,
     "mixed_process_exit": 0,
-    "isolated_modules": 62,
+    "isolated_modules": 68,
     "isolated_all_exits_zero": true,
-    "python": "3.12.14",
-    "tesseract": "5.5.0",
+    "python": "3.12.3",
+    "tesseract": "5.3.4",
     "windows_executed_this_run": false,
     "gpu_executed": false,
     "traditional_chinese_onnx_quality_passed": false,
     "clean_machine_accepted": false,
     "release_ready": false,
-    "evidence": "development-records/runs/b3-5-cpu-known-gaps-2026-12-03/README.md",
-    "note": "B3-5 程式與測試以 source_commit 為準。Linux 完整混合／逐模組回歸均使用 B3-5 的最新揭露及已重建索引。"
+    "evidence": "development-records/runs/b3-7b1-test-channel-2026-12-03/README.md",
+    "note": "以 029e665（含 222120b 的 B3-7b1-4）為基底，加入 B3-7b1-5 未提交變更（非封存 exe 不視為封存、主程式規則、PYZ 模組逐條失敗拒絕、Base64 三種偏移、EXPECTED_TESTS 1133）後的完整混合與逐模組回歸；本機 Python 3.12.3、tesseract 5.3.4。source_commit 為基底；提交後由協調者更新為實際提交。"
   },
   "tests_failed": 0,
   "tests_skipped": 0,
@@ -2916,7 +2916,7 @@
             "id": "B3-5",
             "title": "CPU 揭露檔與揭露規則補強",
             "status": "active",
-            "note": "CPU 揭露已新增，Decision A 模型缺漏有反例，待 Claude reviewer。B3-9 重核實際隨包揭露與雜湊。"
+            "note": "CPU 揭露與 Decision A 缺漏反例已查驗，補上原文缺列反例，待 PR 66 最新 CI。B3-9 重核實際隨包揭露與雜湊。"
           },
           {
             "id": "B3-6",
@@ -2928,7 +2928,7 @@
             "id": "B3-7",
             "title": "CPU 交付通道（測試通道簽章）",
             "status": "active",
-            "note": "B3-7a 設計已合併（PR 61）；金鑰與 secret 已由使用者設定（2026-12-03）。B3-7b 分三步：b1 讀取端、b2 簽署端與 hosted 驗收、b3 從 main 實跑存證。b1-1 交 coder 中。實機測試仍等 B3-12／13。"
+            "note": "B3-7a 設計已合併（PR 61）；金鑰與 secret 已由使用者設定。B3-7b 分三步：b1 讀取端、b2 簽署端與 hosted 驗收、b3 從 main 實跑存證。b1-1（信任政策與驗證器）、b1-2（服務層離線限制與已見版次）reviewer 通過，b1-3（入口、介面、診斷與打包隔離）b1 讀取端三批（含兩輪退回修正：內嵌 PYZ、非 PyInstaller 的 .exe）已通過 reviewer，待合併 main 後開 PR 跑 CI 與 hosted Windows。實機測試仍等 B3-12／13。"
           },
           {
             "id": "B3-9",

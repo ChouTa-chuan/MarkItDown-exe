@@ -86,6 +86,20 @@ class BuildProfileTests(unittest.TestCase):
             with self.assertRaises(ValueError): bp.load_profile()
             self.profile[key]=False
 
+    def test_test_channel_declaration_is_optional_and_validated(self):
+        # B3-7b1-3：test_channel 是可選欄位；舊 profile 沒有時視為 none，只接受 none 與 cpu-test。
+        self.assertIsNotNone(bp.load_profile())
+        for value in ('none', 'cpu-test'):
+            with self.subTest(value=value):
+                self.profile['test_channel'] = value; self.save()
+                self.assertEqual(bp.load_profile()['test_channel'], value)
+        for value in ('cpu_test', 'CPU-TEST', '', None):
+            with self.subTest(value=value):
+                self.profile['test_channel'] = value; self.save()
+                with self.assertRaises(ValueError): bp.load_profile()
+        del self.profile['test_channel']; self.save()
+        self.assertIsNotNone(bp.load_profile())
+
     def test_notice_count_must_match_selected_packages(self):
         self.profile['notice_packages']=40; self.save()
         with self.assertRaisesRegex(ValueError,'套件數不符'): bp.load_profile()

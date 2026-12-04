@@ -64,6 +64,17 @@ class KnownGapsTests(unittest.TestCase):
         self.assertIn('待確認', self.cpu_section)
         self.assertNotIn('登記表已接受', self.cpu_section)
 
+    def test_cpu_check_rejects_a_missing_supplemental_notice_row(self):
+        lines = self.complete_markdown.splitlines(keepends=True)
+        notice_cell = '| supplemental/libyaml.txt |'
+        remaining = [line for line in lines if notice_cell not in line]
+        self.assertEqual(len(lines) - len(remaining), 1)
+        with tempfile.TemporaryDirectory() as temporary:
+            md_copy = Path(temporary)/'known-gaps.md'
+            md_copy.write_text(''.join(remaining), encoding='utf-8')
+            with patch.object(subject, 'MARKDOWN_PATH', md_copy):
+                self.assertEqual(subject.main(['--profile', 'cpu', '--check']), 1)
+
     def test_cpu_check_rejects_a_missing_model_or_omitted_license_reason(self):
         self.assertEqual(subject.main(['--profile', 'cpu', '--check']), 0)
         model_rows = [row for row in self.cpu_section.splitlines() if row.startswith('| ch_') and '.onnx |' in row]

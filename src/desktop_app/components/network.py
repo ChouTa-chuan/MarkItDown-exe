@@ -22,11 +22,29 @@ class ApprovedRedirects(urllib.request.HTTPRedirectHandler):
         return source_origin(url)
 
 
+class OfflineOnlyError(RuntimeError):
+    """離線政策拒絕網路請求。在建立請求之前丟出，因此不會呼叫任何 opener 或開啟連線。"""
+
+
+def require_online(policy):
+    """所有會發出網路請求的共用入口都先呼叫這裡；離線通道即使注入 opener 也不能例外。"""
+    if policy.offline_only:
+        raise OfflineOnlyError('此元件通道只允許離線匯入，已拒絕網路請求。')
+
+
+def _refuse(*args, **kwargs):
+    raise OfflineOnlyError('此元件通道只允許離線匯入，已拒絕網路請求。')
+
+
 def opener_for(policy):
+    # 離線政策回傳會拒絕的 opener：建立服務時不失敗（離線匯入仍需要服務物件），但任何實際請求都會被擋。
+    if policy.offline_only:
+        return _refuse
     return urllib.request.build_opener(ApprovedRedirects(policy)).open
 
 
 def fetch_catalog(url, verifier, *, opener=None, checkpoint=lambda: None):
+    require_online(verifier.policy)
     verifier.policy.check_url(url)
     checkpoint()
     request = urllib.request.Request(url, headers={'Accept-Encoding': 'identity'})

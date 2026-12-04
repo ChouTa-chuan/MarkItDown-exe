@@ -21,6 +21,8 @@ import urllib.error
 import urllib.request
 
 import base_content_equivalence as equivalence
+import base_channel
+import check_test_channel_isolation as isolation_check
 
 ROOT = Path(__file__).resolve().parents[1]
 REPOSITORY = 'ChouTa-chuan/MarkItDown-exe'
@@ -319,6 +321,10 @@ def collect(plan_path, inputs, candidate, build, product, reports, *, baseline=N
             'Actual Windows application acceptance incomplete')
     receipt_sha = validate_generated_receipt(build/'dist/MarkItDownBase',inputs,candidate)
     bundle = build/'dist/MarkItDownBase'
+    # 公開前核對測試通道隔離：固定候選是正式包，不得含測試政策模組或公鑰。只檢查，不新增公開報告檔。
+    isolation = isolation_check.check_bundle(bundle, expected='none',
+                                             source_text=(root/base_channel.TEST_MODULE_PATH).read_text(encoding='utf-8'))
+    require(isolation['accepted'] is True, 'Test-channel isolation failed: '+'; '.join(isolation['reasons']))
     original = None
     if not plan['retained_review']:
         _, original = equivalence.provenance_input(baseline, review, SOURCE)
