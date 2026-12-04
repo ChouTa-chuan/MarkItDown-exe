@@ -36,7 +36,7 @@ concurrency:
 
 env:
   # 新增或移除測試時，依真正 discovery 結果同步這個數字與交接文件；不為了變綠而放寬。
-  EXPECTED_TESTS: '1317'
+  EXPECTED_TESTS: '1344'
   PYTHONUTF8: '1'
   PYTHONFAULTHANDLER: '1'
   QT_QPA_PLATFORM: offscreen
@@ -101,6 +101,12 @@ jobs:
           print(state)
           assert set(state.values()) == {'valid'}
           PY
+      - name: Fetch pinned PP-OCRv6 small models for recognition tests
+        run: |
+          # B3-6b：v6 辨識測試需要真實模型；由固定 revision 取得並核對 SHA-256，不使用 cache。
+          # 之後的測試在 CI=true 時若缺少此目錄會失敗，不會跳過（skip 不得算通過）。
+          .venv-ci/bin/python scripts/fetch_ppocrv6_models.py --output "$RUNNER_TEMP/ocr-models" 2>&1 | tee out/logs/ocr-models.log
+          echo "MARKITDOWN_OCR_V6_DIR=$RUNNER_TEMP/ocr-models" >> "$GITHUB_ENV"
       - name: Mixed-process full regression
         run: |
           mkdir -m 700 "$RUNNER_TEMP/qt-runtime"

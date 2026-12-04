@@ -1,0 +1,9 @@
+{
+  "scope": "Generated regression image, not a real user document",
+  "reference": "DOCUMENT SCAN TEST\nInvoice total 12345",
+  "font": "DejaVuSans 72px",
+  "size": [1600, 600],
+  "sha256": "8c6ce772b7bb2d54640079cfbb785366dc5d818874fc1b845d9f62574601f2f9",
+  "source": "docs/development-records/runs/b3b-ppocr-model-review-2026-11-20/ocr-english-document.png",
+  "purpose": "B3-6b 固定樣本：英文辨識須隨 PP-OCRv6 一併通過"
+}

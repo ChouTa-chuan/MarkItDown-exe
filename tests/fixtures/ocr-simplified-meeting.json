@@ -1,0 +1,9 @@
+{
+  "scope": "Generated regression image, not a real user document",
+  "reference": "简体中文文件测试\n会议记录与资料转换",
+  "font": "NotoSansCJK-Bold 72px",
+  "size": [1600, 600],
+  "sha256": "9a01a4b4a7bc2c3facf12395495af12fd63d129209c2ff13d56867b8465af119",
+  "source": "docs/development-records/runs/b3b-ppocr-model-review-2026-11-20/ocr-simplified-meeting.png",
+  "purpose": "B3-6b 固定樣本：簡體中文不可因改用 PP-OCRv6 而退步"
+}
