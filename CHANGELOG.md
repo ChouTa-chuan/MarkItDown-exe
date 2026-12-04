@@ -4,6 +4,8 @@
 
 ## 更新中
 
+- 2026-12-04：B3-7b2-2 workflow 合併 main（含 B3-6a）後，`build_and_verify` 在 prepare 之前以 CPU venv 執行 `fetch_ppocrv6_models.py --output out/ocr-models`，prepare 改帶 `--models`；新增 3 項 workflow 靜態檢查（EXPECTED_TESTS 1314→1317），B3-7b2 兩個測試模組對合成 bundle 跳過 v6 核對（由 PackagedOcrBundleTests 覆蓋）。hosted 未執行，真實模型取得未驗證。
+- 2026-12-04：B3-7b2-2 CPU 測試通道 workflow：新增 `.github/workflows/windows-cpu-test-catalog.yml`（build_and_verify 無 secret，建 Core 測試版基本包與 CPU ZIP、隔離檢查、建置紀錄與比對、只上傳白名單 JSON；sign_catalog 只在 main 的 workflow_dispatch 進入 `cpu-test-signing`，secret 只注入簽署步驟）、`scripts/make_cpu_test_build_records.py`（紀錄產生與核對，解包超過 2048 MiB 提早失敗）與 `scripts/cpu_test_channel_rehearsal.py`（PR 上的一次性金鑰演練）。EXPECTED_TESTS 1189→1271。hosted Windows 未執行，應用程式內的 Qt 匯入、受管安裝與他鑰、不配對拒絕驗收未實作。證據見 [B3-7b2-2](docs/development-records/runs/b3-7b2-workflow-2026-12-04/README.md)。
 - 2026-12-04：B3-6a 固定官方 PP-OCRv6 small 識別模型（revision `b8f84f0b…`）與字表，新增 `scripts/fetch_ppocrv6_models.py`（https、串流雜湊、32 MiB 上限、原子寫入）與固定值 `packaging/ocr-models/ppocrv6-small-rec.json`；`prepare_worker_assets.py --models` 離線核對後複製進 worker 資產，`package_cpu_worker.py` 打包前後核對；v4 rec 保留、識別行為不變。真實檔案取得未在雲端驗證（待 hosted Windows）。新增 43 項測試（EXPECTED_TESTS 1189→1232）。證據見 docs/development-records/runs/b3-6a-v6-pin-2026-12-04/README.md。
 - 2026-12-04：B3-12 設計依查驗簡化為開啟 PR、單次手動核准與結案 PR，補上 GitHub 排隊上限、b2-2 群組分流及舊簽章目錄的輪替處理。
 - 2026-12-04：提交 [B3-12 測試版產出流程設計](docs/development-records/runs/b3-12-design-2026-12-04/README.md)，說明 B3-9 候選、同批 CPU 成套對照、版次序列化與 B3-13 上傳授權前提。

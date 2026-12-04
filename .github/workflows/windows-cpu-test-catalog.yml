@@ -1,0 +1,223 @@
+name: Windows CPU test catalog
+
+# B3-7b2：CPU 元件「測試通道」的建置紀錄與簽署目錄。只產生 CI artifact（保留 7 天），不建立 Release、tag 或安裝包，
+# 也不把 ZIP、Setup、worker 或模型放進 artifact。職責與隔離依 docs/development-records/runs/b3-7-cpu-channel-design-2026-11-24/README.md。
+#
+# 兩個 job 之間刻意沒有 needs：
+# - build_and_verify（hosted Windows）：不引用 environment、不讀任何 secret。建置 Core 測試版基本包（MARKITDOWN_BASE_CHANNEL=cpu-test，無 Tesseract）
+#   與 CPU ZIP，兩者在同一個 runner 建置，只上傳建置紀錄與小型 JSON。pull_request 觸發時另以一次性金鑰演練簽署與驗證。
+# - sign_catalog（ubuntu-24.04）：唯一引用 environment cpu-test-signing 與私鑰 secret 的 job，只在 main 的 workflow_dispatch 執行。
+#   它只接收 JSON 紀錄，不接收 ZIP；secret 只注入簽署那一個步驟。
+#
+# 已知未實作（見 docs/development-records/runs/b3-7b2-workflow-2026-12-04/README.md）：Qt 匯入、受管 CPU 安裝、
+# 他鑰目錄在應用程式內被拒、不配對 ZIP 在應用程式內被拒，以及 build_and_verify 等待簽章的 60 分鐘。
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/windows-cpu-test-catalog.yml'
+      - 'packaging/**'
+      - 'scripts/**'
+      - 'src/**'
+      - 'vendor/**'
+      - 'pyproject.toml'
+  workflow_dispatch:
+
+# 預設只讀；需要讀取同一 run 的 artifact 的 job 另外宣告 actions: read。
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-cpu-test-catalog-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  PYTHONUTF8: '1'
+
+jobs:
+  build_and_verify:
+    name: Build Core test base and CPU ZIP (hosted, no secret)
+    runs-on: windows-2022
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    defaults:
+      run:
+        # Git Bash 下 set -e 與 pipefail 讓任何失敗的指令都讓步驟失敗。
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - name: Create base build environment and profile locks
+        run: |
+          mkdir -p out/records
+          python -m venv out/base-venv
+          out/base-venv/Scripts/python.exe -m pip install --require-hashes -r packaging/profiles/base-windows-build.txt
+          out/base-venv/Scripts/python.exe -m pip install --no-deps --no-build-isolation ./vendor/markitdown .
+          out/base-venv/Scripts/python.exe scripts/packaging_profiles.py
+      # 測試通道是建置輸入：只在這個 job 的這一步設定 cpu-test；沒有 OCR 原生資產，因此產出 MarkItDownBaseCore（Core 版）。
+      - name: Prepare Core base assets for the test channel
+        env:
+          MARKITDOWN_BASE_CHANNEL: cpu-test
+        run: |
+          out/base-venv/Scripts/python.exe scripts/prepare_base_assets.py --output out/base-assets
+          out/base-venv/Scripts/python.exe -c "import json,sys; p=json.load(open('out/base-assets/build-profile.json')); sys.exit(0 if p['test_channel']=='cpu-test' and p['native_ocr_integrated'] is False else 1)"
+      - name: Build Core test-channel base with PyInstaller
+        env:
+          MARKITDOWN_BASE_CHANNEL: cpu-test
+          MARKITDOWN_BASE_ASSETS: ${{ github.workspace }}/out/base-assets
+        run: |
+          out/base-venv/Scripts/python.exe -m PyInstaller --noconfirm --clean --distpath out/base-dist --workpath out/base-work packaging/base.spec
+      - name: Check test-channel isolation of the Core base bundle
+        env:
+          MARKITDOWN_BASE_CHANNEL: cpu-test
+        run: |
+          out/base-venv/Scripts/python.exe scripts/check_test_channel_isolation.py --bundle out/base-dist/MarkItDownBaseCore --channel cpu-test --output out/records/isolation-report.json
+      - name: Create CPU build environment and worker assets
+        run: |
+          python -m venv out/cpu-venv
+          out/cpu-venv/Scripts/python.exe -m pip install --require-hashes -r packaging/profiles/cpu-windows-build.txt
+          out/cpu-venv/Scripts/python.exe -m pip install --no-deps --no-build-isolation .
+          out/cpu-venv/Scripts/python.exe scripts/cpu_worker_profiles.py
+      # B3-6a：先由固定 revision 取得官方 PP-OCRv6 small 模型、yml 與字表並驗雜湊，再交給 prepare 離線核對與複製。
+      # 需要 huggingface.co 連線；不使用 actions/cache，每次建置都重新取得。模型與 ZIP 都不上傳 artifact，也不讀任何 secret。
+      # 輸出目錄必須是新目錄：取得失敗即步驟失敗，不重用半成品目錄。
+      - name: Fetch pinned PP-OCRv6 models (no secret, no cache)
+        run: |
+          out/cpu-venv/Scripts/python.exe scripts/fetch_ppocrv6_models.py --output out/ocr-models
+      - name: Prepare worker assets from the fetched models
+        run: |
+          out/cpu-venv/Scripts/python.exe scripts/prepare_worker_assets.py --output out/worker-assets --models out/ocr-models
+      - name: Build CPU worker with PyInstaller
+        env:
+          MARKITDOWN_WORKER_ASSETS: ${{ github.workspace }}/out/worker-assets
+        run: |
+          out/cpu-venv/Scripts/python.exe -m PyInstaller --noconfirm --clean --distpath out/cpu-dist --workpath out/cpu-work packaging/ocr-worker.spec
+      - name: Package CPU ZIP and component description
+        run: |
+          out/cpu-venv/Scripts/python.exe scripts/package_cpu_worker.py --bundle out/cpu-dist/MarkItDownOCRWorker --output out/cpu-package
+      - name: Check the CPU worker bundle has no test-channel policy or key
+        run: |
+          out/cpu-venv/Scripts/python.exe scripts/make_cpu_test_build_records.py --mode worker-scan --bundle out/cpu-dist/MarkItDownOCRWorker --output out/records/worker-isolation-report.json
+      # build 紀錄來自 packager 的描述，並與 ZIP 實際內容逐項核對。
+      - name: Write build record from the packager description
+        run: |
+          out/cpu-venv/Scripts/python.exe scripts/make_cpu_test_build_records.py --mode build --template packaging/cpu-test-channel/component-template.json --component out/cpu-package/component.json --zip out/cpu-package/onnx-cpu-ocr-development.zip --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" --commit "$GITHUB_SHA" --output out/records/build-record.json
+      # verify 紀錄只重新開 ZIP 讀取，不讀 packager 描述，兩者必須逐字一致。
+      - name: Write independent verify record from the ZIP
+        run: |
+          out/cpu-venv/Scripts/python.exe scripts/make_cpu_test_build_records.py --mode verify --template packaging/cpu-test-channel/component-template.json --zip out/cpu-package/onnx-cpu-ocr-development.zip --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" --commit "$GITHUB_SHA" --output out/records/verify-record.json
+      - name: Compare build and verify records
+        run: |
+          out/cpu-venv/Scripts/python.exe scripts/make_cpu_test_build_records.py --mode compare --build-record out/records/build-record.json --verify-record out/records/verify-record.json
+      # 只有 pull_request 才演練：一次性金鑰、臨時政策與內建政策拒絕。不讀任何 secret。
+      - name: Rehearse signing with a one-time key (pull_request only)
+        if: github.event_name == 'pull_request'
+        env:
+          RUNNER_TEMP_DIR: ${{ runner.temp }}
+        run: |
+          out/base-venv/Scripts/python.exe scripts/cpu_test_channel_rehearsal.py --template packaging/cpu-test-channel/component-template.json --build-record out/records/build-record.json --verify-record out/records/verify-record.json --published-revisions packaging/cpu-test-channel/published-revisions.json --zip out/cpu-package/onnx-cpu-ocr-development.zip --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" --commit "$GITHUB_SHA" --work "$RUNNER_TEMP_DIR/cpu-test-rehearsal" --report out/records/rehearsal-report.json
+      # 上傳前確認目錄只含白名單 JSON，且沒有私鑰標記；不符即失敗，不上傳。
+      - name: Check build artifact list and scan for key markers
+        run: |
+          out/cpu-venv/Scripts/python.exe scripts/make_cpu_test_build_records.py --mode check-artifact --dir out/records --allow build-record.json,verify-record.json,isolation-report.json,worker-isolation-report.json,rehearsal-report.json
+          out/cpu-venv/Scripts/python.exe scripts/make_cpu_test_build_records.py --mode scan-text --dir out/records
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: cpu-test-build-records
+          # 只列出白名單內的 JSON；ZIP、Setup、worker、模型與私鑰都不在此上傳。
+          path: |
+            out/records/build-record.json
+            out/records/verify-record.json
+            out/records/isolation-report.json
+            out/records/worker-isolation-report.json
+            out/records/rehearsal-report.json
+          retention-days: 7
+          if-no-files-found: error
+
+  sign_catalog:
+    name: Sign CPU test catalog (main workflow_dispatch only)
+    # 只允許 main 上的手動執行；PR 與其他分支不會進入 environment，也不會碰 secret。
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    environment: cpu-test-signing
+    permissions:
+      contents: read
+      # 讀取同一 run 的 artifact 與 job 狀態所需；沒有寫入權限。
+      actions: read
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      # 步驟 A：無 secret，只安裝固定版本的簽署依賴（hash 鎖定、只接受 wheel）。
+      - name: Install hash-locked signing dependencies (no secret)
+        run: |
+          python -m venv "$RUNNER_TEMP/sign-venv"
+          "$RUNNER_TEMP/sign-venv/bin/python" -m pip install --require-hashes --only-binary=:all: -r packaging/cpu-test-channel/signing-requirements.txt
+      # 等待同一 run 的建置紀錄，最多 60 分鐘。建置 job 失敗或已完成而沒有 artifact 時立即失敗。
+      - name: Wait for build records of this run (no secret, 60 minutes at most)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          deadline=$((SECONDS + 3600))
+          while true; do
+            count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" --jq '[.artifacts[] | select(.name=="cpu-test-build-records" and .expired==false)] | length')
+            if [ "$count" -ge 1 ]; then
+              echo "build records artifact found"
+              break
+            fi
+            build_state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100" --jq '[.jobs[] | select(.name=="Build Core test base and CPU ZIP (hosted, no secret)") | (.status + ":" + (.conclusion // ""))] | first // "missing"')
+            case "$build_state" in
+              completed:success) echo "build job succeeded without an artifact"; exit 1 ;;
+              completed:*) echo "build job did not succeed: $build_state"; exit 1 ;;
+              missing) echo "build job not found in this run"; exit 1 ;;
+            esac
+            if [ "$SECONDS" -ge "$deadline" ]; then
+              echo "timed out waiting for build records"
+              exit 1
+            fi
+            sleep 30
+          done
+      - name: Download build records of this run
+        uses: actions/download-artifact@v4
+        with:
+          name: cpu-test-build-records
+          path: out/records
+      # 下載後再次核對：白名單、JSON 可解析、兩份紀錄的綁定欄位一致。
+      - name: Check downloaded records (no secret)
+        run: |
+          "$RUNNER_TEMP/sign-venv/bin/python" scripts/make_cpu_test_build_records.py --mode check-artifact --dir out/records --allow build-record.json,verify-record.json,isolation-report.json,worker-isolation-report.json,rehearsal-report.json
+          "$RUNNER_TEMP/sign-venv/bin/python" scripts/make_cpu_test_build_records.py --mode compare --build-record out/records/build-record.json --verify-record out/records/verify-record.json
+      # 步驟 B：只有這一步注入私鑰 secret。簽署腳本以 python -I 執行，不 import 工作樹模組。
+      - name: Sign catalog with the test-channel key (only this step receives the secret)
+        env:
+          CPU_TEST_ED25519_PRIVATE_KEY_B64: ${{ secrets.CPU_TEST_ED25519_PRIVATE_KEY_B64 }}
+        run: |
+          mkdir -p out/sign
+          "$RUNNER_TEMP/sign-venv/bin/python" -I scripts/sign_cpu_test_catalog.py --template packaging/cpu-test-channel/component-template.json --build-record out/records/build-record.json --verify-record out/records/verify-record.json --published-revisions packaging/cpu-test-channel/published-revisions.json --output out/sign/cpu-test-catalog.json > out/sign/sign-summary.json
+      - name: Check signed output (no secret)
+        run: |
+          "$RUNNER_TEMP/sign-venv/bin/python" scripts/make_cpu_test_build_records.py --mode check-artifact --dir out/sign --allow cpu-test-catalog.json,sign-summary.json
+          "$RUNNER_TEMP/sign-venv/bin/python" scripts/make_cpu_test_build_records.py --mode scan-text --dir out/sign
+      # 只上傳目錄與簽署摘要；不簽署 ZIP，也不把目錄寫回 main（B3-12／13 才序列化發布紀錄）。
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cpu-test-catalog
+          path: |
+            out/sign/cpu-test-catalog.json
+            out/sign/sign-summary.json
+          retention-days: 7
+          if-no-files-found: error
