@@ -5,6 +5,9 @@
 ## 更新中
 
 - 2026-12-04：B3-6a 固定官方 PP-OCRv6 small 識別模型（revision `b8f84f0b…`）與字表，新增 `scripts/fetch_ppocrv6_models.py`（https、串流雜湊、32 MiB 上限、原子寫入）與固定值 `packaging/ocr-models/ppocrv6-small-rec.json`；`prepare_worker_assets.py --models` 離線核對後複製進 worker 資產，`package_cpu_worker.py` 打包前後核對；v4 rec 保留、識別行為不變。真實檔案取得未在雲端驗證（待 hosted Windows）。新增 43 項測試（EXPECTED_TESTS 1189→1232）。證據見 docs/development-records/runs/b3-6a-v6-pin-2026-12-04/README.md。
+- 2026-12-04：B3-12 設計依查驗簡化為開啟 PR、單次手動核准與結案 PR，補上 GitHub 排隊上限、b2-2 群組分流及舊簽章目錄的輪替處理。
+- 2026-12-04：提交 [B3-12 測試版產出流程設計](docs/development-records/runs/b3-12-design-2026-12-04/README.md)，說明 B3-9 候選、同批 CPU 成套對照、版次序列化與 B3-13 上傳授權前提。
+- 2026-12-04：STATUS D 節記錄使用者對 B3-6 計畫三題的決定（限制文字、v4 排除門檻、非受管後端維持 v4）。
 - 2026-12-04：B3-7b2 CPU 測試通道簽署腳本：新增 `scripts/sign_cpu_test_catalog.py`（只用標準函式庫與固定版 cryptography、`python -I` 執行、不 import 工作樹模組；私鑰只來自 secret 並嚴格解碼，CRLF 正規化，公鑰須與已審閱值相符；版次取 `GITHUB_RUN_ID` 且要求 attempt 為 1；兩份建置紀錄須逐項一致並綁定 run、提交與範本雜湊，範本以整檔雜湊固定），新增範本、已發布版次紀錄與 Linux x86_64 簽署鎖檔（雜湊取自 repo 鎖檔並經 PyPI 核對），新增 52 項測試（EXPECTED_TESTS 1133→1185）。尚無 workflow（b2-2）。證據見 docs/development-records/runs/b3-7b2-signing-2026-12-03/README.md。
 - 2026-12-04：B3-6 記錄三題決定，補上 CPU 元件上傳限制、RapidOCR 預設模型來源與並存容量的比較基準。
 - 2026-12-04：完成 [B3-6 前置調查](docs/development-records/runs/b3-6-research-2026-12-04/README.md)，整理官方 v6 授權證據、字表附檔及 v4 去留選項，待使用者決定。

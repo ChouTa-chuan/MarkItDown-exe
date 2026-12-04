@@ -10,9 +10,9 @@
 
 | 項目 | 狀態 |
 | --- | --- |
-| `main` | 本輪同步 `b56145b`（PR 66，B3-5 揭露與反例已合併）。B3-7b1 讀取端已合併（PR 67）。B1b 公開開關已關。 |
-| 本輪分支 | `codex/b3-6-research`（PR 68，[B3-6 前置調查](docs/development-records/runs/b3-6-research-2026-12-04/README.md)）。Reviewer 已查驗通過，使用者已決定三題。 |
-| 下一棒 | B3-6 可做 v6 識別接線，並將模型卡授權的證據限制寫入 CPU known-gaps。排除 v4 rec 前須用真實簡中掃描確認 v6 未退步。B3-7b 接續 b2 簽署端與 hosted 驗收、b3 從 main 實跑存證（需使用者在 Environment 核准）。Windows 觀測延到 B3-9。 |
+| `main` | 本輪同步 `80ce100`（PR 70，B3-6 計畫決定已記錄）。PR 69 的 B3-7b2-1 簽署腳本已合併，B1b 公開開關已關。 |
+| 本輪分支 | `codex/b3-12-design`（PR 71，[B3-12 設計](docs/development-records/runs/b3-12-design-2026-12-04/README.md)，父分支 `main`，修訂後待 Claude reviewer 複查）。 |
+| 下一棒 | 查驗 B3-12 設計。B3-7b2-2 接建置及簽署 workflow，b3 從 main 實跑存證（需使用者在 Environment 核准）。B3-6 接續 v6 識別，移除 v4 前須驗證真實簡中掃描。B3-9 固定 X；B3-13 上傳待另行授權。 |
 | 固定來源 | A13b `b17d51bc99f8402f16b99f98bbe3b3370530bc6c`（base run 44295039865、cpu run 44295044417、Microsoft 探測 run 44300296037） |
 
 ## B. 這個階段完成了什麼
@@ -97,7 +97,7 @@
 | | B3-9 以內容變更合併後的提交 X 重新固定候選（base 與 cpu 一起）：重綁目錄與登記表 `source_commit`、重新審閱；**必須附 evidence 逐條綁定稽核表**，核對每個非 open 條目與每份目錄引用的證據屬於 X（A13c 陷阱，gates 偵測不到）；揭露檔 hash 與 `known_gaps.py --check` 用 X 的審閱重驗；base 四旗標須維持 | 待開始 |
 | | B3-9b CPU 逐列來源對照（28 個 origin-known 列，比照 A12b／A13c）與 `cpu-archives` 改 evidence_complete | 待開始 |
 | | B3-10 CPU 門檻確認（比照 A13，不寫程式）：cpu-microsoft、cpu-geos、cpu-cpython（libffi）、cpu-wheels（unknown 清單）、cpu-rapidocr-models（含 v6 模型卡授權）、cpu-redistribution-decision 逐條請使用者決定，寫入 D 節並存固定檔；B3-11 依此接線 `decision_source`、`accepted_gaps`、`requires_user_decision` 與狀態（只改登記表與證據，加反例） | 待開始（B3-9 之後） |
-| | B3-12 測試版產出流程更新：來源改為 X，對照基準換成 X 的 provenance；新增 CPU 產品（zip、簽章目錄、BUILD-INFO、SHA256SUMS、中文 README，含離線匯入步驟與已知限制）與 `CPU_PUBLIC_UPLOAD_ENABLED=False`；只從 main、四旗標等於預期、逐檔對照通過才可公開；分支 dispatch 只產出報告；B3-13 才公開一次並關回開關 | 待開始 |
+| | B3-12 測試版產出流程更新：來源改為 X，對照基準換成 X 的 provenance；新增 CPU 產品（zip、簽章目錄、BUILD-INFO、SHA256SUMS、中文 README，含離線匯入步驟與已知限制）與 `CPU_PUBLIC_UPLOAD_ENABLED=False`；只從 main、四旗標等於預期、逐檔對照通過才可公開；分支 dispatch 只產出報告；B3-13 才公開一次並關回開關 | 設計已提交，待查驗。[設計文件](docs/development-records/runs/b3-12-design-2026-12-04/README.md)。X 待 B3-9 固定，上傳仍待使用者另行授權。 |
 | | B3-13 從 main 公開一次（base 與 CPU 測試包）並另開 PR 關回開關；在此之前由使用者決定 B3-D6 公開意向、A13 決定是否沿用，以及是否放寬 AGENTS.md 對測試包上傳的限制。取得與目錄成對的 ZIP 後才開始實機 CPU 驗收 | 待開始 |
 | | B4 使用者確認測試版結果（綁定所測安裝包的 SHA，並在其 artifact 30 天期限內完成，否則重新產出） | 需使用者實機測試 |
 | C 乾淨機與人工驗收 | C1 乾淨 Windows 10／11 安裝與離線首次啟動；C2 四語、中文路徑、修復移除；C3 人工操作 | 需使用者或實體 Windows |
@@ -221,5 +221,6 @@
 | 2026-12-03 | 協調者選擇（非使用者決定） | B3-7b 其餘參數沿用 planner 建議：D5 建置 job 等簽章最多 60 分鐘、整個 job 90 分鐘，簽署 job 等建置紀錄最多 60 分鐘；D6 從原始碼執行不啟用測試通道，只有 profile 宣告測試通道的凍結包才啟用；D7 簽署目錄與報告 artifact 保留 7 天。「不配對 ZIP」做法留到 B3-7b2 實作時再定 |
 | 2026-12-04 | 使用者在對話中回覆『三題照建議』 | 授權依據：先請上游確認授權是否涵蓋固定版 ONNX 與外部字表，在確認前不把模型卡宣告當成已確認。字表附檔：字表與 v6 ONNX 一起放進受管 CPU ZIP，兩檔各自驗 SHA-256，使用者只需一次離線安裝。v4 識別模型：等真實簡中掃描確認 v6 未退步，再從 CPU ZIP 排除 v4 識別模型；在此之前兩者並存。 |
 | 2026-12-04 | 使用者在對話中回覆『直接選接受模型卡宣告』 | 取代同日「三題照建議」的授權依據一項。接受官方模型卡宣告的 Apache-2.0 作為受管 CPU ZIP 內揭露的依據；此決定只影響受管 ZIP 內的揭露，不解除不得上傳 CPU 元件的限制（`PUBLIC_UPLOAD_ENABLED` 維持 `False`，上傳仍須 B3-12／13 另行授權），也不代表 LICENSE 連結現況或轉檔授權範圍已逐檔確認。 |
+| 2026-12-04 | 使用者在對話中回覆『三題照建議』（針對 B3-6 計畫的三個問題，與前述同日同句的前三題不同） | (1) 限制文字：選配 CPU OCR 改用 PP-OCRv6 small 後，使用者核准的限制文字改為「選配 CPU OCR 已改用 PP-OCRv6 small；固定繁中、簡中、英文合成樣本通過，真實掃描驗證有限（簡中真實掃描未驗），結果請核對」，實作於 B3-6c。 (2) 簡中掃描：排除 v4 識別模型的門檻為「逐頁與合計字元錯誤都不增加」（標點差異另列）；掃描評估在哪裡跑、B3-9 是否等待掃描，依 Claude 建議處理，並在 B3-6d 前向使用者確認。 (3) 開發用非受管 `onnx` 後端維持 v4，保留其「未達標」標籤與文件說明，預期失敗移除後不另設追蹤。 |
 
 接手先列 PR，再讀最新分支的 AGENTS.md 與 STATUS.md。B3-3 已合併；下一步 Codex 做 B3-7 設計說明，B3-2b、B3-2c 已完成並合併，B3b6 等使用者交回掃描檔。每次查驗完成要同步線上進度頁。不建 Release／tag。

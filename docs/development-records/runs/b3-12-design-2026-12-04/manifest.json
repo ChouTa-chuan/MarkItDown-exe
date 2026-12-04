@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "date_taipei": "2026-12-04",
+  "source_commit": "718925c826df58645ab45bba251765560a7f553e",
+  "scope": "B3-12 只寫設計；B3-9 的 X、正式成套基準與未授權的公開路徑均待後續。",
+  "keywords": [
+    "B3-12",
+    "CPU 測試包",
+    "固定候選 X",
+    "逐檔對照",
+    "公開上傳",
+    "最高版次"
+  ],
+  "files": [
+    {
+      "path": "docs/development-records/runs/b3-12-design-2026-12-04/README.md",
+      "bytes": 25944,
+      "sha256": "2599817c688837f89fc62523090744e3eb9de05b2a8ec07a56e87f51204f0927"
+    }
+  ],
+  "reviewed_inputs": [
+    {
+      "path": "AGENTS.md",
+      "bytes": 7714,
+      "sha256": "1bf71d07fc326a5b6abd032cca454924ec60d8bba4f219f1f6ab74420f86c6cb"
+    },
+    {
+      "path": "STATUS.md",
+      "bytes": 57556,
+      "sha256": "bfd7da14333186ac1a945f6930c04f8cb2eee2895402d6eb7a022d74f77f16f4"
+    },
+    {
+      "path": ".github/pull_request_template.md",
+      "bytes": 683,
+      "sha256": "b63f104e456e846ae964f49290d7dd1240b9921c4a54b784c0cfa2d013a2a1d2"
+    },
+    {
+      "path": "docs/component-management.md",
+      "bytes": 12316,
+      "sha256": "109fa9930179099236bb493b3e5beaaaca2e6a2bf971659ee7bf95b993583937"
+    },
+    {
+      "path": "docs/base-test-build.md",
+      "bytes": 3611,
+      "sha256": "4a05b3e64282d77724e8b4c6f3c4f7fcd9a95d11e8a3f8a620ae440322aa7217"
+    },
+    {
+      "path": "docs/base-test-build-download.md",
+      "bytes": 1739,
+      "sha256": "1081615981059b5c0a636c87222f1aa9f01b4798b8b0948a91af71a5a475b291"
+    },
+    {
+      "path": "docs/development-records/runs/b3-7-cpu-channel-design-2026-11-24/README.md",
+      "bytes": 23682,
+      "sha256": "d196b17339d86aba37c398163aa24cb083ebb42a30ca10da79a2bc08e4d84587"
+    },
+    {
+      "path": "docs/development-records/runs/b3-7b2-signing-2026-12-03/README.md",
+      "bytes": 10850,
+      "sha256": "ebb981e074186456ee5a27001708fef2d0db8460a8d0b6c6b2c16342fc72462c"
+    },
+    {
+      "path": "docs/development-records/runs/b3-6-research-2026-12-04/README.md",
+      "bytes": 12899,
+      "sha256": "da2f9dbce212412ad425eb9f516f28ae56e7a145bf758c04deb746c6d7825bb7"
+    },
+    {
+      "path": ".github/workflows/windows-base-validation.yml",
+      "bytes": 21811,
+      "sha256": "8dbfd0e3f8b7e5c7224585776b5e910b2b7d899352520cf318b90ca808820478"
+    },
+    {
+      "path": ".github/workflows/windows-cpu-validation.yml",
+      "bytes": 7037,
+      "sha256": "ec929aec6c34730c76488fc1c8efe0966a474c5b459acfe7f5084be437f56fc3"
+    },
+    {
+      "path": "scripts/base_test_build.py",
+      "bytes": 32085,
+      "sha256": "ae7c5ea7572e62138c1299dc58e7a8723492fba13b63a3358b7fca6d9baa91bc"
+    },
+    {
+      "path": "scripts/base_content_equivalence.py",
+      "bytes": 7840,
+      "sha256": "4aab9af18e6cf899f69f27cf80f5475a9201710451b5119e0fed0d586b2328fb"
+    },
+    {
+      "path": "scripts/candidate_review.py",
+      "bytes": 19918,
+      "sha256": "2e49d73f8e63bdbc406ee0de4282fadce491ee6e76f8ff1cc74ae92fbb84623a"
+    },
+    {
+      "path": "scripts/redistribution_gates.py",
+      "bytes": 23061,
+      "sha256": "460e3ca245573035bb1c86ca92855a632972f8564e6da46a7fab66d65a356d26"
+    },
+    {
+      "path": "scripts/sign_cpu_test_catalog.py",
+      "bytes": 18999,
+      "sha256": "5052562379ba265d25a06b1be6e3d392119420b1717b2e8f53e718e5301d2597"
+    },
+    {
+      "path": "packaging/cpu-test-channel/published-revisions.json",
+      "bytes": 120,
+      "sha256": "a7d0fbb97b949ecff5660fa55f1097fd84d8ca5572231ac5e96cc06d7a07df9c"
+    }
+  ],
+  "verification": {
+    "mode": "design-only",
+    "build_executed": false,
+    "hosted_windows_executed": false,
+    "product_upload_executed": false
+  },
+  "review_revision": {
+    "date_taipei": "2026-12-04",
+    "main_commit": "80ce1009ecacfec41f2c6d7ee79e14f799ecf3ef",
+    "reviewed_b2_2_pr": 72,
+    "reviewed_b2_2_commit": "42e24730d52e43b56c5df4bc881a8e54b2037d3b",
+    "github_concurrency_reference": "https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency",
+    "scope": "開啟與結案 PR、預設佇列、b2-2 群組分流與舊簽章目錄處理"
+  }
+}

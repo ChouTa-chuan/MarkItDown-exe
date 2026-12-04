@@ -6,10 +6,11 @@
 出錯或需要追溯時：先用日期、主題或關鍵字在下表找到那一筆，再打開它的路徑。
 「來源」是當次受測的提交；「結果」只列該筆清單檔實際記錄的欄位，空白表示沒有記錄，不代表通過。
 
-共 180 筆。
+共 181 筆。
 
 | 日期 | 類型 | 主題 | 來源 | 結果 | 關鍵字 | 路徑 |
 | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-04 | 證據 | B3-12 測試版產出流程設計 |  |  | B3-12、CPU 測試包、固定候選 X、逐檔對照、公開上傳、最高版次 | [development-records/runs/b3-12-design-2026-12-04/README.md](development-records/runs/b3-12-design-2026-12-04/README.md) |
 | 2026-12-04 | 證據 | B3-6 前置調查｜PP-OCRv6 small ONNX | d38548c |  | B3-6、PP-OCRv6 small、Apache-2.0、rec_keys_path、簡中掃描、CPU worker | [development-records/runs/b3-6-research-2026-12-04/README.md](development-records/runs/b3-6-research-2026-12-04/README.md) |
 | 2026-12-04 | 證據 | B3-6a｜固定官方 PP-OCRv6 small 模型、字表與打包接線 | 718925c | 接受、回歸1232／通過1231 | B3-6a、PP-OCRv6 small、b8f84f0b、fetch_ppocrv6_models、--models、worker-assets/models、字表、rec_keys_path、Apache-2.0、待確認、PUBLIC_UPLOAD_ENABLED、v4 rec 並存 | [development-records/runs/b3-6a-v6-pin-2026-12-04/README.md](development-records/runs/b3-6a-v6-pin-2026-12-04/README.md) |
 | 2026-12-03 | 證據 | B3-2c 原文補件：OpenCV 靜態編入的 Intel ITT（ittnotify 3.25.4）BSD-3-Clause 原文 |  |  | B3-2c、ITT、ittnotify、BSD-3-Clause、OpenCV、原文補件、intel/ittapi | [development-records/runs/b3-2c-itt-notice-2026-12-03/README.md](development-records/runs/b3-2c-itt-notice-2026-12-03/README.md) |
