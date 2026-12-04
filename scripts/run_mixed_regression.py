@@ -3,7 +3,7 @@
 責任與限制：
 - 與 check_isolated_tests.py（逐模組獨立程序）互補；兩者都通過才算完整回歸。
 - 接受條件固定為：執行數等於 --expected-count、沒有 failure／error／skip／非預期成功，
-  且預期失敗恰為既有的 ONNX 繁中品質缺口。預期失敗不是品質通過。
+  且預期失敗必須是空清單（B3-6b 已移除 ONNX 繁中預期失敗）。
 - setUpClass 等載入錯誤不計入 run；摘要另列 load_errors，避免把「沒執行」誤讀成「通過」。
 - 測試以 spawn 啟動子程序，入口必須留在 __main__ 保護內。
 用法（repo 根目錄）：PYTHONPATH=src:tests python scripts/run_mixed_regression.py --expected-count N --output result.json
@@ -15,8 +15,6 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'scripts'))
-from check_isolated_tests import KNOWN_EXPECTED_FAILURE
 
 
 def summarize(result, expected_count):
@@ -34,7 +32,7 @@ def summarize(result, expected_count):
     summary['passed'] = (result.testsRun - len(summary['failures']) - len(method_errors)
                          - len(summary['skipped']) - len(expected) - len(summary['unexpected_successes']))
     summary['accepted'] = (result.testsRun == expected_count and result.wasSuccessful()
-                           and not summary['skipped'] and expected == [KNOWN_EXPECTED_FAILURE])
+                           and not summary['skipped'] and expected == [])
     return summary
 
 
