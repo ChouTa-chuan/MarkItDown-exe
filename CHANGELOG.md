@@ -4,6 +4,9 @@
 
 ## 更新中
 
+- 2026-12-03：B3-7b1-3 測試通道接線與隔離：`desktop`／`cli` 改用 `channel_source.management_service`（僅凍結 Windows 且建置宣告 cpu-test 時載入測試通道，正式路徑不靜態匯入）；元件對話框顯示通道狀態、停用線上與下載動作，損毀時才可「重設損毀的測試目錄」（需確認）；診斷只輸出公開欄位與 SHA256 指紋；`MARKITDOWN_BASE_CHANNEL` 與 `build-profile.json` 的 `test_channel` 控制打包排除，新增 `check_test_channel_isolation.py` 接入基本包 CI 與測試建置；隔離檢查改為解開主程式內嵌 CArchive 的 PYZ 後掃描（真實凍結包的 PYZ 不在磁碟獨立檔中）；主程式必須存在且可解析，沒有 cookie 的非封存 exe（如 tesseract.exe）只做位元組掃描；解析失敗或掃描範圍為零即拒絕；Base64 公鑰比對涵蓋三種偏移；對話框背景讀取失敗改為顯示訊息（EXPECTED_TESTS 1043→1133）。證據見 docs/development-records/runs/b3-7b1-test-channel-2026-12-03/README.md。
+- 2026-12-03：B3-7b1-2 離線測試通道的服務層：`network`／`downloads` 在請求前拒絕離線政策（含注入 opener）；`ComponentManagement` 拒絕線上目錄、下載安裝與下載修復，保存目錄依政策分檔，過期只設門檻，損毀阻擋匯入與受管 OCR 直到明確「重設測試目錄」；新增 20 項測試（EXPECTED_TESTS 1023→1043）。證據見 docs/development-records/runs/b3-7b1-test-channel-2026-12-03/README.md。
+- 2026-12-03：B3-7b1-1 CPU 測試通道信任政策：新增 `components/test_channel.py`（固定 Ed25519 公鑰、指紋、目錄 ID、版次下限、30 天效期上限、離線旗標），`TrustPolicy` 新增 `max_validity_seconds`、`offline_only`（預設維持原行為，pickle 同步），`CatalogVerifier` 加效期上限與 `observe_saved`（已過期目錄只設拒絕門檻）；新增 22 項測試（EXPECTED_TESTS 1001→1023）。證據見 docs/development-records/runs/b3-7b1-test-channel-2026-12-03/README.md。
 - 2026-12-03：B3-7a [設計修訂](docs/development-records/runs/b3-7-cpu-channel-design-2026-11-24/README.md)補齊 hosted Windows 範圍、不傳輸 ZIP 的雙 job 簽署、Windows 剪貼簿與本機金鑰善後、版次復原及公開 gates。待 Claude reviewer 複查，實機交付歸 B3-12／13。
 - 2026-12-03：B3-2c 原文補件：OpenCV 5.0.0.93 靜態編入的 Intel ITT（ittnotify 3.25.4）依使用者決定採 BSD-3-Clause，補 `opencv-ittapi-bsd3.txt`（intel/ittapi v3.25.4 `LICENSES/BSD-3-Clause.txt`，綁 opencv-python，雜湊同步）；ITT 版本仍為建置宣告、未執行期觀測。證據見 docs/development-records/runs/b3-2c-itt-notice-2026-12-03/README.md。
 - 2026-11-24：B3-7 提交 CPU 測試通道[設計說明](docs/development-records/runs/b3-7-cpu-channel-design-2026-11-24/README.md)，含 Ed25519 金鑰教學草案、目錄簽署、版次門檻、離線匯入與驗收。待查驗與使用者設定 secret 後再實作。

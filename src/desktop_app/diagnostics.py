@@ -89,7 +89,32 @@ def bundled_native_check(directory):
             'scope': 'Bundled native CPU, fixed generated samples only; no general accuracy or GPU claim'}
 
 
-def collect_report(scope='full'):
+def channel_report_section(profile, service=None):
+    """測試通道的診斷欄位（B3-7b1-3）：只列可公開的識別、版次、到期、指紋與狀態。
+
+    不列私鑰、簽章原文、目錄內容或任何本機路徑。profile 沒有宣告 cpu-test 時只回報 declared，
+    且不匯入測試政策模組。service 由呼叫端傳入（預設來源），本函式不自行讀取使用者目錄。
+    """
+    from .components.channel_source import DECLARED_CPU_TEST, TEST_CHANNEL_MODULE, declared_channel
+    declared = declared_channel(profile)
+    section = {'declared': declared}
+    if declared != DECLARED_CPU_TEST:
+        return section
+    # 動態匯入：模組名稱引用 channel_source 的常數，不以字面量寫在這裡，避免 PyInstaller 把測試模組收進正式包。
+    import importlib
+    test_channel = importlib.import_module(TEST_CHANNEL_MODULE)
+    section.update(catalog_id=test_channel.CATALOG_ID, key_id=test_channel.KEY_ID,
+                   policy_version=test_channel.POLICY_VERSION, minimum_revision=test_channel.MINIMUM_REVISION,
+                   fingerprint=test_channel.public_fingerprint())
+    if service is None:
+        section.update(state='not_checked', revision=None, expires_at=None)
+    else:
+        status = service.catalog_status()
+        section.update(state=status.state, revision=status.revision, expires_at=status.expires_at)
+    return section
+
+
+def collect_report(scope='full', *, component_service=None):
     from .build_profile import load_profile, verify_runtime
     profile = load_profile()
     if scope not in ('core', 'full') or (profile is None and scope != 'full'):
@@ -160,6 +185,7 @@ def collect_report(scope='full'):
                 def missing_native():
                     raise RuntimeError('基本包原生 Tesseract／四語模型尚未整合；C03 待完成。')
                 check('bundled_tesseract_bilingual',missing_native)
+    report['test_channel']=channel_report_section(profile, component_service)
     report['complete']=all(item['outcome']=='passed' for item in report['checks'])
     report['core_complete']=all(item['outcome']=='passed' for item in report['checks']
                                 if not item['name'].startswith('bundled_tesseract_'))
@@ -187,10 +213,15 @@ def main(argv=None):
     parser=argparse.ArgumentParser(description='Offline installation self-test; generated samples only')
     parser.add_argument('--report',type=Path,required=True)
     parser.add_argument('--scope',choices=('full','core'),default='full',help='core 僅驗明確 profile 的核心，不能代表完整基本版')
+    parser.add_argument('--component-dir',type=Path,help='元件資料目錄；只用來讀取測試通道的公開狀態，報告不記錄路徑')
     args=parser.parse_args(argv)
     if args.report.exists():parser.error('Report already exists; select a new report path')
     try:
-        report=collect_report() if args.scope=='full' else collect_report(scope=args.scope)
+        service=None
+        if args.component_dir is not None:
+            from .components.channel_source import management_service
+            service=management_service(args.component_dir)
+        report=collect_report(scope=args.scope,component_service=service)
     except Exception as exc:
         report={'schema_version':1,'recorded_at':datetime.now(timezone.utc).isoformat(),
                 'profile':'invalid','requested_scope':args.scope,'complete':False,'core_complete':False,

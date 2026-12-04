@@ -28,6 +28,9 @@ def load_profile(root=None):
     if (type(integrated) is not bool or (profile['schema_version'] == 1 and integrated)
             or (integrated and profile.get('native_ocr_manifest') != 'native/manifest.json')):
         raise ValueError('內含 OCR 必須使用新版明確資產契約。')
+    # B3-7b1-3：測試通道宣告是可選欄位；舊 profile 沒有此欄位，視為正式建置（none）。
+    if profile.get('test_channel', 'none') not in ('none', 'cpu-test'):
+        raise ValueError('建置 profile 的測試通道宣告不合法。')
     if not isinstance(profile.get('runtime_packages'), dict) or not profile['runtime_packages']:
         raise ValueError('缺少固定相依清單。')
     if not isinstance(profile.get('assets'), dict) or not profile['assets']:
