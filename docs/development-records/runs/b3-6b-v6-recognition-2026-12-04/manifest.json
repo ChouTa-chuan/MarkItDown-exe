@@ -11,14 +11,14 @@
   "gpu_executed": false,
   "release_ready": false,
   "public_upload_enabled": false,
-  "full_regression_run": 1344,
-  "full_regression_passed": 1341,
+  "full_regression_run": 1345,
+  "full_regression_passed": 1342,
   "full_regression_failed": 0,
   "full_regression_errors": 0,
   "full_regression_skipped": 3,
   "full_regression_expected_failures": 0,
   "isolated_modules": 75,
-  "isolated_run": 1344,
+  "isolated_run": 1345,
   "isolated_all_exits_zero": false,
   "isolated_nonzero_module": "test_onnx_ocr (exit 1，因 3 項未驗證跳過)",
   "mutation_tests": {
@@ -54,7 +54,7 @@
     "src/desktop_app/onnx_ocr.py": "d3b973f367a772f4fad7e5e32cf7cd1dd88151508fa2cabc25e6b7ef6018d2a0",
     "src/desktop_app/component_workers/server.py": "50ac51ac20bb4141e42990d7bff62e4bcb19c2b16016b1c7e8a24f79ef0adb54",
     "tests/test_onnx_ocr.py": "5f31d3c99e1d6c9c05d6df37690baf22a89427eed02aa07aee634438b4d21c9a",
-    "tests/test_ocr_v6_worker.py": "a6716fa00b52f0cdaf1c9f88d564c696c9bb8f515f1feafeae3a0d827c5225ae",
+    "tests/test_ocr_v6_worker.py": "842e919f2b5a8aa0b6d10e8b25a6818f5580ada633739240d993088ec88eb646",
     "tests/test_regression_driver.py": "a13b7296c8a29a8adfd6d04ce645960a6e88f578f41c21354e508fa8af67848f",
     "tests/fixtures/ocr-simplified-meeting.png": "9a01a4b4a7bc2c3facf12395495af12fd63d129209c2ff13d56867b8465af119",
     "tests/fixtures/ocr-simplified-meeting.json": "aeeaf21c0dee070de7daea258bf6db3b3bd52a20dab2c0c894bdf731f3a41826",
@@ -64,13 +64,21 @@
     "scripts/run_mixed_regression.py": "c79f11a69e66e34fe01b45cadecff631652e8a8bdbe97bae9f3d3ce05a0d9542",
     "scripts/check_cpu_worker_acceptance.py": "4eeb2d1ef0e1a77e8975a7816bc3e3ce5aba717453b17d86a104fe05bf067e1d",
     "scripts/run_windows_cpu_ci.py": "7514bd87d7d160c36bc9c98572f043e3f7710d3fd31a83c73208608db2853726",
-    ".github/workflows/linux-regression.yml": "9d1186c8021d0dcb11a4e0c300bf76e85ca7c8ee97566c34ba4803af5da27779",
-    "docs/progress.json": "c33b67e489d916e6192ee010e2ae1b9b43293da5a6a461e08c736c906b476fae",
-    "docs/progress.html": "907cf8774001c15797f31011eb78c88ecf65faf1b5728d4592c15f6295c0a682",
+    ".github/workflows/linux-regression.yml": "6a879cb5425cceeea21cc09d9a060fa1d362ceb190573897c7492e1463362e53",
+    "docs/progress.json": "23d9c340ce83e7217f62fad6c949ca1d9bded6bfa403f74e3c2b01b5605e8429",
+    "docs/progress.html": "da75028f0f71f661635677f1036403d96b921d57d6ea5bb4d5d686dcf6104e88",
     "docs/development-records/runs/b3-6b-v6-recognition-2026-12-04/mixed-result.json": "464ca94273d5fae9f673dd703747f063dedf134175097678aa1072bdb895bdfd",
     "docs/development-records/runs/b3-6b-v6-recognition-2026-12-04/isolated-summary.json": "dcc707eff6693148ba03c797cf1f933363f1c3b5e3334ea3ac0fae275d4084e8",
     "docs/development-records/runs/b3-6b-v6-recognition-2026-12-04/mutation_check.py": "0dc968e35627ba118d5d24689faa95fcfd89fa52d00dde77275507056ffb018a",
     "docs/development-records/runs/b3-6b-v6-recognition-2026-12-04/README.md": "cf1637d006684841b080a741a3b50d63166576b7a03640e7fa72d3a346225734"
   },
-  "keywords": ["PP-OCRv6", "v6", "受管 CPU", "rec_model_path", "rec_keys_path", "預期失敗移除", "B3-6b"]
+  "keywords": [
+    "PP-OCRv6",
+    "v6",
+    "受管 CPU",
+    "rec_model_path",
+    "rec_keys_path",
+    "預期失敗移除",
+    "B3-6b"
+  ]
 }

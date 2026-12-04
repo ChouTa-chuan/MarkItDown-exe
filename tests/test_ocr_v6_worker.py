@@ -100,5 +100,18 @@ class CiSkipPolicyTests(unittest.TestCase):
         self.assertEqual(paths.onnx, Path('/ci/models')/V6_ONNX_NAME)
 
 
+class LinuxWorkflowModelDirectoryTests(unittest.TestCase):
+    """CI 的 MARKITDOWN_OCR_V6_DIR 目錄必須含程式要求的檔名（B3-6b 查驗發現取得腳本輸出名不同）。"""
+
+    def test_workflow_renames_fetched_onnx_to_the_name_the_code_requires(self):
+        text = (Path(__file__).resolve().parents[1]/'.github/workflows/linux-regression.yml').read_text(encoding='utf-8')
+        self.assertIn('scripts/fetch_ppocrv6_models.py --output "$RUNNER_TEMP/ocr-models"', text)
+        self.assertIn(
+            'cp "$RUNNER_TEMP/ocr-models/inference.onnx" "$RUNNER_TEMP/ocr-models/%s"' % V6_ONNX_NAME, text)
+        self.assertIn('MARKITDOWN_OCR_V6_DIR=$RUNNER_TEMP/ocr-models', text)
+        self.assertLess(text.index('fetch_ppocrv6_models.py'),
+                        text.index('cp "$RUNNER_TEMP/ocr-models/inference.onnx"'))
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -1,7 +1,7 @@
 {
   "updated": "2026-12-04",
   "environment": "Linux 混合／獨立模組完整回歸與 hosted Windows 的 GEOS 預載及凍結 worker 驗證。",
-  "tests_passed": 1341,
+  "tests_passed": 1342,
   "headline": "B3-6b 受管 CPU 識別改用 PP-OCRv6 small（本機未驗證 v6 真實辨識，待 CI）；ONNX 繁中預期失敗已移除，本機完整回歸 1344 項、0 失敗、3 項未驗證跳過",
   "blocker": "B3-7b 只做 hosted Windows 驗收。實機 CPU 需等 B3-12／13 獲准交付同批基本包、簽章目錄與 ZIP。B3-9 重核揭露與實際候選。B3-6 以官方模型卡宣告作為受管 ZIP 內揭露依據。逐檔授權維持待確認，排除 v4 rec 待真實簡中掃描驗證。",
   "next": "B3-7b2-2 workflow 查驗後待 hosted CI 驗證（含 v6 取得步驟）；hosted Windows 驗收（Qt 匯入、受管安裝、他鑰與不配對拒絕）另案實作後才算 B3-7b2 完成。B3-6b 待 CI 驗證 v6 真實辨識、固定三圖與改檔拒絕後才完成；B3-6c 揭露與限制文字，B3-6d 排除 v4 rec 待真實簡中掃描。CPU 揭露須保留授權證據限制。Windows 觀測留至 B3-9。",
@@ -262,7 +262,7 @@
     "RAM 是軟性預算，無法保證瞬間不超量；模型負載尚未校準。",
     "本頁為可離線開啟的資料快照，不會自動連線取得最新狀態。"
   ],
-  "tests_run": 1344,
+  "tests_run": 1345,
   "tests_expected_failures": 0,
   "component_rollout": {
     "version": "0.4",
