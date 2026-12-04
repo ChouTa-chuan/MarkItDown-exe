@@ -24,10 +24,10 @@
     "fetch_ppocrv6_models",
     "v6 模型取得"
   ],
-  "tested_source": "",
+  "tested_source": "5ba9b2479fdd742d24b4dad69d6a5d9699e2ee60",
   "base_commit": "718925c",
   "branch": "claude/b3-7b2-workflow",
-  "commit_status": "合併提交的 SHA 於提交後才知道；tested_source 留空，第二個小提交補入（該提交只改本 manifest 與 progress 記錄，不改被測程式與測試）。",
+  "commit_status": "tested_source 為已跑完整回歸的合併提交（本提交之前的 5ba9b24）；本次補記提交只改記錄檔，不改被測程式與測試。",
   "stage": "B3-7b2-2：建置紀錄產生程式、CPU 測試通道 workflow（含 B3-6a 後的 v6 模型取得步驟）、PR 臨時金鑰演練、測試與證據；hosted Windows 未執行",
   "review_status": "待查驗",
   "windows_executed": false,
