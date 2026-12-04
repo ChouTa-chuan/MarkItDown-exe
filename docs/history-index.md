@@ -6,10 +6,11 @@
 出錯或需要追溯時：先用日期、主題或關鍵字在下表找到那一筆，再打開它的路徑。
 「來源」是當次受測的提交；「結果」只列該筆清單檔實際記錄的欄位，空白表示沒有記錄，不代表通過。
 
-共 177 筆。
+共 178 筆。
 
 | 日期 | 類型 | 主題 | 來源 | 結果 | 關鍵字 | 路徑 |
 | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-04 | 證據 | B3-6 前置調查｜PP-OCRv6 small ONNX | d38548c |  | B3-6、PP-OCRv6 small、Apache-2.0、rec_keys_path、簡中掃描、CPU worker | [development-records/runs/b3-6-research-2026-12-04/README.md](development-records/runs/b3-6-research-2026-12-04/README.md) |
 | 2026-12-03 | 證據 | B3-2c 原文補件：OpenCV 靜態編入的 Intel ITT（ittnotify 3.25.4）BSD-3-Clause 原文 |  |  | B3-2c、ITT、ittnotify、BSD-3-Clause、OpenCV、原文補件、intel/ittapi | [development-records/runs/b3-2c-itt-notice-2026-12-03/README.md](development-records/runs/b3-2c-itt-notice-2026-12-03/README.md) |
 | 2026-12-03 | 證據 | B3-5 CPU 選配元件揭露 | 4bdef6f | 接受、回歸1004／通過1003 | B3-5、CPU、授權揭露、Decision A、known-gaps | [development-records/runs/b3-5-cpu-known-gaps-2026-12-03/README.md](development-records/runs/b3-5-cpu-known-gaps-2026-12-03/README.md) |
 | 2026-12-03 | 證據 | B3-7b1 CPU 測試通道：信任政策、驗證器與服務層限制 |  |  | B3-7b1、B3-7、測試通道、Ed25519、TrustPolicy、observe_saved、效期上限、offline_only、CatalogVerifier、reset_catalog、catalog_file_name、損毀隔離 | [development-records/runs/b3-7b1-test-channel-2026-12-03/README.md](development-records/runs/b3-7b1-test-channel-2026-12-03/README.md) |
