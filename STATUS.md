@@ -1,6 +1,6 @@
 # 現況
 
-更新：2026-12-03（台北）｜程式 0.19.1／架構 0.4
+更新：2026-12-04（台北）｜程式 0.19.1／架構 0.4
 
 開工只需要讀 [AGENTS.md](AGENTS.md) 和這份檔案。測試數、里程碑等數字只記在 [docs/progress.json](docs/progress.json)（[進度頁](docs/progress.html)），這裡不重抄。要追溯過去的做法或失敗，查 [歷史索引](docs/history-index.md)。
 
@@ -10,12 +10,16 @@
 
 | 項目 | 狀態 |
 | --- | --- |
-| `main` | 已同步 `ba3e781`（PR 65：B3-7 金鑰教學與決定紀錄；此前 PR 61 設計、PR 62–64）。B1b 公開開關已關。 |
-| 本輪分支 | `claude/b3-7b1-impl`（B3-7b1 讀取端：信任政策、服務層離線與已見版次、入口介面診斷與打包隔離；reviewer 已通過，待開 PR 跑 CI 與 hosted Windows）。父分支 `main`。 |
-| 下一棒 | B3-7b 實作中：b1 讀取端（b1-1 信任政策與驗證器 → b1-2 服務層離線與已見版次 → b1-3 入口介面診斷與打包隔離）→ b2 簽署端與 hosted 驗收 → b3 從 main 實跑存證（需使用者在 Environment 核准）。B3-5（CPU 揭露檔）、B3-6（換 v6，開工前仍須確認授權、字表附檔、是否排除 v4 rec）可先進行。Windows 觀測延到 B3-9。|
+| `main` | B3-5 原自 `ba3e781` 開始（PR 61、65），現同步 `d38548c`（PR 67，B3-7b1 讀取端已合併）。B1b 公開開關已關。 |
+| 本輪分支 | `codex/b3-5-cpu-known-gaps`（PR 66）。Claude reviewer 已查驗通過，合併最新 main 後補 CPU 原文缺列反例。 |
+| 下一棒 | B3-5 等 PR 66 最新 CI。B3-7b 接續 b2 簽署端與 hosted 驗收、b3 從 main 實跑存證（需使用者在 Environment 核准）。B3-6 仍須確認 v6 授權、字表附檔、是否排除 v4 rec。Windows 觀測延到 B3-9。 |
 | 固定來源 | A13b `b17d51bc99f8402f16b99f98bbe3b3370530bc6c`（base run 44295039865、cpu run 44295044417、Microsoft 探測 run 44300296037） |
 
 ## B. 這個階段完成了什麼
+
+- **B3-5**：新增 CPU 已知缺口與補充原文揭露，逐檔核對 Decision A 模型授權。B3-9 會用新候選重新核對實際隨包指紋。[證據](docs/development-records/runs/b3-5-cpu-known-gaps-2026-12-03/README.md)
+
+- **B3-7b1**：信任政策、離線管理、入口與正式包隔離已合併（PR 67）。[證據](docs/development-records/runs/b3-7b1-test-channel-2026-12-03/README.md)
 
 - **B3-7a 設計複查修訂**：將 hosted Windows 與實機交付分開，制定不傳輸 ZIP 的雙 job 簽署與配對驗收，補齊 Windows 金鑰操作及版次復原規則。[設計說明](docs/development-records/runs/b3-7-cpu-channel-design-2026-11-24/README.md)
 
@@ -85,9 +89,9 @@
 | | B3-2 原文補件 II：Pillow（libaom、dav1d；libyuv、Raqm、FriBidi 先查是否編入）、OpenCV（zlib、libpng）、pyclipper（Clipper 與 BSL-1.0）；onnxruntime、NumPy 只查證。依 B3c `notice-audit.json` 優先順序；可拆 B3-2a（Pillow，影響 base）、B3-2b（OpenCV、pyclipper、查證）；排在 B3-1 之後避免 `sources.json` 衝突 | **B3-2a（Pillow、pyclipper）完成並合併（PR 59）**：補 libaom（LICENSE、PATENTS）、dav1d、Raqm、Clipper 標頭與 BSL-1.0；libyuv PATENTS 依使用者決定不補；FriBiDi 未編入 wheel；使用者決定 B3-2a 交 Claude coder。**B3-2b 已合併（PR 63）**：補 OpenCV zlib 與 libpng 原文，查證 onnxruntime、NumPy。**B3-2c 已合併（PR 64）**：依使用者決定補 Intel ITT BSD-3-Clause 原文。Orbbec 與 onnxruntime 逐成員待 Windows 觀測，IPP 原文版本留 B3-9 |
 | | B3-3 GEOS 受支援替換路徑（B3-D4 選 (a)）：受管目錄之外放使用者替換目錄，worker 在匯入 shapely 前以完整路徑預先載入；不放寬受管完整性檢查；標示「使用者替換、未驗證」；hosted Windows 驗收（可辨識、覆蓋受管 DLL 被拒、放入不同 bytes 但相容的 GEOS 能運作、損壞時清楚失敗），標明非實體機；先做可行性實驗，失敗回報使用者 | 完成並合併（PR 58）：預設關閉，使用者在設定勾選才載入；hosted Windows 驗收通過（非實體機）；Claude reviewer 查驗無必須修正。風險與限制見 `geos-lgpl-notice.md` |
 | | B3-4 CPU Microsoft 再散布依據（只做證據）：CPython 14.42 vcruntime 對 python.org 官方安裝檔、delvewheel 改名 msvcp140 的依據與 RECORD、兩份 MSVCP 與官方一致沿用；不換 DLL | 完成並合併（PR 55）；B3-4b（PR 56）：兩個根 `vcruntime` 與 python.org 官方 3.12.10 embeddable 包逐位元相同，仍非 Microsoft 直接授權，由使用者在 B3-10 決定 |
-| | B3-5 CPU 揭露檔與揭露規則補強：`known_gaps.py` 支援 cpu、`known-gaps.md` 加 CPU 一節；補一道檢查讓模型授權揭露（決定 A）被 gates 或測試核對（目前 gates 對 `cpu-rapidocr-models` 推導缺口為空，不強制）。排在 B3-1、B3-2 之後 | 待開始（Claude coder） |
+| | B3-5 CPU 揭露檔與揭露規則補強：`known_gaps.py` 支援 cpu、`known-gaps.md` 加 CPU 一節；補一道檢查讓模型授權揭露（決定 A）被 gates 或測試核對（目前 gates 對 `cpu-rapidocr-models` 推導缺口為空，不強制）。排在 B3-1、B3-2 之後 | CPU 揭露與模型授權缺漏反例已提交，Claude reviewer 已查驗通過。合併最新 main 並補上原文缺列反例，待 PR 66 最新 CI。B3-9 重核隨包揭露、雜湊及模型 |
 | | B3-6 識別模型更換為官方 PP-OCRv6 small ONNX＋外部字表（`rec_model_path`、`rec_keys_path`）；移除 ONNX 繁中預期失敗並改寫已知缺口與限制文字；Windows 驗收。**須 B3b6 通過並再確認簡中差異、模型卡授權（LICENSE 連結失效）、字表附檔方式、是否排除 v4 rec 後才開工** | 使用者 2026-11-24 已決定採用 v6；模型卡授權、字表附檔方式、是否排除 v4 rec 於開工前仍須確認 |
-| | B3-7 CPU 交付通道（B3-D2 方案 1）：程式內固定「測試通道」Ed25519 公鑰與離線匯入信任政策，私鑰由使用者建立並存為 GitHub Actions secret，CI 簽署 CPU 元件目錄；不內建私鑰、不讓使用者輸入金鑰；錯簽、過期、版次倒退、他鑰簽名皆拒絕；hosted Windows 安裝、辨識、移除；改寫 `docs/component-management.md`「未發布正式目錄」敘述。**使用者需依逐步教學建立金鑰與 secret（教學隨 B3-7 設計提供）** | B3-7a 修訂待 Claude reviewer 複查，使用者設好 secret 後做 B3-7b。**B3-7b 只在 hosted Windows 驗收，不分發 ZIP。使用者要等 B3-12／13 另獲上傳授權並通過門檻後，才能在實機匯入成對 ZIP 與目錄** |
+| | B3-7 CPU 交付通道（B3-D2 方案 1）：程式內固定「測試通道」Ed25519 公鑰與離線匯入信任政策，私鑰由使用者建立並存為 GitHub Actions secret，CI 簽署 CPU 元件目錄；不內建私鑰、不讓使用者輸入金鑰；錯簽、過期、版次倒退、他鑰簽名皆拒絕；hosted Windows 安裝、辨識、移除；改寫 `docs/component-management.md`「未發布正式目錄」敘述。**使用者需依逐步教學建立金鑰與 secret（教學隨 B3-7 設計提供）** | B3-7a 已合併，使用者已設定 secret。B3-7b1 讀取端已合併（PR 67），接續 b2 與 b3。**B3-7b 只在 hosted Windows 驗收，不分發 ZIP。使用者要等 B3-12／13 另獲上傳授權並通過門檻後，才能在實機匯入成對 ZIP 與目錄** |
 | | B3-9 以內容變更合併後的提交 X 重新固定候選（base 與 cpu 一起）：重綁目錄與登記表 `source_commit`、重新審閱；**必須附 evidence 逐條綁定稽核表**，核對每個非 open 條目與每份目錄引用的證據屬於 X（A13c 陷阱，gates 偵測不到）；揭露檔 hash 與 `known_gaps.py --check` 用 X 的審閱重驗；base 四旗標須維持 | 待開始 |
 | | B3-9b CPU 逐列來源對照（28 個 origin-known 列，比照 A12b／A13c）與 `cpu-archives` 改 evidence_complete | 待開始 |
 | | B3-10 CPU 門檻確認（比照 A13，不寫程式）：cpu-microsoft、cpu-geos、cpu-cpython（libffi）、cpu-wheels（unknown 清單）、cpu-rapidocr-models（含 v6 模型卡授權）、cpu-redistribution-decision 逐條請使用者決定，寫入 D 節並存固定檔；B3-11 依此接線 `decision_source`、`accepted_gaps`、`requires_user_decision` 與狀態（只改登記表與證據，加反例） | 待開始（B3-9 之後） |

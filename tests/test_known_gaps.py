@@ -30,11 +30,14 @@ class KnownGapsTests(unittest.TestCase):
         cls.report = gates.read_json(subject.DEFAULT_REPORT)
         cls.registry = gates.read_json(gates.REGISTRY)
         cls.text, cls.markdown = subject.render(cls.report, cls.registry)
+        cls.cpu = gates.read_json(subject.CPU_REPORT)
+        cls.cpu_section = subject.render_cpu(cls.cpu, cls.registry)
+        cls.complete_markdown = cls.markdown + '\n' + cls.cpu_section
         cls.accepted = json.loads(cls.text)['accepted_gaps']
 
     def test_committed_files_match_the_catalog_derivation(self):
         self.assertEqual(subject.JSON_PATH.read_text(encoding='utf-8'), self.text)
-        self.assertEqual(subject.MARKDOWN_PATH.read_text(encoding='utf-8'), self.markdown)
+        self.assertEqual(subject.MARKDOWN_PATH.read_text(encoding='utf-8'), self.complete_markdown)
         self.assertEqual(subject.main(['--check']), 0)
 
     def test_check_fails_when_the_disclosure_is_stale_or_missing(self):
@@ -43,12 +46,66 @@ class KnownGapsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             json_copy, md_copy = Path(temporary)/'known-gaps.json', Path(temporary)/'known-gaps.md'
             json_copy.write_text(json.dumps(stale), encoding='utf-8')
-            md_copy.write_text(self.markdown, encoding='utf-8')
+            md_copy.write_text(self.complete_markdown, encoding='utf-8')
             with patch.object(subject, 'JSON_PATH', json_copy), patch.object(subject, 'MARKDOWN_PATH', md_copy):
                 self.assertEqual(subject.main(['--check']), 1)
             with patch.object(subject, 'JSON_PATH', Path(temporary)/'absent.json'), \
                     patch.object(subject, 'MARKDOWN_PATH', md_copy):
                 self.assertEqual(subject.main(['--check']), 1)
+
+    def test_cpu_disclosure_lists_inventory_supplements_and_distinguishes_open_gaps(self):
+        for file in ('opencv-zlib', 'opencv-libpng', 'opencv-ittapi-bsd3', 'libaom-PATENTS',
+                     'dav1d', 'raqm', 'clipper-header', 'bsl-1.0', 'libyaml',
+                     'paddleocr', 'rapidocr-onnxruntime'):
+            self.assertIn(f'| supplemental/{file}.txt |', self.cpu_section)
+        for item in ('OpenCV Orbbec', '2021 Update 10', '2026.0.0', 'numpy/gcc-runtime-libgfortran',
+                     'onnxruntime/onnxruntime-third-party-superset', 'pillow/fribidi', 'pillow/libyuv'):
+            self.assertIn(item, self.cpu_section)
+        self.assertIn('待確認', self.cpu_section)
+        self.assertNotIn('登記表已接受', self.cpu_section)
+
+    def test_cpu_check_rejects_a_missing_supplemental_notice_row(self):
+        lines = self.complete_markdown.splitlines(keepends=True)
+        notice_cell = '| supplemental/libyaml.txt |'
+        remaining = [line for line in lines if notice_cell not in line]
+        self.assertEqual(len(lines) - len(remaining), 1)
+        with tempfile.TemporaryDirectory() as temporary:
+            md_copy = Path(temporary)/'known-gaps.md'
+            md_copy.write_text(''.join(remaining), encoding='utf-8')
+            with patch.object(subject, 'MARKDOWN_PATH', md_copy):
+                self.assertEqual(subject.main(['--profile', 'cpu', '--check']), 1)
+
+    def test_cpu_check_rejects_a_missing_model_or_omitted_license_reason(self):
+        self.assertEqual(subject.main(['--profile', 'cpu', '--check']), 0)
+        model_rows = [row for row in self.cpu_section.splitlines() if row.startswith('| ch_') and '.onnx |' in row]
+        self.assertEqual(len(model_rows), 3)
+        for row in model_rows:
+            name, _, _, status, reason = row.removeprefix('| ').removesuffix(' |').split(' | ')
+            self.assertEqual(status, '轉檔授權未逐檔確認')
+            self.assertTrue(reason)
+            with tempfile.TemporaryDirectory() as temporary:
+                md_copy = Path(temporary)/'known-gaps.md'
+                with patch.object(subject, 'MARKDOWN_PATH', md_copy):
+                    for invalid in ('', row.replace(status, ''), row.replace(reason, '')):
+                        with self.subTest(model=name, missing=not invalid):
+                            md_copy.write_text(self.complete_markdown.replace(row, invalid), encoding='utf-8')
+                            self.assertEqual(subject.main(['--profile', 'cpu', '--check']), 1)
+
+    def test_cpu_model_evidence_cannot_drop_a_candidate_member_or_license_scope(self):
+        entries = {entry['id']: entry for entry in self.registry['profiles']['cpu']['entries']}
+        evidence = gates.read_json(ROOT/subject.MODEL_SOURCE)
+        incomplete = copy.deepcopy(evidence)
+        incomplete['members'].pop()
+        missing_scope = copy.deepcopy(evidence)
+        del missing_scope['members'][-1]['license_scope']
+        changed_model = copy.deepcopy(evidence)
+        changed_model['members'][-1]['sha256'] = '0'*64
+        notices = subject.cpu_notices(ROOT)
+        for report, error in ((incomplete, 'cover all'), (missing_scope, 'Missing model license status or reason'),
+                              (changed_model, 'matching hashes')):
+            with self.subTest(error=error), patch.object(gates, 'read_json', return_value=report):
+                with self.assertRaisesRegex(ValueError, error):
+                    subject.model_license_rows(self.cpu, entries, notices, ROOT)
 
     def test_gap_counts_match_the_a13_inventory(self):
         self.assertEqual(sum(len(v) for k, v in self.accepted.items() if k.startswith('base-wheels-')),
