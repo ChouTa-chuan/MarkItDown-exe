@@ -82,7 +82,7 @@ jobs:
         run: |
           python -m venv out/cpu-venv
           out/cpu-venv/Scripts/python.exe -m pip install --require-hashes -r packaging/profiles/cpu-windows-build.txt
-          out/cpu-venv/Scripts/python.exe -m pip install --no-deps --no-build-isolation ./vendor/markitdown .
+          out/cpu-venv/Scripts/python.exe -m pip install --no-deps --no-build-isolation .
           out/cpu-venv/Scripts/python.exe scripts/cpu_worker_profiles.py
           out/cpu-venv/Scripts/python.exe scripts/prepare_worker_assets.py --output out/worker-assets
       - name: Build CPU worker with PyInstaller
