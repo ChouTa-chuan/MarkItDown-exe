@@ -79,21 +79,19 @@ def _reject_constant(_name):
     raise SigningError('JSON 含 NaN 或 Infinity。')
 
 
-def _read_json(path, limit, label):
-    """讀取有大小上限的 UTF-8 JSON，回傳資料、SHA-256 與位元組長度。"""
+def _parse_json_bytes(raw, label):
+    """把已讀入的位元組解析為 JSON；只做解碼與語法檢查，不重新讀檔。"""
     try:
-        size = path.stat().st_size
-    except OSError:
-        raise SigningError(f'{label}不存在或無法讀取。') from None
-    if not 0 < size <= limit:
-        raise SigningError(f'{label}大小超出限制。')
-    raw = path.read_bytes()
-    try:
-        value = json.loads(raw.decode('utf-8'), object_pairs_hook=_no_duplicate_keys, parse_constant=_reject_constant)
+        return json.loads(raw.decode('utf-8'), object_pairs_hook=_no_duplicate_keys, parse_constant=_reject_constant)
     except (UnicodeDecodeError, ValueError):
         # SigningError 不是 ValueError，會直接向上傳遞；這裡只處理編碼與 JSON 語法錯誤。
         raise SigningError(f'{label}不是有效的 UTF-8 JSON。') from None
-    return value, hashlib.sha256(raw).hexdigest(), len(raw)
+
+
+def _read_json(path, limit, label):
+    """讀取有大小上限的 UTF-8 JSON，回傳資料、SHA-256 與位元組長度。"""
+    raw = _read_bytes(path, limit, label)
+    return _parse_json_bytes(raw, label), hashlib.sha256(raw).hexdigest(), len(raw)
 
 
 def load_private_key(environ):
@@ -130,17 +128,22 @@ def load_private_key(environ):
 
 
 def load_template(path):
-    """範本固定欄位檢查：整份範本的 SHA-256 必須等於已審閱值，並只允許 ComponentSpec 的欄位與變數佔位值。"""
+    """範本固定欄位檢查：整份範本的 SHA-256 必須等於已審閱值，並只允許 ComponentSpec 的欄位與變數佔位值。
+
+    範本只讀一次：同一份位元組同時用於雜湊與解析，避免讀取之間檔案被換掉造成雜湊與內容不一致。
+    回傳 (範本資料, 範本整檔 SHA-256)，後者供建置紀錄綁定使用。
+    """
     raw = _read_bytes(path, MAX_SMALL_JSON_BYTES, '範本')
-    if hashlib.sha256(raw).hexdigest() != REVIEWED_TEMPLATE_SHA256:
+    template_sha256 = hashlib.sha256(raw).hexdigest()
+    if template_sha256 != REVIEWED_TEMPLATE_SHA256:
         raise SigningError('範本與已審閱的版本不符（固定欄位或結構被改動）。')
-    template, _, _ = _read_json(path, MAX_SMALL_JSON_BYTES, '範本')
+    template = _parse_json_bytes(raw, '範本')
     if not isinstance(template, dict) or set(template) != TEMPLATE_KEYS:
         raise SigningError('範本欄位增減，與 ComponentSpec 不符。')
     if (template['package_sha256'] != '' or template['download_bytes'] != 0 or template['unpacked_bytes'] != 0
             or template['files'] != []):
         raise SigningError('範本的可變欄位必須保持佔位值。')
-    return template
+    return template, template_sha256
 
 
 def _read_bytes(path, limit, label):
@@ -305,8 +308,8 @@ def sign_payload(key, payload):
 
 def run(args, environ, now):
     key = load_private_key(environ)
-    template = load_template(args.template)
-    template_sha256 = hashlib.sha256(args.template.read_bytes()).hexdigest()
+    # 範本只讀一次，雜湊與內容同源（見 load_template）。
+    template, template_sha256 = load_template(args.template)
     build, _, _ = _read_json(args.build_record, MAX_RECORD_BYTES, '建置紀錄')
     verify, _, _ = _read_json(args.verify_record, MAX_RECORD_BYTES, '獨立驗證紀錄')
     validate_record(build, 'build')

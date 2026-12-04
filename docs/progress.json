@@ -1,10 +1,10 @@
 {
   "updated": "2026-12-04",
   "environment": "Linux 混合／獨立模組完整回歸與 hosted Windows 的 GEOS 預載及凍結 worker 驗證。",
-  "tests_passed": 1184,
-  "headline": "B3-7a 設計已修訂待複查，B3-2b 與採用 v6 的決定已合併",
-  "blocker": "B3-7b 只做 hosted Windows 驗收。實機 CPU 需等 B3-12／13 獲准交付同批基本包、簽章目錄與 ZIP。v6 已選定，授權、字表及是否排除 v4 rec 須在 B3-6 開工前確認。",
-  "next": "Claude reviewer 複查 B3-7a，Claude 據此提供教學，使用者完成金鑰及 secret 後再實作 B3-7b。B3-5、B3-6 依 STATUS 進行。",
+  "tests_passed": 1188,
+  "headline": "B3-5 CPU 缺口揭露已合併，B3-7b2 CPU 測試通道簽署腳本待查驗",
+  "blocker": "B3-7b 只做 hosted Windows 驗收。實機 CPU 需等 B3-12／13 獲准交付同批基本包、簽章目錄與 ZIP。B3-9 重核揭露與實際候選。v6 已選定，授權、字表及是否排除 v4 rec 須在 B3-6 開工前確認。",
+  "next": "B3-7b2 PR 合併後接續 b2-2 建置紀錄與簽署 workflow。B3-6 依 STATUS 先確認授權、字表及是否排除 v4 rec。Windows 觀測留至 B3-9。",
   "milestones": [
     {
       "id": "m0",
@@ -262,7 +262,7 @@
     "RAM 是軟性預算，無法保證瞬間不超量；模型負載尚未校準。",
     "本頁為可離線開啟的資料快照，不會自動連線取得最新狀態。"
   ],
-  "tests_run": 1185,
+  "tests_run": 1189,
   "tests_expected_failures": 1,
   "component_rollout": {
     "version": "0.4",
@@ -1299,11 +1299,11 @@
   "full_regression": {
     "source_version": "0.19.1",
     "architecture_version": "0.4",
-    "source_commit": "d38548cad04b71fd6f5fda40eed2dcf061b6b8e2",
+    "source_commit": "MERGE_COMMIT_PENDING",
     "date_taipei": "2026-12-04",
     "accepted": true,
-    "run": 1185,
-    "passed": 1184,
+    "run": 1189,
+    "passed": 1188,
     "failed": 0,
     "errors": 0,
     "skipped": 0,
@@ -1323,7 +1323,7 @@
     "clean_machine_accepted": false,
     "release_ready": false,
     "evidence": "development-records/runs/b3-7b2-signing-2026-12-03/README.md",
-    "note": "以 d38548c（B3-7b1 讀取端合併後的 main）為基底，加入 B3-7b2 未提交變更（簽署腳本、範本、已發布版次、簽署鎖檔、52 項測試、EXPECTED_TESTS 1185）後的完整混合與逐模組回歸；本機 Python 3.12.3、tesseract 5.3.4。source_commit 為基底；提交後由協調者更新為實際提交。"
+    "note": "以 origin/main b56145b（合併 PR #66 B3-5 後）為基底，合併 B3-7b2（676dc46）後的完整混合與逐模組回歸；測試 1189（1137+52），本機 Python 3.12.3、tesseract 5.3.4。source_commit 為合併提交。"
   },
   "tests_failed": 0,
   "tests_skipped": 0,
@@ -2915,8 +2915,8 @@
           {
             "id": "B3-5",
             "title": "CPU 揭露檔與揭露規則補強",
-            "status": "pending",
-            "note": "B3-1、B3-2 之後"
+            "status": "active",
+            "note": "CPU 揭露與 Decision A 缺漏反例已查驗，補上原文缺列反例，待 PR 66 最新 CI。B3-9 重核實際隨包揭露與雜湊。"
           },
           {
             "id": "B3-6",

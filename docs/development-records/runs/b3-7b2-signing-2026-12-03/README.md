@@ -36,12 +36,12 @@
 流程（任何一步失敗即拒絕，不留下輸出檔）：
 
 1. 讀取 secret，缺少或為空即拒絕。以嚴格 Base64 解碼（拒絕換行、空白與非 ASCII），把成對的 CRLF 正規化為 LF，剩下的單獨 CR 視為損毀。以 `load_ssh_private_key(..., password=None)` 載入，必須是 Ed25519，導出的公鑰必須等於已審閱的公鑰字串（含 key_id `cpu-test-2026-01`）。
-2. 檢查 GitHub 元資料：ref、event、`GITHUB_RUN_ATTEMPT == "1"`。
-3. 範本固定欄位檢查：整份範本的 SHA-256 必須等於腳本內的已審閱值，鍵集合必須與 ComponentSpec 欄位一致，可變欄位必須是佔位值。
-4. 讀兩份紀錄（各不超過 1 MiB，拒絕重複鍵、NaN 與 Infinity）。各自檢查結構、路徑安全、檔案排序與唯一性、NOTICE.txt 存在且非空。
-5. 兩份紀錄的綁定欄位必須逐字相同：`run_id`、`run_attempt`、`commit`、`template_sha256`、`component_id`、`version`、`platform`、`architecture`、`package`（SHA-256 與長度）、`files`（逐檔路徑、大小、SHA-256）。紀錄的 `run_id`、`run_attempt`、`commit` 必須與環境相符。
+2. 範本固定欄位檢查：整份範本的 SHA-256 必須等於腳本內的已審閱值，鍵集合必須與 ComponentSpec 欄位一致，可變欄位必須是佔位值。範本只讀一次，雜湊與解析用同一份位元組。
+3. 讀兩份紀錄（各不超過 1 MiB，拒絕重複鍵、NaN 與 Infinity）。各自檢查結構、路徑安全、檔案排序與唯一性、NOTICE.txt 存在且非空。
+4. 兩份紀錄的綁定欄位必須逐字相同：`run_id`、`run_attempt`、`commit`、`template_sha256`、`component_id`、`version`、`platform`、`architecture`、`package`（SHA-256 與長度）、`files`（逐檔路徑、大小、SHA-256）。紀錄的 `template_sha256` 必須與步驟 2 的範本雜湊相同，識別欄位必須與範本及本通道允許的值相符。
+5. GitHub 元資料檢查（在步驟 4 之後執行）：`GITHUB_REF` 為 `refs/heads/main`、`GITHUB_EVENT_NAME` 為 `workflow_dispatch`、`GITHUB_RUN_ATTEMPT == "1"`；紀錄的 `run_id` 必須等於 `GITHUB_RUN_ID`、`run_attempt` 為 `"1"`、`commit` 必須等於 `GITHUB_SHA`。
 6. 讀已發布版次。來源缺失或沒有本通道的紀錄即拒絕。
-7. 版次 = `int(GITHUB_RUN_ID)`。必須是不含前導零的正整數、不小於 1、且嚴格大於已發布的最高版次。
+7. 版次 = `int(GITHUB_RUN_ID)`。必須是不含前導零的正整數、不小於內建的最低版次、且嚴格大於已發布的最高版次。
 8. 從範本產生 ComponentSpec：只替換 `package_sha256`、`download_bytes`、`files`，並由檔案推算 `unpacked_bytes`（總和必須不超過範本宣告的 `disk_mib`）。
 9. `issued_at` 為 CI 時鐘（UTC、去除小數秒）；`expires_at` 為 `issued_at` 加 30 天。
 10. 簽署 `canonical_json(payload)` 的 UTF-8 bytes（鍵排序、無空白、`ensure_ascii=False`，與 `catalog.canonical_json` 逐 byte 相同）。輸出封套只含 `payload` 與 `signature`（`algorithm=ed25519`、`key_id`、Base64 簽章值）。
@@ -103,6 +103,7 @@
 3. **輸入**：兩份建置紀錄來自同一 run 的不可覆寫 artifact；範本與已發布版次檔取自同一提交（protected `main`）。
 4. **輸出**：`cpu-test-catalog.json` 與腳本 stdout 的一行摘要（JSON，不含金鑰）。摘要可保存為 artifact。
 5. **失敗處理**：退出碼非 0 即停止驗收；失敗後開新 run，`GITHUB_RUN_ATTEMPT` 不為 1 會被拒絕。
+6. **建置紀錄產生程式（b2-2）**：需在總解包量超過範本 `disk_mib`（2048 MiB）時提早失敗，避免到簽署步驟才被拒絕。簽署腳本的 `build_component` 仍會做同樣檢查，這是第二道防線。
 
 ## 鎖檔雜湊來源
 

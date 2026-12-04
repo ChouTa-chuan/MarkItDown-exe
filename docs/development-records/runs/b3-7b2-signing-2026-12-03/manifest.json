@@ -18,14 +18,14 @@
     "run_attempt",
     "GITHUB_RUN_ID"
   ],
-  "tested_source": "d38548cad04b71fd6f5fda40eed2dcf061b6b8e2",
-  "base_commit": "d38548cad04b71fd6f5fda40eed2dcf061b6b8e2",
+  "tested_source": "MERGE_COMMIT_PENDING",
+  "base_commit": "b56145b",
   "branch": "claude/b3-7b2-impl",
-  "commit_status": "未提交；基底 origin/main d38548c。提交後由協調者更新 tested_source（若提交改變內容，以實際提交為準）。",
+  "commit_status": "已合併 origin/main b56145b（PR #66 B3-5）到 B3-7b2（676dc46）。tested_source 為合併提交；由協調者在該提交後補入。",
   "stage": "B3-7b2：簽署腳本、範本、已發布版次、簽署鎖檔、測試；不含 workflow（b2-2）",
   "accepted": true,
-  "full_regression_run": 1185,
-  "full_regression_passed": 1184,
+  "full_regression_run": 1189,
+  "full_regression_passed": 1188,
   "full_regression_expected_failures": 1,
   "test_channel": {
     "catalog_id": "markitdown-cpu-test",
@@ -38,20 +38,20 @@
   "new_tests": {
     "module": "tests/test_sign_cpu_test_catalog.py",
     "count": 52,
-    "expected_count_before": 1133,
-    "expected_count_after": 1185
+    "expected_count_before": 1137,
+    "expected_count_after": 1189
   },
   "baseline": {
-    "description": "同一工作樹去掉新測試模組後的混合回歸（B3-7b2 之前）",
-    "run": 1133,
-    "passed": 1132,
+    "description": "origin/main b56145b（B3-5 合併後）的數字，沿用 docs/progress.json 的記錄，本次未於 main 上重跑",
+    "run": 1137,
+    "passed": 1136,
     "expected_failures": 1,
     "accepted": true
   },
   "mixed_regression": {
-    "command": "python scripts/run_mixed_regression.py --expected-count 1185 --output <fresh file>",
-    "run": 1185,
-    "passed": 1184,
+    "command": "python scripts/run_mixed_regression.py --expected-count 1189 --output <fresh file>",
+    "run": 1189,
+    "passed": 1188,
     "failures": 0,
     "errors": 0,
     "skipped": 0,
@@ -59,10 +59,10 @@
     "accepted": true
   },
   "isolated_regression": {
-    "command": "python scripts/check_isolated_tests.py --expected-count 1185 --output <fresh directory>",
+    "command": "python scripts/check_isolated_tests.py --expected-count 1189 --output <fresh directory>",
     "modules": 69,
-    "run": 1185,
-    "passed": 1184,
+    "run": 1189,
+    "passed": 1188,
     "expected_failures": 1,
     "all_child_exits_zero": true,
     "accepted": true
@@ -82,6 +82,46 @@
       "id": "M3",
       "change": "略過範本整檔雜湊（固定欄位）檢查",
       "result": "失敗 15 項（各固定欄位改動與新增、移除欄位）"
+    },
+    {
+      "id": "M4",
+      "change": "revision <= published 改成 <",
+      "result": "由查驗者另做；本次協調未重跑，數字以查驗紀錄為準"
+    },
+    {
+      "id": "M5",
+      "change": "拿掉 GITHUB_REF 檢查",
+      "result": "由查驗者另做；本次協調未重跑，數字以查驗紀錄為準"
+    },
+    {
+      "id": "M6",
+      "change": "BINDING_KEYS 拿掉 files",
+      "result": "由查驗者另做；本次協調未重跑，數字以查驗紀錄為準"
+    },
+    {
+      "id": "M7",
+      "change": "拿掉 GITHUB_RUN_ATTEMPT 檢查（reviewer 清單項，與 M1 為同一檢查的另一次突變）",
+      "result": "由查驗者另做；本次協調未重跑，數字以查驗紀錄為準"
+    },
+    {
+      "id": "M8",
+      "change": "拿掉 build run_attempt 檢查",
+      "result": "由查驗者另做；本次協調未重跑，數字以查驗紀錄為準"
+    },
+    {
+      "id": "M9",
+      "change": "拿掉範本雜湊綁定",
+      "result": "由查驗者另做；本次協調未重跑，數字以查驗紀錄為準"
+    },
+    {
+      "id": "M10",
+      "change": "拿掉 commit 綁定",
+      "result": "由查驗者另做；本次協調未重跑，數字以查驗紀錄為準"
+    },
+    {
+      "id": "M11",
+      "change": "拿掉 output.exists",
+      "result": "由查驗者另做；本次協調未重跑，數字以查驗紀錄為準"
     }
   ],
   "mutation_restore_identical": true,
@@ -92,13 +132,13 @@
     "pip_check": "本機 pip download --require-hashes --only-binary=:all: --no-deps 成功，選到 cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl"
   },
   "sha256": {
-    "scripts/sign_cpu_test_catalog.py": "9b164d0a034179fa88dafe0988a08e6f78012c4b720e4b6da6cdceabd52a7fdf",
+    "scripts/sign_cpu_test_catalog.py": "5052562379ba265d25a06b1be6e3d392119420b1717b2e8f53e718e5301d2597",
     "tests/test_sign_cpu_test_catalog.py": "db896e070f0a4bf3d7c383c2be8c0a4e63fa820c357db9095e4ceabc98e0e331",
     "packaging/cpu-test-channel/component-template.json": "b13f3b71e345a70afa239429af7b27a8b36b261f462280dbc4ce54106a2bbfe6",
     "packaging/cpu-test-channel/published-revisions.json": "a7d0fbb97b949ecff5660fa55f1097fd84d8ca5572231ac5e96cc06d7a07df9c",
     "packaging/cpu-test-channel/signing-requirements.txt": "10163f39c9058804cc819cea711b58212d314613b57899e40d268207860dba38",
-    ".github/workflows/linux-regression.yml": "70427916da52dab7443f77ce272802e2701944f648fcf8298add1d6eb32d78bb",
-    "docs/development-records/runs/b3-7b2-signing-2026-12-03/README.md": "9dece722745fe33b2f924dd3d1fed92893d38084ba1afbf6534b22af3d75b58a"
+    ".github/workflows/linux-regression.yml": "d0a0e65358193f5ac291b6bb449da8536f2fd406cf974adc2b541478112750f4",
+    "docs/development-records/runs/b3-7b2-signing-2026-12-03/README.md": "ebb981e074186456ee5a27001708fef2d0db8460a8d0b6c6b2c16342fc72462c"
   },
   "not_done": [
     "workflow（b2-2）",
