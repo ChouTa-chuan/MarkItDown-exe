@@ -1,21 +1,14 @@
-"""由固定候選的 source-review 與元件目錄推導「隨包揭露檔」（A13b）。
+"""以固定候選與原文清冊產生隨包揭露（A13b、B3-5）。
 
-為什麼需要：A12c 規定，含未知或僅有建置宣告的條目要關閉，必須由使用者逐項接受，並且有一份
-隨包的揭露檔列出被接受的元件 id。這個檔案不能手打，否則會與目錄脫鉤。本腳本從同一批來源
-（A12 固定候選、元件目錄、Qt 目錄）推導缺口清單，寫出兩份內容一致的檔案：
-
-- src/desktop_app/data/licenses/known-gaps.json：機器讀取，格式即 redistribution_gates 的
-  validate_gap_acceptance 所需（schema_version 1、accepted_gaps 以義務 id 為鍵，值為元件 id 清單）。
-  格式是封閉的，多出任何頂層鍵都會被拒絕，所以人看得懂的說明放在同名的 .md。
-- src/desktop_app/data/licenses/known-gaps.md：人讀的對照表（元件名稱、來源、為何未知）。
-
-本腳本只產生檔案，不做使用者決定：寫進揭露檔不代表使用者已接受；接受仍要登記在 obligations.json
-的 decision_source 並由 redistribution_gates 的檢核確認。缺口集合的計算與判定共用
-redistribution_gates.collect_catalogs，不另寫一套規則，避免兩邊漂移。
+known-gaps.json 保持 A12c 的基本包封閉格式與固定候選雜湊。known-gaps.md 包含基本包對照、
+CPU 仍待查的缺口、目前庫內的補充原文與模型授權揭露。缺口共用 gates 的推導，列入揭露不會
+變更義務狀態或再散布旗標。使用者是否接受缺口另行登記在 obligations。B3-9 重新固定候選時
+再核對隨包位元組。
 
 用法：
-  python scripts/known_gaps.py            寫入兩份檔案
-  python scripts/known_gaps.py --check    與現有檔案比對，不同或缺檔即非零退出（測試也用這條規則）
+  python scripts/known_gaps.py                       產生兩份檔案
+  python scripts/known_gaps.py --profile cpu --check 核對兩份檔案（含 CPU 模型授權）
+  --source-review 可取代 --profile 指定的來源報告
 """
 import argparse
 import collections
@@ -31,37 +24,48 @@ import redistribution_gates as gates
 ROOT = gates.ROOT
 PROFILE = 'base'
 DEFAULT_REPORT = ROOT/'docs/development-records/runs/a13b-fixed-review-2026-11-18/base-source-review.json'
+CPU_REPORT = DEFAULT_REPORT.with_name('cpu-source-review.json')
 JSON_PATH = ROOT/'src/desktop_app/data/licenses/known-gaps.json'
 MARKDOWN_PATH = ROOT/'src/desktop_app/data/licenses/known-gaps.md'
-EMBEDDED_CATALOG = ROOT/embedded_components.CATALOG_PREFIX/'base-windows.json'
+MODEL_OBLIGATION = 'cpu-rapidocr-models'
+MODEL_SOURCE = 'docs/development-records/runs/b3b-ppocr-model-review-2026-11-20/current-models.json'
+
+# 依 B3-2a／2b／2c 調整說明。原固定候選的 unknown id 保留給 B3-9 逐列重核。
+CPU_GAP_NOTES = {
+    'numpy/gcc-runtime-libgfortran': '靜態併入 OpenBLAS DLL，無獨立 DLL。wheel 內有 GPL-3.0 與 GCC-exception-3.1 原文，精確版本與最終連結範圍待核對（B3-2b）。',
+    'numpy/numpy-bundled-sources': 'wheel 內已有原文，個別內含原始碼的版本仍待核對（B3-2b）。',
+    'onnxruntime/onnxruntime-third-party-superset': 'wheel 內有 MIT LICENSE 與 ThirdPartyNotices.txt。聲明涵蓋建置超集，實際併入的個別成員及其版本仍待逐成員比對（B3-2b）。',
+    'opencv-python/ipp-icv': 'wheel 原文段標示 2021 Update 10，建置宣告為 2026.0.0。原文是否涵蓋該版、實際版本觀測留待 B3-9（B3-2b）。',
+    'opencv-python/zlib': 'B3-2b 已補 zlib 1.3.2 原文。版本依據為建置設定、二進位字串與 PE 匯入，固定目錄的版本欄留待 B3-9 重核。',
+    'opencv-python/libpng': 'B3-2b 已補 libpng 1.6.57 原文。版本依據為建置設定、二進位字串與 PE 匯入，固定目錄的版本欄留待 B3-9 重核。',
+    'pillow/raqm': 'B3-2a 已補 Raqm 0.11.0 MIT 原文。wheel SBOM 與上游建置設定提供版本依據，Pillow 有自有補丁，Windows 執行期未取得版本。',
+    'pillow/fribidi': 'B3-2a 查明 wheel 只有載入外部 FriBidi 的 shim，FriBidi DLL 未隨 wheel 提供。保留固定目錄舊列，B3-9 重核。',
+    'pillow/libyuv': 'B3-2a 確認輪內已有 BSD 條文，建置設定指向提交 644251f2，未取得執行期版本。依 2026-11-22 決定不補 PATENTS。',
+}
 
 
 def derive(report, registry, *, root=ROOT):
-    """回傳 {義務 id: [缺口元件 id 排序後清單]}，只含 base 且確實有缺口的條目。
+    """回傳該 profile 的 {義務 id: [未知元件 id]}。
 
     以固定候選的 source-review 為依據；與 gates.assess 使用同一個 collect_catalogs，
     並以不檢查揭露的 validator 呼叫（揭露尚未存在時也要能推導）。
     """
     gates.validate_registry(registry, root)
-    require_base(report, registry)
-    config = registry['profiles'][PROFILE]
+    profile = report.get('profile')
+    gates.require(profile in ('base', 'cpu'), 'Unsupported known-gap report profile')
+    config = registry['profiles'][profile]
+    gates.require(report.get('selection', {}).get('source_commit') == config['source_commit'],
+                  'Known-gap report source differs from the registry basis')
     raw = report['classification_input']['report']
     native = [row['file'] for row in raw['native_files']]
     reasons = collections.Counter()
     for row in raw['candidate_inventory']['files']:
         reasons.update(row['review_reasons'])
-    collected = gates.collect_catalogs(report, PROFILE, config, root, native, reasons, lambda entry, unknown: None)
+    collected = gates.collect_catalogs(report, profile, config, root, native, reasons, lambda entry, unknown: None)
     unknown = collected['unknown']
-    base_ids = {entry['id'] for entry in config['entries']}
-    gates.require(set(unknown) <= base_ids, 'Gap owner is not a base obligation')
+    profile_ids = {entry['id'] for entry in config['entries']}
+    gates.require(set(unknown) <= profile_ids, 'Gap owner is not an obligation for '+profile)
     return {key: sorted(values) for key, values in sorted(unknown.items()) if values}
-
-
-def require_base(report, registry):
-    """揭露檔只描述固定候選的 base 來源，來源提交須與登記表基準相同。"""
-    gates.require(report.get('profile') == PROFILE, 'Known-gap report must be the base profile')
-    gates.require(report.get('selection', {}).get('source_commit') == registry['profiles'][PROFILE]['source_commit'],
-                  'Known-gap report source differs from the registry basis')
 
 
 def disclosure(accepted):
@@ -75,14 +79,18 @@ def describe(report, accepted, *, root=ROOT):
     說明來自同一批來源檔，不手填；找不到說明的 id 直接拒絕，避免揭露檔與說明脫節。
     """
     rows = {}
-    embedded = gates.read_json(EMBEDDED_CATALOG)
+    profile = report['profile']
+    embedded = gates.read_json(root/embedded_components.CATALOG_PREFIX/(profile+'-windows.json'))
     for wheel in embedded['wheels']:
         for component in wheel['components']:
             if component['version_basis'] != 'unknown':
                 continue
             gap = wheel['distribution']+'/'+component['id']
-            rows[gap] = (component['name'], f"wheel {wheel['distribution']} {wheel['version']}",
-                         'wheel 內無版本文字檔或 METADATA 宣告；A12d 的 Windows 執行期觀測也未取得版本')
+            if profile == 'cpu':
+                reason = CPU_GAP_NOTES.get(gap, '固定候選盤點仍列為版本或範圍未知，B3-9 重新核對。')
+            else:
+                reason = 'wheel 內無版本文字檔或 METADATA 宣告；A12d 的 Windows 執行期觀測也未取得版本'
+            rows[gap] = (component['name'], f"wheel {wheel['distribution']} {wheel['version']}", reason)
     raw = report['classification_input']['report']
     for row in raw.get('cpython_components', {}).get('files', []):
         if row.get('version_status') in ('unknown', 'build-declaration-only') or not row.get('observed_version'):
@@ -90,15 +98,16 @@ def describe(report, accepted, *, root=ROOT):
             reason = (f"CPython 官方只宣告建置版本 {row['declared_version']}，沒有執行期版本觀測"
                       if row.get('version_status') == 'build-declaration-only' else '版本未知')
             rows.setdefault(gap, (row['component'], f"CPython {raw['cpython_components']['cpython_version']} 官方安裝（{row['file']}）", reason))
-    qt = gates.read_json(root/qt_components.CATALOG)
-    for component in qt['components']:
-        rows[component['id']] = (component['name'], f"Qt {qt['version']} 上游來源（{component['qdoc_module']}）",
-                                 ('Qt 上游來源未宣告版本' if component['version_basis'] == 'unknown'
-                                  else 'Qt 上游來源宣告了版本，但尚未證明已編入 Windows wheel'))
-    for native in qt['native_files']:
-        if native['version_basis'] == 'unknown':
-            rows['qt-native/'+native['file']] = (native['file'], '外部 Mesa 軟體 OpenGL（PySide6 內附）',
-                                                 '來源未提供版本，模組來自外部 Mesa')
+    if profile == 'base':
+        qt = gates.read_json(root/qt_components.CATALOG)
+        for component in qt['components']:
+            rows[component['id']] = (component['name'], f"Qt {qt['version']} 上游來源（{component['qdoc_module']}）",
+                                     ('Qt 上游來源未宣告版本' if component['version_basis'] == 'unknown'
+                                      else 'Qt 上游來源宣告了版本，但尚未證明已編入 Windows wheel'))
+        for native in qt['native_files']:
+            if native['version_basis'] == 'unknown':
+                rows['qt-native/'+native['file']] = (native['file'], '外部 Mesa 軟體 OpenGL（PySide6 內附）',
+                                                     '來源未提供版本，模組來自外部 Mesa')
     out = []
     for obligation, values in accepted.items():
         for gap in values:
@@ -124,7 +133,8 @@ def markdown(rows):
 
 
 def render(report, registry, *, root=ROOT):
-    """回傳 (JSON 文字, Markdown 文字)；兩者只由同一次推導產生。"""
+    """回傳基本包 (JSON, Markdown)；保留 A13b 固定候選的機器讀取格式。"""
+    gates.require(report.get('profile') == PROFILE, 'Expected base source-review for the machine-readable disclosure')
     accepted = derive(report, registry, root=root)
     rows = describe(report, accepted, root=root)
     covered = {gap for _, gap, *_ in rows}
@@ -133,13 +143,117 @@ def render(report, registry, *, root=ROOT):
     return text, markdown(rows)
 
 
+def table_lines(rows):
+    for cells in rows:
+        gates.require(not any('|' in value or '\n' in value or '\r' in value for value in cells),
+                      'Invalid CPU disclosure table cell: '+cells[0])
+        yield '| ' + ' | '.join(cells) + ' |'
+
+
+def cpu_notices(root):
+    """補充原文由 inventory 的 wheel 擁有者產生，CPU catalog 的 notices 仍只讀 wheel 內原文。"""
+    catalog = gates.read_json(root/embedded_components.CATALOG_PREFIX/'cpu-windows.json')
+    locked = embedded_components.read_lock(root/catalog['lock']['path'])
+    inventory = gates.read_json(root/catalog['inventory']['path'])
+    rows = []
+    for package in sorted(inventory['packages'], key=lambda row: row['name']):
+        owner = embedded_components.canon(package['name'])
+        if owner not in locked:
+            continue
+        for notice in sorted(package['supplemental_sources'], key=lambda row: row['path']):
+            path, digest = notice['path'], notice['sha256']
+            gates.require(package['version'] == locked[owner]['version'] and path.startswith('supplemental/'),
+                          'CPU supplemental notice differs from the lock: '+owner)
+            embedded_components.check_notice(
+                {'path': embedded_components.LICENSES_PREFIX + path, 'sha256': digest},
+                root, inventory['files'], owner)
+            rows.append((owner, package['version'], path, digest, notice['url']))
+    return rows
+
+
+def model_license_rows(report, entries, notices, root):
+    """逐檔與固定候選對照，缺少模型、授權範圍或未確認原因即拒絕產生。"""
+    gates.require(any(ref['path'] == MODEL_SOURCE for ref in entries[MODEL_OBLIGATION]['evidence']),
+                  'Missing CPU model license evidence binding')
+    details = gates.read_json(root/MODEL_SOURCE)
+    gates.require(details['fixed_candidate']['source_commit'] == report['selection']['source_commit'],
+                  'CPU model evidence is for another fixed candidate')
+    available = {path: digest for owner, _, path, digest, _ in notices if owner == 'rapidocr-onnxruntime'}
+    for path, identity in (('supplemental/paddleocr.txt', 'paddleocr-v2.9.1'),
+                           ('supplemental/rapidocr-onnxruntime.txt', 'rapidocr-v1.4.4')):
+        license_doc = details['original_licenses'][identity]
+        gates.require(license_doc['expression'] == 'Apache-2.0' and available.get(path) == license_doc['sha256'],
+                      'Missing or mismatched Decision A notice: '+path)
+    raw = report['classification_input']['report']
+    candidates = {row['path']: (row['sha256'], row['bytes']) for row in raw['candidate_inventory']['files']
+                  if row['path'].lower().endswith('.onnx')}
+    members = [row for row in details['members'] if row['candidate_path'].lower().endswith('.onnx')]
+    gates.require(candidates and len(members) == len(candidates)
+                  and {row['candidate_path']: (row['sha256'], row['bytes']) for row in members} == candidates,
+                  'CPU model license evidence must cover all candidate ONNX files with matching hashes')
+    rows = []
+    for row in sorted(members, key=lambda value: value['candidate_path']):
+        name = Path(row['candidate_path']).name
+        for field in ('paddle_model', 'license_scope', 'conversion_limits'):
+            gates.require(isinstance(row.get(field), str) and row[field].strip(),
+                          'Missing model license status or reason: '+name+' '+field)
+        rows.append((name, row['paddle_model'], row['sha256'], '轉檔授權未逐檔確認',
+                     row['license_scope']+' '+row['conversion_limits']))
+    return rows
+
+
+def render_cpu(report, registry, *, root=ROOT):
+    """CPU 人讀揭露由原文盤點、固定候選 unknown 與模型資料共同推導。"""
+    gates.require(report.get('profile') == 'cpu', 'Expected CPU source-review')
+    unknown = derive(report, registry, root=root)
+    entries = {item['id']: item for item in registry['profiles']['cpu']['entries']}
+    for key, entry in entries.items():
+        gates.require(set(entry['accepted_gaps']) <= set(unknown.get(key, [])),
+                      'CPU accepted gaps differ from candidate evidence: '+key)
+    notices = cpu_notices(root)
+    models = model_license_rows(report, entries, notices, root)
+    lines = ['## CPU 選配元件已知缺口（B3-5）', '',
+             '本節用固定 CPU 候選的來源盤點列出仍待核對的缺口，並另列目前 Windows inventory 的補充原文。'
+             '補件不代表固定候選已包含新原文，也不變更再散布狀態。B3-9 將重核實際隨包檔案和本揭露的 SHA-256。', '',
+             '### 已準備隨新包保留的補充原文', '',
+             '原文路徑相對於 licenses/windows。PaddleOCR 與 RapidOCR 的 Apache-2.0 原文綁 rapidocr-onnxruntime。'
+             'PyYAML 補 LibYAML 0.2.5，pyclipper 補 Clipper 標頭與 BSL-1.0，Pillow 補 libaom 授權與 PATENTS、dav1d 及 Raqm。'
+             'OpenCV 補 zlib、libpng 及 Intel ITT BSD-3-Clause，ITT 版本仍為建置宣告（B3-1、B3-2a／2b／2c）。', '',
+             '| 擁有者 | wheel 版本 | 原文 | SHA-256 | 來源 |', '| --- | --- | --- | --- | --- |']
+    lines.extend(table_lines(notices))
+    lines += ['', '### 固定 CPU 候選的來源缺口', '',
+              '| 義務條目 | 元件 id | 名稱 | 來源或所屬 | 目前狀態 | 依據與待核對事項 |',
+              '| --- | --- | --- | --- | --- | --- |']
+    gaps = ((key, gap, name, source, '登記表已接受' if gap in entries[key]['accepted_gaps'] else '待確認', reason)
+            for key, gap, name, source, reason in describe(report, unknown, root=root))
+    lines.extend(table_lines(gaps))
+    lines += ['', 'OpenCV Orbbec 另外待 Windows 觀測。建置宣告為 Orbbec: YES，但現有 wheel 查無 Orbbec DLL，'
+              '也未確認靜態併入。wheel 的 Orbbec 原文段只說明 macOS arm64（B3-2b）。', '',
+              '### PP-OCR 模型授權（使用者決定 A）', '',
+              '使用者選 A，接受 PaddleOCR 與 RapidOCR 的 Apache-2.0 涵蓋作為此項揭露的依據，'
+              '隨 CPU 元件附兩份原文。兩個 PP-OCRv4 原始權重及三個 ONNX 轉檔的授權未逐檔確認。'
+              '專案原文不代替權重授權證明。RapidOCR 的 config.yaml 屬於套件設定，沒有模型權重。'
+              '本表以固定候選附件為準，模型替換及其授權需於 B3-6／B3-9 重新核對。', '',
+              '| 模型檔 | Paddle 模型 | 固定候選 SHA-256 | 授權狀態 | 未確認原因 |',
+              '| --- | --- | --- | --- | --- |']
+    lines.extend(table_lines(models))
+    return '\n'.join(lines)+'\n'
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--source-review', type=Path, default=DEFAULT_REPORT)
+    parser.add_argument('--profile', choices=('base', 'cpu'), default=PROFILE,
+                        help='指定 --source-review 要取代哪一份報告')
+    parser.add_argument('--source-review', type=Path)
     parser.add_argument('--registry', type=Path, default=gates.REGISTRY)
     parser.add_argument('--check', action='store_true', help='只比對，不寫入')
     args = parser.parse_args(argv)
-    text, markdown_text = render(gates.read_json(args.source_review), gates.read_json(args.registry))
+    paths = {'base': DEFAULT_REPORT, 'cpu': CPU_REPORT}
+    if args.source_review is not None:
+        paths[args.profile] = args.source_review
+    registry = gates.read_json(args.registry)
+    text, markdown_text = render(gates.read_json(paths['base']), registry)
+    markdown_text += '\n' + render_cpu(gates.read_json(paths['cpu']), registry)
     if args.check:
         current = JSON_PATH.read_text(encoding='utf-8') if JSON_PATH.is_file() else None
         current_md = MARKDOWN_PATH.read_text(encoding='utf-8') if MARKDOWN_PATH.is_file() else None

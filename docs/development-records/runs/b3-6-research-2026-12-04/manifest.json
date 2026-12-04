@@ -185,8 +185,8 @@
   "files": [
     {
       "path": "docs/development-records/runs/b3-6-research-2026-12-04/README.md",
-      "bytes": 12029,
-      "sha256": "8c033499ef42802e78032da8637235495b8a2c7c38b4827b3e801c3d87b56388"
+      "bytes": 12899,
+      "sha256": "da2f9dbce212412ad425eb9f516f28ae56e7a145bf758c04deb746c6d7825bb7"
     }
   ],
   "existing_evidence": [
@@ -240,5 +240,16 @@
       "bytes": 10603,
       "sha256": "fec8b18e58d2565f1fa553dbf566d96572e9c7ddd2a7be6fb3ba5b8985664160"
     }
-  ]
+  ],
+  "rapidocr_default_recognition": {
+    "checked_on_taipei": "2026-12-04",
+    "distribution_version": "1.4.4",
+    "wheel_member": "rapidocr_onnxruntime/config.yaml",
+    "candidate_path": "_internal/rapidocr_onnxruntime/config.yaml",
+    "upstream_reference": "https://github.com/RapidAI/RapidOCR/blob/86ae3f5079df3422c1829cd84baf19bc8a7a9453/python/rapidocr_onnxruntime/config.yaml",
+    "model_path": "models/ch_PP-OCRv4_rec_infer.onnx",
+    "bytes": 1221,
+    "sha256": "bf94a1da4cba828e67b1d61e27cee14d9e7da27c9f272e04048a17e41ae97332",
+    "evidence": "docs/development-records/runs/b3b-ppocr-model-review-2026-11-20/current-models.json"
+  }
 }

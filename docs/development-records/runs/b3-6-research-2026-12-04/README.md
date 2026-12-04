@@ -29,17 +29,19 @@
 
 固定 CPU 候選的 `_internal/rapidocr_onnxruntime/models/ch_PP-OCRv4_rec_infer.onnx` 為 **10,857,958 bytes（10.35 MiB）**。排除比並存少這些解包 bytes。同時加入 v6 ONNX 與字表時，並存比現況增加 **21,234,325 bytes（20.25 MiB）**，替換比現況淨增 **10,376,367 bytes（9.90 MiB）**。以上只計模型與字表，ZIP 採 DEFLATE，壓縮後差額需在 Windows 建置後量測。[v4 檔案來源與雜湊](../b3b-ppocr-model-review-2026-11-20/current-models.json)
 
-搜尋現行程式後找到三個依賴。RapidOCR 的套件 `config.yaml` 預設使用 v4 rec。CPU worker 與非受管 ONNX 路徑都呼叫 `OnnxOCR`，其中 `verify_models()` 會驗證 v4 det、v4 rec 和 mobile cls，建構 RapidOCR 時目前也沿用預設模型。必須先讓受管 CPU 路徑驗證並明確選用 v6，才能從 `ocr-worker.spec` 的 `collect_all()` 及最終 `analysis.datas` 排除那一份 v4 rec，並核對 ZIP 清單。其他仍使用 RapidOCR 預設模型的路徑及測試要繼續走 v4；`test_traditional_chinese_quality_known_gap` 和隔離測試的預期失敗需在區分兩條路徑後處理。並存會保留舊模型的授權揭露負擔，也讓預設值意外選回 v4 成為可能，故應明確顯示並驗證實際引擎用的模型。[ONNX 轉接](../../../../src/desktop_app/onnx_ocr.py) · [PDF 路由](../../../../src/desktop_app/pdf_pipeline.py) · [worker spec](../../../../packaging/ocr-worker.spec) · [ONNX 測試](../../../../tests/test_onnx_ocr.py) · [隔離測試檢查](../../../../scripts/check_isolated_tests.py)
+搜尋現行程式後找到三個依賴。RapidOCR 1.4.4 wheel 裡的 `rapidocr_onnxruntime/config.yaml` 將 `Rec.model_path` 設為 `models/ch_PP-OCRv4_rec_infer.onnx`。CPU worker 與非受管 ONNX 路徑都呼叫 `OnnxOCR`，其中 `verify_models()` 會驗證 v4 det、v4 rec 和 mobile cls，建構 RapidOCR 時目前也沿用預設模型。必須先讓受管 CPU 路徑驗證並明確選用 v6，才能從 `ocr-worker.spec` 的 `collect_all()` 及最終 `analysis.datas` 排除那一份 v4 rec，並核對 ZIP 清單。其他仍使用 RapidOCR 預設模型的路徑及測試要繼續走 v4；`test_traditional_chinese_quality_known_gap` 和隔離測試的預期失敗需在區分兩條路徑後處理。並存會保留舊模型的授權揭露負擔，也讓預設值意外選回 v4 成為可能，故應明確顯示並驗證實際引擎用的模型。[固定上游 config.yaml](https://github.com/RapidAI/RapidOCR/blob/86ae3f5079df3422c1829cd84baf19bc8a7a9453/python/rapidocr_onnxruntime/config.yaml#L51-L58) · [wheel 與候選檔的 SHA-256 紀錄](../b3b-ppocr-model-review-2026-11-20/current-models.json) · [ONNX 轉接](../../../../src/desktop_app/onnx_ocr.py) · [PDF 路由](../../../../src/desktop_app/pdf_pipeline.py) · [worker spec](../../../../packaging/ocr-worker.spec) · [ONNX 測試](../../../../tests/test_onnx_ocr.py) · [隔離測試檢查](../../../../scripts/check_isolated_tests.py)
 
 已有的模擬整頁掃描中，v6 對 v4 的字元正確率為整體 **91.8% 對 88.8%**、繁中 **92.6% 對 80.1%**，簡中 **91.9% 持平**。使用者初測的真實繁中掃描以 LCS 召回計，v6 **58.5%** 對 v4 **51.3%**，答案檔不完整，僅供參考。真實簡中掃描仍未驗證，因此「簡中不可退步」尚無充分證據。建議用 B3b6 公開合成測試包的簡中三頁實際列印再掃描，以相同掃描影像、det／cls 和評分規則比較兩模型，記錄逐頁及合計字元錯誤數，另列標點差異。可先由使用者確認「逐頁和合計錯誤數都不增加」作為移除門檻。[模擬掃描數據](../b3b6-real-scan-kit-2026-11-21/dry-run-summary.json) · [可列印測試包與評分說明](../b3b6-real-scan-kit-2026-11-21/README.md) · [真實繁中初測紀錄](../../../../STATUS.md)
 
-## 4. 請使用者決定的三題
+## 4. 三題選項與使用者決定
+
+2026-12-04 使用者改選第 1 題 B，第 2、3 題採 A。實作採官方模型卡宣告作為受管 CPU ZIP 的授權揭露依據，並保留逐檔授權的待確認狀態。v4 rec 在真實簡中掃描驗證 v6 未退步前與 v6 並存。[STATUS D 節](../../../../STATUS.md)
 
 | 問題 | 選項與影響 |
 | --- | --- |
-| **1．現有授權證據是否足以準備隨附？** | **A（建議）** 先請 PaddlePaddle 確認固定版官方 ONNX 與由 `inference.yml` 擷取的字表是否同受 Apache-2.0 涵蓋，再依其回覆附上原文及適用 NOTICE。**B** 接受現有模型卡宣告作為專案的隨附依據，附官方專案 Apache-2.0 原文，並逐檔揭露模型倉庫 LICENSE 與字表範圍未確認。 |
+| **1．現有授權證據是否足以準備隨附？** | **A（使用者未採用）** 先請 PaddlePaddle 確認固定版官方 ONNX 與由 `inference.yml` 擷取的字表是否同受 Apache-2.0 涵蓋，再依其回覆附上原文及適用 NOTICE。**B（使用者採用，2026-12-04）** 接受官方模型卡的 Apache-2.0 宣告作為受管 CPU ZIP 內的揭露依據，附官方專案 Apache-2.0 原文，並將模型倉庫 LICENSE 連結現況、字表及轉檔授權範圍維持「待確認」。此決定只處理受管 ZIP 內的授權揭露。`PUBLIC_UPLOAD_ENABLED` 維持 `False`，CPU 元件上傳仍須 B3-12／13 另行授權。 |
 | **2．字表要怎麼隨附？** | **A（建議）** 模型和字表放 CPU ZIP 的 `worker-assets/models/`，一次離線安裝且來源清楚。**B** 隨 wheel 模型目錄一併安裝，需額外區分來源。**C** 另發獨立受管模型元件，方便獨立換版，但要處理第二份安裝檔與相容版本。 |
-| **3．CPU ZIP 要排除 v4 rec 嗎？** | **A（建議）** 先完成真實簡中複驗並確認門檻，通過後只從受管 CPU ZIP 移除 v4 rec，v4 可留在既有驗證環境作比較。**B** CPU ZIP 暫時並存，明確固定預設 v6，若要讓使用者選回 v4，須另外設計選項和紀錄；解包約多 10.35 MiB，繼續維護兩份識別模型的授權。**C** 若真掃未過或證據不足，暫緩 CPU 換版，保留 v4 直到補足複驗。 |
+| **3．CPU ZIP 要排除 v4 rec 嗎？** | **A（建議）** 先完成真實簡中複驗並確認門檻，通過後只從受管 CPU ZIP 移除 v4 rec，v4 可留在既有驗證環境作比較。**B** CPU ZIP 暫時並存，明確固定預設 v6，若要讓使用者選回 v4，須另外設計選項和紀錄；解包相對 A 多 10.35 MiB，繼續維護兩份識別模型的授權。**C** 若真掃未過或證據不足，暫緩 CPU 換版，保留 v4 直到補足複驗。 |
 
 ## 5. 後續實作預估
 

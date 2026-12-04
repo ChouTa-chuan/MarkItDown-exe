@@ -1,0 +1,36 @@
+{
+  "date_taipei": "2026-12-03",
+  "tested_source": "4bdef6fcd0b7aede975312348f2c2ecded68cd67",
+  "fixed_candidate": "b17d51bc99f8402f16b99f98bbe3b3370530bc6c",
+  "keywords": [
+    "B3-5",
+    "CPU",
+    "授權揭露",
+    "Decision A",
+    "known-gaps"
+  ],
+  "files": {
+    "README.md": "e19d29fc85aedebe6eb97bc160acc3cbf52e8371e9d7113f176fd65c206221af"
+  },
+  "disclosure_sha256": {
+    "known-gaps.json": "933165bf3485e9aea99f7608a64d0f0f4173dca56b9c9bce004e258b9399e3b7",
+    "known-gaps.md": "8aa4110d66cd80927ba01dddf335812d571a3ed06c3bcdf6bc11caa51f807e74"
+  },
+  "gates": {
+    "base": {
+      "runtime_sbom_complete": false,
+      "runtime_sbom_disclosed": true,
+      "redistribution_approved": true,
+      "release_ready": false
+    },
+    "cpu": {
+      "runtime_sbom_complete": false,
+      "runtime_sbom_disclosed": false,
+      "redistribution_approved": false,
+      "release_ready": false
+    }
+  },
+  "accepted": true,
+  "full_regression_run": 1004,
+  "full_regression_passed": 1003
+}
