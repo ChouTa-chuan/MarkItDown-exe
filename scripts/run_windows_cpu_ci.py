@@ -109,7 +109,8 @@ def run(output, previous_source=None):
         call('native-acceptance', [control, ROOT/'scripts/check_cpu_worker_acceptance.py', '--package-directory', package,
                                    '--report', reports/'cpu-acceptance.json'])
         value = json.loads((reports/'cpu-acceptance.json').read_text(encoding='utf-8'))
-        if (not value['accepted'] or value['checks_passed'] != 11 or not value['windows_executed']
+        # B3-6b：凍結 worker 驗收新增三張固定樣本辨識與 v6 改檔拒絕兩項，Windows 共 13 項。
+        if (not value['accepted'] or value['checks_passed'] != 13 or not value['windows_executed']
                 or not value['runtime']['frozen'] or not value['controller_unchanged']):
             raise RuntimeError('Actual frozen CPU acceptance incomplete')
         if not value['lifecycle']['accepted'] or value['lifecycle']['checks_passed'] != 8:
@@ -143,7 +144,7 @@ def run(output, previous_source=None):
                 or not recovery['process_termination_executed'] or not recovery['actual_frozen']
                 or not recovery['controller_unchanged']):
             raise RuntimeError('Actual CPU process recovery acceptance incomplete')
-        result.update(accepted=True, checks_passed=11, controller_unchanged=True,
+        result.update(accepted=True, checks_passed=13, controller_unchanged=True,
             controller_native_packages=False, package_sha256=value['package_sha256'],
             actual_providers=value['actual_providers'], installed_notice_packages=value['installed_notice_packages'],
             lifecycle=value['lifecycle'], upgrade=upgrade, recovery=recovery, previous_source=PREVIOUS_SOURCE)

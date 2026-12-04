@@ -1,4 +1,8 @@
-"""逐模組執行全回歸，要求所有原生 child 正常結束；混合程序驗證另記。"""
+"""逐模組執行全回歸，要求所有原生 child 正常結束；混合程序驗證另記。
+
+B3-6b：ONNX 繁中預期失敗已移除，因此接受條件改為「預期失敗必須是空清單」。
+任何預期失敗都會使本檢查不通過，不再有「既知缺口」的例外。
+"""
 import argparse
 from importlib import metadata
 import json
@@ -8,7 +12,6 @@ import subprocess
 import sys
 
 ROOT=Path(__file__).resolve().parents[1]
-KNOWN_EXPECTED_FAILURE='test_onnx_ocr.OnnxIntegrationTests.test_traditional_chinese_quality_known_gap'
 
 
 def main():
@@ -27,11 +30,13 @@ def main():
                    unexpected_successes=len(result.unexpectedSuccesses),tests_reported_success=result.wasSuccessful())
         args.output.write_text(json.dumps(value,indent=2)+'\n',encoding='utf-8')
         return 0 if result.wasSuccessful() and result.testsRun and not result.skipped else 1
-    if args.expected_count<1 or args.output.exists():parser.error('Use a positive count and a fresh output directory')
+    if args.expected_count<1 or args.output.exists():
+        parser.error('Use a positive count and a fresh output directory')
     args.output.mkdir(parents=True)
     records=[]
     for path in sorted((ROOT/'tests').glob('test_*.py')):
-        module=path.stem;report=args.output/(module+'.json')
+        module=path.stem
+        report=args.output/(module+'.json')
         with (args.output/(module+'.log')).open('wb') as log:
             try:
                 child=subprocess.run([sys.executable,__file__,'--module',module,'--expected-count',str(args.expected_count),
@@ -41,11 +46,12 @@ def main():
             except subprocess.TimeoutExpired:
                 code='timeout'
         value=json.loads(report.read_text(encoding='utf-8')) if report.exists() else dict(module=module,run=0)
-        value['process_exit']=code;records.append(value)
+        value['process_exit']=code
+        records.append(value)
     count=sum(item['run'] for item in records)
     expected=[name for item in records for name in item.get('expected_failures',[])]
     failed=sum(item.get('failures',0)+item.get('errors',0)+item.get('skipped',0)+item.get('unexpected_successes',0) for item in records)
-    accepted=(count==args.expected_count and expected==[KNOWN_EXPECTED_FAILURE] and all(item['process_exit']==0
+    accepted=(count==args.expected_count and expected==[] and all(item['process_exit']==0
               and item.get('tests_reported_success') and not item.get('skipped') for item in records))
     value=dict(scope='Actual per-module normal subprocess exits; mixed-process acceptance is recorded separately',
         source_version=metadata.version('markitdown-desktop'),modules=len(records),run=count,
@@ -56,4 +62,5 @@ def main():
     return 0 if accepted else 1
 
 
-if __name__=='__main__':raise SystemExit(main())
+if __name__=='__main__':
+    raise SystemExit(main())

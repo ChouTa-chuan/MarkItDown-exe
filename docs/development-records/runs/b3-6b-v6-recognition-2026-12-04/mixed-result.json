@@ -1,0 +1,25 @@
+{
+  "expected_count": 1344,
+  "run": 1344,
+  "failures": [],
+  "errors": [],
+  "load_errors": [],
+  "skipped": [
+    [
+      "test_onnx_ocr.OnnxIntegrationTests.test_english_quality_v6",
+      "未驗證（跳過）：未設定 MARKITDOWN_OCR_V6_DIR，本機沒有 PP-OCRv6 模型檔。"
+    ],
+    [
+      "test_onnx_ocr.OnnxIntegrationTests.test_simplified_chinese_quality_v6",
+      "未驗證（跳過）：未設定 MARKITDOWN_OCR_V6_DIR，本機沒有 PP-OCRv6 模型檔。"
+    ],
+    [
+      "test_onnx_ocr.OnnxIntegrationTests.test_traditional_chinese_quality_v6",
+      "未驗證（跳過）：未設定 MARKITDOWN_OCR_V6_DIR，本機沒有 PP-OCRv6 模型檔。"
+    ]
+  ],
+  "expected_failures": [],
+  "unexpected_successes": [],
+  "passed": 1341,
+  "accepted": false
+}
