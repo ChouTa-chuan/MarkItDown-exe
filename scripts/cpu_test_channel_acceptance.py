@@ -8,7 +8,9 @@
    b. 不配對的 ZIP（成員相同、位元組不同）以同一目錄離線匯入，必須失敗。
    c. 健康通過後把已安裝檔改一個位元組，健康檢查必須失敗；還原後必須再次通過。
 3. 凍結端（Windows，需 --frozen-exe）：以 settings.json 讓凍結 Core 基本包經 --cli 使用受管 CPU 元件，
-   受管資料根與控制端相同。--frozen-expect rejected（預設）：臨時金鑰目錄必須被內建政策拒絕，且不產生輸出。
+   受管資料根與控制端相同，輸入為 PDF 並指定 precise（只有這樣才進入受管 CPU OCR）。
+   --frozen-expect rejected（預設）：臨時金鑰目錄必須被內建政策拒絕：返回碼非零、不產生輸出，且輸出含
+   信任拒絕訊息（TRUST_REFUSAL_MARKERS），同時不含無關失敗（UNRELATED_FAILURE_MARKERS）。
    converted 只給 B3-7b3 使用：真實簽章目錄時，輸出必須含固定樣本的期望文字。
 4. 最後移除元件。報告只寫公開資料：臨時公鑰指紋、各步狀態、錯誤類別名稱、凍結端的返回碼與輸出雜湊。
 
@@ -39,8 +41,8 @@ import cpu_test_channel_rehearsal as rehearsal  # noqa: E402
 
 from desktop_app.components import test_channel  # noqa: E402
 from desktop_app.components.catalog import CatalogError, CatalogVerifier  # noqa: E402
-from desktop_app.components.management import ComponentManagement, TrustedSource  # noqa: E402
-from desktop_app.components.registry import ComponentRegistry  # noqa: E402
+from desktop_app.components.management import CORRUPT_MESSAGE, ComponentManagement, TrustedSource  # noqa: E402
+from desktop_app.components.registry import ComponentRegistry, IntegrityError  # noqa: E402
 from desktop_app.settings import ComponentPreference, Settings, save_settings  # noqa: E402
 
 REPORT_CHECK = 'cpu-test-in-app-acceptance'
@@ -54,6 +56,20 @@ DATA_DIR = ROOT / 'src' / 'desktop_app' / 'data'
 SAMPLE = DATA_DIR / 'worker-health.png'
 SAMPLE_FACTS = DATA_DIR / 'worker-health.json'
 FROZEN_EXPECT = ('rejected', 'converted')
+# 受管 CPU OCR 只走「.pdf 且 precise」路徑（conversion.py）。PNG 會被 planning 以 UnsupportedFormat 拒絕，
+# 那是格式問題，不是信任拒絕，因此凍結端一律以 PDF 輸入驗證。
+FROZEN_PDF_NAME = 'frozen-input.pdf'
+# 凍結端以內建測試政策讀取已保存的臨時目錄時，驗證失敗（錯鑰、簽章或格式）一律回報這句固定訊息：
+# management._saved_status 對非效期類的 CatalogError 都歸為 corrupt。實測錯鑰臨時目錄即得到此句（見證據 README）。
+# 注意：此句不區分錯鑰與竄改，錯鑰的特定性另由控制端 builtin_policy_refuses_one_time_catalog 步驟保證。
+TRUST_REFUSAL_MARKERS = (CORRUPT_MESSAGE,)
+# 與信任無關的失敗（實測訊息）。同一輸出只要出現任一個，就不算信任拒絕，即使同時含有信任訊息。
+UNRELATED_FAILURE_MARKERS = (
+    'UnsupportedFormat',                      # 格式未整合（例如 PNG）
+    'ModuleNotFoundError', 'ImportError', 'FileNotFoundError', 'Traceback',  # 崩潰、缺模組或缺檔
+    '尚無受信任選配來源',                       # 沒有來源（非凍結 cpu-test 建置，ManagedOCRUnavailable）
+    '請先匯入受信任簽章目錄',                    # 沒有任何受管目錄（CatalogError，與錯鑰訊息不同）
+)
 NOT_COVERED = [
     'Qt 對話框的呼叫路徑（只驗服務層）',
     '真實簽章目錄被接受（B3-7b3 從 main 實跑）',
@@ -76,6 +92,8 @@ def _catalog_error_names():
 
 
 CATALOG_ERROR_NAMES = _catalog_error_names()
+# 不配對 ZIP 允許的失敗類別：目錄／簽章家族，或 ZIP 內容與登錄不符的 IntegrityError。其他類別一律不算。
+EXPECTED_FAILURE_CLASSES = CATALOG_ERROR_NAMES | frozenset({IntegrityError.__name__})
 
 
 def error_class(message):
@@ -92,17 +110,21 @@ def record_service(steps, name, result):
 
 
 def record_refusal(steps, name, result):
-    """錯誤目錄的拒絕：必須 failed，且類別屬於 CatalogError 家族。"""
-    detail = error_class(result.message)
+    """錯誤目錄的拒絕：必須 failed，且類別屬於 CatalogError 家族。失敗時也記下類別名稱（不含訊息全文）。"""
+    detail = error_class(result.message) if result.state == 'failed' else result.state
     passed = result.state == 'failed' and detail in CATALOG_ERROR_NAMES
-    steps.append(dict(name=name, passed=passed, detail=detail if passed else result.state))
+    steps.append(dict(name=name, passed=passed, detail=detail))
     return passed
 
 
 def record_failure(steps, name, result):
-    """其他預期失敗（例如不配對的 ZIP）：只要求 failed，並記下類別名稱。"""
-    passed = result.state == 'failed'
-    steps.append(dict(name=name, passed=passed, detail=error_class(result.message) if passed else result.state))
+    """不配對 ZIP 的預期失敗：必須 failed，且類別屬於允許集合（CatalogError 家族或 IntegrityError）。
+
+    集合外的類別（例如 OSError、RuntimeError）代表別的原因造成失敗，不能當作「不配對」的證據。
+    """
+    detail = error_class(result.message) if result.state == 'failed' else result.state
+    passed = result.state == 'failed' and detail in EXPECTED_FAILURE_CLASSES
+    steps.append(dict(name=name, passed=passed, detail=detail))
     return passed
 
 
@@ -130,6 +152,32 @@ def load_sample():
     return facts['expected']
 
 
+def make_sample_pdf(path):
+    """把固定樣本包成單頁影像 PDF：沒有原生文字層，因此必須走本機 OCR。
+
+    用 Pillow 而不用 reportlab：base 建置環境（out/base-venv）只有 pillow，沒有 reportlab。
+    """
+    from PIL import Image
+    with Image.open(SAMPLE) as image:
+        image.convert('RGB').save(path, 'PDF', resolution=100.0)
+
+
+def _text(stream):
+    """subprocess 的輸出可能是 bytes、str 或 None（注入的假執行器不捕捉輸出）；統一轉成文字。"""
+    if stream is None:
+        return ''
+    if isinstance(stream, bytes):
+        return stream.decode('utf-8', errors='replace')
+    return str(stream)
+
+
+def refusal_marker(text):
+    """回傳命中的信任拒絕訊息（固定常數）。含任何無關失敗訊息、或沒有信任拒絕訊息時回傳 None。"""
+    if any(marker in text for marker in UNRELATED_FAILURE_MARKERS):
+        return None
+    return next((marker for marker in TRUST_REFUSAL_MARKERS if marker in text), None)
+
+
 def write_settings(data_dir):
     """寫入只含 managed_cpu 與元件偏好的設定；凍結端與控制端讀同一個資料根。"""
     settings = Settings(ocr_backend='managed_cpu', reserve_mib=0,
@@ -142,21 +190,27 @@ def write_settings(data_dir):
 def frozen_check(frozen_exe, *, work, data_dir, expect, expected_text, runner):
     """以凍結 Core 基本包的 --cli 做受管 CPU 轉換。runner 為測試注入點；正式呼叫用 subprocess.run。
 
-    rejected：返回碼非零且沒有輸出檔。這只證明凍結端拒絕此目錄，不證明拒絕原因（原因不在報告中逐字判斷）。
+    rejected：返回碼非零、沒有輸出檔，且輸出含信任拒絕訊息（TRUST_REFUSAL_MARKERS 之一），
+      同時不含任何無關失敗（UNRELATED_FAILURE_MARKERS）。只記錄命中的固定常數，不記錄輸出全文。
     converted：返回碼為零、輸出檔存在，且正規化後的文字含期望文字（只供 B3-7b3 使用）。
+    輸入一律為 PDF 並指定 precise，才會進入受管 CPU OCR；這兩點缺一就會空轉（見 conversion.py）。
     """
     if expect not in FROZEN_EXPECT:
         raise AcceptanceError('凍結端預期值不合法。')
     settings_path = write_settings(data_dir)
+    pdf = work / FROZEN_PDF_NAME
+    make_sample_pdf(pdf)
     output = work / 'frozen-output.md'
-    argv = [str(frozen_exe), '--cli', str(SAMPLE), str(output), '--settings', str(settings_path),
-            '--ocr-backend', 'managed_cpu', '--component-id', COMPONENT_ID,
+    argv = [str(frozen_exe), '--cli', str(pdf), str(output), '--settings', str(settings_path),
+            '--quality', 'precise', '--ocr-backend', 'managed_cpu', '--component-id', COMPONENT_ID,
             '--component-version', COMPONENT_VERSION, '--reserve-mib', '0']
     completed = runner(argv, capture_output=True, timeout=900, check=False, cwd=str(work))
     produced = output.is_file()
     result = dict(checked=True, expect=expect, returncode=completed.returncode, output_created=produced)
     if expect == 'rejected':
-        result['passed'] = completed.returncode != 0 and not produced
+        marker = refusal_marker(_text(completed.stdout) + _text(completed.stderr))
+        result['refusal_marker'] = marker
+        result['passed'] = completed.returncode != 0 and not produced and marker is not None
     else:
         text = output.read_text(encoding='utf-8', errors='replace') if produced else ''
         found = expected_text in ' '.join(text.split())
