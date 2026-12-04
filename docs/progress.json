@@ -2,9 +2,9 @@
   "updated": "2026-12-04",
   "environment": "Linux 混合／獨立模組完整回歸與 hosted Windows 的 GEOS 預載及凍結 worker 驗證。",
   "tests_passed": 1188,
-  "headline": "B3-5 CPU 缺口揭露已合併，B3-7b2 CPU 測試通道簽署腳本待查驗",
-  "blocker": "B3-7b 只做 hosted Windows 驗收。實機 CPU 需等 B3-12／13 獲准交付同批基本包、簽章目錄與 ZIP。B3-9 重核揭露與實際候選。v6 已選定，授權、字表及是否排除 v4 rec 須在 B3-6 開工前確認。",
-  "next": "B3-7b2 PR 合併後接續 b2-2 建置紀錄與簽署 workflow。B3-6 依 STATUS 先確認授權、字表及是否排除 v4 rec。Windows 觀測留至 B3-9。",
+  "headline": "B3-6 三題已決定，B3-7b2-1 CPU 測試通道簽署腳本已查驗、待合併",
+  "blocker": "B3-7b 只做 hosted Windows 驗收。實機 CPU 需等 B3-12／13 獲准交付同批基本包、簽章目錄與 ZIP。B3-9 重核揭露與實際候選。B3-6 以官方模型卡宣告作為受管 ZIP 內揭露依據。逐檔授權維持待確認，排除 v4 rec 待真實簡中掃描驗證。",
+  "next": "B3-7b2-1 合併後接續 b2-2 建置紀錄與簽署 workflow。B3-6 可做 v6 識別接線，CPU 揭露須保留授權證據限制。Windows 觀測留至 B3-9。",
   "milestones": [
     {
       "id": "m0",
@@ -2915,20 +2915,21 @@
           {
             "id": "B3-5",
             "title": "CPU 揭露檔與揭露規則補強",
-            "status": "active",
-            "note": "CPU 揭露與 Decision A 缺漏反例已查驗，補上原文缺列反例，待 PR 66 最新 CI。B3-9 重核實際隨包揭露與雜湊。"
+            "status": "done",
+            "note": "已合併（PR 66），CPU 揭露與模型、原文缺列反例均通過查驗與 CI。B3-9 重核隨包揭露與雜湊。",
+            "pr": 66
           },
           {
             "id": "B3-6",
             "title": "換用官方 PP-OCRv6 small＋外部字表",
-            "status": "pending",
-            "note": "使用者 2026-11-24 已決定採用 v6；開工前仍須確認授權、字表附檔方式、是否排除 v4 rec"
+            "status": "next",
+            "note": "三題已決定，可進入實作。官方模型卡宣告用於受管 ZIP 授權揭露，LICENSE 連結與逐檔授權仍待確認。同包的 v6 ONNX 及字表各驗 SHA-256。真實簡中掃描驗證 v6 未退步後才排除 v4 rec。"
           },
           {
             "id": "B3-7",
             "title": "CPU 交付通道（測試通道簽章）",
             "status": "active",
-            "note": "B3-7a 設計已合併（PR 61）；金鑰與 secret 已由使用者設定。B3-7b 分三步：b1 讀取端、b2 簽署端與 hosted 驗收、b3 從 main 實跑存證。b1-1（信任政策與驗證器）、b1-2（服務層離線限制與已見版次）reviewer 通過，b1-3（入口、介面、診斷與打包隔離）b1 讀取端三批（含兩輪退回修正：內嵌 PYZ、非 PyInstaller 的 .exe）已通過 reviewer，待合併 main 後開 PR 跑 CI 與 hosted Windows。實機測試仍等 B3-12／13。"
+            "note": "B3-7a 設計已合併（PR 61），金鑰與 secret 已設定。B3-7b1 讀取端已合併（PR 67），接續 b2 簽署端與 hosted 驗收、b3 從 main 實跑存證。實機測試仍等 B3-12／13。"
           },
           {
             "id": "B3-9",

@@ -5,6 +5,8 @@
 ## 更新中
 
 - 2026-12-04：B3-7b2 CPU 測試通道簽署腳本：新增 `scripts/sign_cpu_test_catalog.py`（只用標準函式庫與固定版 cryptography、`python -I` 執行、不 import 工作樹模組；私鑰只來自 secret 並嚴格解碼，CRLF 正規化，公鑰須與已審閱值相符；版次取 `GITHUB_RUN_ID` 且要求 attempt 為 1；兩份建置紀錄須逐項一致並綁定 run、提交與範本雜湊，範本以整檔雜湊固定），新增範本、已發布版次紀錄與 Linux x86_64 簽署鎖檔（雜湊取自 repo 鎖檔並經 PyPI 核對），新增 52 項測試（EXPECTED_TESTS 1133→1185）。尚無 workflow（b2-2）。證據見 docs/development-records/runs/b3-7b2-signing-2026-12-03/README.md。
+- 2026-12-04：B3-6 記錄三題決定，補上 CPU 元件上傳限制、RapidOCR 預設模型來源與並存容量的比較基準。
+- 2026-12-04：完成 [B3-6 前置調查](docs/development-records/runs/b3-6-research-2026-12-04/README.md)，整理官方 v6 授權證據、字表附檔及 v4 去留選項，待使用者決定。
 - 2026-12-04：B3-5 補測 CPU 揭露遺漏補充原文列時會被拒絕，並在產生器說明接受事項由 obligations 另行登記。
 - 2026-12-03：B3-5 從 CPU 來源盤點與 inventory 產生[已知缺口揭露](docs/development-records/runs/b3-5-cpu-known-gaps-2026-12-03/README.md)，加上 Decision A 模型逐檔反例。B3-9 重核新候選內的揭露檔與雜湊。
 - 2026-12-03：B3-7b1-3 測試通道接線與隔離：`desktop`／`cli` 改用 `channel_source.management_service`（僅凍結 Windows 且建置宣告 cpu-test 時載入測試通道，正式路徑不靜態匯入）；元件對話框顯示通道狀態、停用線上與下載動作，損毀時才可「重設損毀的測試目錄」（需確認）；診斷只輸出公開欄位與 SHA256 指紋；`MARKITDOWN_BASE_CHANNEL` 與 `build-profile.json` 的 `test_channel` 控制打包排除，新增 `check_test_channel_isolation.py` 接入基本包 CI 與測試建置；隔離檢查改為解開主程式內嵌 CArchive 的 PYZ 後掃描（真實凍結包的 PYZ 不在磁碟獨立檔中）；主程式必須存在且可解析，沒有 cookie 的非封存 exe（如 tesseract.exe）只做位元組掃描；解析失敗或掃描範圍為零即拒絕；Base64 公鑰比對涵蓋三種偏移；對話框背景讀取失敗改為顯示訊息（EXPECTED_TESTS 1043→1133）。證據見 docs/development-records/runs/b3-7b1-test-channel-2026-12-03/README.md。
