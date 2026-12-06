@@ -195,6 +195,7 @@
 |  | 決策 | 決策 0004：原生候選檔與可封裝來源分開驗證 |  |  |  | [decisions/0004-native-intake-license-gate.md](decisions/0004-native-intake-license-gate.md) |
 |  | 決策 | 決策 0005：以固定最小原生來源取代未齊 DLL 證據的基本包候選 |  |  |  | [decisions/0005-minimal-native-source.md](decisions/0005-minimal-native-source.md) |
 |  | 決策 | 決策 0006：內含 OCR 使用明確資產契約與唯讀自動路徑 |  |  |  | [decisions/0006-bundled-native-profile.md](decisions/0006-bundled-native-profile.md) |
+|  | 證據 | B3-12 測試包產出實作前勘查 |  |  | B3-12、成套測試包、concurrency、公開開關、版次結案、金鑰輪替 | [development-records/runs/b3-12-impl-survey-2026-12/README.md](development-records/runs/b3-12-impl-survey-2026-12/README.md) |
 |  | 證據 | B3-13 測試版下載與驗收的七個選擇 |  |  | B3-13、B3-D6、A13-6、A13-7、公開上傳、簽署版次、金鑰輪替 | [development-records/runs/b3-13-decision-pack-2026-12/README.md](development-records/runs/b3-13-decision-pack-2026-12/README.md) |
 |  | 證據 | B3-9 候選 X 證據綁定稽核準備 |  |  | B3-9、候選 X、逐條 evidence、PP-OCRv6、Windows 觀測、測試通道 | [development-records/runs/b3-9-audit-prep-2026-12/README.md](development-records/runs/b3-9-audit-prep-2026-12/README.md) |
 |  | 證據 | B3-9b 候選檔分類器支援 PP-OCRv6 勘查 |  |  | B3-9b、候選檔分類器、PP-OCRv6、模型字表、來源分類 | [development-records/runs/b3-9b-survey-2026-12/README.md](development-records/runs/b3-9b-survey-2026-12/README.md) |
