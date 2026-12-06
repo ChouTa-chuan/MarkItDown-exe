@@ -98,7 +98,7 @@
 | | B3-9b CPU 逐列來源對照（28 個 origin-known 列，比照 A12b／A13c）與 `cpu-archives` 改 evidence_complete | 待開始 |
 | | B3-10 CPU 門檻確認（比照 A13，不寫程式）：cpu-microsoft、cpu-geos、cpu-cpython（libffi）、cpu-wheels（unknown 清單）、cpu-rapidocr-models（含 v6 模型卡授權）、cpu-redistribution-decision 逐條請使用者決定，寫入 D 節並存固定檔；B3-11 依此接線 `decision_source`、`accepted_gaps`、`requires_user_decision` 與狀態（只改登記表與證據，加反例） | 待開始（B3-9 之後） |
 | | B3-12 測試版產出流程更新：來源改為 X，對照基準換成 X 的 provenance；新增 CPU 產品（zip、簽章目錄、BUILD-INFO、SHA256SUMS、中文 README，含離線匯入步驟與已知限制）與 `CPU_PUBLIC_UPLOAD_ENABLED=False`；只從 main、四旗標等於預期、逐檔對照通過才可公開；分支 dispatch 只產出報告；B3-13 才公開一次並關回開關 | 設計已提交，待查驗。[設計文件](docs/development-records/runs/b3-12-design-2026-12-04/README.md)。X 待 B3-9 固定，上傳仍待使用者另行授權。 |
-| | B3-13 從 main 公開一次（base 與 CPU 測試包）並另開 PR 關回開關；在此之前由使用者決定 B3-D6 公開意向、A13 決定是否沿用，以及是否放寬 AGENTS.md 對測試包上傳的限制。取得與目錄成對的 ZIP 後才開始實機 CPU 驗收 | 待開始 |
+| | B3-13 從 main 公開一次（base 與 CPU 測試包）並另開 PR 關回開關；在此之前由使用者決定 B3-D6 公開意向、A13 決定是否沿用，以及是否放寬 AGENTS.md 對測試包上傳的限制。取得與目錄成對的 ZIP 後才開始實機 CPU 驗收 | 七題決策表已提交待查驗。公開範圍與上傳授權仍待使用者決定。 [文件](docs/development-records/runs/b3-13-decision-pack-2026-12/README.md) |
 | | B4 使用者確認測試版結果（綁定所測安裝包的 SHA，並在其 artifact 30 天期限內完成，否則重新產出） | 需使用者實機測試 |
 | C 乾淨機與人工驗收 | C1 乾淨 Windows 10／11 安裝與離線首次啟動；C2 四語、中文路徑、修復移除；C3 人工操作 | 需使用者或實體 Windows |
 | D 功能擴充 | D1 圖片檔走本機 OCR；D2 影音獨立選配元件 | 等使用者決定 |
