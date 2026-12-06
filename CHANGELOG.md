@@ -3,6 +3,7 @@
 本檔記錄每次專案更新。**程式版本以 pyproject.toml 為準；架構指引版本獨立計算。** 原始碼版本不代表已發布 Windows 安裝包、Git tag 或 GitHub Release。
 
 ## 更新中
+- 修正 tests/test_component_channel_service.py 的時間炸彈：受管 session 測試用真實時鐘驗證固定目錄視窗（2026-12-05 到期），自 2026-12-05 起 Linux 完整回歸轉紅；改為只在該步驟固定目錄模組的「現在」為 NOW。測試數不變。
 
 - 2026-12-07：依查驗改寫 [B3-13 七題決策](docs/development-records/runs/b3-13-decision-pack-2026-12/README.md)，補白話詞彙與各選項的操作、風險、接線差異，以及舊簽章目錄與 GitHub 核准步驟。
 - 2026-12-06：新增 [B3-13 文件](docs/development-records/runs/b3-13-decision-pack-2026-12/README.md)，整理七項待決事項與使用者操作，供候選 X 查驗後逐題確認。

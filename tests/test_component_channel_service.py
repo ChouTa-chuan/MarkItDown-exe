@@ -262,7 +262,15 @@ class ChannelServiceTests(ChannelServiceFixture):
         session = ManagedOCRSession(ManagedContext(str(self.directory), self.policy),
                                     SimpleNamespace(component_id=None, component_version=None, cpu_threads=1),
                                     checkpoint=lambda: None, progress=lambda message: None)
-        with patch('urllib.request.OpenerDirector.open', side_effect=AssertionError('no request')) as opened:
+        # _start() 內的驗證器用預設的真實時鐘；固定視窗會隨日期過期（2026-12-05 起曾使 CI 轉紅），
+        # 所以只在這一步把目錄模組看到的「現在」固定為 NOW，與本檔其餘測試一致。
+        class FixedDatetime(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return NOW
+
+        with patch('urllib.request.OpenerDirector.open', side_effect=AssertionError('no request')) as opened, \
+                patch('desktop_app.components.catalog.datetime', FixedDatetime):
             with self.assertRaises(LifecycleError):
                 session._start()  # 目錄有效但沒有已啟用版本，停在租約前
         self.assertEqual(opened.call_count, 0)
