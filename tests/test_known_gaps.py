@@ -147,10 +147,13 @@ class KnownGapsTests(unittest.TestCase):
 
     def test_limitations_text_keeps_every_a13_6_item(self):
         text = (DATA/'licenses'/prepare.LIMITATIONS_MD).read_text(encoding='utf-8')
-        for phrase in ['測試版非正式版', 'ONNX 繁體中文準確度有已知缺口', '內建 Tesseract 不受影響', 'RAM 為軟性預算',
+        # B3-6c1：受管 CPU 限制改為核准句；舊的「繁體中文準確度有已知缺口」句不得再出現。
+        for phrase in ['測試版非正式版', '選配 CPU OCR 已改用 PP-OCRv6 small', '固定繁中、簡中、英文合成樣本通過',
+                       '真實掃描驗證有限（簡中真實掃描未驗）', '結果請核對', '內建 Tesseract 不受影響', 'RAM 為軟性預算',
                        '未在乾淨 Windows 10／11 實機完整驗收', 'GPU 未在實卡驗證', 'known-gaps.json',
                        '安裝程式與 tesseract.exe 無程式碼簽章', 'GitHub Issues']:
             self.assertIn(phrase, text)
+        self.assertNotIn('繁體中文準確度有已知缺口', text)
 
     def test_disclosure_files_exist_and_are_linked_from_the_guide(self):
         for name in prepare.DISCLOSURE_FILES:

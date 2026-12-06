@@ -1,6 +1,6 @@
 # 運算裝置與 CPU 資源
 
-桌面提供自動／CPU，GPU 選項仍停用待硬體驗證。預設 Tesseract 只用 CPU；實驗性 ONNX 後端已能用 CPU 辨識，不需外部 Tesseract，但繁體品質未達標，不自動取代預設引擎。
+桌面提供自動／CPU，GPU 選項仍停用待硬體驗證。預設 Tesseract 只用 CPU；實驗性 ONNX 後端已能用 CPU 辨識，不需外部 Tesseract，但繁體品質未達標，不自動取代預設引擎。選配受管 CPU OCR 已改用 PP-OCRv6 small，見 managed-conversion.md。
 
 ONNX 的候選 CUDA 路徑會查詢單張 NVIDIA 卡與可用顯示記憶體、建立三個 session 並驗證 provider，推論完成才回報 CUDA 優先。CLI 可指定 --ocr-backend onnx --device gpu 供受控驗證；目前 CPU 鎖定環境不能據此使用 GPU，尚無經驗證的 CUDA 安裝流程。詳見 onnx-ocr.md。
 

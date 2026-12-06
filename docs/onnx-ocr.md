@@ -4,11 +4,11 @@
 
 ## 品質界線
 
-保留 Tesseract 為預設，ONNX 是手動選用的實驗性後端。乾淨英文掃描可用，但繁體中文合成樣本出現「會議紀錄」漏字及「換」字形錯誤；嚴格測試保留為 expectedFailure，與功能通過數分開呈現。不能用推論成功取代準確度驗收。
+保留 Tesseract 為預設，ONNX 是手動選用的實驗性後端。乾淨英文掃描可用，但繁體中文合成樣本出現「會議紀錄」漏字及「換」字形錯誤；預期失敗已移除；嚴格繁中測試改驗受管 v6；v4 不另設追蹤。不能用推論成功取代準確度驗收。
 
 ocr-quality-sample.json 保存合成樣本對照及編輯距離／字元錯誤率，僅適用該張樣本，不是整體辨識率。scripts/evaluate_ocr_sample.py 可重現。分數低時提醒，但高分也不保證文字正確。
 
-已知品質預期失敗使用 tests/fixtures/ocr-traditional-meeting.png 固定 NotoSansCJK-Bold 72px 影像，另有正常通過的 SHA-256／參考文字檢查。這避免 Windows 測試字型不同，意外改變同一品質目標；不代表缺口已修復。
+原 v4 品質預期失敗（已移除）使用 tests/fixtures/ocr-traditional-meeting.png 固定 NotoSansCJK-Bold 72px 影像，另有正常通過的 SHA-256／參考文字檢查。這避免 Windows 測試字型不同，意外改變同一品質目標；不代表 v4 缺口已修復。受管 v6 嚴格繁中測試沿用同一影像，見 managed-conversion.md。
 
 ## CPU／CUDA
 
