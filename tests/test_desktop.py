@@ -92,6 +92,18 @@ class DesktopTests(unittest.TestCase):
         self.assertEqual(saved.ocr_backend,'onnx')
         self.assertEqual(saved.vram_budget_mib,512)
 
+    def test_backend_labels_use_approved_wording(self):
+        # B3-6c1：受管 CPU 標籤與說明改為核准句；非受管 ONNX 標籤仍保留「未達標」。
+        from PySide6.QtCore import Qt
+        managed = self.window.backend.findData('managed_cpu')
+        label = self.window.backend.itemText(managed)
+        self.assertIn('PP-OCRv6 small', label)
+        self.assertNotIn('未達標', label)
+        tooltip = self.window.backend.itemData(managed, Qt.ItemDataRole.ToolTipRole)
+        self.assertIn('PP-OCRv6 small', tooltip)
+        self.assertIn('固定繁中、簡中、英文合成樣本通過', tooltip)
+        self.assertIn('未達標', self.window.backend.itemText(self.window.backend.findData('onnx')))
+
     def test_model_dialog_cached_install(self):
         from desktop_app.model_dialog import ModelDialog
         from desktop_app.components.legacy_models import LegacyModelsAdapter
