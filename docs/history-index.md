@@ -194,4 +194,4 @@
 |  | 決策 | 決策 0004：原生候選檔與可封裝來源分開驗證 |  |  |  | [decisions/0004-native-intake-license-gate.md](decisions/0004-native-intake-license-gate.md) |
 |  | 決策 | 決策 0005：以固定最小原生來源取代未齊 DLL 證據的基本包候選 |  |  |  | [decisions/0005-minimal-native-source.md](decisions/0005-minimal-native-source.md) |
 |  | 決策 | 決策 0006：內含 OCR 使用明確資產契約與唯讀自動路徑 |  |  |  | [decisions/0006-bundled-native-profile.md](decisions/0006-bundled-native-profile.md) |
-|  | 證據 | B3-13 公開測試包決策題 |  |  | B3-13、B3-D6、A13-6、A13-7、公開上傳、簽署版次、金鑰輪替 | [development-records/runs/b3-13-decision-pack-2026-12/README.md](development-records/runs/b3-13-decision-pack-2026-12/README.md) |
+|  | 證據 | B3-13 測試版下載與驗收的七個選擇 |  |  | B3-13、B3-D6、A13-6、A13-7、公開上傳、簽署版次、金鑰輪替 | [development-records/runs/b3-13-decision-pack-2026-12/README.md](development-records/runs/b3-13-decision-pack-2026-12/README.md) |

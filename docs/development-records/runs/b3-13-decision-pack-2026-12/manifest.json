@@ -16,8 +16,8 @@
   "files": [
     {
       "path": "docs/development-records/runs/b3-13-decision-pack-2026-12/README.md",
-      "bytes": 9756,
-      "sha256": "2e8e4778c9105df086ed0106fb0939b6bcc82630a3e771ae22d68dc1bc02c673"
+      "bytes": 23068,
+      "sha256": "9f209fb36d5beafaf8e891304fb48ef975b29d2671513e60d2e0828858684231"
     }
   ],
   "reviewed_sources": [
@@ -49,7 +49,8 @@
     {
       "path": "STATUS.md",
       "bytes": 58478,
-      "sha256": "e38f270496227bac245838d5c3ed9835ac89b4342af7b4cd89eb750d545397e7"
+      "sha256": "e38f270496227bac245838d5c3ed9835ac89b4342af7b4cd89eb750d545397e7",
+      "source_commit": "866636c1890e9e64f47b74dbb9133a58432caf50"
     },
     {
       "path": "docs/development-records/runs/b3-12-design-2026-12-04/README.md",
@@ -61,5 +62,6 @@
     "publication_dispatch_executed": false,
     "package_uploaded": false,
     "user_choices_recorded": false
-  }
+  },
+  "last_revised_taipei": "2026-12-07"
 }
