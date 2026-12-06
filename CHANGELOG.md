@@ -3,6 +3,7 @@
 本檔記錄每次專案更新。**程式版本以 pyproject.toml 為準；架構指引版本獨立計算。** 原始碼版本不代表已發布 Windows 安裝包、Git tag 或 GitHub Release。
 
 ## 更新中
+- 修正 tests/test_component_channel_service.py 的時間炸彈：受管 session 測試用真實時鐘驗證固定目錄視窗（2026-12-05 到期），自 2026-12-05 起 Linux 完整回歸轉紅；改為只在該步驟固定目錄模組的「現在」為 NOW。測試數不變。
 
 - 2026-12-04：B3-7b2-3 修正 reviewer 發現的空轉：凍結端檢查改以 PDF＋precise 進入受管 CPU OCR（原 PNG 只會得到 UnsupportedFormat 而空轉通過），拒絕判定須含實測的信任拒絕訊息並排除無關失敗；不配對 ZIP 只接受 CatalogError 家族與 IntegrityError；補真實子程序與凍結端替身測試，EXPECTED_TESTS 1352→1370（實跑）。證據見 [B3-7b2-3](docs/development-records/runs/b3-7b2-3-in-app-acceptance-2026-12-04/README.md)。
 - 2026-12-04：B3-7b2-3 CPU 測試通道應用程式內驗收：新增 `scripts/cpu_test_channel_acceptance.py`（一次性金鑰簽出目錄，臨時政策經 ComponentManagement 匯入目錄、離線匯入 ZIP、健康、移除；反例含內建政策拒絕他鑰、不配對 ZIP 拒絕、改一個位元組後健康失敗）與 build_and_verify 步驟（PR 與 dispatch 都執行、不讀 secret，報告白名單化）；凍結端拒絕臨時目錄的檢查只在 hosted Windows 執行。EXPECTED_TESTS 1317→1352。hosted Windows 與真實簽章目錄驗收未執行，留 B3-7b3。證據見 [B3-7b2-3](docs/development-records/runs/b3-7b2-3-in-app-acceptance-2026-12-04/README.md)。
