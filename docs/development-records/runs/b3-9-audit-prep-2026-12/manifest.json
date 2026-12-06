@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "date_taipei": "2026-12-06",
+  "source_commit": "866636c1890e9e64f47b74dbb9133a58432caf50",
+  "scope": "唯讀文件盤點",
+  "keywords": [
+    "B3-9",
+    "候選 X",
+    "逐條 evidence",
+    "PP-OCRv6",
+    "Windows 觀測",
+    "測試通道"
+  ],
+  "b3_12_design_commit": "1aba24acd109a1900feb4140dc5e103976423ef7",
+  "files": [
+    {
+      "path": "docs/development-records/runs/b3-9-audit-prep-2026-12/README.md",
+      "bytes": 12777,
+      "sha256": "307d27f868a8104f51f901523412be377eb9ca8675c48a4094a4a2f11b1c9a4d"
+    }
+  ],
+  "reviewed_sources": [
+    {
+      "path": "packaging/ocr-models/ppocrv6-small-rec.json",
+      "bytes": 1751,
+      "sha256": "b4042f6efe6edc28666013c352e712debc103077dc6de66e2be9baa664f65fef"
+    },
+    {
+      "path": "docs/development-records/runs/b3b5-official-onnx-rerun-2026-11-20/official-onnx-check.json",
+      "bytes": 2188,
+      "sha256": "1d7a683f794d5549e2b77df5eb8d70eeef567affdad0e7f2a220780d9b18be68"
+    },
+    {
+      "path": "docs/development-records/runs/b3-2b-opencv-onnxruntime-numpy-notices-2026-11-23/wheel-observation.json",
+      "bytes": 5237,
+      "sha256": "c810e2e6d1c8d12ecd177f6427a7b745367bfb4b7aeefdb93d5510fabff7a33b"
+    },
+    {
+      "path": "docs/development-records/runs/b3c-cpu-native-review-2026-11-20/cpu-native-observation.json",
+      "bytes": 2919,
+      "sha256": "f3552fdc0d18c1be2657723c0918da6b6014c5977532f49fc1bc28e87acb398b"
+    },
+    {
+      "path": "STATUS.md",
+      "bytes": 58478,
+      "sha256": "e38f270496227bac245838d5c3ed9835ac89b4342af7b4cd89eb750d545397e7"
+    },
+    {
+      "path": "docs/development-records/runs/b3-12-design-2026-12-04/README.md",
+      "bytes": 25944,
+      "sha256": "2599817c688837f89fc62523090744e3eb9de05b2a8ec07a56e87f51204f0927"
+    }
+  ],
+  "verified": {
+    "model_pin_matches_repository_evidence": true,
+    "windows_executed": false,
+    "candidate_refixed": false,
+    "gates_executed": false,
+    "catalog_signed": false,
+    "historic_cv2_hash_crosscheck": "f1e76ab01cf4d33af780adf8ada1a26c5eaeecc55d2cbe8a5e288195e8f9b0dd"
+  }
+}
