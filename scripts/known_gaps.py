@@ -12,8 +12,10 @@ CPU 仍待查的缺口、目前庫內的補充原文與模型授權揭露。缺�
 """
 import argparse
 import collections
+import hashlib
 from pathlib import Path
 import json
+import re
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -29,6 +31,21 @@ JSON_PATH = ROOT/'src/desktop_app/data/licenses/known-gaps.json'
 MARKDOWN_PATH = ROOT/'src/desktop_app/data/licenses/known-gaps.md'
 MODEL_OBLIGATION = 'cpu-rapidocr-models'
 MODEL_SOURCE = 'docs/development-records/runs/b3b-ppocr-model-review-2026-11-20/current-models.json'
+# PP-OCRv6 small（B3-6c2）：固定值只來自 pin，這裡不寫死任何雜湊或大小。
+V6_PIN = 'packaging/ocr-models/ppocrv6-small-rec.json'
+V6_NOTE = 'packaging/ocr-models/MODEL-NOTICE.md'
+V6_LICENSE = 'packaging/ocr-models/PaddleOCR-LICENSE.txt'
+V6_EVIDENCE = 'docs/development-records/runs/b3b5-official-onnx-rerun-2026-11-20/official-onnx-check.json'
+V6_PACKAGED_ONNX = 'ppocrv6-small-rec.onnx'
+V6_REQUIRED_FIELDS = (
+    ('source', 'repo'), ('source', 'revision'), ('source', 'evidence'),
+    ('files', 'inference.onnx', 'bytes'), ('files', 'inference.onnx', 'sha256'),
+    ('files', 'inference.yml', 'bytes'), ('files', 'inference.yml', 'sha256'),
+    ('keys', 'file'), ('keys', 'bytes'), ('keys', 'sha256'), ('keys', 'lines'),
+    ('ctc_output_classes',),
+    ('license', 'bytes'), ('license', 'sha256'),
+    ('note', 'bytes'), ('note', 'sha256'),
+)
 
 # 依 B3-2a／2b／2c 調整說明。原固定候選的 unknown id 保留給 B3-9 逐列重核。
 CPU_GAP_NOTES = {
@@ -202,6 +219,81 @@ def model_license_rows(report, entries, notices, root):
     return rows
 
 
+def v6_pin_fields(pin):
+    """取出 v6 pin 的必要欄位；缺任一欄位即拒絕，不以預設值補。"""
+    gates.require(isinstance(pin, dict), 'PP-OCRv6 pin must be a JSON object')
+    values = {}
+    for path in V6_REQUIRED_FIELDS:
+        value = pin
+        for key in path:
+            gates.require(isinstance(value, dict) and key in value, 'PP-OCRv6 pin missing field: '+'.'.join(path))
+            value = value[key]
+        values['.'.join(path)] = value
+    return values
+
+
+def v6_disclosure_rows(pin, root=ROOT):
+    """PP-OCRv6 small 揭露列由 pin 推導，並與三個獨立來源核對，任一不符即拒絕產生。
+
+    1. b3b5 官方核對證據（revision、ONNX／yml／字表的大小與雜湊、CTC 類別數）：竄改 pin 的固定值會在這裡失敗。
+    2. MODEL-NOTICE.md 與 PaddleOCR-LICENSE.txt 實際位元組：pin 記的雜湊與大小必須等於檔案。
+    3. 固定值格式：revision 必須是 40 位十六進位 commit。
+    """
+    fields = v6_pin_fields(pin)
+    gates.require(pin['source']['evidence'] == V6_EVIDENCE, 'PP-OCRv6 pin evidence path differs from the B3-6c2 basis')
+    gates.require(re.fullmatch(r'[0-9a-f]{40}', fields['source.revision']) is not None,
+                  'PP-OCRv6 revision must be a full commit SHA')
+    check = gates.read_json(root/V6_EVIDENCE)['models']['v6']
+    gates.require(fields['source.revision'] == check['commit'] and fields['source.repo'] == check['repo'],
+                  'PP-OCRv6 pin revision differs from the official check')
+    gates.require((fields['files.inference.onnx.bytes'], fields['files.inference.onnx.sha256'])
+                  == (check['onnx_bytes'], check['onnx_sha256']), 'PP-OCRv6 ONNX differs from the official check')
+    gates.require((fields['files.inference.yml.bytes'], fields['files.inference.yml.sha256'])
+                  == (check['yml_bytes'], check['yml_sha256']), 'PP-OCRv6 yml differs from the official check')
+    gates.require((fields['keys.bytes'], fields['keys.sha256'], fields['keys.lines'])
+                  == (check['chars_file_bytes'], check['chars_file_sha256'], check['yml_character_entries']),
+                  'PP-OCRv6 keys differ from the official check')
+    gates.require(fields['ctc_output_classes'] == check['ctc_output_classes'], 'PP-OCRv6 CTC classes differ from the official check')
+    for label, relative, expected_bytes, expected_sha in (
+            ('MODEL-NOTICE', V6_NOTE, fields['note.bytes'], fields['note.sha256']),
+            ('PaddleOCR-LICENSE', V6_LICENSE, fields['license.bytes'], fields['license.sha256'])):
+        data = (root/relative).read_bytes()
+        gates.require((len(data), hashlib.sha256(data).hexdigest()) == (expected_bytes, expected_sha),
+                      'PP-OCRv6 pin differs from the file: '+label)
+    return [
+        ('ONNX 模型（隨包名 '+V6_PACKAGED_ONNX+'）', 'inference.onnx', fields['files.inference.onnx.bytes'],
+         fields['files.inference.onnx.sha256']),
+        ('字表（隨包名 '+pin['keys']['file']+'）', '由 inference.yml 推導', fields['keys.bytes'], fields['keys.sha256']),
+        ('設定檔（僅推導字表，不隨包）', 'inference.yml', fields['files.inference.yml.bytes'],
+         fields['files.inference.yml.sha256']),
+        ('授權附件 PaddleOCR-LICENSE.txt', 'PaddleOCR 專案 LICENSE 副本', fields['license.bytes'], fields['license.sha256']),
+        ('模型說明 MODEL-NOTICE.md', '本揭露的來源說明', fields['note.bytes'], fields['note.sha256']),
+    ], fields
+
+
+def v6_disclosure(pin, root=ROOT):
+    """CPU 揭露的 PP-OCRv6 段落；授權狀態只有「依模型卡宣告」與四項「待確認」，不得寫成已核對。"""
+    file_rows, fields = v6_disclosure_rows(pin, root)
+    lines = ['### PP-OCRv6 small 識別模型（B3-6c2）', '',
+             '受管 CPU 選配元件已準備改用 PP-OCRv6 small 識別模型，v4 識別模型暫與之並存，待真實簡中掃描驗證後才移除。'
+             '開發用非受管 onnx 後端仍用 v4。下表的大小與 SHA-256 是 pin 的固定值，已與 b3b5 官方核對證據及檔案位元組核對；'
+             '實際隨包檔案的 Windows 核對留待 B3-9。', '',
+             f"固定來源：`{pin['source']['repo']}`，revision `{fields['source.revision']}`。", '',
+             '| 檔案 | 來源或用途 | 大小（bytes） | SHA-256 |', '| --- | --- | --- | --- |']
+    lines.extend(table_lines([(name, source, str(size), digest) for name, source, size, digest in file_rows]))
+    lines += ['', '授權狀態：', '',
+              '| 項目 | 狀態 |', '| --- | --- |']
+    lines.extend(table_lines([
+        ('揭露依據', '模型卡宣告 Apache-2.0（使用者 2026-12-04 決定，僅限受管 CPU ZIP 揭露）；'
+                     '附 PaddleOCR Apache-2.0 原文，見上表授權附件'),
+        ('LICENSE 連結現況', '待確認'),
+        ('逐檔授權', '待確認'),
+        ('轉檔授權', '待確認'),
+        ('字表授權範圍', '待確認'),
+    ]))
+    return lines
+
+
 def render_cpu(report, registry, *, root=ROOT):
     """CPU 人讀揭露由原文盤點、固定候選 unknown 與模型資料共同推導。"""
     gates.require(report.get('profile') == 'cpu', 'Expected CPU source-review')
@@ -237,6 +329,8 @@ def render_cpu(report, registry, *, root=ROOT):
               '| 模型檔 | Paddle 模型 | 固定候選 SHA-256 | 授權狀態 | 未確認原因 |',
               '| --- | --- | --- | --- | --- |']
     lines.extend(table_lines(models))
+    lines += ['']
+    lines.extend(v6_disclosure(gates.read_json(root/V6_PIN), root))
     return '\n'.join(lines)+'\n'
 
 

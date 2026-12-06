@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "date_taipei": "2026-12-06",
+  "tested_source": "866636c1890e9e64f47b74dbb9133a58432caf50",
+  "tested_source_note": "基底 origin/main（PR #75 合併後）；本階段提交於 git log 另記（提交無法在自身清單內列出自己的 SHA）",
+  "branch": "claude/b3-6c2-impl",
+  "scope": "B3-6c2：CPU 揭露新增「已準備 v6 識別模型」段落（由 pin 推導，並與 b3b5 官方核對證據及檔案位元組核對）；MODEL-NOTICE §3、§4 改寫；pin 的 note 雜湊同步。known-gaps.json 位元組不變。v4 rec 仍並存；非受管 onnx 後端維持 v4；識別行為未改。",
+  "accepted": false,
+  "accepted_reason": "本階段是揭露與說明變更，未跑完整回歸與 Windows 建置；協調者決定 EXPECTED_TESTS 與整體接受。",
+  "windows_executed": false,
+  "gpu_executed": false,
+  "release_ready": false,
+  "public_upload_enabled": false,
+  "targeted_tests": {
+    "modules": ["test_known_gaps", "test_ocr_model_fetch", "test_ocr_model_prepare", "test_bundle_provenance"],
+    "run": 101,
+    "passed": 101,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "note": "列出的四個模組全部通過；其中 test_known_gaps 為 15 項（較前一版 12 項新增 3 項）。"
+  },
+  "related_tests": {
+    "modules": ["test_base_test_build", "test_build_profile", "test_bundled_ocr", "test_candidate_review", "test_redistribution_gates", "test_onnx_ocr", "test_ocr_v6_worker"],
+    "run": 157,
+    "passed": 154,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 3,
+    "note": "3 項為 test_onnx_ocr 的 v6 真實辨識測試，本機缺 v6 模型而跳過，屬預期，未視為通過。"
+  },
+  "known_gaps_check": "python scripts/known_gaps.py --profile cpu --check：與目錄推導一致（rc 0）",
+  "not_verified": [
+    "真實 v6 模型檔取得（本機無模型，雲端無法連 huggingface.co）",
+    "真實 v6 模型辨識與簡中真實掃描（MODEL-NOTICE §4 已註明）",
+    "Windows 建置、PyInstaller 收集 worker-assets/models 與 CPU ZIP 容量",
+    "模型倉庫 LICENSE 連結現況、逐檔授權、轉檔授權、字表授權範圍（皆為待確認）",
+    "完整回歸（EXPECTED_TESTS 由協調者處理）"
+  ],
+  "keywords": ["PP-OCRv6", "known-gaps", "MODEL-NOTICE", "CPU 揭露", "B3-6c2"],
+  "files": {
+    "packaging/ocr-models/MODEL-NOTICE.md": "d1d339037ee2965ad568a95863881d5a48c8d1d98f5c54feab171073fc1d8138",
+    "packaging/ocr-models/ppocrv6-small-rec.json": "0e42d4a71702350eda3ce916bdb438112c13113a70ea6419f6b1668692d31f48",
+    "packaging/ocr-models/PaddleOCR-LICENSE.txt": "3840c5c0c61c294264d2dd77b8777be6ddd90121ef4e0e64abcd22edea581d6e",
+    "scripts/known_gaps.py": "a1f8bc1a2dcfc80e40276fb345cc0cfaa8bd6eb45663abd0ea74b48d86115c00",
+    "src/desktop_app/data/licenses/known-gaps.json": "933165bf3485e9aea99f7608a64d0f0f4173dca56b9c9bce004e258b9399e3b7",
+    "src/desktop_app/data/licenses/known-gaps.md": "154e20c979c5137b1dddf705a40d144ee16000c10a8eb2a9d8bd19aa9eec9183",
+    "tests/test_known_gaps.py": "c20d7e288e41fe121431985015b63530d7e1db50f4da5bffe28c918d7702980a"
+  }
+}
