@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "date_taipei": "2026-12-07",
+  "source_commit": "7be7996222ff2bf25caef2b1579b90064adc0f05",
+  "files": [
+    {
+      "path": "docs/development-records/runs/b3-9b-survey-2026-12/README.md",
+      "bytes": 8800,
+      "sha256": "4528ccc3c57cab4bb7901f1b1a6a9e61455f043fc1c882fec47abe358c3d1073"
+    }
+  ],
+  "keywords": [
+    "B3-9b",
+    "候選檔分類器",
+    "PP-OCRv6",
+    "模型字表",
+    "來源分類"
+  ],
+  "reviewed_files": [
+    {
+      "path": "AGENTS.md",
+      "bytes": 7714,
+      "sha256": "1bf71d07fc326a5b6abd032cca454924ec60d8bba4f219f1f6ab74420f86c6cb"
+    },
+    {
+      "path": "STATUS.md",
+      "bytes": 58787,
+      "sha256": "1ab107c9bcad44527cf3caae664427e0c1a3985a300bfbd0e4c3bbc491152233"
+    },
+    {
+      "path": "packaging/ocr-models/ppocrv6-small-rec.json",
+      "bytes": 1751,
+      "sha256": "b4042f6efe6edc28666013c352e712debc103077dc6de66e2be9baa664f65fef"
+    },
+    {
+      "path": "scripts/candidate_review.py",
+      "bytes": 19918,
+      "sha256": "2e49d73f8e63bdbc406ee0de4282fadce491ee6e76f8ff1cc74ae92fbb84623a"
+    },
+    {
+      "path": "scripts/classify_unresolved_sources.py",
+      "bytes": 19282,
+      "sha256": "c399339cc34f7ccbbc83ce2f6d6816c70e9f324fc22404e02fa9b308c746985c"
+    },
+    {
+      "path": "scripts/candidate_inventory.py",
+      "bytes": 12754,
+      "sha256": "88d5025add03a31a8772a0ae213eb60c19438bb0dc3957a8c471ba4e7bfcdd67"
+    },
+    {
+      "path": "tests/test_candidate_review.py",
+      "bytes": 15491,
+      "sha256": "2a64ef9581d912577c850f14530fb79d92239d1a927f116156f62a8da515f8e5"
+    },
+    {
+      "path": "scripts/package_cpu_worker.py",
+      "bytes": 7287,
+      "sha256": "e0e124a46dab9bed575213b66c426e2fa3f8ef74b1ccbf00bd4439e6a7c91640"
+    },
+    {
+      "path": "scripts/prepare_worker_assets.py",
+      "bytes": 18574,
+      "sha256": "a82fc86a249f3e963731c6653509e37a715d841555bb5d099a7d60a78bbbafcd"
+    },
+    {
+      "path": "docs/development-records/runs/b3-9-audit-prep-2026-12/README.md",
+      "bytes": 12777,
+      "sha256": "307d27f868a8104f51f901523412be377eb9ca8675c48a4094a4a2f11b1c9a4d"
+    },
+    {
+      "path": "docs/development-records/runs/b3-6a-v6-pin-2026-12-04/README.md",
+      "bytes": 6378,
+      "sha256": "66d52f3cd44dde4971807e8b465f055dffbec095eeed6ee5767708aa20a7ca7c"
+    }
+  ],
+  "observations": {
+    "method": "GitHub Checks 既有的報告分片，使用腳本 decode_parts 核對",
+    "run_id": 47284402755,
+    "job_id": 144877495295,
+    "source_commit": "9578ec8ca0d73f493bd93dc111b8064facc431b1",
+    "complete_inventory_embedded": false,
+    "parts": 30,
+    "candidate_review_sha256": "d941e4fd31e847dd3ae428ddcc0bacb51a728fc9a5ce2ab6b9a92826b0b13157",
+    "provenance_report_sha256": "d8a8cec55ecbd84ee7381cd79fb7ae5dce48944e4c3bea4e98c3f3d4cd7871bc",
+    "full_report_artifact": {
+      "id": 15817833206,
+      "expires_at_utc": "2026-12-11T07:08:39Z",
+      "download": "Forbidden"
+    },
+    "candidate_zip_sha256_from_report": "a997087f82775cc9509e7d6061f9e1ec567ed9ef5b4678f4deae51ec5dd845f4",
+    "real_zip_opened": false,
+    "new_ci_run_started": false
+  }
+}
