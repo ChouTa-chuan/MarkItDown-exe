@@ -17,7 +17,7 @@
 
 ## 2. GitHub 分流與競爭
 
-本 repo 未設定 `queue`，使用預設行為。每組同時最多 **一個 running、一個 pending**。新排入的工作會取代並取消原本的 pending。`cancel-in-progress: false` 可以保護正在跑的工作，仍會取代 pending。GitHub 文件另列可用的 `queue: max` 模式（功能提供時），最多保留 100 個等待，滿了會拒絕後續排入，且不能與 `cancel-in-progress: true` 併用。等待順序以進入群組的時間為準，不能用按下啟動的順序推定。兩種排法都不會綁定「已核准只能出版一次」。本次未在 repo 實測多等待模式。[GitHub concurrency 文件](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency)
+本 repo 未設定 `queue`，使用預設行為。每組同時最多 **一個 running、一個 pending**。新排入的工作會取代並取消原本的 pending。`cancel-in-progress: false` 可以保護正在跑的工作，仍會取代 pending。GitHub 文件另提到 `queue: max`，最多保留 100 個等待，且不能與 `cancel-in-progress: true` 併用。**這是文件說明，本次未獨立查證，也未確認是否已正式提供，因此不可作為設計依據。** 這份設計只依預設的一個待跑名額。工作順序不能從按下啟動的先後推定，仍須獨立確認使用者只核准了一輪公開。[GitHub concurrency 文件](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency)
 
 | 做法 | 風險與處理 |
 | --- | --- |
