@@ -173,3 +173,27 @@ OpenCV Orbbec 另外待 Windows 觀測。建置宣告為 Orbbec: YES，但現有
 | ch_PP-OCRv4_det_infer.onnx | PP-OCRv4 mobile det | d2a7720d45a54257208b1e13e36a8479894cb74155a5efe29462512d42f49da9 | 轉檔授權未逐檔確認 | PaddleOCR 專案 Apache-2.0 原文已取得；ZIP 中沒有各檔 LICENSE 或 NOTICE。套件的授權宣告不足以獨立確認模型權重的適用範圍。 PaddleOCR 官方索引與 RapidOCR 的 Paddle 鏡像辨識模型家族；此轉檔的作者、當時使用的原始封存 SHA、工具版本及參數沒有逐檔建置紀錄。 |
 | ch_PP-OCRv4_rec_infer.onnx | PP-OCRv4 mobile rec | 48fc40f24f6d2a207a2b1091d3437eb3cc3eb6b676dc3ef9c37384005483683b | 轉檔授權未逐檔確認 | PaddleOCR 專案 Apache-2.0 原文已取得；ZIP 中沒有各檔 LICENSE 或 NOTICE。套件的授權宣告不足以獨立確認模型權重的適用範圍。 PaddleOCR 官方索引與 RapidOCR 的 Paddle 鏡像辨識模型家族；此轉檔的作者、當時使用的原始封存 SHA、工具版本及參數沒有逐檔建置紀錄。 |
 | ch_ppocr_mobile_v2.0_cls_infer.onnx | PP-OCR mobile v2.0 angle cls | e47acedf663230f8863ff1ab0e64dd2d82b838fceb5957146dab185a89d6215c | 轉檔授權未逐檔確認 | PaddleOCR 協作者 tink2123 在 issue #8780 回覆「They all under Apache-2.0」，指涉的模型範圍待確認。 PaddleOCR 官方索引與 RapidOCR 的 Paddle 鏡像辨識模型家族；此轉檔的作者、當時使用的原始封存 SHA、工具版本及參數沒有逐檔建置紀錄。 |
+
+### PP-OCRv6 small 識別模型（B3-6c2）
+
+受管 CPU 選配元件已準備改用 PP-OCRv6 small 識別模型，v4 識別模型暫與之並存，待真實簡中掃描驗證後才移除。開發用非受管 onnx 後端仍用 v4。下表的大小與 SHA-256 是 pin 的固定值，已與 b3b5 官方核對證據及檔案位元組核對；實際隨包檔案的 Windows 核對留待 B3-9。
+
+固定來源：`PaddlePaddle/PP-OCRv6_small_rec_onnx`，revision `b8f84f0b80c529de40b4fbb3544b84fa7233a513`。
+
+| 檔案 | 來源或用途 | 大小（bytes） | SHA-256 |
+| --- | --- | --- | --- |
+| ONNX 模型（隨包名 ppocrv6-small-rec.onnx） | inference.onnx | 21159378 | 5435fd747c9e0efe15a96d0b378d5bd157e9492ed8fd80edf08f30d02fa24634 |
+| 字表（隨包名 ppocrv6-small-rec-keys.txt） | 由 inference.yml 推導 | 74947 | b5f2bfe2bdd9448429e3e82b51c789775d9b42f2403d082b00662eb77e401c5d |
+| 設定檔（僅推導字表，不隨包） | inference.yml | 150579 | ab078671bb49f06228eadccd34f1bb501e157f7a047095ffb943ba81512c77d1 |
+| 授權附件 PaddleOCR-LICENSE.txt | PaddleOCR 專案 LICENSE 副本 | 11376 | 3840c5c0c61c294264d2dd77b8777be6ddd90121ef4e0e64abcd22edea581d6e |
+| 模型說明 MODEL-NOTICE.md | 本揭露的來源說明 | 3812 | d1d339037ee2965ad568a95863881d5a48c8d1d98f5c54feab171073fc1d8138 |
+
+授權狀態：
+
+| 項目 | 狀態 |
+| --- | --- |
+| 揭露依據 | 模型卡宣告 Apache-2.0（使用者 2026-12-04 決定，僅限受管 CPU ZIP 揭露）；附 PaddleOCR Apache-2.0 原文，見上表授權附件 |
+| LICENSE 連結現況 | 待確認 |
+| 逐檔授權 | 待確認 |
+| 轉檔授權 | 待確認 |
+| 字表授權範圍 | 待確認 |

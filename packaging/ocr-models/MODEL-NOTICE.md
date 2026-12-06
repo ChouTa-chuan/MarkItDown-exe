@@ -23,7 +23,7 @@ ONNX 檔內沒有嵌入字表。字表由 `inference.yml` 的 `PostProcess.chara
 
 ## 2. 授權揭露
 
-**揭露依據**：模型卡宣告 Apache-2.0（README 檔頭 YAML 為 `license: apache-2.0`）。使用者於 2026-12-04 決定採此宣告作為受管 CPU ZIP 內的授權揭露依據。
+**揭露依據**：模型卡宣告 Apache-2.0（README 檔頭 YAML 為 `license: apache-2.0`）。使用者於 2026-12-04 決定採此宣告作為受管 CPU ZIP 內的授權揭露依據，僅限受管 CPU ZIP 揭露。
 
 **隨附原文**：`PaddleOCR-LICENSE.txt` 是 PaddleOCR 專案根目錄 LICENSE 的副本（Apache License 2.0 全文，11,376 bytes，SHA-256 `3840c5c0c61c294264d2dd77b8777be6ddd90121ef4e0e64abcd22edea581d6e`），取自固定 commit `b03f46425e8ff4442b268ce449e3eef758146cd4`。
 
@@ -40,9 +40,9 @@ ONNX 檔內沒有嵌入字表。字表由 `inference.yml` 的 `PostProcess.chara
 
 - 離線驗證（大小、SHA-256、字表行數、字表與 yml 的一致性）：由 `scripts/prepare_worker_assets.py --models` 執行，可在本機完成。
 - 真實檔案取得：2026-12-04 的雲端環境無法連到 huggingface.co，真實下載**未驗證**，待 hosted Windows 實跑。
-- 辨識品質：本階段不切換識別行為，v4 rec 仍為預設；v6 的簡體與繁體實機結果另案驗證（見 STATUS.md 的 B3-6 列）。
+- 切換狀態（B3-6c2）：受管 CPU 已改用 PP-OCRv6 small 識別模型。v4 rec 暫與之並存，待真實簡中掃描驗證後才移除；開發用非受管 onnx 後端維持 v4。揭露列見 `src/desktop_app/data/licenses/known-gaps.md` 的 PP-OCRv6 段落。
 
 ## 4. 限制
 
-- ONNX 繁體已知缺口仍存在（見 `src/desktop_app/data/licenses/known-gaps.json`）。
+- 選配 CPU OCR 已改用 PP-OCRv6 small；固定繁中、簡中、英文合成樣本通過，真實掃描驗證有限（簡中真實掃描未驗），結果請核對。
 - 本說明不改變選配元件的 PUBLIC_UPLOAD_ENABLED（維持 False），也不授權對外上傳任何 Setup、worker 或模型。

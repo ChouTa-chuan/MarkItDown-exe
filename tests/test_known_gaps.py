@@ -107,6 +107,53 @@ class KnownGapsTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, error):
                     subject.model_license_rows(self.cpu, entries, notices, ROOT)
 
+    def test_v6_disclosure_rows_equal_the_pin_values(self):
+        # B3-6c2：v6 列由 pin 推導，揭露中的大小、SHA-256 與 revision 必須逐項等於 pin。
+        pin = gates.read_json(ROOT/subject.V6_PIN)
+        rows, fields = subject.v6_disclosure_rows(pin, ROOT)
+        expected = [(fields['files.inference.onnx.bytes'], fields['files.inference.onnx.sha256']),
+                    (fields['keys.bytes'], fields['keys.sha256']),
+                    (fields['files.inference.yml.bytes'], fields['files.inference.yml.sha256']),
+                    (fields['license.bytes'], fields['license.sha256']),
+                    (fields['note.bytes'], fields['note.sha256'])]
+        self.assertEqual([(size, digest) for _, _, size, digest in rows], expected)
+        self.assertEqual(fields['source.revision'], pin['source']['revision'])
+        self.assertIn('revision `'+pin['source']['revision']+'`', self.cpu_section)
+        for _, _, size, digest in rows:
+            self.assertIn(f'| {size} | {digest} |', self.cpu_section)
+
+    def test_v6_pin_tampering_or_missing_field_fails_generation(self):
+        pin = gates.read_json(ROOT/subject.V6_PIN)
+        tampered_onnx = copy.deepcopy(pin)
+        tampered_onnx['files']['inference.onnx']['sha256'] = '0'*64
+        tampered_revision = copy.deepcopy(pin)
+        tampered_revision['source']['revision'] = 'a'*40
+        tampered_note = copy.deepcopy(pin)
+        tampered_note['note']['sha256'] = '1'*64
+        tampered_license = copy.deepcopy(pin)
+        tampered_license['license']['bytes'] += 1
+        missing_keys = copy.deepcopy(pin)
+        del missing_keys['keys']['lines']
+        missing_note = copy.deepcopy(pin)
+        del missing_note['note']
+        cases = ((tampered_onnx, 'PP-OCRv6 ONNX differs from the official check'),
+                 (tampered_revision, 'PP-OCRv6 pin revision differs'),
+                 (tampered_note, 'PP-OCRv6 pin differs from the file: MODEL-NOTICE'),
+                 (tampered_license, 'PP-OCRv6 pin differs from the file: PaddleOCR-LICENSE'),
+                 (missing_keys, 'PP-OCRv6 pin missing field: keys.lines'),
+                 (missing_note, 'PP-OCRv6 pin missing field: note.bytes'))
+        for changed, error in cases:
+            with self.subTest(error=error), self.assertRaisesRegex(ValueError, error):
+                subject.v6_disclosure(changed, ROOT)
+
+    def test_v6_open_items_stay_pending_and_are_not_claimed_as_confirmed(self):
+        v6_start = self.cpu_section.index('### PP-OCRv6 small 識別模型（B3-6c2）')
+        v6 = self.cpu_section[v6_start:]
+        for item in ('LICENSE 連結現況', '逐檔授權', '轉檔授權', '字表授權範圍'):
+            self.assertIn(f'| {item} | 待確認 |', v6)
+        self.assertIn('僅限受管 CPU ZIP 揭露', v6)
+        self.assertNotRegex(v6, r'已確認|已核對授權')
+
     def test_gap_counts_match_the_a13_inventory(self):
         self.assertEqual(sum(len(v) for k, v in self.accepted.items() if k.startswith('base-wheels-')),
                          EXPECTED_FAMILIES['wheels'])
