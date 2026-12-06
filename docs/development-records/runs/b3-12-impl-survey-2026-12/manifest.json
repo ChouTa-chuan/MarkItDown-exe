@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "date_taipei": "2026-12-07",
+  "source_commit": "7be7996222ff2bf25caef2b1579b90064adc0f05",
+  "files": [
+    {
+      "path": "docs/development-records/runs/b3-12-impl-survey-2026-12/README.md",
+      "bytes": 16204,
+      "sha256": "2beb1167f659c276de3acaf4ebd8163792481584b37987f091db0a4ad73eef52"
+    }
+  ],
+  "keywords": [
+    "B3-12",
+    "成套測試包",
+    "concurrency",
+    "公開開關",
+    "版次結案",
+    "金鑰輪替"
+  ],
+  "reviewed_files": [
+    {
+      "path": "AGENTS.md",
+      "bytes": 7714,
+      "sha256": "1bf71d07fc326a5b6abd032cca454924ec60d8bba4f219f1f6ab74420f86c6cb"
+    },
+    {
+      "path": "STATUS.md",
+      "bytes": 58787,
+      "sha256": "1ab107c9bcad44527cf3caae664427e0c1a3985a300bfbd0e4c3bbc491152233"
+    },
+    {
+      "path": "docs/development-records/runs/b3-12-design-2026-12-04/README.md",
+      "bytes": 25944,
+      "sha256": "2599817c688837f89fc62523090744e3eb9de05b2a8ec07a56e87f51204f0927"
+    },
+    {
+      "path": "docs/development-records/runs/b3-13-decision-pack-2026-12/README.md",
+      "bytes": 23068,
+      "sha256": "9f209fb36d5beafaf8e891304fb48ef975b29d2671513e60d2e0828858684231"
+    },
+    {
+      "path": ".github/workflows/windows-cpu-test-catalog.yml",
+      "bytes": 15336,
+      "sha256": "a977a1e35833408c6c307338f85aff2303b9c6704620b25c3abbcbc4a6ffcea0"
+    },
+    {
+      "path": ".github/workflows/windows-base-validation.yml",
+      "bytes": 21811,
+      "sha256": "8dbfd0e3f8b7e5c7224585776b5e910b2b7d899352520cf318b90ca808820478"
+    },
+    {
+      "path": "scripts/cpu_test_channel_acceptance.py",
+      "bytes": 22235,
+      "sha256": "0eea274e731bc588f8cd09d65d213e56db6421d8c7c3310a238927153892537f"
+    },
+    {
+      "path": "scripts/cpu_test_channel_rehearsal.py",
+      "bytes": 11451,
+      "sha256": "1a4a52cd883d1a50a29eff17de5fda908835689c5e30ac9883926b2bb28826e1"
+    },
+    {
+      "path": "scripts/make_cpu_test_build_records.py",
+      "bytes": 22161,
+      "sha256": "648645d996f24de8b5c100e34b4f64aa93f7d381bb6988ff3641a9e7fe537e0a"
+    },
+    {
+      "path": "scripts/sign_cpu_test_catalog.py",
+      "bytes": 18999,
+      "sha256": "5052562379ba265d25a06b1be6e3d392119420b1717b2e8f53e718e5301d2597"
+    },
+    {
+      "path": "packaging/cpu-test-channel/component-template.json",
+      "bytes": 890,
+      "sha256": "b13f3b71e345a70afa239429af7b27a8b36b261f462280dbc4ce54106a2bbfe6"
+    },
+    {
+      "path": "packaging/cpu-test-channel/published-revisions.json",
+      "bytes": 120,
+      "sha256": "a7d0fbb97b949ecff5660fa55f1097fd84d8ca5572231ac5e96cc06d7a07df9c"
+    }
+  ],
+  "observations": {
+    "mode": "文件及 GitHub API 唯讀",
+    "github_concurrency_reference": "https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency",
+    "github_concurrency_source_git_blob_sha": "38696b820c7dd784495cafc4cab273f57fd9a4ec",
+    "environment": {
+      "name": "cpu-test-signing",
+      "required_reviewers_count": 1,
+      "prevent_self_review": false,
+      "deployment_branch_patterns": [
+        "main"
+      ],
+      "secrets_checked": false
+    },
+    "visible_main_workflow_dispatch_runs": 0,
+    "new_ci_run_started": false,
+    "published_package": false
+  }
+}
