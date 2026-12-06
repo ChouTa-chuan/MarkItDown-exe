@@ -4,6 +4,8 @@
 
 ## 更新中
 
+- 2026-12-07：依查驗改寫 [B3-13 七題決策](docs/development-records/runs/b3-13-decision-pack-2026-12/README.md)，補白話詞彙與各選項的操作、風險、接線差異，以及舊簽章目錄與 GitHub 核准步驟。
+- 2026-12-06：新增 [B3-13 文件](docs/development-records/runs/b3-13-decision-pack-2026-12/README.md)，整理七項待決事項與使用者操作，供候選 X 查驗後逐題確認。
 - 2026-12-06：新增 [B3-9 文件](docs/development-records/runs/b3-9-audit-prep-2026-12/README.md)，補齊候選 X、模型指紋、延後的 Windows 觀測、授權揭露與簽章的逐條驗證欄位。
 - 2026-12-04：B3-7b2-3 修正 reviewer 發現的空轉：凍結端檢查改以 PDF＋precise 進入受管 CPU OCR（原 PNG 只會得到 UnsupportedFormat 而空轉通過），拒絕判定須含實測的信任拒絕訊息並排除無關失敗；不配對 ZIP 只接受 CatalogError 家族與 IntegrityError；補真實子程序與凍結端替身測試，EXPECTED_TESTS 1352→1370（實跑）。證據見 [B3-7b2-3](docs/development-records/runs/b3-7b2-3-in-app-acceptance-2026-12-04/README.md)。
 - 2026-12-04：B3-7b2-3 CPU 測試通道應用程式內驗收：新增 `scripts/cpu_test_channel_acceptance.py`（一次性金鑰簽出目錄，臨時政策經 ComponentManagement 匯入目錄、離線匯入 ZIP、健康、移除；反例含內建政策拒絕他鑰、不配對 ZIP 拒絕、改一個位元組後健康失敗）與 build_and_verify 步驟（PR 與 dispatch 都執行、不讀 secret，報告白名單化）；凍結端拒絕臨時目錄的檢查只在 hosted Windows 執行。EXPECTED_TESTS 1317→1352。hosted Windows 與真實簽章目錄驗收未執行，留 B3-7b3。證據見 [B3-7b2-3](docs/development-records/runs/b3-7b2-3-in-app-acceptance-2026-12-04/README.md)。

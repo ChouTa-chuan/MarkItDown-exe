@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "date_taipei": "2026-12-06",
+  "source_commit": "866636c1890e9e64f47b74dbb9133a58432caf50",
+  "scope": "唯讀文件盤點",
+  "keywords": [
+    "B3-13",
+    "B3-D6",
+    "A13-6",
+    "A13-7",
+    "公開上傳",
+    "簽署版次",
+    "金鑰輪替"
+  ],
+  "b3_12_design_commit": "1aba24acd109a1900feb4140dc5e103976423ef7",
+  "files": [
+    {
+      "path": "docs/development-records/runs/b3-13-decision-pack-2026-12/README.md",
+      "bytes": 23068,
+      "sha256": "9f209fb36d5beafaf8e891304fb48ef975b29d2671513e60d2e0828858684231"
+    }
+  ],
+  "reviewed_sources": [
+    {
+      "path": "scripts/base_test_build.py",
+      "bytes": 32085,
+      "sha256": "ae7c5ea7572e62138c1299dc58e7a8723492fba13b63a3358b7fca6d9baa91bc"
+    },
+    {
+      "path": ".github/workflows/windows-cpu-test-catalog.yml",
+      "bytes": 15336,
+      "sha256": "a977a1e35833408c6c307338f85aff2303b9c6704620b25c3abbcbc4a6ffcea0"
+    },
+    {
+      "path": "scripts/sign_cpu_test_catalog.py",
+      "bytes": 18999,
+      "sha256": "5052562379ba265d25a06b1be6e3d392119420b1717b2e8f53e718e5301d2597"
+    },
+    {
+      "path": "packaging/cpu-test-channel/published-revisions.json",
+      "bytes": 120,
+      "sha256": "a7d0fbb97b949ecff5660fa55f1097fd84d8ca5572231ac5e96cc06d7a07df9c"
+    },
+    {
+      "path": "src/desktop_app/components/catalog.py",
+      "bytes": 13331,
+      "sha256": "e32e8e4a79786b40eb3386f5b5a25dad8f25c1a566e477c9e3486c2bd0f36408"
+    },
+    {
+      "path": "STATUS.md",
+      "bytes": 58478,
+      "sha256": "e38f270496227bac245838d5c3ed9835ac89b4342af7b4cd89eb750d545397e7",
+      "source_commit": "866636c1890e9e64f47b74dbb9133a58432caf50"
+    },
+    {
+      "path": "docs/development-records/runs/b3-12-design-2026-12-04/README.md",
+      "bytes": 25944,
+      "sha256": "2599817c688837f89fc62523090744e3eb9de05b2a8ec07a56e87f51204f0927"
+    }
+  ],
+  "verified": {
+    "publication_dispatch_executed": false,
+    "package_uploaded": false,
+    "user_choices_recorded": false
+  },
+  "last_revised_taipei": "2026-12-07"
+}
