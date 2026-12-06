@@ -6,7 +6,7 @@
 出錯或需要追溯時：先用日期、主題或關鍵字在下表找到那一筆，再打開它的路徑。
 「來源」是當次受測的提交；「結果」只列該筆清單檔實際記錄的欄位，空白表示沒有記錄，不代表通過。
 
-共 185 筆。
+共 186 筆。
 
 | 日期 | 類型 | 主題 | 來源 | 結果 | 關鍵字 | 路徑 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -195,3 +195,4 @@
 |  | 決策 | 決策 0005：以固定最小原生來源取代未齊 DLL 證據的基本包候選 |  |  |  | [decisions/0005-minimal-native-source.md](decisions/0005-minimal-native-source.md) |
 |  | 決策 | 決策 0006：內含 OCR 使用明確資產契約與唯讀自動路徑 |  |  |  | [decisions/0006-bundled-native-profile.md](decisions/0006-bundled-native-profile.md) |
 |  | 證據 | B3-13 測試版下載與驗收的七個選擇 |  |  | B3-13、B3-D6、A13-6、A13-7、公開上傳、簽署版次、金鑰輪替 | [development-records/runs/b3-13-decision-pack-2026-12/README.md](development-records/runs/b3-13-decision-pack-2026-12/README.md) |
+|  | 證據 | B3-9 候選 X 證據綁定稽核準備 |  |  | B3-9、候選 X、逐條 evidence、PP-OCRv6、Windows 觀測、測試通道 | [development-records/runs/b3-9-audit-prep-2026-12/README.md](development-records/runs/b3-9-audit-prep-2026-12/README.md) |
