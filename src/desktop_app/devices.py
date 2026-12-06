@@ -67,7 +67,7 @@ def ocr_backend(device, backend="tesseract"):
         raise ValueError("不支援的運算裝置設定。")
     if backend=='managed_cpu':
         if device=='gpu': raise ValueError('受管 CPU OCR 不支援 GPU；請選擇自動或 CPU。')
-        return '受管 CPU OCR：需要 OCR 時才驗證已啟用元件，繁體品質仍為實驗性。'
+        return '受管 CPU OCR：需要 OCR 時才驗證已啟用元件；選配 CPU OCR 已改用 PP-OCRv6 small；固定繁中、簡中、英文合成樣本通過，真實掃描驗證有限（簡中真實掃描未驗），結果請核對。'
     if backend in ("onnx", "onnx_verify"):
         return "ONNX OCR：裝置將於模型載入及 session 驗證後回報。"
     if backend != "tesseract":

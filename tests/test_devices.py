@@ -13,6 +13,19 @@ from desktop_app.workers import worker
 
 
 class DeviceTests(unittest.TestCase):
+    def test_managed_cpu_notes_use_approved_wording(self):
+        # B3-6c1：裝置說明與受管進度文字改為 PP-OCRv6 small 核准句，不再宣稱「未達標」。
+        # 進度字串位於 ManagedOCRSession._start（需要完整租約），因此這裡以原始碼行做契約檢查，
+        # 並保證開頭仍是「已固定受管 OCR」（scripts/check_managed_conversion_acceptance.py 以 startswith 比對）。
+        import desktop_app.component_workers.managed as managed
+        note = ocr_backend('auto', 'managed_cpu')
+        self.assertIn('PP-OCRv6 small', note)
+        self.assertNotIn('未達標', note)
+        source = Path(managed.__file__).read_text(encoding='utf-8')
+        progress_line = next(line for line in source.splitlines() if "已固定受管 OCR" in line)
+        self.assertIn('PP-OCRv6 small', progress_line)
+        self.assertNotIn('未達標', progress_line)
+
     def test_multiple_gpu_csv(self):
         cards = parse_nvidia_csv('GPU-1, "Test GPU, Large", 8192, 4096, 555.1\nGPU-2, Second, 4096, 0, 555.1\n')
         self.assertEqual(len(cards), 2)

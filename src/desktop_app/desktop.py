@@ -132,7 +132,8 @@ class Window(QMainWindow):
         self.backend.addItem("Tesseract（基本／自備引擎）", "tesseract")
         self.backend.addItem("ONNX OCR（實驗性，繁體品質未達標）", "onnx")
         self.backend.addItem("雙引擎交叉核對（較慢，保留差異）", "onnx_verify")
-        self.backend.addItem('受管 CPU OCR（選配、繁體品質未達標）','managed_cpu')
+        self.backend.addItem('受管 CPU OCR（選配、PP-OCRv6 small，結果請核對）','managed_cpu')
+        self.backend.setItemData(self.backend.count()-1,'選配 CPU OCR 已改用 PP-OCRv6 small；固定繁中、簡中、英文合成樣本通過，真實掃描驗證有限（簡中真實掃描未驗），結果請核對。',Qt.ItemDataRole.ToolTipRole)
         form.addRow("OCR 後端", self.backend)
         from .languages import PRESETS
         self.languages=QComboBox()

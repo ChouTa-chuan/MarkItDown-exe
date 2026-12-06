@@ -1,7 +1,7 @@
 {
   "updated": "2026-12-04",
   "environment": "Linux 混合／獨立模組完整回歸與 hosted Windows 的 GEOS 預載及凍結 worker 驗證。",
-  "tests_passed": 1398,
+  "tests_passed": 1400,
   "headline": "B3-6b v6 識別已合併，B3-7b2-3 應用程式內驗收待合併；兩者 hosted Windows 驗證已通過",
   "blocker": "B3-7b 只做 hosted Windows 驗收。實機 CPU 需等 B3-12／13 獲准交付同批基本包、簽章目錄與 ZIP。B3-9 重核揭露與實際候選。B3-6 以官方模型卡宣告作為受管 ZIP 內揭露依據。逐檔授權維持待確認，排除 v4 rec 待真實簡中掃描驗證。",
   "next": "B3-7b2-2 workflow 查驗後待 hosted CI 驗證（含 v6 取得步驟）；hosted Windows 驗收（Qt 匯入、受管安裝、他鑰與不配對拒絕）另案實作後才算 B3-7b2 完成。B3-6b 待 CI 驗證 v6 真實辨識、固定三圖與改檔拒絕後才完成；B3-6c 揭露與限制文字，B3-6d 排除 v4 rec 待真實簡中掃描。CPU 揭露須保留授權證據限制。Windows 觀測留至 B3-9。",
@@ -118,7 +118,7 @@
       "id": "m4",
       "title": "GPU 與模型",
       "state": "active",
-      "description": "已整合 ONNX CPU、候選 CUDA 與 VRAM／回退策略；GPU 實機及繁體品質尚未完成。",
+      "description": "已整合 ONNX CPU、候選 CUDA 與 VRAM／回退策略；GPU 實機未完成。選配 CPU OCR 已改用 PP-OCRv6 small；固定繁中、簡中、英文合成樣本通過，真實掃描驗證有限（簡中真實掃描未驗），結果請核對。",
       "checks": [
         {
           "label": "模型下載、版本與完整性",
@@ -233,16 +233,16 @@
       "title": "模型與 GPU",
       "layer": "處理",
       "state": "partial",
-      "detail": "Tesseract 內含四語已接上預設解析，Linux 完整自檢真實辨識；明確自備引擎／模型偏好保留。ONNX 日韓／繁體品質與 GPU 未驗。",
-      "evidence": "Linux frozen 四語與每個 PR 的 hosted Windows 四語固定樣本已驗；ONNX 繁體／日韓與 GPU 仍有限制。"
+      "detail": "Tesseract 內含四語已接上預設解析，Linux 完整自檢真實辨識；明確自備引擎／模型偏好保留。ONNX 日韓品質與 GPU 未驗；選配 CPU OCR 已改用 PP-OCRv6 small；固定繁中、簡中、英文合成樣本通過，真實掃描驗證有限（簡中真實掃描未驗），結果請核對。",
+      "evidence": "Linux frozen 四語與每個 PR 的 hosted Windows 四語固定樣本已驗；ONNX 日韓與 GPU 仍有限制。"
     },
     {
       "id": "quality",
       "title": "品質檢查",
       "layer": "輸出",
       "state": "partial",
-      "detail": "原稀疏結構缺口已修復；保留 ONNX 繁體品質缺口。字元守恆另配逐格、金額與順序斷言。",
-      "evidence": "完整回歸：僅 1 項既有 ONNX 繁中品質預期失敗、0 跳過；混合與獨立模組皆 exit 0（數字見本頁測試數）。"
+      "detail": "原稀疏結構缺口已修復；非受管 ONNX v4 繁體品質缺口保留；選配 CPU OCR 已改用 PP-OCRv6 small；固定繁中、簡中、英文合成樣本通過，真實掃描驗證有限（簡中真實掃描未驗），結果請核對。字元守恆另配逐格、金額與順序斷言。",
+      "evidence": "完整回歸（0.19.1 紀錄，該預期失敗已於 B3-6b 移除）：曾有 1 項 ONNX 繁中品質預期失敗、0 跳過；混合與獨立模組皆 exit 0（數字見本頁測試數）。"
     },
     {
       "id": "exporters",
@@ -257,12 +257,12 @@
     "C01／C02／C05–C08／C10 已驗收 7/12；C03 3/4、C04 2/4、C09 3/4、C11 2/5；乾淨機、全 profile、人工與 GPU 待驗。",
     "三旗標（完整 SBOM、可再散布、可發布）皆 false；門檻未關閉前不交付 Setup、worker 或模型（含 CI artifact），未建立 Release 或 tag。",
     "hosted Windows（GitHub Actions）基本包建置／安裝／跨版／中斷續修與 CPU 元件每個 PR 皆驗；不能代替乾淨 Windows、全 profile、人工或 GPU。",
-    "Tesseract 日韓／四語合成樣本通過，不代表任意混排／直排／低品質文件準確率；ONNX 繁體缺口與日韓未驗保留，GPU 未實機。",
+    "Tesseract 日韓／四語合成樣本通過，不代表任意混排／直排／低品質文件準確率；選配 CPU OCR 已改用 PP-OCRv6 small；固定繁中、簡中、英文合成樣本通過，真實掃描驗證有限（簡中真實掃描未驗），結果請核對；非受管 ONNX 繁體缺口與日韓未驗保留，GPU 未實機。",
     "版面與表格完成固定樣本驗收，仍不支援任意混排、掃描表格或續表自動合併；圖表及影像資產未完整重建。",
     "RAM 是軟性預算，無法保證瞬間不超量；模型負載尚未校準。",
     "本頁為可離線開啟的資料快照，不會自動連線取得最新狀態。"
   ],
-  "tests_run": 1398,
+  "tests_run": 1400,
   "tests_expected_failures": 0,
   "component_rollout": {
     "version": "0.4",
@@ -1302,8 +1302,8 @@
     "source_commit": "2eb7131a51a1066ade4e487557bb422ec618ce5a",
     "date_taipei": "2026-12-04",
     "accepted": false,
-    "run": 1398,
-    "passed": 1398,
+    "run": 1400,
+    "passed": 1400,
     "failed": 0,
     "errors": 0,
     "skipped": 0,
