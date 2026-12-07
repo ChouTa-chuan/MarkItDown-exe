@@ -13,6 +13,7 @@
   7. 專案建置腳本產生的 manifest 等（依固定路徑表；內容每次建置不同，無法逐位元對照）。
 - 名稱推測不當作已確認擁有者：系統路徑來的 DLL 即使檔名像 Microsoft／OpenSSL，
   也只列為 candidate，註明需在 Windows 上驗簽章／版本資源。
+- 新 CPU 分類先核對受管模型路徑與固定指紋。未知 ONNX 不藉由一般 repo／報告雜湊而取得確認。
 - status 的意思：confirmed＝來源由雜湊或同次建置清單證明；origin-known＝知道從哪個安裝位置
   收集，但上游版本／再散布條款尚未逐檔核對；candidate＝僅名稱與收集位置；gap＝沒有證據。
   任何 status 都不代表再散布已核准。
@@ -28,10 +29,19 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 from cpython_components import numeric_version
+from fetch_ppocrv6_models import ONNX_NAME, YML_NAME
+from prepare_worker_assets import OCR_LICENSE, OCR_NOTE, OCR_PIN, OCR_TARGETS
 
 UNRESOLVED = 'source-owner-unresolved'
 MODEL_MANIFEST = 'src/desktop_app/data/ocr-four-languages.json'
 NATIVE_PAYLOADS = ('acceptance/native-payload.json',)
+CPU_MODEL_PREFIX = '_internal/worker-assets/'
+V4_REC = '_internal/rapidocr_onnxruntime/models/ch_PP-OCRv4_rec_infer.onnx'
+LEGACY_OCR_EVIDENCE = 'docs/development-records/runs/b3b-ppocr-model-review-2026-11-20/current-models.json'
+# 固定已審閱的來源文件，拒絕候選自行改一份 pin 再用它替換模型或授權附件。
+CPU_OCR_PIN_SHA256 = '0e42d4a71702350eda3ce916bdb438112c13113a70ea6419f6b1668692d31f48'
+LEGACY_OCR_EVIDENCE_SHA256 = '14c6026dcd2ac9185e68dbb9363f61e1b5fa0ea3e96a539082028b43feeaaaa1'
+CPU_CLASSIFICATION_VERSION = 2
 # 專案建置腳本的固定輸出路徑（去掉 _internal/ 前綴後比對）→ 產生它的腳本。
 GENERATED = {
     'desktop_app/data/licenses/bootloader/manifest.json': 'scripts/build_provenance.py',
@@ -97,6 +107,88 @@ def git_blob_index(repo, commit):
 def git_file(repo, commit, path):
     return subprocess.run(['git', '-C', str(repo), 'show', f'{commit}:{path}'],
                           capture_output=True, check=True).stdout
+
+
+def tesseract_models(repo, commit):
+    manifest = json.loads(git_file(repo, commit, MODEL_MANIFEST))
+    return {digest: name for name, digest in manifest['files'].items()}
+
+
+def fixed_ocr_source(repo, commit, path, expected_sha256):
+    """讀候選提交的原始位元組。即使 JSON 仍合法，與已審閱的指紋不同也拒絕。"""
+    try:
+        raw = git_file(repo, commit, path)
+    except subprocess.CalledProcessError as error:
+        raise ValueError('Missing fixed OCR pin or source evidence: ' + path) from error
+    if hashlib.sha256(raw).hexdigest() != expected_sha256:
+        raise ValueError('Fixed OCR pin or source evidence SHA-256 mismatch: ' + path)
+    return json.loads(raw)
+
+
+def cpu_ocr_evidence(report, repo, commit):
+    """核對 CPU 模型、字表與來源附件，保留足供重放的欄位，不核准再散布。"""
+    if report['profile'] != 'cpu' or report['source_commit'] != commit:
+        raise ValueError('CPU OCR evidence must match the selected CPU source')
+    pin = fixed_ocr_source(repo, commit, OCR_PIN, CPU_OCR_PIN_SHA256)
+    legacy = fixed_ocr_source(repo, commit, LEGACY_OCR_EVIDENCE, LEGACY_OCR_EVIDENCE_SHA256)
+    files = report['candidate_inventory']['files']
+    paths = {row['path']: row for row in files}
+    if len({path.casefold() for path in paths}) != len(files):
+        raise ValueError('Duplicate CPU inventory paths')
+
+    expected = {}
+
+    def register(path, ref, data, category, evidence, note, *, required=True):
+        expected[path] = (data, category, evidence, note)
+        item = paths.get(path)
+        if item is None and required:
+            raise ValueError(f'Missing CPU OCR file ({ref}): {path}')
+        if item is not None and (item['bytes'], item['sha256']) != (data['bytes'], data['sha256']):
+            raise ValueError('CPU OCR size or SHA-256 mismatch: ' + path)
+
+    legal_refs = [OCR_NOTE, OCR_LICENSE]
+    register(CPU_MODEL_PREFIX + OCR_TARGETS['onnx'], ONNX_NAME, pin['files'][ONNX_NAME], 'pinned-model',
+             [OCR_PIN + '#files/' + ONNX_NAME, *legal_refs],
+             '與固定官方 ONNX 位元組相同。模型卡 Apache-2.0 僅作揭露依據，逐檔與轉檔授權仍待確認。')
+    register(CPU_MODEL_PREFIX + OCR_TARGETS['keys'], 'keys', pin['keys'], 'pinned-model-derived-keys',
+             [OCR_PIN + '#keys', OCR_PIN + '#files/' + YML_NAME, *legal_refs],
+             '字表與固定衍生指紋相同。YML 是建置輸入，字表的個別授權範圍仍待確認。')
+    for name, source in (('note', OCR_NOTE), ('license', OCR_LICENSE)):
+        raw = git_file(repo, commit, source)
+        if (len(raw), hashlib.sha256(raw).hexdigest()) != (pin[name]['bytes'], pin[name]['sha256']):
+            raise ValueError('CPU OCR repository notice SHA-256 or size mismatch: ' + source)
+        register(CPU_MODEL_PREFIX + OCR_TARGETS[name], PurePosixPath(source).name, pin[name], 'repo-blob',
+                 [source], '與固定的揭露附件位元組相同。')
+
+    # 此分類版本固定 v4 與 v6 並存。B3-6d 移除 v4 時須另定新規則，舊版重放沿用本清單。
+    wheel_models = {row['candidate_path']: row for row in legacy['members']
+                    if row['candidate_path'].endswith('.onnx')}
+    register(V4_REC, 'v4_rec', wheel_models[V4_REC], 'rapidocr-wheel-model',
+             [LEGACY_OCR_EVIDENCE + '#members'], '與 RapidOCR 1.4.4 wheel 的 v4 識別模型證據相同。')
+    for path, data in wheel_models.items():
+        if path != V4_REC:
+            register(path, 'RapidOCR', data, 'rapidocr-wheel-model', [LEGACY_OCR_EVIDENCE + '#members'],
+                     '與 RapidOCR 1.4.4 wheel 模型證據相同。', required=False)
+
+    known_model_hashes = {item[0]['sha256'] for path, item in expected.items() if path.endswith('.onnx')}
+    known_model_hashes.add(pin['keys']['sha256'])
+    rows = []
+    for path, item in sorted(paths.items()):
+        if PurePosixPath(path).name.casefold() == YML_NAME:
+            raise ValueError('Unexpected CPU ZIP member: ' + path)
+        if path in expected:
+            _, category, evidence, note = expected[path]
+            status = 'confirmed'
+        elif item['sha256'] in known_model_hashes:
+            raise ValueError('Unexpected ONNX or keys path: ' + path)
+        elif path.casefold().endswith('.onnx'):
+            category, status, evidence, note = 'unknown', 'gap', [], '未在 CPU 固定模型路徑清單中。'
+        else:
+            continue
+        rows.append(dict(path=path, bytes=item['bytes'], sha256=item['sha256'], category=category,
+                         status=status, evidence=evidence, note=note))
+    return dict(pin_sha256=CPU_OCR_PIN_SHA256, revision=pin['source']['revision'],
+                build_input=dict(name=YML_NAME, **pin['files'][YML_NAME]), files=rows)
 
 
 def inner(path):
@@ -171,11 +263,12 @@ def signed_vc_source(source, digest):
             and re.search(r'/vc/redist/msvc/[^/]+/x64/microsoft\.vc\d+\.crt$', directory))
 
 
-def classify(report, blobs, members, models, payload):
+def classify(report, blobs, members, models, payload, *, cpu_ocr=None):
     """回傳逐檔分類列。report 為 bundle-provenance.json 內容；其餘為各證據索引。"""
     native = {item['file']: item for item in report['native_files']}
     packages = {canonical(item['name']): item['version'] for item in report['packages']}
     python = report.get('python_version')
+    cpu_rows = {} if cpu_ocr is None else {row['path']: row for row in cpu_ocr['files']}
     rows = []
     for item in report['candidate_inventory']['files']:
         if UNRESOLVED not in (item.get('review_reasons') or []):
@@ -183,7 +276,9 @@ def classify(report, blobs, members, models, payload):
         path, digest, name = item['path'], item['sha256'], PurePosixPath(item['path']).name
         relative, source = inner(path), native.get(inner(path))
         row = dict(path=path, bytes=item['bytes'], sha256=digest, role=item['role'])
-        if item['bytes'] == 0:
+        if path in cpu_rows:
+            row.update(cpu_rows[path])
+        elif item['bytes'] == 0:
             # 空檔的雜湊與任何空檔相同，不能當成來源證據；單獨列出、不指向特定 repo 路徑。
             row.update(category='empty-file', status='confirmed', evidence=[],
                        note='零位元組檔案，沒有可授權的內容；不以雜湊相同推定來源')
@@ -265,10 +360,7 @@ def load(archive_path, repo):
             if name.endswith('acceptance/build-profile.json') and 'python_version' not in report:
                 report['python_version'] = json.loads(body).get('python')
     commit = report['source_commit']
-    blobs = git_blob_index(repo, commit)
-    manifest = json.loads(git_file(repo, commit, MODEL_MANIFEST))
-    models = {digest: name for name, digest in manifest['files'].items()}
-    return raw, report, blobs, members, models, payload
+    return raw, report, git_blob_index(repo, commit), members, tesseract_models(repo, commit), payload
 
 
 def summarize(profile, archive_path, raw, report, rows):
@@ -303,8 +395,17 @@ def main():
     raw, report, blobs, members, models, payload = load(arguments.archive, arguments.repo)
     if report['profile'] != arguments.profile:
         parser.error('Report profile does not match --profile')
+    # 無 v6 的舊 artifact 仍可直接分類。若來源已有 pin 或清單出現 v6 路徑，必須走新核對。
+    cpu_ocr = None
+    if arguments.profile == 'cpu' and (
+            any(OCR_PIN in names for names in blobs.values())
+            or any(row['path'].casefold().startswith(CPU_MODEL_PREFIX + 'models/')
+                   for row in report['candidate_inventory']['files'])):
+        cpu_ocr = cpu_ocr_evidence(report, arguments.repo, report['source_commit'])
     result = summarize(arguments.profile, arguments.archive, raw, report,
-                       classify(report, blobs, members, models, payload))
+                       classify(report, blobs, members, models, payload, cpu_ocr=cpu_ocr))
+    if cpu_ocr is not None:
+        result.update(classification_version=CPU_CLASSIFICATION_VERSION, cpu_ocr=cpu_ocr)
     arguments.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     print(json.dumps({key: result[key] for key in ('profile', 'accepted', 'unresolved_declared', 'classified',
                                                     'by_status', 'by_category')}, ensure_ascii=False))
