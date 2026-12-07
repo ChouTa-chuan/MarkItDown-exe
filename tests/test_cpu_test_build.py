@@ -116,6 +116,26 @@ class CpuTestBuildTests(unittest.TestCase):
             self.assertIs(self.plan(args, authorization_path=auth)['publish_allowed'], True)
         self.assertIs(self.plan(args, authorization_path=auth)['publish_allowed'], False)
 
+    def test_authorization_record_must_match_every_field(self):
+        """授權紀錄的每個欄位都鎖定：控制端 S、check、schema_version、多餘或缺少欄位、空的 decision_source 都拒絕。"""
+        args = self.fixture()
+        auth = self.root/'auth.json'
+        good = dict(check='cpu-test-upload-authorization', schema_version=1, candidate=CANDIDATE,
+                    control=CONTROL, decision_source='docs/history/status/2026-12-07-example.md')
+        extra = dict(good, note='extra')
+        missing = {k: v for k, v in good.items() if k != 'decision_source'}
+        bad = {'control': dict(good, control=OTHER), 'check': dict(good, check='other'),
+               'schema_version': dict(good, schema_version=2), 'extra-field': extra, 'missing-field': missing,
+               'empty-source': dict(good, decision_source='')}
+        with mock.patch.object(build, 'CPU_PUBLIC_UPLOAD_ENABLED', True):
+            for name, record in bad.items():
+                with self.subTest(case=name):
+                    auth.write_text(json.dumps(record), encoding='utf-8')
+                    with self.assertRaisesRegex(ValueError, 'no valid authorization'):
+                        self.plan(args, authorization_path=auth)
+            auth.write_text(json.dumps(good), encoding='utf-8')
+            self.assertIs(self.plan(args, authorization_path=auth)['publish_allowed'], True)
+
     def test_forbidden_dispatch_and_reuse_tokens_absent_from_script_and_cpu_workflows(self):
         """新腳本與 CPU workflow 不得出現觸發舊發行、其他 workflow 或建立 dispatch 的字樣。"""
         paths = [SCRIPT] + [Path(p) for p in glob.glob(str(ROOT/'.github/workflows/*cpu*.yml'))]

@@ -107,7 +107,10 @@ def assess_profile(report, profile, candidate, registry, root):
 
 
 def upload_authorized(candidate, control, path):
-    """授權紀錄必須存在、形狀完整，且綁定本次 X 與 S；缺任何一項都視為未授權。"""
+    """授權紀錄必須存在、形狀完整，且綁定本次 X 與 S；缺任何一項都視為未授權。
+
+    格式只是暫定，正式格式與「授權只能消費一次」的記錄留待 B3-13 定稿；此處尚未建模一次性消費。
+    """
     path = Path(path)
     if not path.is_file() or path.is_symlink():
         return False
