@@ -91,7 +91,7 @@ class ManagedOCRSession:
         catalog=self.service._catalog()
         self.lease=self.stack.enter_context(self.manager.lease(catalog,COMPONENT_ID,
             expected_version=self.request.component_version,capability=CAPABILITY))
-        self.progress(f'已固定受管 OCR：{COMPONENT_ID} {self.lease.spec.version}／CPU；繁體品質仍需核對。')
+        self.progress(f'已固定受管 OCR：{COMPONENT_ID} {self.lease.spec.version}／CPU；選配 CPU OCR 已改用 PP-OCRv6 small，結果請核對。')
 
     def validate(self,*,for_commit=False):
         self.checkpoint()
