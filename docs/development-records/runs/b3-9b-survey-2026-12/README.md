@@ -2,6 +2,8 @@
 
 2026-12-07（台北）。程式查對基準為 `main` `7be7996222ff2bf25caef2b1579b90064adc0f05`。B3-9 的候選 X 尚未固定。這份紀錄只調查來源分類與驗收方式，未更改義務、基準、程式或測試。[B3-6a 模型固定](../b3-6a-v6-pin-2026-12-04/README.md) · [B3-9 稽核表](../b3-9-audit-prep-2026-12/README.md) · [證據 manifest](manifest.json)
 
+本報告引用 CI run `47284402755`（PR #75）。該次臨時合併提交 `9578ec8` 的第一個 parent 是已合併 PR #74 的基底 `d1378b3`，第二個 parent 是 PR #75 的 head `d24869a`。本報告核對的 v6 內容來自 PR #74 合併後的基底。[CI run](https://github.com/ChouTa-chuan/MarkItDown-exe/actions/runs/47284402755) · [臨時合併提交](https://github.com/ChouTa-chuan/MarkItDown-exe/commit/9578ec8ca0d73f493bd93dc111b8064facc431b1) · [PR #74](https://github.com/ChouTa-chuan/MarkItDown-exe/pull/74) · [PR #75](https://github.com/ChouTa-chuan/MarkItDown-exe/pull/75)
+
 ## 1. 從既有 CI 查實際分類
 
 採用 PR #75 的 **Windows CPU component validation** 成功 run `47284402755`、job `144877495295`。來源是 PR 臨時合併提交 `9578ec8ca0d73f493bd93dc111b8064facc431b1`，attempt 1，報告標為未指定固定候選。完整報告 artifact 的下載在本環境被拒（Forbidden）。改從 GitHub Checks 既有的 **Candidate review metadata** 訊息讀取 30 片純文字，使用現有 `candidate_review.decode_parts()` 驗分片順序、完整性、解壓上限、摘要與來源，再讀 `classification.files` 和待審的 inventory 列。還原報告 SHA-256 為 `d941e4fd31e847dd3ae428ddcc0bacb51a728fc9a5ce2ab6b9a92826b0b13157`。這是 CI 實際分類的縮減報告，沒有完整 inventory。**真實 ZIP 未實測**，未下載或拆解 ZIP、模型或 worker。[CI job](https://github.com/ChouTa-chuan/MarkItDown-exe/actions/runs/47284402755/job/144877495295) · [分片輸出與還原器](../../../../scripts/candidate_review.py)

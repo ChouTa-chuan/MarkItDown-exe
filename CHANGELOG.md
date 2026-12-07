@@ -7,6 +7,7 @@
 
 - 2026-12-07：依查驗改寫 [B3-13 七題決策](docs/development-records/runs/b3-13-decision-pack-2026-12/README.md)，補白話詞彙與各選項的操作、風險、接線差異，以及舊簽章目錄與 GitHub 核准步驟。
 - 2026-12-07：新增 [B3-9b 勘查](docs/development-records/runs/b3-9b-survey-2026-12/README.md)，盤點 PP-OCRv6 模型與字表的實際 CI 分類、YML 建置用途與後續驗收。
+- 2026-12-07：補記 [B3-9b 勘查](docs/development-records/runs/b3-9b-survey-2026-12/README.md) 的 CI 提交來源，區分 PR #75 執行與 PR #74 合併後的 v6 基底。
 - 2026-12-07：新增 [B3-12 勘查](docs/development-records/runs/b3-12-impl-survey-2026-12/README.md)，對照現有建置與簽署流程，記錄成套產出落差、分工及七題對實作的影響。
 - 2026-12-06：新增 [B3-13 文件](docs/development-records/runs/b3-13-decision-pack-2026-12/README.md)，整理七項待決事項與使用者操作，供候選 X 查驗後逐題確認。
 - 2026-12-06：新增 [B3-9 文件](docs/development-records/runs/b3-9-audit-prep-2026-12/README.md)，補齊候選 X、模型指紋、延後的 Windows 觀測、授權揭露與簽章的逐條驗證欄位。
