@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "date_taipei": "2026-12-07",
+  "source_commit": "7b7fb28df31ded23045e7bc5eccc590b5bf54be8",
+  "tested_source": "4349d32ce2c8680c45edac2aa3a8997cbd92d501",
+  "files": [
+    {
+      "path": "docs/development-records/runs/b3-9b-impl-2026-12/README.md",
+      "bytes": 4486,
+      "sha256": "9311de95d568b66ac0dd48fe87bc9fbc95983859288954357f989fa7a4d9b4df"
+    },
+    {
+      "path": "scripts/candidate_review.py",
+      "bytes": 21009,
+      "sha256": "ccad85e78762eba80126ff274da528f5bf2760e5f37b07b650e623eaa99a3120"
+    },
+    {
+      "path": "scripts/classify_unresolved_sources.py",
+      "bytes": 25581,
+      "sha256": "8fef122799a35fad1a518332042d7035700dfa7690de6320d37eb87f29d7ba95"
+    },
+    {
+      "path": "tests/test_candidate_review.py",
+      "bytes": 26558,
+      "sha256": "8b2a28636743d07c9f5fadff5f6f05f4b2eb714e742af924127ccb03215329ac"
+    }
+  ],
+  "source_evidence": [
+    {
+      "path": "packaging/ocr-models/ppocrv6-small-rec.json",
+      "bytes": 1751,
+      "sha256": "0e42d4a71702350eda3ce916bdb438112c13113a70ea6419f6b1668692d31f48"
+    },
+    {
+      "path": "packaging/ocr-models/MODEL-NOTICE.md",
+      "bytes": 3812,
+      "sha256": "d1d339037ee2965ad568a95863881d5a48c8d1d98f5c54feab171073fc1d8138"
+    },
+    {
+      "path": "packaging/ocr-models/PaddleOCR-LICENSE.txt",
+      "bytes": 11376,
+      "sha256": "3840c5c0c61c294264d2dd77b8777be6ddd90121ef4e0e64abcd22edea581d6e"
+    },
+    {
+      "path": "docs/development-records/runs/b3b-ppocr-model-review-2026-11-20/current-models.json",
+      "bytes": 14007,
+      "sha256": "14c6026dcd2ac9185e68dbb9363f61e1b5fa0ea3e96a539082028b43feeaaaa1"
+    }
+  ],
+  "keywords": [
+    "B3-9b",
+    "PP-OCRv6",
+    "CPU 字表",
+    "候選分類",
+    "歷史報告重放"
+  ],
+  "verification": {
+    "red_before_implementation": {
+      "run": 24,
+      "passed": 14,
+      "failures": 8,
+      "errors": 2,
+      "skipped": 0,
+      "expected_failures": 0
+    },
+    "focused": {
+      "run": 156,
+      "passed": 156,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "expected_failures": 0
+    },
+    "full_regression": {
+      "progress_path": "docs/progress.json",
+      "progress_key": "full_regression",
+      "skipped": [
+        {
+          "test": "test_onnx_ocr.OnnxIntegrationTests.test_english_quality_v6",
+          "reason": "未驗證（跳過）：未設定 MARKITDOWN_OCR_V6_DIR，本機沒有 PP-OCRv6 模型檔。"
+        },
+        {
+          "test": "test_onnx_ocr.OnnxIntegrationTests.test_simplified_chinese_quality_v6",
+          "reason": "未驗證（跳過）：未設定 MARKITDOWN_OCR_V6_DIR，本機沒有 PP-OCRv6 模型檔。"
+        },
+        {
+          "test": "test_onnx_ocr.OnnxIntegrationTests.test_traditional_chinese_quality_v6",
+          "reason": "未驗證（跳過）：未設定 MARKITDOWN_OCR_V6_DIR，本機沒有 PP-OCRv6 模型檔。"
+        }
+      ],
+      "isolated_nonzero_modules": [
+        "test_onnx_ocr"
+      ]
+    },
+    "historical_report": {
+      "run_id": 47284402755,
+      "job_id": 144877495295,
+      "source_commit": "9578ec8ca0d73f493bd93dc111b8064facc431b1",
+      "parts": 30,
+      "sha256": "d941e4fd31e847dd3ae428ddcc0bacb51a728fc9a5ce2ab6b9a92826b0b13157",
+      "replay_exit": 0,
+      "real_zip_opened": false
+    },
+    "gates_exit": {
+      "base": 0,
+      "cpu": 0
+    },
+    "report_fingerprints": {
+      "before_implementation": {
+        "bytes": 6750,
+        "sha256": "1eaf46308a0019c3a985bcb5156e4dadefb5ed929c27c0e80c688c2b90295a31"
+      },
+      "initial_mixed": {
+        "bytes": 1040,
+        "sha256": "4a36ec20181ce8086a1fdfa93491d619acf648c4a50f09755920a16b266c8481"
+      },
+      "initial_isolated": {
+        "bytes": 19748,
+        "sha256": "6c71184ff43e3cc4c2d087a12ea7eb8300aac041656a73b0f1f415738e74ae98"
+      },
+      "focused": {
+        "bytes": 2263,
+        "sha256": "c48a36e516a7a0f43e091ae231c715349d41dc2b4f0d6156e7fa6a9053c7c702"
+      },
+      "mixed": {
+        "bytes": 783,
+        "sha256": "bc1e7578cf5648bfe10ae3a56044edca1733c4c761307628d7b4abd85f6efb63"
+      },
+      "isolated": {
+        "bytes": 19746,
+        "sha256": "f055fb5266e6da0645b7cf061c1292ece182f3577e5893464a07960c444b1e2e"
+      },
+      "historical_replay": {
+        "bytes": 67,
+        "sha256": "67e12043458bc8cc5410833ff68115d9f71161ed0b2dc4bf8e650c988322d9ca"
+      },
+      "base_gates": {
+        "bytes": 38815,
+        "sha256": "3c36946a2b3fa8fa1e60c784e0084e461da01ad76d5778d89e9ce9d0b6633ca4"
+      },
+      "cpu_gates": {
+        "bytes": 10469,
+        "sha256": "687632005dcf3a24d0e46b0524ca9fa4509d0453cfeaede840b3659fa4f5481b"
+      }
+    },
+    "candidate_x_verified": false,
+    "windows_executed": false,
+    "package_published": false
+  }
+}
