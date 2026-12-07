@@ -6,10 +6,11 @@
 出錯或需要追溯時：先用日期、主題或關鍵字在下表找到那一筆，再打開它的路徑。
 「來源」是當次受測的提交；「結果」只列該筆清單檔實際記錄的欄位，空白表示沒有記錄，不代表通過。
 
-共 189 筆。
+共 190 筆。
 
 | 日期 | 類型 | 主題 | 來源 | 結果 | 關鍵字 | 路徑 |
 | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-07 | 證據 | B3-7b3 第一次真實簽署實跑（2026-12-07） |  | 未接受 | B3-7b3、cpu-test-signing、簽署、run 47731559639 | [development-records/runs/b3-7b3-first-signing-run-2026-12-07/README.md](development-records/runs/b3-7b3-first-signing-run-2026-12-07/README.md) |
 | 2026-12-06 | 證據 | B3-6c2｜CPU 揭露新增「已準備 v6 識別模型」並更新 MODEL-NOTICE | 866636c | 未接受 | PP-OCRv6、known-gaps、MODEL-NOTICE、CPU 揭露、B3-6c2 | [development-records/runs/b3-6c2-v6-disclosure-2026-12-06/README.md](development-records/runs/b3-6c2-v6-disclosure-2026-12-06/README.md) |
 | 2026-12-04 | 證據 | B3-12 測試版產出流程設計 |  |  | B3-12、CPU 測試包、固定候選 X、逐檔對照、公開上傳、最高版次 | [development-records/runs/b3-12-design-2026-12-04/README.md](development-records/runs/b3-12-design-2026-12-04/README.md) |
 | 2026-12-04 | 證據 | B3-6 前置調查｜PP-OCRv6 small ONNX | d38548c |  | B3-6、PP-OCRv6 small、Apache-2.0、rec_keys_path、簡中掃描、CPU worker | [development-records/runs/b3-6-research-2026-12-04/README.md](development-records/runs/b3-6-research-2026-12-04/README.md) |
