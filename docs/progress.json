@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04",
+  "updated": "2026-12-07",
   "environment": "Linux 混合／獨立模組完整回歸與 hosted Windows 的 GEOS 預載及凍結 worker 驗證。",
   "tests_passed": 1485,
   "headline": "B3-6b v6 識別已合併，B3-7b2-3 應用程式內驗收待合併；兩者 hosted Windows 驗證已通過",
@@ -2952,7 +2952,7 @@
             "id": "B3-12",
             "title": "測試版產出流程更新（含 CPU 產品）",
             "status": "active",
-            "note": "設計已提交，待查驗。X 待 B3-9 固定，公開上傳待使用者另行授權。"
+            "note": "12a、12b1、12b2 已合併，四語＋測試通道基本包與 CPU ZIP 已在 hosted 建成。12c1、12e 進行中，12c2 待使用者批准 Environment。X 待 B3-9 固定，公開上傳待使用者另行授權。"
           },
           {
             "id": "B3-13",
