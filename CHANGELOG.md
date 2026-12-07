@@ -6,6 +6,7 @@
 - 2026-12-07：B3-7b3 第一次真實簽署實跑成功（run 47731559639，main 7b7fb28，使用者於 Environment 核准一次）；建置紀錄與簽署目錄 artifact 保留 7 天；App 內真實目錄正向驗收尚未實作（B3-12c2）。
 - 2026-12-07：記錄使用者對 B3-13 七題的答案（全照建議：Q1 A、Q2 A、Q3 A、Q4 A、Q5 A、Q6 A、Q7 C），Q1 為 A 故仍不上傳。
 - 2026-12-06：B3-6c 完成（PR 77、84）並同步 STATUS A 節與 D 節的協調者選擇；測試總數 1403；B3-6c 文字與揭露要等 B3-9 重新固定才進入測試版。
+- 2026-12-07：實作 [B3-9b CPU 候選來源分類](docs/development-records/runs/b3-9b-impl-2026-12/README.md)，核對 v6、字表、隨附文件及 v4，通過新反例並保留歷史重放。完整回歸結果見 [進度資料](docs/progress.json)，候選 X 待驗收。
 - 修正 tests/test_component_channel_service.py 的時間炸彈：受管 session 測試用真實時鐘驗證固定目錄視窗（2026-12-05 到期），自 2026-12-05 起 Linux 完整回歸轉紅；改為只在該步驟固定目錄模組的「現在」為 NOW。測試數不變。
 
 - 2026-12-07：依查驗改寫 [B3-13 七題決策](docs/development-records/runs/b3-13-decision-pack-2026-12/README.md)，補白話詞彙與各選項的操作、風險、接線差異，以及舊簽章目錄與 GitHub 核准步驟。
