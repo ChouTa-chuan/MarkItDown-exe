@@ -10,6 +10,7 @@ import hashlib
 import importlib.util
 import io
 import json
+import os
 from pathlib import Path
 import shutil
 import tempfile
@@ -549,6 +550,174 @@ class CliTest(RecordTestCase):
         with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
             code = records.main(['--mode', 'verify', '--template', str(TEMPLATE)])
         self.assertEqual(code, 1)
+
+
+BASE_VERSION = '0.20.0'
+
+
+class BaseReportTest(RecordTestCase):
+    """B3-12b2：四語＋測試通道基本包與 CPU ZIP 的同一次 run 收據核對（合成 base-ci 目錄，ZIP 由真實 packager 產生）。"""
+
+    def setUp(self):
+        super().setUp()
+        self.build_path = self.fresh('build-record')
+        quiet_call(records.build_mode, self.template, self.descriptor_path, self.zip_path, self.run, self.build_path)
+        base = self.dir / 'base-ci'
+        self.reports = base / 'reports'
+        self.reports.mkdir(parents=True)
+        self.base_bundle = base / 'dist' / 'MarkItDownBase'
+        self.setup_dir = base / 'installer-work' / 'setup'
+        self.setup_dir.mkdir(parents=True)
+        self.setup_path = self.setup_dir / f'MarkItDownBase-Setup-{BASE_VERSION}-windows-x64.exe'
+        self.setup_path.write_bytes(b'MZ synthetic setup bytes')
+        self.profile = dict(test_channel='cpu-test', native_ocr_integrated=True, platform='windows',
+                            source_version=BASE_VERSION)
+        self.windows = dict(installer_requested=True, build_verified=True, validation_accepted=True,
+                            qt_replacement_accepted=True, installer_accepted=True, provenance_accepted=True,
+                            overall_accepted=True, upgrade_accepted=None, recovery_accepted=None)
+        self.installer = dict(accepted=True, source_version=BASE_VERSION)
+        self.isolation = dict(accepted=True, expected='cpu-test', declared='cpu-test')
+        self.write_bundle(self.base_bundle)
+        self.write_reports()
+
+    def write_bundle(self, bundle):
+        """寫出合成的凍結包：build-profile.json 與主程式（只為讓檢查通過，不是真的可執行檔）。"""
+        profile_dir = bundle / '_internal' / 'desktop_app' / 'data'
+        profile_dir.mkdir(parents=True, exist_ok=True)
+        (profile_dir / 'build-profile.json').write_text(json.dumps(self.profile), encoding='utf-8')
+        (bundle / 'MarkItDownBase.exe').write_bytes(b'MZ synthetic frozen base')
+
+    def write_reports(self):
+        """依目前的 self.windows、self.installer 等內容重寫報告；安裝器收據的雜湊取自實際 Setup 檔。"""
+        digest = hashlib.sha256(self.setup_path.read_bytes()).hexdigest()
+        size = self.setup_path.stat().st_size
+        installer = dict(self.installer, installer_sha256=digest, installer_bytes=size)
+        for name, value in (('windows-build.json', self.windows), ('installer-lifecycle.json', installer),
+                            ('test-channel-isolation.json', self.isolation)):
+            (self.reports / name).write_text(json.dumps(value), encoding='utf-8')
+        (self.reports / 'bundle-provenance.json').write_text('{"provenance": "synthetic"}', encoding='utf-8')
+
+    def run_base(self, *, bundle=None, output=None, build_path=None):
+        output = output or self.fresh('base-report')
+        return quiet_call(records.base_report_mode, self.template, build_path or self.build_path, self.zip_path, self.run,
+                          windows_build=self.reports / 'windows-build.json',
+                          installer_report=self.reports / 'installer-lifecycle.json',
+                          isolation_report=self.reports / 'test-channel-isolation.json',
+                          bundle_provenance=self.reports / 'bundle-provenance.json',
+                          bundle=bundle or self.base_bundle, setup_dir=self.setup_dir, output=output)
+
+    def test_accepts_and_writes_fixed_shape_report(self):
+        output = self.fresh('base-report')
+        self.run_base(output=output)
+        text = output.read_text(encoding='utf-8')
+        report = json.loads(text)
+        self.assertEqual(set(report), {'schema_version', 'check', 'run_id', 'run_attempt', 'commit', 'profile',
+                                       'lifecycle', 'isolation', 'setup', 'base_bundle', 'cpu_zip',
+                                       'bundle_provenance_sha256', 'setup_uploaded', 'zip_uploaded',
+                                       'release_ready', 'clean_machine_accepted'})
+        self.assertEqual(report['check'], records.BASE_CHECK)
+        self.assertEqual((report['run_id'], report['run_attempt'], report['commit']), (RUN_ID, '1', COMMIT))
+        self.assertEqual(report['profile'], dict(bundle_name='MarkItDownBase', source_version=BASE_VERSION,
+                                                 test_channel='cpu-test', native_ocr_integrated=True, platform='windows'))
+        self.assertIsNone(report['lifecycle']['upgrade_accepted'])
+        self.assertIsNone(report['lifecycle']['recovery_accepted'])
+        self.assertTrue(all(report['lifecycle'][key] is True for key in records.BASE_LIFECYCLE_TRUE))
+        self.assertEqual(report['setup']['file_name'], self.setup_path.name)
+        self.assertEqual(report['setup']['bytes'], self.setup_path.stat().st_size)
+        self.assertEqual(report['cpu_zip']['sha256'], hashlib.sha256(self.zip_path.read_bytes()).hexdigest())
+        self.assertEqual(report['cpu_zip']['bytes'], self.zip_path.stat().st_size)
+        self.assertEqual(report['base_bundle']['files'], 2)
+        for flag in ('setup_uploaded', 'zip_uploaded', 'release_ready', 'clean_machine_accepted'):
+            self.assertIs(report[flag], False)
+        self.assertNotIn(str(self.dir), text)
+
+    def test_rejects_profile_that_is_not_the_four_language_test_base(self):
+        cases = (('test_channel', 'none'), ('native_ocr_integrated', False), ('platform', 'linux'))
+        for key, value in cases:
+            with self.subTest(key=key):
+                original = self.profile
+                self.profile = dict(original, **{key: value})
+                self.write_bundle(self.base_bundle)
+                with self.assertRaises(RecordError):
+                    self.run_base()
+                self.profile = original
+                self.write_bundle(self.base_bundle)
+
+    def test_rejects_bundle_that_is_not_markitdown_base(self):
+        core = self.dir / 'base-ci' / 'dist' / 'MarkItDownBaseCore'
+        self.write_bundle(core)
+        with self.assertRaises(RecordError):
+            self.run_base(bundle=core)
+
+    def test_rejects_any_failed_lifecycle_flag_and_any_upgrade_or_recovery_result(self):
+        for key in ('installer_accepted', 'validation_accepted', 'overall_accepted'):
+            with self.subTest(key=key):
+                self.windows = dict(self.windows, **{key: False})
+                self.write_reports()
+                with self.assertRaises(RecordError):
+                    self.run_base()
+                self.windows = dict(self.windows, **{key: True})
+                self.write_reports()
+        self.windows = dict(self.windows, upgrade_accepted=True)
+        self.write_reports()
+        with self.assertRaises(RecordError):
+            self.run_base()
+
+    def test_rejects_setup_whose_hash_or_length_differs_from_installer_receipt(self):
+        self.setup_path.write_bytes(b'MZ altered setup bytes!')
+        with self.assertRaises(RecordError):
+            self.run_base()
+
+    def test_rejects_isolation_not_passed(self):
+        self.isolation = dict(self.isolation, accepted=False)
+        self.write_reports()
+        with self.assertRaises(RecordError):
+            self.run_base()
+
+    def test_rejects_build_record_that_disagrees_with_zip_or_run(self):
+        record = json.loads(self.build_path.read_text(encoding='utf-8'))
+        record['package'] = dict(record['package'], sha256='0' * 64)
+        with self.assertRaises(RecordError):
+            self.run_base(build_path=self.write_json('tampered-build.json', record))
+        record = json.loads(self.build_path.read_text(encoding='utf-8'))
+        record['run_id'] = '999'
+        with self.assertRaises(RecordError):
+            self.run_base(build_path=self.write_json('other-run-build.json', record))
+
+    def test_refuses_existing_output_and_symbolic_link_in_bundle(self):
+        output = self.fresh('base-report')
+        output.write_text('{}', encoding='utf-8')
+        with self.assertRaises(RecordError):
+            self.run_base(output=output)
+        try:
+            os.symlink(self.base_bundle / 'MarkItDownBase.exe', self.base_bundle / 'linked.exe')
+        except (OSError, NotImplementedError):
+            self.skipTest('此平台不允許建立符號連結')
+        with self.assertRaises(RecordError):
+            self.run_base()
+
+    def test_cli_mode_requires_all_inputs_and_writes_summary_without_paths(self):
+        argv = ['--mode', 'base-report', '--template', str(TEMPLATE), '--build-record', str(self.build_path)]
+        with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(records.main(argv), 1)
+        output = self.fresh('cli-base-report')
+        argv = ['--mode', 'base-report', '--template', str(TEMPLATE), '--build-record', str(self.build_path),
+                '--zip', str(self.zip_path), '--run-id', RUN_ID, '--run-attempt', '1', '--commit', COMMIT,
+                '--windows-build', str(self.reports / 'windows-build.json'),
+                '--installer-report', str(self.reports / 'installer-lifecycle.json'),
+                '--isolation-report', str(self.reports / 'test-channel-isolation.json'),
+                '--bundle-provenance', str(self.reports / 'bundle-provenance.json'),
+                '--bundle', str(self.base_bundle), '--setup-dir', str(self.setup_dir), '--output', str(output)]
+        stdout = io.StringIO()
+        with contextlib.redirect_stdout(stdout):
+            self.assertEqual(records.main(argv), 0)
+        summary = json.loads(stdout.getvalue())
+        self.assertEqual(summary['mode'], 'base-report')
+        self.assertNotIn(str(self.dir), stdout.getvalue())
+
+    def test_build_artifact_list_contains_the_two_new_reports(self):
+        self.assertIn('native-transfer-report.json', records.BUILD_ARTIFACT_FILES)
+        self.assertIn('base-package-report.json', records.BUILD_ARTIFACT_FILES)
 
 
 if __name__ == '__main__':
