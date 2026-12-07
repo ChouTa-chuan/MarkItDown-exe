@@ -257,6 +257,216 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(replay.returncode, 0, replay.stderr)
 
 
+    # 測試使用現有組包器產生的合成 ZIP，只略過組包器的正式 OCR pin 檢查，
+    # 讓這裡能獨立測到審閱入口對完整 ZIP 的判定。
+    def prepare_cpu_review(self):
+        pin_path = 'packaging/ocr-models/ppocrv6-small-rec.json'
+        model_paths = {
+            'onnx': '_internal/worker-assets/models/ppocrv6-small-rec.onnx',
+            'keys': '_internal/worker-assets/models/ppocrv6-small-rec-keys.txt',
+            'note': '_internal/worker-assets/models/MODEL-NOTICE.md',
+            'license': '_internal/worker-assets/models/PaddleOCR-LICENSE.txt',
+            'v4': '_internal/rapidocr_onnxruntime/models/ch_PP-OCRv4_rec_infer.onnx',
+        }
+        content = dict(onnx=b'synthetic v6', keys=b'A\nB\n', note=b'synthetic model notice',
+                       license=b'synthetic PaddleOCR license', v4=b'synthetic v4')
+        for name, raw in content.items():
+            path = self.bundle/model_paths[name]
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(raw)
+        pin = json.loads((ROOT/pin_path).read_text())
+        pin['files']['inference.onnx'].update(bytes=len(content['onnx']), sha256=digest(content['onnx']))
+        for name in ('keys', 'note', 'license'):
+            pin[name].update(bytes=len(content[name]), sha256=digest(content[name]))
+        pin['keys']['lines'] = 2
+        pin['ctc_output_classes'] = 4
+        pin_file = self.repo/pin_path
+        pin_file.parent.mkdir(parents=True)
+        self.save(pin_file, pin)
+        for name in ('note', 'license'):
+            (pin_file.parent/pin[name]['file']).write_bytes(content[name])
+        v4_path = ('docs/development-records/runs/b3b-ppocr-model-review-2026-11-20/current-models.json')
+        v4_file = self.repo/v4_path
+        v4_file.parent.mkdir(parents=True)
+        self.save(v4_file, {'members': [
+            {'candidate_path': model_paths['v4'], 'sha256': digest(content['v4']), 'bytes': len(content['v4'])},
+        ]})
+        for attr, path in (('CPU_OCR_PIN_SHA256', pin_file), ('LEGACY_OCR_EVIDENCE_SHA256', v4_file)):
+            patcher = patch.object(subject.classifier, attr, digest(path.read_bytes()), create=True)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        self.commit_cpu_source()
+        # 故意保留 v4 的 wheel owner，測證據能保存來源且不灌入舊待審計數。
+        self.report['profile'] = 'cpu'
+        self.cpu_v4_path = model_paths['v4']
+        return model_paths, pin_file
+
+    def commit_cpu_source(self):
+        self.git('-c', 'core.autocrlf=false', 'add', '-A')
+        self.git('-c', 'user.name=test', '-c', 'user.email=test@example.invalid',
+                 '-c', 'commit.gpgsign=false', 'commit', '-qm', 'CPU fixture')
+        self.commit = self.git('rev-parse', 'HEAD').strip()
+        self.report['source_commit'] = self.commit
+
+    def review_cpu(self):
+        import package_cpu_worker
+
+        rows = snapshot(self.bundle)
+        for row in rows:
+            owner = None
+            if row['path'] == self.cpu_v4_path:
+                owner = {'name':'rapidocr-onnxruntime', 'version':'1.4.4'}
+            elif row['path'] == '_internal/meta/METADATA':
+                owner = {'name':'demo', 'version':'1'}
+            row.update(role='data-or-generated', owners=[owner] if owner else [],
+                       review_reasons=[] if owner else ['source-owner-unresolved'])
+        self.report['candidate_inventory'].update(files=rows)
+        self.report['candidate_inventory']['summary'].update(
+            files=len(rows), bytes=sum(r['bytes'] for r in rows),
+            unresolved_files=sum(not r['owners'] for r in rows))
+        package = Path(tempfile.mkdtemp(dir=self.root))
+        package.rmdir()
+        with patch.object(package_cpu_worker, 'verify_ocr_bundle', return_value={}), \
+                contextlib.redirect_stdout(io.StringIO()):
+            package_cpu_worker.package(self.bundle, package)
+        self.report['package_inventory'] = {
+            'archive_sha256': digest((package/'onnx-cpu-ocr-development.zip').read_bytes())}
+        self.save(self.reports/'bundle-provenance.json', self.report)
+        return subject.make_review('cpu', self.bundle, self.reports, package, self.commit, self.repo)
+
+    def test_cpu_classifies_v6_and_persistently_distinguishes_wheel_v4(self):
+        paths, _ = self.prepare_cpu_review()
+        review = self.review_cpu()
+        classified = {row['path']: row for row in review['classification']['files']}
+        self.assertEqual(classified[paths['onnx']]['category'], 'pinned-model')
+        self.assertEqual(classified[paths['keys']]['category'], 'pinned-model-derived-keys')
+        for name in ('onnx', 'keys'):
+            row = classified[paths[name]]
+            self.assertEqual(row['status'], 'confirmed')
+            self.assertTrue(any(ref.endswith('/MODEL-NOTICE.md') for ref in row['evidence']))
+            self.assertTrue(any(ref.endswith('/PaddleOCR-LICENSE.txt') for ref in row['evidence']))
+        self.assertEqual(classified[paths['note']]['category'], 'repo-blob')
+        self.assertNotIn(paths['v4'], classified)
+        models = {row['path']:row for row in review['cpu_ocr']['files']}
+        self.assertEqual(models[paths['v4']]['category'], 'rapidocr-wheel-model')
+        self.assertEqual(review['classification']['unresolved_declared'], len(classified))
+        self.assertEqual(review['cpu_ocr']['build_input']['name'], 'inference.yml')
+        self.assertNotIn('inference.yml', {Path(row['path']).name for row in models.values()})
+        self.assertTrue(subject.replay(review, self.repo))
+        for flag in ('runtime_sbom_complete', 'redistribution_approved', 'release_ready'):
+            self.assertIs(review[flag], False)
+
+    def test_cpu_review_rejects_wrong_v6_hash_even_when_inventory_and_zip_agree(self):
+        paths, _ = self.prepare_cpu_review()
+        (self.bundle/paths['onnx']).write_bytes(b'Synthetic v6')
+        with self.assertRaisesRegex(ValueError, 'SHA-256'):
+            self.review_cpu()
+
+    def test_cpu_review_rejects_missing_or_changed_keys(self):
+        paths, _ = self.prepare_cpu_review()
+        keys = self.bundle/paths['keys']
+        keys.write_bytes(b'A\nC\n')
+        with self.assertRaisesRegex(ValueError, 'SHA-256'):
+            self.review_cpu()
+        keys.unlink()
+        with self.assertRaisesRegex(ValueError, 'Missing.*keys'):
+            self.review_cpu()
+
+    def test_cpu_unknown_onnx_stays_gap_even_if_present_as_a_repo_blob(self):
+        self.prepare_cpu_review()
+        raw = b'not a registered model'
+        (self.repo/'other.onnx').write_bytes(raw)
+        self.commit_cpu_source()
+        extra = '_internal/worker-assets/models/other.onnx'
+        (self.bundle/extra).write_bytes(raw)
+        review = self.review_cpu()
+        row = next(row for row in review['classification']['files'] if row['path'] == extra)
+        self.assertEqual((row['category'], row['status']), ('unknown', 'gap'))
+
+    def test_cpu_review_rejects_unexpected_yml_or_model_at_wrong_path(self):
+        paths, _ = self.prepare_cpu_review()
+        models = (self.bundle/paths['onnx']).parent
+        extra = models/'inference.yml'
+        extra.write_bytes(b'Unexpected build input')
+        with self.assertRaisesRegex(ValueError, 'inference.yml'):
+            self.review_cpu()
+        extra.unlink()
+        (models/'copy.onnx').write_bytes((self.bundle/paths['onnx']).read_bytes())
+        with self.assertRaisesRegex(ValueError, 'Unexpected.*ONNX'):
+            self.review_cpu()
+
+    def test_cpu_review_rejects_missing_tampered_or_incomplete_pin(self):
+        _, pin_file = self.prepare_cpu_review()
+        original = json.loads(pin_file.read_text())
+        pin_file.unlink()
+        self.commit_cpu_source()
+        with self.assertRaisesRegex(ValueError, 'Missing.*pin'):
+            self.review_cpu()
+        incomplete = copy.deepcopy(original)
+        del incomplete['keys']
+        self.save(pin_file, incomplete)
+        self.commit_cpu_source()
+        with self.assertRaisesRegex(ValueError, 'pin.*SHA-256'):
+            self.review_cpu()
+        original['files']['inference.yml']['sha256'] = '0'*64
+        self.save(pin_file, original)
+        self.commit_cpu_source()
+        with self.assertRaisesRegex(ValueError, 'pin.*SHA-256'):
+            self.review_cpu()
+
+    def test_cpu_review_rejects_missing_or_replaced_notices(self):
+        paths, _ = self.prepare_cpu_review()
+        license_file = self.bundle/paths['license']
+        raw = license_file.read_bytes()
+        license_file.unlink()
+        with self.assertRaisesRegex(ValueError, 'Missing.*LICENSE'):
+            self.review_cpu()
+        license_file.write_bytes(raw)
+        (self.bundle/paths['note']).write_bytes(b'Forged model notice')
+        with self.assertRaisesRegex(ValueError, 'SHA-256'):
+            self.review_cpu()
+
+    def test_cpu_review_rejects_missing_v4_during_coexistence(self):
+        paths, _ = self.prepare_cpu_review()
+        (self.bundle/paths['v4']).unlink()
+        with self.assertRaisesRegex(ValueError, 'Missing.*v4_rec'):
+            self.review_cpu()
+
+    def test_cpu_review_replay_rejects_tampered_bindings_and_categories(self):
+        self.prepare_cpu_review()
+        review = self.review_cpu()
+        for edit in (
+            lambda report: report['cpu_ocr']['build_input'].update(sha256='0'*64),
+            lambda report: report['cpu_ocr']['files'].pop(),
+            lambda report: report.pop('classification_version'),
+            lambda report: report['classification']['by_category'].update({'pinned-model': 3}),
+            lambda report: report['classification_input']['report'].update(profile='base'),
+        ):
+            changed = copy.deepcopy(review)
+            edit(changed)
+            with self.assertRaises(ValueError):
+                subject.replay(changed, self.repo)
+        parts = subject.encoded_parts(review)
+        self.assertEqual(subject.decode_parts(parts), review)
+
+    def test_cpu_artifact_classifier_uses_same_v6_classification(self):
+        import zipfile
+
+        paths, _ = self.prepare_cpu_review()
+        review = self.review_cpu()
+        artifact = self.root/'reports.zip'
+        with zipfile.ZipFile(artifact, 'w') as archive:
+            archive.write(self.reports/'bundle-provenance.json', 'bundle-provenance.json')
+        with patch.object(sys, 'argv', ['classifier', '--profile', 'cpu', '--repo', str(self.repo),
+                                       '--archive', str(artifact), '--output', str(self.root/'classified.json')]), \
+                contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(subject.classifier.main(), 0)
+        result = json.loads((self.root/'classified.json').read_text())
+        self.assertEqual(result['by_category'], review['classification']['by_category'])
+        models = {row['path']:row for row in result['cpu_ocr']['files']}
+        self.assertEqual(models[paths['keys']]['category'], 'pinned-model-derived-keys')
+
+
 class PreservedReplayTests(unittest.TestCase):
     """已保存的 A6／A12 審閱不含揭露檔列是正常的；只要求其離線 replay 仍與保存的分類一致。"""
 

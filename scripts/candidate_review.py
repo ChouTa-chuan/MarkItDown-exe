@@ -154,6 +154,7 @@ def make_review(profile, bundle, reports, package, expected, repo=ROOT):
         raise ValueError('Candidate inventory cannot pre-approve product gates')
     verify_inventory(bundle, report['candidate_inventory'])
     identity = package_identity(profile, package, report)
+    cpu_ocr = classifier.cpu_ocr_evidence(report, repo, expected) if profile == 'cpu' else None
     if profile == 'base':
         installer = read_json(reports/'installer/installer-lifecycle.json')
         if not installer.get('accepted') or installer.get('installer_sha256') != identity['sha256']:
@@ -163,19 +164,20 @@ def make_review(profile, bundle, reports, package, expected, repo=ROOT):
         report['python_version'] = read_json(reports/'acceptance/build-profile.json').get('python')
     # 保留所有待審列（不只未對照），其餘已對照實體檔案留原完整報告及 hash。
     # 待審列以外，另保留隨包揭露檔列（無 review_reason），見 DISCLOSURE_PATHS。
-    # reasons 計數只來自待審列，揭露檔列不改變 review_reasons 摘要與 unresolved 計數。
+    # CPU 另保留已核對的模型列（例如有 wheel owner 的 v4），待審計數仍依原清單。
+    ocr_paths = set() if cpu_ocr is None else {item['path'] for item in cpu_ocr['files']}
     pending = [r for r in report['candidate_inventory']['files'] if r['review_reasons']]
     retained = [r for r in report['candidate_inventory']['files']
-                if r['review_reasons'] or r['path'] in DISCLOSURE_PATHS[profile]]
+                if r['review_reasons'] or r['path'] in DISCLOSURE_PATHS[profile] or r['path'] in ocr_paths]
     reduced = {k:report[k] for k in ('profile', 'source_commit', 'source_version', 'native_files')}
     reduced.update(packages=[dict(name=p['name'], version=p['version']) for p in report['packages']],
                    python_version=report.get('python_version'),
                    cpython_components=report.get('cpython_components'),
                    python_archives=dict(base_library=report['python_archives']['base_library']),
                    candidate_inventory=dict(files=retained, summary=report['candidate_inventory']['summary']))
-    model_manifest = json.loads(classifier.git_file(repo, expected, classifier.MODEL_MANIFEST))
-    models = {digest:name for name, digest in model_manifest['files'].items()}
-    rows = classifier.classify(reduced, classifier.git_blob_index(repo, expected), members, models, payload)
+    models = classifier.tesseract_models(repo, expected)
+    rows = classifier.classify(reduced, classifier.git_blob_index(repo, expected), members, models, payload,
+                               cpu_ocr=cpu_ocr)
     declared = report['candidate_inventory']['summary']['unresolved_files']
     if len(rows) != declared or len({r['path'] for r in rows}) != len(rows):
         raise ValueError('Source classification does not cover exactly the declared unresolved files')
@@ -195,6 +197,9 @@ def make_review(profile, bundle, reports, package, expected, repo=ROOT):
                   report_inputs=inputs, runtime_sbom_complete=False, redistribution_approved=False,
                   release_ready=False, complete_candidate_inventory_embedded=False,
                   scope='Source classification and review metadata; accepted is evidence consistency, not legal approval')
+    if cpu_ocr is not None:
+        # 分類版本與外層 schema 分開，保留既有 gates、封套與舊 CI 報告的讀取契約。
+        result.update(classification_version=classifier.CPU_CLASSIFICATION_VERSION, cpu_ocr=cpu_ocr)
     # 一般外部原文／vendor 閉包與人工義務不能由計數或套件宣告自動認證。
     result['remaining_review'] = [
         'All pending review_reasons and origin-known/candidate/gap rows require individual assessment',
@@ -210,12 +215,24 @@ def replay(report, repo=ROOT):
     encoded_parts(report)
     inputs = report['classification_input']
     source = report['selection']['source_commit']
-    if inputs['report']['source_commit'] != source:
+    raw_report = inputs['report']
+    if raw_report['source_commit'] != source:
         raise ValueError('Replay source differs from selected commit')
-    model_manifest = json.loads(classifier.git_file(repo, source, classifier.MODEL_MANIFEST))
-    models = {digest:name for name, digest in model_manifest['files'].items()}
-    rows = classifier.classify(inputs['report'], classifier.git_blob_index(repo, source),
-                               inputs['members'], models, inputs['payload'])
+    if raw_report['profile'] != report['profile']:
+        raise ValueError('Replay profile differs from selected candidate')
+    # 舊報告即使來自已有 v6 pin 的提交，也只重放當時使用的分類。
+    cpu_ocr = None
+    if 'classification_version' in report or 'cpu_ocr' in report:
+        if (type(report.get('classification_version')) is not int
+                or report['classification_version'] != classifier.CPU_CLASSIFICATION_VERSION
+                or report['profile'] != 'cpu'):
+            raise ValueError('Unsupported CPU OCR classification version')
+        cpu_ocr = classifier.cpu_ocr_evidence(raw_report, repo, source)
+        if cpu_ocr != report.get('cpu_ocr'):
+            raise ValueError('Replayed CPU OCR evidence differs from preserved evidence')
+    models = classifier.tesseract_models(repo, source)
+    rows = classifier.classify(raw_report, classifier.git_blob_index(repo, source),
+                               inputs['members'], models, inputs['payload'], cpu_ocr=cpu_ocr)
     c = report['classification']
     if (rows != c['files'] or len(rows) != c['unresolved_declared'] or len(rows) != c['classified']
             or dict(sorted(collections.Counter(r['status'] for r in rows).items())) != c['by_status']
