@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-07",
+  "type": "ci-run",
+  "topic": "B3-7b3 第一次真實簽署實跑",
+  "source_commit": "7b7fb28df31ded23045e7bc5eccc590b5bf54be8",
+  "result": "success",
+  "run_id": 47731559639,
+  "run_attempt": 1,
+  "accepted": false,
+  "keywords": [
+    "B3-7b3",
+    "cpu-test-signing",
+    "簽署",
+    "run 47731559639"
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 2100,
+      "sha256": "54db37bad8a720bd288f912f8b14615b6aee9fd65932f0582bcaa6fd4e96b554"
+    }
+  ],
+  "note": "accepted 為 false：App 內真實目錄正向驗收尚未實作；未下載 artifact 內容"
+}
