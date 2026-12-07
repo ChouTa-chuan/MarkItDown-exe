@@ -1,17 +1,24 @@
 name: Windows CPU test catalog
 
-# B3-7b2：CPU 元件「測試通道」的建置紀錄與簽署目錄。只產生 CI artifact（保留 7 天），不建立 Release、tag 或安裝包，
-# 也不把 ZIP、Setup、worker 或模型放進 artifact。職責與隔離依 docs/development-records/runs/b3-7-cpu-channel-design-2026-11-24/README.md。
+# B3-12b2：CPU 元件「測試通道」的建置紀錄與簽署目錄。只產生 CI artifact，不建立 Release、tag 或安裝包。
 #
-# 兩個 job 之間刻意沒有 needs：
-# - build_and_verify（hosted Windows）：不引用 environment、不讀任何 secret。建置 Core 測試版基本包（MARKITDOWN_BASE_CHANNEL=cpu-test，無 Tesseract）
-#   與 CPU ZIP，兩者在同一個 runner 建置，只上傳建置紀錄與小型 JSON。pull_request 觸發時另以一次性金鑰演練簽署與驗證。
+# 四語取代 Core：build_and_verify 在同一台 hosted Windows runner 內，用 scripts/run_windows_base_ci.py 建出
+# 「四語 Tesseract＋測試通道」基本包 MarkItDownBase（含安裝、修復、移除與四語驗收），並與 CPU ZIP 同 runner 建置。
+# 原先的 Core 版測試基本包不再由本流程建置；其 Linux 單元測試保留。
+#
+# N1 例外（使用者 2026-12-07 決定，見 STATUS.md D 節）：同一次 run 內，native_inputs 這個 Linux job 把公開上游的
+# tessdata 與 native candidate 以 artifact cpu-test-native-inputs 交給 build_and_verify（保留 1 天）。它不含 Setup、
+# worker 或 v6 模型；傳遞目錄由 scripts/check_native_transfer.py 以固定清單檢查，上傳前與下載後各檢查一次。
+#
+# 三個 job：
+# - native_inputs（ubuntu-24.04，無 secret、無 environment）：抓取固定公開輸入、交叉建置 native candidate、組出傳遞目錄並上傳。
+# - build_and_verify（windows-2022，無 secret、無 environment）：等 native_inputs 完成後下載傳遞目錄，建基本包與 CPU ZIP，
+#   在一次性金鑰下做應用程式內驗收，只上傳白名單 JSON 紀錄（保留 7 天）。pull_request 另以一次性金鑰演練簽署。
 # - sign_catalog（ubuntu-24.04）：唯一引用 environment cpu-test-signing 與私鑰 secret 的 job，只在 main 的 workflow_dispatch 執行。
-#   它只接收 JSON 紀錄，不接收 ZIP；secret 只注入簽署那一個步驟。
+#   它只接收 JSON 紀錄，不接收 ZIP；secret 只注入簽署那一個步驟。sign_catalog 沒有 needs，而是輪詢同一 run 的 job 狀態。
 #
-# B3-7b2-3 起 build_and_verify 會在一次性金鑰下做應用程式內驗收（服務層匯入、安裝、健康、移除，錯鑰與不配對拒絕，
-# 凍結端拒絕臨時目錄）。仍未實作：真實簽章目錄的驗收、build_and_verify 等待簽章的 60 分鐘（見 B3-7b3）。
-# 證據與邊界見 docs/development-records/runs/b3-7b2-3-in-app-acceptance-2026-12-04/README.md。
+# 未實作、留給後續階段（B3-12c 之後）：真實簽章目錄的取回與驗收、結案寫回版次、公開上傳（CPU_PUBLIC_UPLOAD_ENABLED 維持 False）。
+# 證據與邊界見 docs/development-records/runs/b3-12-impl-survey-2026-12/README.md 與 STATUS.md。
 
 on:
   pull_request:
@@ -25,7 +32,7 @@ on:
       - 'pyproject.toml'
   workflow_dispatch:
 
-# 預設只讀；需要讀取同一 run 的 artifact 的 job 另外宣告 actions: read。
+# 預設只讀；需要讀取同一 run 的 artifact 與 job 狀態的 job 另外宣告 actions: read。
 permissions:
   contents: read
 
@@ -37,8 +44,55 @@ env:
   PYTHONUTF8: '1'
 
 jobs:
+  native_inputs:
+    name: Fetch and cross-build four-language inputs (hosted Linux, no secret)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install isolated Linux build dependencies
+        run: |
+          python -m venv .venv-ci
+          .venv-ci/bin/python -m pip install --require-hashes -r packaging/profiles/base-linux-build.txt
+          .venv-ci/bin/python -m pip install --no-deps --no-build-isolation ./vendor/markitdown .
+          python -m venv .venv-native-tools
+          .venv-native-tools/bin/python -m pip install --require-hashes -r packaging/native/ci-tools-linux.txt
+      # 固定公開輸入：只驗雜湊、不執行下載的程式；不讀任何 secret。
+      - name: Fetch and verify fixed public inputs
+        run: .venv-ci/bin/python scripts/fetch_windows_ci_inputs.py --output out/native-inputs
+      - name: Cross-build fixed Windows native candidate
+        run: |
+          .venv-ci/bin/python scripts/build_minimal_native.py --inputs out/native-inputs --work out/native-build --cmake "$PWD/.venv-native-tools/bin/cmake" --ninja "$PWD/.venv-native-tools/bin/ninja" --jobs 2 --report out/build-evidence.json
+      - name: Assemble the four-language transfer directory
+        run: |
+          mkdir -p out/native-transfer
+          cp -R out/native-build/candidate out/native-transfer/candidate
+          cp -R out/native-inputs/models out/native-transfer/models
+          cp out/build-evidence.json out/native-transfer/build-evidence.json
+      # 上傳前檢查：只允許固定清單，任何 Setup、ZIP、ONNX、worker、額外檔案或超量都會讓本 job 失敗。報告不上傳。
+      - name: Check the transfer directory before upload (no secret)
+        run: python -I scripts/check_native_transfer.py --dir out/native-transfer --report out/native-transfer-check.json
+      # N1 例外：只這一個 artifact，隔日到期；不含日誌包、Setup、worker 或 v6 模型。
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cpu-test-native-inputs
+          path: out/native-transfer/
+          retention-days: 1
+          if-no-files-found: error
+
   build_and_verify:
-    name: Build Core test base and CPU ZIP (hosted, no secret)
+    name: Build four-language test base and CPU ZIP (hosted, no secret)
+    needs: [native_inputs]
     runs-on: windows-2022
     timeout-minutes: 90
     permissions:
@@ -54,31 +108,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12.10'
-      - name: Create base build environment and profile locks
+      # 同一個 run 的傳遞目錄；下載後緊接著檢查，檢查失敗即停止，不進入建置。
+      - name: Download the four-language transfer of this run
+        uses: actions/download-artifact@v4
+        with:
+          name: cpu-test-native-inputs
+          path: out/native-transfer
+      - name: Check the downloaded transfer directory (no secret)
         run: |
           mkdir -p out/records
-          python -m venv out/base-venv
-          out/base-venv/Scripts/python.exe -m pip install --require-hashes -r packaging/profiles/base-windows-build.txt
-          out/base-venv/Scripts/python.exe -m pip install --no-deps --no-build-isolation ./vendor/markitdown .
-          out/base-venv/Scripts/python.exe scripts/packaging_profiles.py
-      # 測試通道是建置輸入：只在這個 job 的這一步設定 cpu-test；沒有 OCR 原生資產，因此產出 MarkItDownBaseCore（Core 版）。
-      - name: Prepare Core base assets for the test channel
-        env:
-          MARKITDOWN_BASE_CHANNEL: cpu-test
-        run: |
-          out/base-venv/Scripts/python.exe scripts/prepare_base_assets.py --output out/base-assets
-          out/base-venv/Scripts/python.exe -c "import json,sys; p=json.load(open('out/base-assets/build-profile.json')); sys.exit(0 if p['test_channel']=='cpu-test' and p['native_ocr_integrated'] is False else 1)"
-      - name: Build Core test-channel base with PyInstaller
-        env:
-          MARKITDOWN_BASE_CHANNEL: cpu-test
-          MARKITDOWN_BASE_ASSETS: ${{ github.workspace }}/out/base-assets
-        run: |
-          out/base-venv/Scripts/python.exe -m PyInstaller --noconfirm --clean --distpath out/base-dist --workpath out/base-work packaging/base.spec
-      - name: Check test-channel isolation of the Core base bundle
-        env:
-          MARKITDOWN_BASE_CHANNEL: cpu-test
-        run: |
-          out/base-venv/Scripts/python.exe scripts/check_test_channel_isolation.py --bundle out/base-dist/MarkItDownBaseCore --channel cpu-test --output out/records/isolation-report.json
+          python -I scripts/check_native_transfer.py --dir out/native-transfer --report out/records/native-transfer-report.json
       - name: Create CPU build environment and worker assets
         run: |
           python -m venv out/cpu-venv
@@ -116,23 +155,43 @@ jobs:
       - name: Compare build and verify records
         run: |
           out/cpu-venv/Scripts/python.exe scripts/make_cpu_test_build_records.py --mode compare --build-record out/records/build-record.json --verify-record out/records/verify-record.json
+      # 四語基本包：控制端在同一台 runner 建出 build-venv、基本包、安裝器與各項驗收報告。
+      # 測試通道只在這一步設定 cpu-test；job 與 workflow 層級都沒有這個設定。不加 --previous-source、--recovery。
+      - name: Build and validate the four-language test base (MARKITDOWN_BASE_CHANNEL=cpu-test)
+        id: base-ci
+        env:
+          MARKITDOWN_BASE_CHANNEL: cpu-test
+        run: |
+          python scripts/run_windows_base_ci.py --inputs out/native-transfer --output out/base-ci --installer
+      - name: Publish four-language base validation summary
+        if: ${{ always() && steps.base-ci.outcome != 'skipped' }}
+        run: |
+          python scripts/publish_windows_ci_summary.py --reports out/base-ci/reports --summary "$GITHUB_STEP_SUMMARY"
+      # 隔離報告由基本包驗收產生；這裡只複製成白名單名稱，不重算。
+      - name: Copy test-channel isolation report into the record directory
+        run: |
+          cp out/base-ci/reports/test-channel-isolation.json out/records/isolation-report.json
       # 只有 pull_request 才演練：一次性金鑰、臨時政策與內建政策拒絕。不讀任何 secret。
       - name: Rehearse signing with a one-time key (pull_request only)
         if: github.event_name == 'pull_request'
         env:
           RUNNER_TEMP_DIR: ${{ runner.temp }}
         run: |
-          out/base-venv/Scripts/python.exe scripts/cpu_test_channel_rehearsal.py --template packaging/cpu-test-channel/component-template.json --build-record out/records/build-record.json --verify-record out/records/verify-record.json --published-revisions packaging/cpu-test-channel/published-revisions.json --zip out/cpu-package/onnx-cpu-ocr-development.zip --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" --commit "$GITHUB_SHA" --work "$RUNNER_TEMP_DIR/cpu-test-rehearsal" --report out/records/rehearsal-report.json
-      # B3-7b2-3 應用程式內驗收（PR 與 workflow_dispatch 都執行）：控制端以一次性金鑰簽出目錄，用臨時政策經
-      # ComponentManagement 匯入、安裝、健康、移除；另做錯鑰、不配對與一個位元組改動的反例；再以 Core 基本包 --cli
-      # 驗證凍結端拒絕臨時目錄。不讀任何 secret；工作目錄在 out/ 下但不在上傳白名單。真實簽章目錄的驗收留給 B3-7b3。
+          out/base-ci/build-venv/Scripts/python.exe scripts/cpu_test_channel_rehearsal.py --template packaging/cpu-test-channel/component-template.json --build-record out/records/build-record.json --verify-record out/records/verify-record.json --published-revisions packaging/cpu-test-channel/published-revisions.json --zip out/cpu-package/onnx-cpu-ocr-development.zip --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" --commit "$GITHUB_SHA" --work "$RUNNER_TEMP_DIR/cpu-test-rehearsal" --report out/records/rehearsal-report.json
+      # B3-12b2 應用程式內驗收（PR 與 workflow_dispatch 都執行）：控制端以一次性金鑰簽出目錄，用臨時政策經
+      # ComponentManagement 匯入、安裝、健康、移除；另做錯鑰、不配對與一個位元組改動的反例；再以四語基本包 --cli
+      # 驗證凍結端拒絕臨時目錄。不讀任何 secret；工作目錄在 out/ 下但不在上傳白名單。真實簽章目錄的驗收留給後續階段。
       - name: In-app acceptance with a one-time key (no secret)
         run: |
-          out/base-venv/Scripts/python.exe scripts/cpu_test_channel_acceptance.py --template packaging/cpu-test-channel/component-template.json --build-record out/records/build-record.json --verify-record out/records/verify-record.json --published-revisions packaging/cpu-test-channel/published-revisions.json --zip out/cpu-package/onnx-cpu-ocr-development.zip --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" --commit "$GITHUB_SHA" --work out/cpu-test-acceptance --report out/records/cpu-test-acceptance-report.json --frozen-exe out/base-dist/MarkItDownBaseCore/MarkItDownBaseCore.exe --frozen-expect rejected
+          out/base-ci/build-venv/Scripts/python.exe scripts/cpu_test_channel_acceptance.py --template packaging/cpu-test-channel/component-template.json --build-record out/records/build-record.json --verify-record out/records/verify-record.json --published-revisions packaging/cpu-test-channel/published-revisions.json --zip out/cpu-package/onnx-cpu-ocr-development.zip --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" --commit "$GITHUB_SHA" --work out/cpu-test-acceptance --report out/records/cpu-test-acceptance-report.json --frozen-exe out/base-ci/dist/MarkItDownBase/MarkItDownBase.exe --frozen-expect rejected
+      # 四語基本包與 CPU ZIP 的同一次 run 收據（生命週期、隔離、安裝檔、ZIP 重新核對）。旗標固定為未上傳、非發布就緒。
+      - name: Write four-language base package report
+        run: |
+          out/cpu-venv/Scripts/python.exe scripts/make_cpu_test_build_records.py --mode base-report --template packaging/cpu-test-channel/component-template.json --build-record out/records/build-record.json --zip out/cpu-package/onnx-cpu-ocr-development.zip --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" --commit "$GITHUB_SHA" --windows-build out/base-ci/reports/windows-build.json --installer-report out/base-ci/reports/installer/installer-lifecycle.json --isolation-report out/base-ci/reports/test-channel-isolation.json --bundle-provenance out/base-ci/reports/bundle-provenance.json --bundle out/base-ci/dist/MarkItDownBase --setup-dir out/base-ci/installer-work/setup --output out/records/base-package-report.json
       # 上傳前確認目錄只含白名單 JSON，且沒有私鑰標記；不符即失敗，不上傳。
       - name: Check build artifact list and scan for key markers
         run: |
-          out/cpu-venv/Scripts/python.exe scripts/make_cpu_test_build_records.py --mode check-artifact --dir out/records --allow build-record.json,verify-record.json,isolation-report.json,worker-isolation-report.json,rehearsal-report.json,cpu-test-acceptance-report.json
+          out/cpu-venv/Scripts/python.exe scripts/make_cpu_test_build_records.py --mode check-artifact --dir out/records --allow build-record.json,verify-record.json,isolation-report.json,worker-isolation-report.json,rehearsal-report.json,cpu-test-acceptance-report.json,native-transfer-report.json,base-package-report.json
           out/cpu-venv/Scripts/python.exe scripts/make_cpu_test_build_records.py --mode scan-text --dir out/records
       - uses: actions/upload-artifact@v4
         if: success()
@@ -146,6 +205,8 @@ jobs:
             out/records/worker-isolation-report.json
             out/records/rehearsal-report.json
             out/records/cpu-test-acceptance-report.json
+            out/records/native-transfer-report.json
+            out/records/base-package-report.json
           retention-days: 7
           if-no-files-found: error
 
@@ -175,7 +236,8 @@ jobs:
         run: |
           python -m venv "$RUNNER_TEMP/sign-venv"
           "$RUNNER_TEMP/sign-venv/bin/python" -m pip install --require-hashes --only-binary=:all: -r packaging/cpu-test-channel/signing-requirements.txt
-      # 等待同一 run 的建置紀錄，最多 60 分鐘。建置 job 失敗或已完成而沒有 artifact 時立即失敗。
+      # 等待同一 run 的建置紀錄，最多 60 分鐘。沒有 needs，因此建置 job 可能尚未出現：只有 missing 以外的結束狀態才立即失敗。
+      # 傳遞 job（native_inputs）未成功即立即失敗；建置 job 已成功但沒有 artifact 也失敗。
       - name: Wait for build records of this run (no secret, 60 minutes at most)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -187,11 +249,15 @@ jobs:
               echo "build records artifact found"
               break
             fi
-            build_state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100" --jq '[.jobs[] | select(.name=="Build Core test base and CPU ZIP (hosted, no secret)") | (.status + ":" + (.conclusion // ""))] | first // "missing"')
+            native_state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100" --jq '[.jobs[] | select(.name=="Fetch and cross-build four-language inputs (hosted Linux, no secret)") | (.status + ":" + (.conclusion // ""))] | first // "missing"')
+            case "$native_state" in
+              completed:success) ;;
+              completed:*) echo "native inputs job did not succeed: $native_state"; exit 1 ;;
+            esac
+            build_state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100" --jq '[.jobs[] | select(.name=="Build four-language test base and CPU ZIP (hosted, no secret)") | (.status + ":" + (.conclusion // ""))] | first // "missing"')
             case "$build_state" in
               completed:success) echo "build job succeeded without an artifact"; exit 1 ;;
               completed:*) echo "build job did not succeed: $build_state"; exit 1 ;;
-              missing) echo "build job not found in this run"; exit 1 ;;
             esac
             if [ "$SECONDS" -ge "$deadline" ]; then
               echo "timed out waiting for build records"
@@ -207,7 +273,7 @@ jobs:
       # 下載後再次核對：白名單、JSON 可解析、兩份紀錄的綁定欄位一致。
       - name: Check downloaded records (no secret)
         run: |
-          "$RUNNER_TEMP/sign-venv/bin/python" scripts/make_cpu_test_build_records.py --mode check-artifact --dir out/records --allow build-record.json,verify-record.json,isolation-report.json,worker-isolation-report.json,rehearsal-report.json,cpu-test-acceptance-report.json
+          "$RUNNER_TEMP/sign-venv/bin/python" scripts/make_cpu_test_build_records.py --mode check-artifact --dir out/records --allow build-record.json,verify-record.json,isolation-report.json,worker-isolation-report.json,rehearsal-report.json,cpu-test-acceptance-report.json,native-transfer-report.json,base-package-report.json
           "$RUNNER_TEMP/sign-venv/bin/python" scripts/make_cpu_test_build_records.py --mode compare --build-record out/records/build-record.json --verify-record out/records/verify-record.json
       # 步驟 B：只有這一步注入私鑰 secret。簽署腳本以 python -I 執行，不 import 工作樹模組。
       - name: Sign catalog with the test-channel key (only this step receives the secret)
@@ -220,7 +286,7 @@ jobs:
         run: |
           "$RUNNER_TEMP/sign-venv/bin/python" scripts/make_cpu_test_build_records.py --mode check-artifact --dir out/sign --allow cpu-test-catalog.json,sign-summary.json
           "$RUNNER_TEMP/sign-venv/bin/python" scripts/make_cpu_test_build_records.py --mode scan-text --dir out/sign
-      # 只上傳目錄與簽署摘要；不簽署 ZIP，也不把目錄寫回 main（B3-12／13 才序列化發布紀錄）。
+      # 只上傳目錄與簽署摘要；不簽署 ZIP，也不把目錄寫回 main（後續階段才序列化發布紀錄）。
       - uses: actions/upload-artifact@v4
         with:
           name: cpu-test-catalog

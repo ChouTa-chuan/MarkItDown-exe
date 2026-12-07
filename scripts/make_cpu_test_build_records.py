@@ -7,6 +7,8 @@
 - `check-artifact`：上傳前與下載後檢查目錄只含白名單內的 JSON，且大小有上限、可解析。
 - `scan-text`：掃描輸出目錄，確認沒有私鑰標記。只回報檔名，不回報內容。
 - `worker-scan`：CPU worker 凍結目錄不得含測試通道的政策模組或公鑰形式（沿用 check_test_channel_isolation 的掃描）。
+- `base-report`（B3-12b2）：同一次 run 內核對四語＋測試通道基本包的生命週期收據、隔離報告、安裝檔與 CPU ZIP，
+  寫出 base-package-report.json。只含白名單欄位（路徑以外的識別、雜湊、大小與旗標），不含絕對路徑或檔案內容。
 
 設計原因與限制：
 - 只用標準函式庫。簽署腳本與本檔的路徑規則、紀錄欄位與常數相同；測試會逐項核對，避免兩邊漂移。
@@ -19,6 +21,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import sys
@@ -53,8 +56,17 @@ WORKER_REPORT_CHECK = 'cpu-worker-test-channel-isolation'
 # 各 workflow 步驟允許的產物名稱；測試會核對 workflow 的 upload 路徑與這些常數一致。
 BUILD_ARTIFACT_FILES = frozenset({
     'build-record.json', 'verify-record.json', 'isolation-report.json',
-    'worker-isolation-report.json', 'rehearsal-report.json', 'cpu-test-acceptance-report.json'})
+    'worker-isolation-report.json', 'rehearsal-report.json', 'cpu-test-acceptance-report.json',
+    'native-transfer-report.json', 'base-package-report.json'})
 SIGN_ARTIFACT_FILES = frozenset({'cpu-test-catalog.json', 'sign-summary.json'})
+# base-report（B3-12b2）的固定常數：四語基本包、測試通道與生命週期欄位；upgrade 與 recovery 在本階段必須為 null。
+BASE_CHECK = 'cpu-test-four-language-base'
+BASE_BUNDLE_NAME = 'MarkItDownBase'
+TEST_CHANNEL = 'cpu-test'
+BASE_LIFECYCLE_TRUE = ('build_verified', 'validation_accepted', 'qt_replacement_accepted',
+                       'installer_accepted', 'provenance_accepted', 'overall_accepted')
+BASE_LIFECYCLE_NULL = ('upgrade_accepted', 'recovery_accepted')
+BASE_PROFILE_RELATIVE = '_internal/desktop_app/data/build-profile.json'
 
 
 class RecordError(Exception):
@@ -260,6 +272,111 @@ def write_new_json(path, value):
         target.write(text)
 
 
+def _load_object(path, label):
+    """讀取不超過上限的 JSON 物件；型別不符即拒絕。"""
+    value = parse_json(read_limited(path, MAX_DESCRIPTOR_BYTES, label), label)
+    if not isinstance(value, dict):
+        raise RecordError(f'{label}格式無效。')
+    return value
+
+
+def _file_digest_checked(path, label):
+    """一般檔案的 SHA-256 與長度；符號連結與目錄一律拒絕。"""
+    if path.is_symlink() or not path.is_file():
+        raise RecordError(f'{label}不存在或不是一般檔案。')
+    return file_digest(path)
+
+
+def bundle_tree(bundle):
+    """凍結基本包目錄的檔案數與解包總量；拒絕符號連結與非一般檔案，空目錄也不視為通過。"""
+    if bundle.is_symlink() or not bundle.is_dir():
+        raise RecordError('基本包目錄不存在或不是一般目錄。')
+    files = 0
+    total = 0
+    for current, dirnames, filenames in os.walk(bundle, followlinks=False):
+        here = Path(current)
+        for name in dirnames:
+            if (here / name).is_symlink():
+                raise RecordError('基本包目錄含符號連結。')
+        for name in filenames:
+            path = here / name
+            if path.is_symlink() or not path.is_file():
+                raise RecordError('基本包目錄含符號連結或非一般檔案。')
+            files += 1
+            total += path.stat().st_size
+    if files == 0:
+        raise RecordError('基本包目錄沒有任何檔案。')
+    return dict(files=files, unpacked_bytes=total)
+
+
+def base_report_mode(template, build_path, zip_path, run, *, windows_build, installer_report,
+                     isolation_report, bundle_provenance, bundle, setup_dir, output):
+    """核對四語＋測試通道基本包與 CPU ZIP 的同一次 run 收據，通過後才寫 base-package-report.json。
+
+    任何一項不符即拒絕：建置紀錄綁定、生命週期旗標（upgrade／recovery 必須為 null）、測試通道隔離、安裝檔
+    雜湊與長度、CPU ZIP 重新核對後與建置紀錄逐項相同。報告旗標固定為「未上傳、非發布就緒、未在乾淨機驗收」。
+    """
+    build = parse_json(read_limited(build_path, MAX_RECORD_BYTES, '建置紀錄'), '建置紀錄')
+    if not isinstance(build, dict) or build.get('record') != 'build' or build.get('producer') != PRODUCER_BUILD:
+        raise RecordError('建置紀錄的種類或產生者不符。')
+    for key, expected in (('run_id', run['run_id']), ('run_attempt', run['run_attempt']), ('commit', run['commit']),
+                          ('template_sha256', template['sha256'])):
+        if build.get(key) != expected:
+            raise RecordError('建置紀錄的 run 或範本綁定與本次執行不符。')
+    windows = _load_object(windows_build, 'Windows 建置摘要')
+    if 'error' in windows or windows.get('installer_requested') is not True:
+        raise RecordError('基本包建置摘要有錯誤，或未要求安裝器驗收。')
+    lifecycle = {}
+    for key in BASE_LIFECYCLE_TRUE:
+        if windows.get(key) is not True:
+            raise RecordError('基本包的生命週期驗收未全部通過。')
+        lifecycle[key] = True
+    for key in BASE_LIFECYCLE_NULL:
+        if windows.get(key) is not None:
+            raise RecordError('本階段不得包含升級或回復驗收。')
+        lifecycle[key] = None
+    if bundle.name != BASE_BUNDLE_NAME:
+        raise RecordError('凍結包目錄不是 MarkItDownBase 基本包。')
+    tree = bundle_tree(bundle)
+    profile = _load_object(bundle / BASE_PROFILE_RELATIVE, '基本包建置設定')
+    if profile.get('test_channel') != TEST_CHANNEL:
+        raise RecordError('基本包的測試通道不是 cpu-test。')
+    if profile.get('native_ocr_integrated') is not True or profile.get('platform') != 'windows':
+        raise RecordError('基本包未整合四語 OCR，或平台不是 windows。')
+    version = profile.get('source_version')
+    if not isinstance(version, str) or not version:
+        raise RecordError('基本包缺少版本號。')
+    isolation = _load_object(isolation_report, '測試通道隔離報告')
+    if (isolation.get('accepted') is not True or isolation.get('expected') != TEST_CHANNEL
+            or isolation.get('declared') != TEST_CHANNEL):
+        raise RecordError('測試通道隔離未通過，或宣告與預期不符。')
+    installer = _load_object(installer_report, '安裝器驗收報告')
+    if installer.get('accepted') is not True or installer.get('source_version') != version:
+        raise RecordError('安裝器驗收未通過，或版本與基本包不符。')
+    setup_name = f'MarkItDownBase-Setup-{version}-windows-x64.exe'
+    setup_sha, setup_bytes = _file_digest_checked(setup_dir / setup_name, '基本包安裝檔')
+    if (setup_sha, setup_bytes) != (installer.get('installer_sha256'), installer.get('installer_bytes')):
+        raise RecordError('安裝檔的雜湊或長度與安裝器收據不符。')
+    provenance_sha, _ = _file_digest_checked(bundle_provenance, '來源與雜湊快照')
+    package, members = read_package(zip_path, template['disk_mib'])
+    if build.get('package') != package or build.get('files') != members:
+        raise RecordError('CPU ZIP 重新核對後與建置紀錄不符。')
+    cpu_unpacked = sum(item['size'] for item in members)
+    report = dict(schema_version=SCHEMA_VERSION, check=BASE_CHECK, run_id=run['run_id'], run_attempt=run['run_attempt'],
+                  commit=run['commit'],
+                  profile=dict(bundle_name=BASE_BUNDLE_NAME, source_version=version, test_channel=TEST_CHANNEL,
+                               native_ocr_integrated=True, platform='windows'),
+                  lifecycle=lifecycle, isolation=dict(accepted=True, channel=TEST_CHANNEL),
+                  setup=dict(file_name=setup_name, sha256=setup_sha, bytes=setup_bytes),
+                  base_bundle=tree,
+                  cpu_zip=dict(file_name=package['file_name'], sha256=package['sha256'], bytes=package['bytes'],
+                               files=len(members), unpacked_bytes=cpu_unpacked),
+                  bundle_provenance_sha256=provenance_sha,
+                  setup_uploaded=False, zip_uploaded=False, release_ready=False, clean_machine_accepted=False)
+    write_new_json(output, report)
+    return dict(mode='base-report', files=tree['files'], setup_bytes=setup_bytes, cpu_zip_files=len(members))
+
+
 def build_mode(template, component_path, zip_path, run, output):
     """packager 描述與 ZIP 必須互相一致；通過後才寫 build-record.json。"""
     descriptor = parse_json(read_limited(component_path, MAX_DESCRIPTOR_BYTES, '封裝描述'), '封裝描述')
@@ -401,13 +518,24 @@ def run_mode(args):
         if not report['accepted']:
             raise RecordError('CPU worker 含測試通道內容，拒絕。')
         return report
+    if mode == 'base-report':
+        names = ('template', 'build_record', 'zip', 'output', 'windows_build', 'installer_report',
+                 'isolation_report', 'bundle_provenance', 'bundle', 'setup_dir')
+        template_path, build_path, zip_path, output, windows_path, installer_path, isolation_path, provenance_path, \
+            bundle, setup_dir = _required(args, *names)
+        run = check_run(args.run_id, args.run_attempt, args.commit)
+        template = load_template(template_path)
+        return base_report_mode(template, build_path, zip_path, run, windows_build=windows_path,
+                                installer_report=installer_path, isolation_report=isolation_path,
+                                bundle_provenance=provenance_path, bundle=bundle, setup_dir=setup_dir, output=output)
     raise RecordError('未知的模式。')
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--mode', required=True,
-                        choices=('build', 'verify', 'compare', 'check-artifact', 'scan-text', 'worker-scan'))
+                        choices=('build', 'verify', 'compare', 'check-artifact', 'scan-text', 'worker-scan',
+                                 'base-report'))
     parser.add_argument('--template', type=Path)
     parser.add_argument('--component', type=Path)
     parser.add_argument('--zip', type=Path)
@@ -420,6 +548,11 @@ def main(argv=None):
     parser.add_argument('--allow', default='')
     parser.add_argument('--bundle', type=Path)
     parser.add_argument('--output', type=Path)
+    parser.add_argument('--windows-build', type=Path, help='base-report：Windows 建置摘要 windows-build.json')
+    parser.add_argument('--installer-report', type=Path, help='base-report：installer-lifecycle.json')
+    parser.add_argument('--isolation-report', type=Path, help='base-report：test-channel-isolation.json')
+    parser.add_argument('--bundle-provenance', type=Path, help='base-report：bundle-provenance.json')
+    parser.add_argument('--setup-dir', type=Path, help='base-report：含基本包安裝檔的目錄')
     args = parser.parse_args(argv)
     try:
         summary = run_mode(args)
