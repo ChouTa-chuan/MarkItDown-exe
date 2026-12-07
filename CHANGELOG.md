@@ -3,6 +3,7 @@
 本檔記錄每次專案更新。**程式版本以 pyproject.toml 為準；架構指引版本獨立計算。** 原始碼版本不代表已發布 Windows 安裝包、Git tag 或 GitHub Release。
 
 ## 更新中
+- 2026-12-07：B3-12b2 合併（PR 89）：workflow 改為 native_inputs（Linux）→ build_and_verify（hosted Windows，無 secret）→ sign_catalog，四語＋測試通道基本包與 CPU ZIP 在 hosted 建成（[實測](docs/development-records/runs/b3-12b2-hosted-run-2026-12-07/README.md)）；新增 `scripts/check_native_transfer.py`、`make_cpu_test_build_records.py --mode base-report`；測試總數 1488。未完成：真實簽署與 App 內正向驗收（12c2）。
 - 2026-12-07：B3-7b3 第一次真實簽署實跑成功（run 47731559639，main 7b7fb28，使用者於 Environment 核准一次）；建置紀錄與簽署目錄 artifact 保留 7 天；App 內真實目錄正向驗收尚未實作（B3-12c2）。
 - 2026-12-07：記錄使用者對 B3-13 七題的答案（全照建議：Q1 A、Q2 A、Q3 A、Q4 A、Q5 A、Q6 A、Q7 C），Q1 為 A 故仍不上傳。
 - 2026-12-06：B3-6c 完成（PR 77、84）並同步 STATUS A 節與 D 節的協調者選擇；測試總數 1403；B3-6c 文字與揭露要等 B3-9 重新固定才進入測試版。
