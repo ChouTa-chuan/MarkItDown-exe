@@ -194,6 +194,7 @@ class CanonicalAndConstantTests(unittest.TestCase):
         self.assertEqual(signer.POLICY_VERSION, test_channel.POLICY_VERSION)
         self.assertEqual(signer.MINIMUM_REVISION, test_channel.MINIMUM_REVISION)
         self.assertEqual(signer.PUBLIC_KEY_OPENSSH, test_channel.PUBLIC_KEY_OPENSSH)
+        self.assertEqual(signer.reviewed_public_keys(), {test_channel.KEY_ID: test_channel.PUBLIC_KEY_OPENSSH})
         self.assertEqual(signer.MAX_VALIDITY.total_seconds(), test_channel.MAX_VALIDITY_SECONDS)
         self.assertEqual(signer.COMPONENT_ID, protocol.COMPONENT_ID)
         self.assertEqual(signer.COMPONENT_VERSION, protocol.COMPONENT_VERSION)
@@ -293,6 +294,41 @@ class KeyHandlingTests(SignerCase):
         # 不 patch 公鑰：內建的已審閱公鑰與臨時金鑰不符，必須拒絕。
         result = self.run_main(patch_public=False)
         self.assertRejected(result, '不匹配')
+
+    def test_two_reviewed_keys_keep_signing_under_the_current_id(self):
+        other_line = public_line(make_key())
+        with patch.object(signer, 'ADDITIONAL_REVIEWED_KEYS', (('other-test-key', other_line),)):
+            summary = self.assertAccepted(self.run_main())
+        self.assertEqual(summary['key_id'], signer.KEY_ID)
+        envelope = json.loads(self.output.read_text(encoding='utf-8'))
+        self.assertEqual(envelope['signature']['key_id'], signer.KEY_ID)
+
+    def test_reviewed_key_with_other_id_is_refused_even_if_env_selects_it(self):
+        other = make_key()
+        with patch.object(signer, 'ADDITIONAL_REVIEWED_KEYS', (('other-test-key', public_line(other)),)):
+            result = self.run_main(environment(secret_of(pem_of(other)), CPU_TEST_KEY_ID='other-test-key'))
+        self.assertRejected(result, '不匹配')
+
+    def test_duplicate_reviewed_id_is_refused(self):
+        with patch.object(signer, 'ADDITIONAL_REVIEWED_KEYS', ((signer.KEY_ID, public_line(make_key())),)):
+            self.assertRejected(self.run_main(), '含重複的 key_id')
+
+    def test_duplicate_reviewed_public_key_is_refused(self):
+        with patch.object(signer, 'ADDITIONAL_REVIEWED_KEYS', (('other-test-key', public_line(self.key)),)):
+            self.assertRejected(self.run_main(), '含重複的公鑰')
+
+    def test_bad_reviewed_public_key_format_is_refused_without_input_in_output(self):
+        for line in ('ssh-ed25519 eA==', public_line(self.key) + ' unexpected-comment', None):
+            with self.subTest(line=line), patch.object(signer, 'ADDITIONAL_REVIEWED_KEYS', (('other-test-key', line),)):
+                result = self.run_main()
+                self.assertRejected(result, 'OpenSSH Ed25519 格式無效')
+                self.assertNotIn('unexpected-comment', result[2])
+
+    def test_bad_reviewed_entry_or_id_is_refused(self):
+        for entry, message in (((public_line(self.key),), '項目格式無效'),
+                               (('bad identifier', public_line(self.key)), 'key_id 格式無效')):
+            with self.subTest(message=message), patch.object(signer, 'ADDITIONAL_REVIEWED_KEYS', (entry,)):
+                self.assertRejected(self.run_main(), message)
 
     def test_openssh_key_with_crlf_is_normalized_and_signs(self):
         crlf = self.pem.replace(b'\n', b'\r\n')

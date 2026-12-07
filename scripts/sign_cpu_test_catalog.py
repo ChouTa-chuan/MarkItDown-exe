@@ -4,7 +4,7 @@
 信任邊界：
 - 不 import 工作樹中的任何模組（不 import desktop_app，也不 import scripts 內其他檔案），只用標準函式庫與固定版本的 cryptography。
   所以這裡的常數（金鑰、ID、版次下限、範本雜湊）是複製過來的；測試會核對它們與應用程式端一致。
-- 私鑰只來自環境變數 CPU_TEST_ED25519_PRIVATE_KEY_B64，嚴格 Base64 解碼後載入；導出的公鑰必須等於已審閱的公鑰字串。
+- 私鑰只來自環境變數 CPU_TEST_ED25519_PRIVATE_KEY_B64，嚴格 Base64 解碼後載入；導出的公鑰須符合固定 KEY_ID 的已審閱公鑰。
 - 簽署端不接收 ZIP，只接收兩份建置紀錄（SHA-256、長度與逐檔清單）；兩份紀錄必須彼此一致，並與範本與 GitHub 元資料綁定。
 - 所有錯誤訊息都是固定中文字串，不含私鑰、Base64 或例外鏈中的金鑰資料；失敗一律 `from None`，不印 traceback。
 - 版次只來自 GITHUB_RUN_ID（run 範圍，不因 workflow 重建而重置），GITHUB_RUN_NUMBER 完全不讀取。
@@ -20,8 +20,8 @@ from pathlib import Path
 import re
 import sys
 
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat, load_ssh_private_key
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
+from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat, load_ssh_private_key, load_ssh_public_key
 
 # 下列常數須與 desktop_app/components/test_channel.py 及 protocol.py 一致；測試會逐項核對。
 CATALOG_ID = 'markitdown-cpu-test'
@@ -29,6 +29,9 @@ KEY_ID = 'cpu-test-2026-01'
 POLICY_VERSION = 1
 MINIMUM_REVISION = 1
 PUBLIC_KEY_OPENSSH = 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDbRlUf5alq4FS3N7SbdiaNoIJkdUy4GPP7wqn+X/DJW'
+# 先保留成對的原始列，才能在建立映射前發現重複 ID。現階段只有上述現行公鑰。
+# 真實第二把公鑰、輪替流程、30 天產物保留與公開，均待使用者另行授權上傳後再接線。
+ADDITIONAL_REVIEWED_KEYS = ()
 MAX_VALIDITY = timedelta(days=30)
 SCHEMA_VERSION = 1
 COMPONENT_ID = 'onnx-cpu-ocr'
@@ -94,36 +97,67 @@ def _read_json(path, limit, label):
     return _parse_json_bytes(raw, label), hashlib.sha256(raw).hexdigest(), len(raw)
 
 
+def reviewed_public_keys():
+    """驗證每個已審閱項目，再以 ID 建表。公鑰限標準 OpenSSH Ed25519 格式。"""
+    keys = {}
+    public_lines = set()
+    for entry in ((KEY_ID, PUBLIC_KEY_OPENSSH), *ADDITIONAL_REVIEWED_KEYS):
+        if not isinstance(entry, tuple) or len(entry) != 2:
+            raise SigningError('已審閱公鑰表項目格式無效。') from None
+        key_id, line = entry
+        if (not isinstance(key_id, str) or len(key_id) > 96
+                or not re.fullmatch(r'[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*', key_id)):
+            raise SigningError('已審閱公鑰的 key_id 格式無效。') from None
+        if key_id in keys:
+            raise SigningError('已審閱公鑰表含重複的 key_id。') from None
+        if not isinstance(line, str) or not re.fullmatch(r'ssh-ed25519 [A-Za-z0-9+/]+={0,2}', line):
+            raise SigningError('已審閱公鑰的 OpenSSH Ed25519 格式無效。') from None
+        try:
+            public = load_ssh_public_key(line.encode('ascii'))
+            canonical = public.public_bytes(Encoding.OpenSSH, PublicFormat.OpenSSH).decode('ascii')
+        except Exception:
+            raise SigningError('已審閱公鑰的 OpenSSH Ed25519 格式無效。') from None
+        if not isinstance(public, Ed25519PublicKey) or canonical != line:
+            raise SigningError('已審閱公鑰的 OpenSSH Ed25519 格式無效。') from None
+        if canonical in public_lines:
+            raise SigningError('已審閱公鑰表含重複的公鑰。') from None
+        keys[key_id] = canonical
+        public_lines.add(canonical)
+    return keys
+
+
 def load_private_key(environ):
     """從環境變數載入私鑰：嚴格 Base64、CRLF 正規化為 LF、Ed25519、公鑰必須等於已審閱的公鑰。
 
     任何錯誤都只拋出固定訊息；例外鏈以 from None 切斷，避免金鑰內容經 traceback 外洩。
     """
+    # 由固定的 ID 選鑰；即使表中有第二把，環境變數與命令列也不能切換。
+    expected_public = reviewed_public_keys()[KEY_ID]
     text = environ.get(SECRET_ENV)
     if not text:
-        raise SigningError('缺少簽署私鑰 secret（CPU_TEST_ED25519_PRIVATE_KEY_B64）。')
+        raise SigningError('缺少簽署私鑰 secret（CPU_TEST_ED25519_PRIVATE_KEY_B64）。') from None
     try:
         data = base64.b64decode(text.encode('ascii'), validate=True)
     except ValueError:
         raise SigningError('私鑰 secret 不是嚴格的標準 Base64。') from None
     if not data:
-        raise SigningError('私鑰 secret 解碼後為空。')
+        raise SigningError('私鑰 secret 解碼後為空。') from None
     # OpenSSH 私鑰文字若經 Windows 編輯，可能是 CRLF；只正規化成對的 CRLF，單獨的 CR 視為損毀。
     data = data.replace(b'\r\n', b'\n')
     if b'\r' in data:
-        raise SigningError('私鑰行尾無效（含單獨的 CR）。')
+        raise SigningError('私鑰行尾無效（含單獨的 CR）。') from None
     try:
         key = load_ssh_private_key(data, password=None)
     except Exception:
         raise SigningError('私鑰無法以 OpenSSH 格式載入。') from None
     if not isinstance(key, Ed25519PrivateKey):
-        raise SigningError('私鑰不是 Ed25519。')
+        raise SigningError('私鑰不是 Ed25519。') from None
     try:
         derived = key.public_key().public_bytes(Encoding.OpenSSH, PublicFormat.OpenSSH).decode('ascii')
     except Exception:
         raise SigningError('無法導出私鑰對應的公鑰。') from None
-    if derived != PUBLIC_KEY_OPENSSH:
-        raise SigningError('私鑰導出的公鑰與已審閱的測試通道公鑰（含 key_id）不匹配。')
+    if derived != expected_public:
+        raise SigningError('私鑰導出的公鑰與已審閱的測試通道公鑰（含 key_id）不匹配。') from None
     return key
 
 
@@ -348,8 +382,8 @@ def main(argv=None, environ=None, now=None):
     except SigningError as exc:
         print(f'簽署被拒：{exc}', file=sys.stderr)
         return 1
-    except Exception as exc:  # 未預期錯誤只回報類別名稱，避免訊息夾帶輸入內容。
-        print(f'簽署失敗：未預期的錯誤（{type(exc).__name__}），細節已隱藏。', file=sys.stderr)
+    except Exception:
+        print('簽署失敗：未預期的錯誤，細節已隱藏。', file=sys.stderr)
         return 2
     print(json.dumps(summary, ensure_ascii=False, sort_keys=True))
     return 0
