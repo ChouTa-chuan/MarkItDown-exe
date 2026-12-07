@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-07",
+  "type": "ci-run",
+  "topic": "B3-12b2 hosted 實測（四語＋測試通道基本包與 CPU ZIP）",
+  "source_commit": "82758628bbf13a1433832a3ff87b08a7c935c11c",
+  "result": "success",
+  "run_id": 47740715804,
+  "run_attempt": 1,
+  "accepted": false,
+  "keywords": [
+    "B3-12b2",
+    "cpu-test-native-inputs",
+    "四語",
+    "run 47740715804"
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 1829,
+      "sha256": "e296660925d79fa7012b8343d84df6b02e1dc5a9dc84fc0e47c4381ece3a333f"
+    }
+  ],
+  "note": "accepted 為 false：未簽署、未做 App 內正向驗收（12c2）；未下載 artifact 內容"
+}
