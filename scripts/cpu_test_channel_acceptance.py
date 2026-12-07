@@ -38,6 +38,7 @@ ROOT = HERE.parent
 # 同目錄的演練腳本提供臨時簽署與臨時政策；直接匯入，避免兩處各自維護簽署流程。
 sys.path.insert(0, str(HERE))
 import cpu_test_channel_rehearsal as rehearsal  # noqa: E402
+from cpu_test_report_schema import ACCEPTANCE_SCHEMA_VERSION as SCHEMA_VERSION  # noqa: E402
 
 from desktop_app.components import test_channel  # noqa: E402
 from desktop_app.components.catalog import CatalogError, CatalogVerifier  # noqa: E402
@@ -46,7 +47,6 @@ from desktop_app.components.registry import ComponentRegistry, IntegrityError  #
 from desktop_app.settings import ComponentPreference, Settings, save_settings  # noqa: E402
 
 REPORT_CHECK = 'cpu-test-in-app-acceptance'
-SCHEMA_VERSION = 1
 COMPONENT_ID = 'onnx-cpu-ocr'
 COMPONENT_VERSION = '1.0.1'
 KEY = (COMPONENT_ID, COMPONENT_VERSION)

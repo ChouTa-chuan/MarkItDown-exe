@@ -16,7 +16,11 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 import assemble_cpu_test_release as subject
+import check_native_transfer as native_transfer
+import check_test_channel_isolation as isolation_report
 import cpu_test_build as plan_rules
+import cpu_test_channel_acceptance as acceptance
+import cpu_test_channel_rehearsal as rehearsal
 import make_cpu_test_build_records as records
 
 VERSION = '0.19.1'
@@ -59,7 +63,8 @@ class AssemblyTests(unittest.TestCase):
             source_version=VERSION, accepted=True, installer_sha256=self.digest(self.setup),
             installer_bytes=self.setup.stat().st_size))
         isolation = self.write(self.artifact / 'isolation-report.json', dict(
-            schema_version=1, check='test-channel-isolation', accepted=True, expected='cpu-test', declared='cpu-test'))
+            schema_version=isolation_report.SCHEMA_VERSION, check='test-channel-isolation',
+            accepted=True, expected='cpu-test', declared='cpu-test'))
         provenance = self.write(self.root / 'provenance.json', {'synthetic': True})
         records.base_report_mode(template, self.artifact / 'build-record.json', self.zip, RUN,
                                  windows_build=native, installer_report=installer, isolation_report=isolation,
@@ -67,18 +72,19 @@ class AssemblyTests(unittest.TestCase):
                                  output=self.artifact / 'base-package-report.json')
 
         self.write(self.artifact / 'worker-isolation-report.json', dict(
-            schema_version=1, check=records.WORKER_REPORT_CHECK, accepted=True, expected='none',
+            schema_version=records.SCHEMA_VERSION, check=records.WORKER_REPORT_CHECK, accepted=True, expected='none',
             module_present=False, key_present=False))
         self.write(self.artifact / 'rehearsal-report.json', dict(
-            schema_version=1, check='cpu-test-channel-rehearsal', accepted=True,
+            schema_version=rehearsal.SCHEMA_VERSION, check='cpu-test-channel-rehearsal', accepted=True,
             pairing_matches=True, revision=int(RUN['run_id'])))
         self.write(self.artifact / 'native-transfer-report.json', dict(
-            schema_version=1, check='cpu-test-native-transfer', accepted=True))
+            schema_version=native_transfer.SCHEMA_VERSION, check='cpu-test-native-transfer', accepted=True))
         self.write(self.artifact / 'cpu-test-acceptance-report.json', dict(
-            schema_version=1, check='cpu-test-in-app-acceptance', accepted=True,
+            schema_version=acceptance.SCHEMA_VERSION, check='cpu-test-in-app-acceptance', accepted=True,
             frozen=dict(checked=True, passed=True, expect='rejected')))
         self.write(self.plan, dict(
-            schema_version=1, check='cpu-test-build-plan', candidate_source=RUN['commit'], control_source='c' * 40,
+            schema_version=plan_rules.SCHEMA_VERSION, check='cpu-test-build-plan',
+            candidate_source=RUN['commit'], control_source='c' * 40,
             registry_sha256='b' * 64, public_upload_enabled=False, publish_allowed=False,
             profiles={name: dict(review_file=plan_rules.REVIEW_FILES[name], review_sha256='d' * 64,
                                  flags=dict(zip(plan_rules.FLAG_ORDER, plan_rules.EXPECTED_FLAGS[name])))
@@ -150,6 +156,30 @@ class AssemblyTests(unittest.TestCase):
         path.write_bytes(raw)
         self.write(self.artifact / 'private-extra.json', dict(secret='do-not-report'))
         self.rejected('建置報告目錄缺少或多出檔案。')
+
+    def test_each_input_uses_its_producers_schema_version(self):
+        producers = {
+            self.artifact / 'base-package-report.json': records,
+            self.artifact / 'build-record.json': records,
+            self.artifact / 'verify-record.json': records,
+            self.artifact / 'isolation-report.json': isolation_report,
+            self.artifact / 'worker-isolation-report.json': records,
+            self.artifact / 'rehearsal-report.json': rehearsal,
+            self.artifact / 'cpu-test-acceptance-report.json': acceptance,
+            self.artifact / 'native-transfer-report.json': native_transfer,
+            self.plan: plan_rules,
+        }
+        for path, producer in producers.items():
+            self.assertEqual(json.loads(path.read_text(encoding='utf-8'))['schema_version'], producer.SCHEMA_VERSION)
+        result = self.cli(output=self.root / 'all-producer-versions')
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+        for path, producer in producers.items():
+            with self.subTest(report=path.name):
+                original = path.read_bytes()
+                self.change(path, lambda data: data.update(schema_version=producer.SCHEMA_VERSION + 1))
+                self.rejected('組裝紀錄的格式版本不符。')
+                path.write_bytes(original)
 
     def test_missing_setup_or_zip(self):
         for path in (self.setup, self.zip):
@@ -257,6 +287,11 @@ class AssemblyTests(unittest.TestCase):
     def test_output_in_worktree_is_refused(self):
         output = ROOT / self.root.name
         self.rejected('輸出目錄必須位於專案工作樹之外。', output=output)
+
+    def test_missing_output_parent_is_reported_without_creating_it(self):
+        parent = self.root / 'missing-parent'
+        self.rejected('輸出目錄的上層目錄不存在或不是資料夾。', output=parent / 'assembled')
+        self.assertFalse(parent.exists())
 
 
 if __name__ == '__main__':

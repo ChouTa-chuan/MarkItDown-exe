@@ -34,10 +34,14 @@ from desktop_app.components import test_channel
 from desktop_app.components.catalog import CatalogError, CatalogVerifier, TrustPolicy
 
 HERE = Path(__file__).resolve().parent
+# 測試也會直接從檔案路徑載入本模組。
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+from cpu_test_report_schema import REHEARSAL_SCHEMA_VERSION as SCHEMA_VERSION
+
 SIGNER_PATH = HERE / 'sign_cpu_test_catalog.py'
 KEY_NAME = 'ephemeral-ed25519'
 REPORT_CHECK = 'cpu-test-channel-rehearsal'
-SCHEMA_VERSION = 1
 SECRET_ENV = 'CPU_TEST_ED25519_PRIVATE_KEY_B64'
 COMPONENT_ID = 'onnx-cpu-ocr'
 COMPONENT_VERSION = '1.0.1'

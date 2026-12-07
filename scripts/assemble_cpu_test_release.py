@@ -9,10 +9,24 @@ import shutil
 import sys
 from tempfile import TemporaryDirectory
 
+from check_native_transfer import SCHEMA_VERSION as NATIVE_TRANSFER_SCHEMA_VERSION
+from check_test_channel_isolation import SCHEMA_VERSION as ISOLATION_SCHEMA_VERSION
 import cpu_test_build as plan_rules
+from cpu_test_report_schema import ACCEPTANCE_SCHEMA_VERSION, REHEARSAL_SCHEMA_VERSION
 import make_cpu_test_build_records as records
 
 ROOT = Path(__file__).resolve().parents[1]
+# 各產生器的版本獨立演進。演練與應用程式驗收共用純常數模組，以維持本機工具的標準函式庫界線。
+REPORT_SCHEMAS = {
+    'base-package-report.json': records.SCHEMA_VERSION,
+    'build-record.json': records.SCHEMA_VERSION,
+    'verify-record.json': records.SCHEMA_VERSION,
+    'isolation-report.json': ISOLATION_SCHEMA_VERSION,
+    'worker-isolation-report.json': records.SCHEMA_VERSION,
+    'rehearsal-report.json': REHEARSAL_SCHEMA_VERSION,
+    'cpu-test-acceptance-report.json': ACCEPTANCE_SCHEMA_VERSION,
+    'native-transfer-report.json': NATIVE_TRANSFER_SCHEMA_VERSION,
+}
 REPORT_TYPES = {
     'isolation-report.json': 'test-channel-isolation',
     'worker-isolation-report.json': records.WORKER_REPORT_CHECK,
@@ -59,7 +73,7 @@ def local_file(path):
     return path.is_file() and not path.is_symlink()
 
 
-def read_record(path):
+def read_record(path, expected_schema):
     require(local_file(path), '紀錄缺失或不是一般檔案。')
     with path.open('rb') as source:
         raw = source.read(records.MAX_ARTIFACT_BYTES + 1)
@@ -69,7 +83,7 @@ def read_record(path):
     except records.RecordError:
         raise AssemblyError('組裝紀錄不是有效的 JSON。') from None
     require(isinstance(value, dict) and type(value.get('schema_version')) is int
-            and value['schema_version'] == 1, '組裝紀錄的格式版本不符。')
+            and value['schema_version'] == expected_schema, '組裝紀錄的格式版本不符。')
     return value, dict(bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
 
 
@@ -196,14 +210,15 @@ def assemble(*, artifact, plan, setup, cpu_zip, output):
     require(not output.exists() and not output.is_symlink(), '輸出目錄已存在，拒絕覆寫。')
     output = output.resolve()
     require(not output.is_relative_to(ROOT), '輸出目錄必須位於專案工作樹之外。')
+    require(output.parent.is_dir(), '輸出目錄的上層目錄不存在或不是資料夾。')
     require(artifact.is_dir() and not artifact.is_symlink(), '建置報告目錄缺失或不是一般目錄。')
     require({path.name for path in artifact.iterdir()} == records.BUILD_ARTIFACT_FILES,
             '建置報告目錄缺少或多出檔案。')
     documents, evidence = {}, {}
     for name in sorted(records.BUILD_ARTIFACT_FILES):
-        documents[name], evidence[name] = read_record(artifact / name)
+        documents[name], evidence[name] = read_record(artifact / name, REPORT_SCHEMAS[name])
     run, version, setup_receipt, zip_receipt = validate_reports(documents)
-    plan_data, plan_fingerprint = read_record(plan)
+    plan_data, plan_fingerprint = read_record(plan, plan_rules.SCHEMA_VERSION)
     flags = validate_plan(plan_data, run['commit'])
 
     # 先在輸出旁的暫存目錄核對及組裝。僅在通過後建立目標，並以獨占 mkdir 避免覆寫。
