@@ -360,15 +360,7 @@ def load(archive_path, repo):
             if name.endswith('acceptance/build-profile.json') and 'python_version' not in report:
                 report['python_version'] = json.loads(body).get('python')
     commit = report['source_commit']
-    blobs = git_blob_index(repo, commit)
-    # 無 v6 的舊 artifact 仍可直接分類。若來源已有 pin 或清單出現 v6 路徑，必須走新核對。
-    cpu_ocr = None
-    if report['profile'] == 'cpu' and (
-            any(OCR_PIN in names for names in blobs.values())
-            or any(row['path'].casefold().startswith(CPU_MODEL_PREFIX + 'models/')
-                   for row in report['candidate_inventory']['files'])):
-        cpu_ocr = cpu_ocr_evidence(report, repo, commit)
-    return raw, report, blobs, members, tesseract_models(repo, commit), payload, cpu_ocr
+    return raw, report, git_blob_index(repo, commit), members, tesseract_models(repo, commit), payload
 
 
 def summarize(profile, archive_path, raw, report, rows):
@@ -400,9 +392,16 @@ def main():
     arguments = parser.parse_args()
     if arguments.output.exists():
         parser.error('Output already exists; classification evidence is never overwritten')
-    raw, report, blobs, members, models, payload, cpu_ocr = load(arguments.archive, arguments.repo)
+    raw, report, blobs, members, models, payload = load(arguments.archive, arguments.repo)
     if report['profile'] != arguments.profile:
         parser.error('Report profile does not match --profile')
+    # 無 v6 的舊 artifact 仍可直接分類。若來源已有 pin 或清單出現 v6 路徑，必須走新核對。
+    cpu_ocr = None
+    if arguments.profile == 'cpu' and (
+            any(OCR_PIN in names for names in blobs.values())
+            or any(row['path'].casefold().startswith(CPU_MODEL_PREFIX + 'models/')
+                   for row in report['candidate_inventory']['files'])):
+        cpu_ocr = cpu_ocr_evidence(report, arguments.repo, report['source_commit'])
     result = summarize(arguments.profile, arguments.archive, raw, report,
                        classify(report, blobs, members, models, payload, cpu_ocr=cpu_ocr))
     if cpu_ocr is not None:
