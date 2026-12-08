@@ -71,6 +71,17 @@ def hash_file(path):
         raise AuditError(BAD_REF) from None
 
 
+def worktree_blob_id(path):
+    # Git blob 的 SHA-1 包含 Git header；內容 SHA-256 已由證據外層檢查。
+    # 這只核對工作樹位元組與宣告，不能取代 --git 查證路徑位於 X。
+    digest = hashlib.sha1(usedforsecurity=False)
+    digest.update(f'blob {path.stat().st_size}\0'.encode('ascii'))
+    with path.open('rb') as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b''):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def safe_json(path):
     def unique(pairs):
         result = dict(pairs)
@@ -337,7 +348,7 @@ def apply_rule(e, row, root, x, review, catalogs, *, git):
         require(data.get('source_commit') == x and isinstance(ref, dict)
                 and (ref.get('path'),ref.get('sha256')) == (review.path,review.sha256), BAD_CATALOG)
     elif kind == 'x-tree-blob':
-        require(is_hex(row['git_blob'],40), BAD_GIT)
+        require(is_hex(row['git_blob'],40) and worktree_blob_id(stable_path(root,path)) == row['git_blob'], BAD_GIT)
         if not git:
             return SKIP, '未啟用本地 Git 樹核對'
         git_blob(root,x,path,row['git_blob'],e.sha256)
@@ -394,7 +405,8 @@ def audit(root, manifest, *, git=False, requested_x=None):
             status, reason = FAIL,BAD_INPUT
         existing.add(e.key)
         results.append(dict(profile=e.profile,owner=e.owner,location=e.location,path=e.path,sha256=e.sha256,
-                            rule=row.get('rule'),status=status,reason=reason,blocking=e.blocking))
+                            rule=row.get('rule'),status=status,reason=reason,blocking=e.blocking,
+                            **{k:row[k] for k in ('bundle_path','git_blob') if k in row}))
     for profile,owner in open_entries:
         if not any(e.profile == profile and e.owner == owner for e in evidence):
             results.append(dict(profile=profile,owner=owner,location='/evidence',status=SKIP,

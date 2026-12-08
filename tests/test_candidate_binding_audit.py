@@ -154,7 +154,7 @@ class CandidateBindingAuditTests(unittest.TestCase):
         self.make_reviews(attachments=pkg)
         self.rebind(old,self.refs['cpu'])
         self.manifest['rows'].append(dict(**pin,profile='cpu',owner=audit.PIN,location='/pin',
-                                         rule='x-tree-blob',git_blob='1'*40))
+                                         rule='x-tree-blob',git_blob=audit.worktree_blob_id(self.root/audit.PIN)))
         for slot, ref, bundled in zip(('note','license'),refs,pkg,strict=True):
             self.manifest['rows'].append(dict(**ref,profile='cpu',owner=audit.PIN,location=f'/{slot}',
                                              rule='bundled',bundle_path=bundled['path']))
@@ -201,6 +201,8 @@ class CandidateBindingAuditTests(unittest.TestCase):
         self.update_registry()
         self.manifest['rows'].append(dict(**ref,profile='base',owner='base-binding',
                                          location='/evidence/5',rule='x-tree-blob',git_blob='1'*40))
+        self.assert_blocked(audit.BAD_GIT)
+        self.manifest['rows'][-1]['git_blob'] = audit.worktree_blob_id(self.root/ref['path'])
         r = audit.audit(self.root,self.manifest)
         self.assertTrue(r['accepted'])
         self.assertFalse(r['completed'])
