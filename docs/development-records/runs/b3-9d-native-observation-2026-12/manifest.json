@@ -1,0 +1,21 @@
+{
+  "date_taipei": "2026-12-08",
+  "tested_source": "94042632b1d78facfe3369dfb9e6ee0c6c8a358a",
+  "accepted": true,
+  "result": "Hosted Windows CPU 鎖定 wheel 觀測成功；原生檔比對 A13b，尚未固定 X。",
+  "keywords": [
+    "B3-9d",
+    "Windows",
+    "Orbbec",
+    "OpenCV",
+    "ITT",
+    "IPP",
+    "ONNX Runtime",
+    "OpenBLAS",
+    "SHA-256"
+  ],
+  "files": {
+    "README.md": "aaa37a0e3535339240fc892d1beb1828e76989a80dffe1d5cd94ad79d0f85126",
+    "cpu-native-observation.json": "37c6f7248276900fedf045be5dc00f5a4a7c0c345e327ea2badb89f0379602f0"
+  }
+}
