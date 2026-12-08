@@ -181,10 +181,15 @@ class CandidateBindingAuditTests(unittest.TestCase):
                 self.assert_blocked(reason)
 
     def test_windows_observation_native_sha_mismatch_rejected(self):
-        new = self.write(OBS,{'check':'cpu-native-observation','records':{
-            'example':{'binaries':{NATIVE:'8'*64}}}})
-        self.rebind(self.obs,new)
-        self.assert_blocked(audit.BAD_NATIVE)
+        for use_delayed in (False,True):
+            with self.subTest(use_delayed=use_delayed):
+                raw = {'check':'cpu-native-observation','records':{'example':{'binaries':{NATIVE:SHA}}}}
+                if use_delayed:
+                    raw['delayed_windows'] = {'loaded_modules':{NATIVE:'8'*64}}
+                else:
+                    raw['records']['example']['binaries'][NATIVE] = '8'*64
+                self.rebind(self.obs,self.write(OBS,raw))
+                self.assert_blocked(audit.BAD_NATIVE)
 
     def test_old_review_dir_requires_successful_native_or_row_proof(self):
         path = 'docs/development-records/runs/a12-fixed-review-2026-11-18/origin-known-review.json'

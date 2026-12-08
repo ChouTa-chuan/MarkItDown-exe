@@ -261,6 +261,11 @@ def observed_hashes(data):
                 pairs.append((row['binary']['file'],row['binary']['sha256']))
         if check == 'cpu-native-observation':
             pairs.extend((k,v['sha256']) for k,v in data.get('microsoft',{}).items())
+            if 'delayed_windows' in data:
+                # B3-9d 的實際載入檔案是額外證據，不可只驗舊 records 中的子集。
+                loaded = data['delayed_windows'].get('loaded_modules')
+                require(isinstance(loaded,dict) and loaded, BAD_NATIVE)
+                pairs.extend(loaded.items())
     else:
         raise AuditError(BAD_NATIVE)
     require(pairs, BAD_NATIVE)
