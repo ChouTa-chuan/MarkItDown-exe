@@ -67,11 +67,13 @@ class CandidateBindingAuditTests(unittest.TestCase):
         p.write_bytes(data)
         return dict(path=name,sha256=hashlib.sha256(data).hexdigest())
 
-    def make_reviews(self, *, review_source=X, add_disclosure=True, pin=True, event='workflow_dispatch'):
+    def make_reviews(self, *, review_source=X, add_disclosure=True, pin=True, event='workflow_dispatch', attachments=()):
         for profile in ('base','cpu'):
             inventory = [{'path':ROW,'sha256':SHA}]
             if profile=='base' and add_disclosure:
                 inventory.append({'path':BUNDLE,'sha256':self.license['sha256']})
+            if profile == 'cpu':
+                inventory.extend(attachments)
             raw = dict(profile=profile,source_commit=review_source,
                        native_files=[{'file':NATIVE,'bundled_sha256':SHA}],
                        candidate_inventory={'files':inventory})
@@ -140,6 +142,27 @@ class CandidateBindingAuditTests(unittest.TestCase):
         for p in old:
             self.rebind(old[p],self.refs[p])
         self.assert_blocked(audit.BAD_BUNDLE)
+
+    def test_v6_pin_and_both_packaged_model_attachments(self):
+        paths = [f'packaging/ocr-models/{name}' for name in audit.ATTACHMENTS]
+        refs = [self.write(p, f'附件 {i}\n') for i, p in enumerate(paths)]
+        pin = self.write(audit.PIN, {slot:dict(file=Path(r['path']).name, sha256=r['sha256'])
+                                    for slot, r in zip(('note','license'),refs,strict=True)})
+        pkg = [{'path':f"_internal/worker-assets/models/{Path(r['path']).name}",'sha256':r['sha256']}
+               for r in refs]
+        old = self.refs['cpu']
+        self.make_reviews(attachments=pkg)
+        self.rebind(old,self.refs['cpu'])
+        self.manifest['rows'].append(dict(**pin,profile='cpu',owner=audit.PIN,location='/pin',
+                                         rule='x-tree-blob',git_blob='1'*40))
+        for slot, ref, bundled in zip(('note','license'),refs,pkg,strict=True):
+            self.manifest['rows'].append(dict(**ref,profile='cpu',owner=audit.PIN,location=f'/{slot}',
+                                             rule='bundled',bundle_path=bundled['path']))
+        result = audit.audit(self.root,self.manifest)
+        self.assertTrue(result['accepted'])
+        self.assertFalse(result['completed'])  # 沒有 --git 時 pin 不列為通過。
+        self.manifest['rows'][-1]['bundle_path'] = '_internal/worker-assets/licenses/PaddleOCR-LICENSE.txt'
+        self.assert_blocked(audit.BAD_BUNDLE,owner=audit.PIN)
 
     def test_reference_without_rule_rejected(self):
         self.manifest['rows'][0].pop('rule')

@@ -314,8 +314,11 @@ def apply_rule(e, row, root, x, review, catalogs, *, git):
         target = relpath(row['bundle_path'])
         # 揭露檔必須落到對應 profile 的固定路徑，不得改用同名或恰巧同摘要的別份資料。
         if name in DISCLOSURES:
-            prefix = {'base':'_internal/desktop_app/data/licenses/', 'cpu':'_internal/worker-assets/licenses/'}[e.profile]
-            require(target == prefix + name, BAD_BUNDLE)
+            if name in ATTACHMENTS:
+                require(e.profile == 'cpu' and target == '_internal/worker-assets/models/' + name, BAD_BUNDLE)
+            else:
+                prefix = {'base':'_internal/desktop_app/data/licenses/', 'cpu':'_internal/worker-assets/licenses/'}[e.profile]
+                require(target == prefix + name, BAD_BUNDLE)
         require(review.inventory.get(target.casefold()) == (target,e.sha256), BAD_BUNDLE)
     elif kind == 'row-hashes':
         payload = safe_json(stable_path(root,path))
