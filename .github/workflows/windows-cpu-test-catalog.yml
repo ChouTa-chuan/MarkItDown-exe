@@ -36,8 +36,11 @@ on:
 permissions:
   contents: read
 
+# 公開群組保留設定。未接線，待使用者授權上傳後才由後續階段接入。
+# group: markitdown-cpu-test-publication
+# cancel-in-progress: false
 concurrency:
-  group: windows-cpu-test-catalog-${{ github.ref }}
+  group: markitdown-cpu-test-catalog-ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:

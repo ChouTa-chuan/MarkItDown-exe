@@ -32,7 +32,7 @@ SIGN_CONDITION = "github.event_name == 'workflow_dispatch' && github.ref == 'ref
 TRANSFER_DIR = 'out/native-transfer'
 BASE_OUTPUT = 'out/base-ci'
 BASE_CI_ARGS = '--inputs out/native-transfer --output out/base-ci --installer'
-CONCURRENCY_GROUP = 'windows-cpu-test-catalog-${{ github.ref }}'
+CONCURRENCY_GROUP = 'markitdown-cpu-test-catalog-ci-${{ github.ref }}'
 
 
 def _load_records_module():
@@ -147,7 +147,7 @@ class WorkflowStructureTest(WorkflowCase):
                     with self.subTest(job=name, uses=step['uses']):
                         self.assertRegex(step['uses'], r'@v\d+$')
 
-    def test_concurrency_group_is_unchanged_and_cancel_only_for_pull_requests(self):
+    def test_concurrency_group_is_per_ref_and_cancel_only_for_pull_requests(self):
         self.assertEqual(self.doc['concurrency']['group'], CONCURRENCY_GROUP)
         self.assertEqual(self.doc['concurrency']['cancel-in-progress'], "${{ github.event_name == 'pull_request' }}")
 
