@@ -63,6 +63,9 @@ class KnownGapsTests(unittest.TestCase):
             self.assertIn(item, self.cpu_section)
         self.assertIn('待確認', self.cpu_section)
         self.assertNotIn('登記表已接受', self.cpu_section)
+        for observation in ('已在 hosted Windows 觀測', 'Orbbec: YES', '未觀測到獨立 Orbbec 模組',
+                            '未接硬體', '不能排除靜態併入'):
+            self.assertIn(observation, self.cpu_section)
 
     def test_cpu_check_rejects_a_missing_supplemental_notice_row(self):
         lines = self.complete_markdown.splitlines(keepends=True)

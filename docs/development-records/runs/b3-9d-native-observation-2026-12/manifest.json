@@ -1,8 +1,8 @@
 {
-  "date_taipei": "2026-12-08",
-  "tested_source": "94042632b1d78facfe3369dfb9e6ee0c6c8a358a",
+  "date_taipei": "2026-12-09",
+  "tested_source": "66453e693037d7e86ad125323a32ef029ec17f58",
   "accepted": true,
-  "result": "Hosted Windows CPU 鎖定 wheel 觀測成功；原生檔比對 A13b，尚未固定 X。",
+  "result": "Hosted Windows CPU 鎖定 wheel 觀測成功；保存完整套件目錄載入清單，已對照原生子集，尚未固定 X。",
   "keywords": [
     "B3-9d",
     "Windows",
@@ -15,7 +15,34 @@
     "SHA-256"
   ],
   "files": {
-    "README.md": "aaa37a0e3535339240fc892d1beb1828e76989a80dffe1d5cd94ad79d0f85126",
-    "cpu-native-observation.json": "37c6f7248276900fedf045be5dc00f5a4a7c0c345e327ea2badb89f0379602f0"
+    "README.md": "39fafdba518385f514c4c53c057ba77b13bed178d2150aa12456fcab567c2c03",
+    "cpu-native-observation.json": "48441b74a8d4417f545c050a7eb236a48819cf2adc16a69a1b6ba192b1b9b161"
+  },
+  "artifact": {
+    "name": "cpu-native-observation-reports",
+    "run_id": 48204958624,
+    "job_id": 147966409088,
+    "id": 16237539628,
+    "bytes": 2453,
+    "expires_at": "2026-12-16T01:27:50Z",
+    "digest": "sha256:cb56db6a515e3ed49cd6eaaf7d1939784b33dc6c824da6dd7a091eb787ab360b"
+  },
+  "disclosure_files": {
+    "scripts/known_gaps.py": {
+      "before_sha256": "a1f8bc1a2dcfc80e40276fb345cc0cfaa8bd6eb45663abd0ea74b48d86115c00",
+      "sha256": "c8fa9fcd11b17ff64ebc03212ac698e6097b5f537e72a12b0d1932124643cd89"
+    },
+    "tests/test_known_gaps.py": {
+      "before_sha256": "d4faa3ba10395b46da750c26e25b799a45400aa34a4a17c02bed070193bffd79",
+      "sha256": "0ef79fa5bdb76c4c344fa7ae39bf65699f9dd4ce3a60f028c3fe510825826ed9"
+    },
+    "src/desktop_app/data/licenses/known-gaps.md": {
+      "before_sha256": "154e20c979c5137b1dddf705a40d144ee16000c10a8eb2a9d8bd19aa9eec9183",
+      "sha256": "46502d407ecc1660a4c33b48275b327d307f4db3bd9580d83a31071eb1be5f64"
+    },
+    "src/desktop_app/data/licenses/known-gaps.json": {
+      "before_sha256": "933165bf3485e9aea99f7608a64d0f0f4173dca56b9c9bce004e258b9399e3b7",
+      "sha256": "933165bf3485e9aea99f7608a64d0f0f4173dca56b9c9bce004e258b9399e3b7"
+    }
   }
 }

@@ -203,4 +203,4 @@
 |  | 證據 | B3-9 候選 X 證據綁定稽核準備 |  |  | B3-9、候選 X、逐條 evidence、PP-OCRv6、Windows 觀測、測試通道 | [development-records/runs/b3-9-audit-prep-2026-12/README.md](development-records/runs/b3-9-audit-prep-2026-12/README.md) |
 |  | 證據 | B3-9b CPU 候選的 v6 模型與字表來源分類 | 4349d32 |  | B3-9b、PP-OCRv6、CPU 字表、候選分類、歷史報告重放 | [development-records/runs/b3-9b-impl-2026-12/README.md](development-records/runs/b3-9b-impl-2026-12/README.md) |
 |  | 證據 | B3-9b 候選檔分類器支援 PP-OCRv6 勘查 |  |  | B3-9b、候選檔分類器、PP-OCRv6、模型字表、來源分類 | [development-records/runs/b3-9b-survey-2026-12/README.md](development-records/runs/b3-9b-survey-2026-12/README.md) |
-|  | 證據 | B3-9d：鎖定 CPU wheel 的 Windows 延後觀測 | 9404263 | 接受 | B3-9d、Windows、Orbbec、OpenCV、ITT、IPP、ONNX Runtime、OpenBLAS、SHA-256 | [development-records/runs/b3-9d-native-observation-2026-12/README.md](development-records/runs/b3-9d-native-observation-2026-12/README.md) |
+|  | 證據 | B3-9d：鎖定 CPU wheel 的 Windows 延後觀測 | 66453e6 | 接受 | B3-9d、Windows、Orbbec、OpenCV、ITT、IPP、ONNX Runtime、OpenBLAS、SHA-256 | [development-records/runs/b3-9d-native-observation-2026-12/README.md](development-records/runs/b3-9d-native-observation-2026-12/README.md) |

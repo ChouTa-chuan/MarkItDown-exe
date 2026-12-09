@@ -319,8 +319,9 @@ def render_cpu(report, registry, *, root=ROOT):
     gaps = ((key, gap, name, source, '登記表已接受' if gap in entries[key]['accepted_gaps'] else '待確認', reason)
             for key, gap, name, source, reason in describe(report, unknown, root=root))
     lines.extend(table_lines(gaps))
-    lines += ['', 'OpenCV Orbbec 另外待 Windows 觀測。建置宣告為 Orbbec: YES，但現有 wheel 查無 Orbbec DLL，'
-              '也未確認靜態併入。wheel 的 Orbbec 原文段只說明 macOS arm64（B3-2b）。', '',
+    lines += ['', 'OpenCV Orbbec 已在 hosted Windows 觀測（B3-9d）。建置宣告為 Orbbec: YES，'
+              '但當次載入清單未觀測到獨立 Orbbec 模組。未接硬體，仍不能排除靜態併入或其他時間載入。'
+              'wheel 的 Orbbec 原文段只說明 macOS arm64（B3-2b）。', '',
               '### PP-OCR 模型授權（使用者決定 A）', '',
               '使用者選 A，接受 PaddleOCR 與 RapidOCR 的 Apache-2.0 涵蓋作為此項揭露的依據，'
               '隨 CPU 元件附兩份原文。兩個 PP-OCRv4 原始權重及三個 ONNX 轉檔的授權未逐檔確認。'
