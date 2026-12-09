@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-09",
+  "type": "plan",
+  "topic": "B3-9f／9g／9h 細化計畫（planner）",
+  "source_commit": "16539fde8ae2f5dd1be703474e18c53445f4deae",
+  "result": "planned",
+  "accepted": false,
+  "keywords": [
+    "B3-9",
+    "9f",
+    "9g",
+    "9h",
+    "X",
+    "K1-K4"
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 10822,
+      "sha256": "27ce248457b2d04aeb9c9009d6da1e93d35e3ad258a29c5101ec2d0664604af0"
+    }
+  ],
+  "note": "計畫文件，非實作證據"
+}

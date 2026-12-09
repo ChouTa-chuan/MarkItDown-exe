@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-09",
+  "type": "ci-run",
+  "topic": "B3-9e 預備候選 X0 乾跑",
+  "source_commit": "78870be236e16baca0630a9bb83eb5b994a74148",
+  "result": "success",
+  "accepted": false,
+  "keywords": [
+    "B3-9",
+    "9e",
+    "X0",
+    "U2"
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 4388,
+      "sha256": "b3deba9ca003812d71928d994871eb4d78c11aea7ba7102f07b42b9e1c43e3d4"
+    }
+  ],
+  "note": "乾跑結果；審閱檔存於暫存區未入庫，X 正式固定時（9g）會重做並入庫",
+  "run_ids": [
+    48213716471,
+    48213719570
+  ]
+}
