@@ -123,11 +123,109 @@ def check_microsoft(catalog, *, entry, report, root):
                 renamed_files=[r['file'] for r in catalog['files'] if r['renamed']], legal_approval=False)
 
 
-def observe(expected, root=ROOT):
+def build_declarations(build):
+    """完整保留比對行；建置宣告不證明對應動態函式庫已載入。"""
+    pattern = (
+        r"^\s*(?:Trace|Intel IPP(?: IW)?|IPP|Orbbec(?: SDK)?|JPEG|WEBP|PNG|TIFF|JPEG 2000|"
+        r"OpenEXR|AVIF|zlib|Protobuf|FFMPEG|GStreamer|Media Foundation)\s*:"
+    )
+    return [line for line in build.splitlines()
+            if re.match(pattern, line, re.I) or "orbbec" in line.lower()]
+
+
+def windows_loaded_paths():
+    """用程序模組表而非輪檔清單辨認已載入的 .dll/.pyd。"""
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    current = kernel.GetCurrentProcess
+    current.argtypes, current.restype = [], ctypes.c_void_p
+    enumerate_modules = kernel.K32EnumProcessModules
+    enumerate_modules.argtypes = (
+        ctypes.c_void_p, ctypes.POINTER(ctypes.c_void_p), ctypes.c_uint, ctypes.POINTER(ctypes.c_uint))
+    enumerate_modules.restype = ctypes.c_int
+    module_path = kernel.GetModuleFileNameW
+    module_path.argtypes = (ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_uint)
+    module_path.restype = ctypes.c_uint
+
+    for capacity in (256, 1024, 4096):
+        handles = (ctypes.c_void_p * capacity)()
+        size = ctypes.c_uint()
+        need(enumerate_modules(current(), handles, ctypes.sizeof(handles), ctypes.byref(size)),
+             "無法讀取 Windows 載入模組清單")
+        if size.value <= ctypes.sizeof(handles):
+            break
+    else:
+        raise ValueError("Windows 載入模組清單超過上限")
+    paths = set()
+    for handle in handles[:size.value // ctypes.sizeof(ctypes.c_void_p)]:
+        buffer = ctypes.create_unicode_buffer(32768)
+        length = module_path(handle, buffer, len(buffer))
+        need(0 < length < len(buffer), "無法讀取 Windows 載入模組路徑")
+        paths.add(Path(buffer.value).resolve())
+    return paths
+
+
+def delayed_windows_records(cv2, ort, numpy, *, site, loaded, exact):
+    """保存 site-packages 的完整已載入清單，另保留已逐檔對照候選的原生子集。"""
+    declarations = build_declarations(cv2.getBuildInformation())
+    cfg = numpy.show_config(mode="dicts")
+    blas = cfg.get("Build Dependencies", {}).get("blas")
+    need(isinstance(blas, dict), "NumPy 未回傳 BLAS 建置資訊")
+    ort_version = ort.get_version_string()
+    ort_build = ort.get_build_info()
+    need(all(isinstance(v, str) and v.strip() for v in (ort_version, ort_build)), "ORT 未回傳建置資訊")
+    modules = {}
+    site_modules = {}
+    orbbec_loaded = []
+    external_orbbec = []
+    for full in sorted(loaded):
+        path = full.relative_to(site).as_posix() if full.is_relative_to(site) else None
+        name = full.name.lower()
+        # 同名外部 SDK 另記可辨識的檔名和摘要，避免傳出使用者或 runner 絕對目錄。
+        if path is None:
+            if "orbbec" in name:
+                external_orbbec.append(dict(file=full.name, location="outside-site-packages", sha256=sha(full)))
+            continue
+        subset = path.lower().startswith(("cv2/", "onnxruntime/", "numpy/", "numpy.libs/"))
+        if subset and full.suffix.lower() in (".pyd", ".dll"):
+            modules[path] = sha(exact(path))
+            site_modules[path] = modules[path]
+        else:
+            site_modules[path] = sha(full)
+        if "orbbec" in name:
+            orbbec_loaded.append(path)
+    need("cv2/cv2.pyd" in modules, "OpenCV 原生模組未觀測到")
+    need("onnxruntime/capi/onnxruntime_pybind11_state.pyd" in modules, "ORT 原生模組未觀測到")
+    # 僅保存 BLAS 識別欄位，不保存供應商編譯機的目錄或環境內容。
+    blas_keys = ("name", "found", "version", "openblas configuration", "detection method")
+    public_blas = {key: blas[key] for key in blas_keys if key in blas}
+    return dict(
+        opencv=dict(build_declarations=declarations,
+                    orbbec_loaded=orbbec_loaded,
+                    orbbec_outside_site_packages=external_orbbec),
+        onnxruntime=dict(get_version_string=ort_version, get_build_info=ort_build),
+        numpy=dict(blas_build_declarations=public_blas,
+                   openblas_loaded=[p for p in modules if p.startswith("numpy.libs/") and "blas" in p.lower()]),
+        loaded_modules=modules,
+        site_packages_loaded_modules=site_modules,
+    )
+
+
+def load_basis(root, relative):
+    """只允許庫內已存 CPU 來源審閱；輸出相對路徑，供後續 X 重新綁定。"""
+    path = (root / relative).resolve()
+    need(not Path(relative).is_absolute() and path.is_relative_to(root.resolve())
+         and path.is_file() and path.suffix == ".json", "CPU 來源審閱基準無效")
+    value = json.loads(path.read_text(encoding="utf-8"))
+    need(value.get("profile") == "cpu" and
+         re.fullmatch("[0-9a-f]{40}", value.get("selection", {}).get("source_commit", "")),
+         "CPU 來源審閱基準無效")
+    return path, value
+
+
+def observe(expected, root=ROOT, basis=BASIS):
     need(sys.platform == 'win32' and os.getenv('GITHUB_ACTIONS') == 'true', 'Hosted Windows required')
     selection = check_source(root, expected)
-    basis_path = root/BASIS
-    basis = json.loads(basis_path.read_text(encoding='utf-8'))
+    basis_path, basis = load_basis(root, basis)
     native = native_files(basis)
     site = Path(sysconfig.get_path('platlib')).resolve()
 
@@ -180,11 +278,15 @@ def observe(expected, root=ROOT):
                                    raw_version=raw_version, binaries=paths)
 
     import cv2
-    build = cv2.getBuildInformation()
-    # build 資料只證明編譯時宣告，不轉稱內含函式庫的 runtime 版本。
-    build_lines = [line.strip() for line in build.splitlines()
-                   if re.match(r'^\s*(IPP|JPEG|WEBP|PNG|TIFF|JPEG 2000|OpenEXR|AVIF|zlib|Protobuf|FFMPEG|GStreamer|Media Foundation)(?:\s|:)', line, re.I)]
-    records['opencv-python/opencv']['build_declarations'] = build_lines
+    import numpy
+    import onnxruntime
+
+    # 小型矩陣乘法促使 BLAS 初始化，不使用任何模型或使用者資料。
+    ident = numpy.eye(2)
+    need(numpy.array_equal(ident @ ident, ident), "NumPy 矩陣乘法檢查失敗")
+    delayed = delayed_windows_records(
+        cv2, onnxruntime, numpy, site=site, loaded=windows_loaded_paths(), exact=exact)
+    records["opencv-python/opencv"]["build_declarations"] = delayed["opencv"]["build_declarations"]
 
     renamed = {f: exact(f) for f in native if re.fullmatch(r'(?:numpy|Shapely)\.libs/msvcp140-[0-9a-f]{32}\.dll', f)}
     need(len(renamed) == 2, 'Missing renamed Microsoft runtime sources')
@@ -193,8 +295,9 @@ def observe(expected, root=ROOT):
     need(all(r['identity'].get('file_version') and 'signature_status' in r['identity']
              and not r['identity'].get('identity_error') for r in microsoft.values()), 'Missing Microsoft PE or signature evidence')
     return dict(check=CHECK, schema_version=1, platform=sys.platform, selection=selection,
-                basis=dict(path=BASIS, sha256=sha(basis_path), source_commit=basis['selection']['source_commit']),
-                records=records, microsoft=microsoft)
+                basis=dict(path=basis_path.relative_to(root.resolve()).as_posix(), sha256=sha(basis_path),
+                           source_commit=basis['selection']['source_commit']),
+                records=records, microsoft=microsoft, delayed_windows=delayed)
 
 
 def publish(value):
@@ -211,9 +314,10 @@ def publish(value):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--expected-source', required=True)
+    parser.add_argument("--basis", default=BASIS, help="庫內 CPU 候選來源審閱相對路徑")
     parser.add_argument('--output', required=True, type=Path)
     args = parser.parse_args()
-    value = observe(args.expected_source)
+    value = observe(args.expected_source, basis=args.basis)
     with args.output.open('x', encoding='utf-8') as output:
         json.dump(value, output, ensure_ascii=False, indent=2)
         output.write('\n')
