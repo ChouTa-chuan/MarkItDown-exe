@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "候選 X 證據綁定清單",
+  "description": "每個 profile、owner、location 組合只允許一列；須與 obligations、目錄及模型 pin 的實際引用一對一。X 的兩份 source-review 另外由 reviews 指定。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "source_commit", "reviews", "rows"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "source_commit": {"$ref": "#/$defs/commit"},
+    "reviews": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["base", "cpu"],
+      "properties": {"base": {"$ref": "#/$defs/reference"}, "cpu": {"$ref": "#/$defs/reference"}}
+    },
+    "rows": {"type": "array", "items": {"$ref": "#/$defs/row"}}
+  },
+  "$defs": {
+    "commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "path": {"type": "string", "minLength": 1},
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {"path": {"$ref": "#/$defs/path"}, "sha256": {"$ref": "#/$defs/sha256"}}
+    },
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile", "owner", "location", "path", "sha256", "rule"],
+      "properties": {
+        "profile": {"enum": ["base", "cpu"]},
+        "owner": {"type": "string", "minLength": 1, "description": "義務 ID 或目錄／模型 pin 的 repo 相對路徑"},
+        "location": {"type": "string", "pattern": "^/", "description": "引用的 JSON Pointer；/@catalog 代表整份目錄，/pin 代表 pin 本身"},
+        "path": {"$ref": "#/$defs/path"},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "rule": {"enum": ["candidate-review", "bundled", "row-hashes", "native-sha", "x-tree-blob", "decision-archive", "catalog-source"]},
+        "bundle_path": {"$ref": "#/$defs/path"},
+        "git_blob": {"$ref": "#/$defs/commit"}
+      },
+      "allOf": [
+        {"if": {"properties": {"rule": {"const": "bundled"}}}, "then": {"required": ["bundle_path"]}, "else": {"not": {"required": ["bundle_path"]}}},
+        {"if": {"properties": {"rule": {"const": "x-tree-blob"}}}, "then": {"required": ["git_blob"]}, "else": {"not": {"required": ["git_blob"]}}}
+      ]
+    }
+  }
+}
