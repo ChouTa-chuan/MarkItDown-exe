@@ -1,11 +1,13 @@
 """B3-9c：合成證據及 A13b 歷史差異皆可重跑，不使用產品或真實使用者文件。"""
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
@@ -221,8 +223,101 @@ class CandidateBindingAuditTests(unittest.TestCase):
                                                  source_review=self.refs['base'])))
         self.assert_blocked(audit.BAD_CATALOG)
 
+    def prepare_local_git_blob(self):
+        def git(*args):
+            return subprocess.check_output(['git', '-C', str(self.root), *args], stderr=subprocess.PIPE)
+
+        name = 'evidence/tree.txt'
+        ref = self.write(name, '真實 Git blob 的測試內容\n')
+        git('init', '--quiet', '--object-format=sha1')
+        git('-c', 'core.autocrlf=false', 'add', '--', name)
+        git('-c', 'user.name=Binding test', '-c', 'user.email=binding@example.invalid',
+            '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=' + os.devnull, 'commit', '-qm', 'Fixture')
+        self.source = git('rev-parse', 'HEAD').decode().strip()
+        blob = git('rev-parse', f'{self.source}:{name}').decode().strip()
+        self.manifest['source_commit'] = self.source
+        old_reviews = self.refs.copy()
+        self.make_reviews(review_source=self.source)
+        for profile, old_ref in old_reviews.items():
+            self.rebind(old_ref, self.refs[profile])
+        self.rebind(self.cat, self.write(CAT, dict(profile='base', source_commit=self.source,
+                                                  source_review=self.refs['base'])))
+        evidence = self.entries['base'][0]['evidence']
+        self.manifest['rows'].append(dict(**ref, profile='base', owner='base-binding',
+                                         location=f'/evidence/{len(evidence)}', rule='x-tree-blob', git_blob=blob))
+        evidence.append(ref)
+        self.update_registry()
+        return name, blob, ref['sha256']
+
+    def test_git_mode_accepts_real_blob_and_sha(self):
+        name, _, _ = self.prepare_local_git_blob()
+        result = audit.audit(self.root, self.manifest, git=True)
+        self.assertTrue(result['accepted'], result)
+        self.assertTrue(result['completed'])
+        row = next(row for row in result['rows'] if row.get('path') == name)
+        self.assertEqual(row['status'], audit.PASS)
+
+    def test_git_mode_rejects_wrong_blob_or_sha(self):
+        name, blob, digest = self.prepare_local_git_blob()
+        for wrong_blob, wrong_sha in (('a' * 40, digest), (blob, 'b' * 64)):
+            with self.subTest(wrong_blob=wrong_blob, wrong_sha=wrong_sha):
+                with self.assertRaisesRegex(audit.AuditError, audit.BAD_GIT):
+                    audit.git_blob(self.root, self.source, name, wrong_blob, wrong_sha)
+        self.manifest['rows'][-1]['git_blob'] = 'a' * 40
+        result = audit.audit(self.root, self.manifest, git=True)
+        self.assertFalse(result['accepted'])
+        row = next(row for row in result['rows'] if row.get('path') == name)
+        self.assertEqual(row['reason'], audit.BAD_GIT)
+
+    def test_cli_incomplete_reports_counts_and_a_distinct_exit(self):
+        self.prepare_local_git_blob()
+        manifest = self.root / self.write('manifest.json', self.manifest)['path']
+        argv = [sys.executable, str(ROOT / 'scripts/candidate_binding_audit.py'), str(manifest), '--root', str(self.root)]
+        for flags, code in (([], audit.INCOMPLETE), (['--report-only'], 0), (['--git'], 0)):
+            with self.subTest(flags=flags):
+                result = subprocess.run(argv + flags, capture_output=True, encoding='utf-8',
+                                        env={**os.environ, 'PYTHONIOENCODING': 'utf-8'}, check=False)
+                self.assertEqual(result.returncode, code, result.stderr)
+                report = json.loads(result.stdout)
+                self.assertTrue(report['accepted'])
+                self.assertEqual(report['completed'], '--git' in flags)
+                self.assertEqual(report['summary'], {key: sum(row['status'] == status for row in report['rows'])
+                                                     for key, status in (('passed', audit.PASS), ('failed', audit.FAIL),
+                                                                         ('skipped', audit.SKIP))})
+                self.assertIn(f"未執行 {report['summary']['skipped']}", result.stderr)
+                self.assertEqual('未完成' in result.stderr, '--git' not in flags)
+
+    def test_windows_git_environment_preserves_system_root(self):
+        raw = b'fixture'
+        blob = 'a' * 40
+        system_root = r'D:\Windows'
+        with (patch.object(audit.os, 'name', 'nt'), patch.dict(os.environ, {'SystemRoot': system_root}),
+              patch.object(audit.shutil, 'which', return_value='git.exe'),
+              patch.object(audit.subprocess, 'run') as run):
+            run.side_effect = [subprocess.CompletedProcess([], 0, stdout=out) for out in (blob.encode(), b'blob', raw)]
+            audit.git_blob(self.root, X, 'fixture', blob, hashlib.sha256(raw).hexdigest())
+        for call in run.call_args_list:
+            self.assertNotIn('--no-lazy-fetch', call.args[0])
+            self.assertEqual(call.kwargs['env']['SystemRoot'], system_root)
+            self.assertEqual(call.kwargs['env']['GIT_NO_LAZY_FETCH'], '1')
+            self.assertEqual(call.kwargs['env']['GIT_ALLOW_PROTOCOL'], '')
+
 
 class CandidateBindingRepositoryTests(unittest.TestCase):
+    def test_schema_manifest_fields_and_rules_agree_with_script(self):
+        schema = audit.safe_json(ROOT / 'scripts/candidate_binding_manifest.schema.json')
+        row = schema['$defs']['row']
+        self.assertEqual(set(schema['required']), audit.MANIFEST_FIELDS)
+        self.assertEqual(set(schema['properties']), audit.MANIFEST_FIELDS)
+        self.assertEqual(set(row['required']), audit.ROW_FIELDS)
+        self.assertEqual(set(row['properties']['rule']['enum']), audit.RULES)
+        extension_fields = {rule['if']['properties']['rule']['const']: frozenset(rule['then']['required'])
+                            for rule in row['allOf']}
+        self.assertEqual(extension_fields, audit.RULE_FIELDS)
+        self.assertEqual(set(row['properties']), audit.ROW_FIELDS.union(*audit.RULE_FIELDS.values()))
+        self.assertIs(schema['additionalProperties'], False)
+        self.assertIs(row['additionalProperties'], False)
+
     @unittest.skipUnless(sys.platform.startswith('linux'), '固定候選 CI 檢查使用 Linux')
     def test_a13b_frozen_repository_baseline(self):
         # B3-9h 重綁後改指新 X：改成要求全列通過（Git 樹僅 CI 外使用 --git），

@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = 'packaging/redistribution/obligations.json'
@@ -16,7 +17,11 @@ ATTACHMENTS = ('MODEL-NOTICE.md', 'PaddleOCR-LICENSE.txt')
 CATALOG_ROOTS = ('packaging/embedded', 'packaging/qt/6.12.0/thirdparty', 'packaging/microsoft')
 RULES = frozenset(('candidate-review', 'bundled', 'row-hashes', 'native-sha', 'x-tree-blob',
                    'decision-archive', 'catalog-source'))
+MANIFEST_FIELDS = frozenset(('schema_version', 'source_commit', 'reviews', 'rows'))
+ROW_FIELDS = frozenset(('profile', 'owner', 'location', 'path', 'sha256', 'rule'))
+RULE_FIELDS = {'bundled': frozenset(('bundle_path',)), 'x-tree-blob': frozenset(('git_blob',))}
 PASS, FAIL, SKIP = '通過', '失敗', '未執行'
+INCOMPLETE = 3
 DECISION = re.compile(r'docs/history/status/\d{4}-\d{2}-\d{2}-[a-z0-9][a-z0-9-]*\.md')
 HISTORY_DIR = re.compile(r'[^/]+-fixed-review(?:-[^/]+)?')
 DISCLOSURES = frozenset(('known-gaps.json', 'known-gaps.md', 'test-build-limitations.md', *ATTACHMENTS))
@@ -236,7 +241,7 @@ def review_from(root, ref, x, profile):
     origin = map_hashes([r for r in d['classification']['files'] if r['status'] == 'origin-known'],
                         'path', 'sha256', BAD_REVIEW)
     native = map_hashes(raw['native_files'], 'file', 'bundled_sha256', BAD_REVIEW)
-    require(inventory and all(inventory.get(k) == v for k,v in origin.items()), BAD_REVIEW)
+    require(inventory and all(inventory.get(k) == v for k, v in origin.items()), BAD_REVIEW)
     return Review(path, ref['sha256'], inventory, origin, native)
 
 
@@ -248,7 +253,7 @@ def observed_hashes(data):
         row = data['observed']
         pairs.append((row['binary'], row['binary_sha256']))
     elif check in ('microsoft-runtime-evidence', 'microsoft-runtime-probe'):
-        pairs.extend((r['file'],r['sha256']) for r in data['files'])
+        pairs.extend((row['file'], row['sha256']) for row in data['files'])
     elif check in ('embedded-runtime-observation', 'embedded-runtime-versions', 'cpu-native-observation'):
         records = data['records']
         if isinstance(records, dict):
@@ -258,13 +263,13 @@ def observed_hashes(data):
                 continue
             pairs.extend(row.get('binaries', {}).items())
             if row.get('binary'):
-                pairs.append((row['binary']['file'],row['binary']['sha256']))
+                pairs.append((row['binary']['file'], row['binary']['sha256']))
         if check == 'cpu-native-observation':
-            pairs.extend((k,v['sha256']) for k,v in data.get('microsoft',{}).items())
+            pairs.extend((path, info['sha256']) for path, info in data.get('microsoft', {}).items())
             if 'delayed_windows' in data:
                 # B3-9d 的實際載入檔案是額外證據，不可只驗舊 records 中的子集。
                 loaded = data['delayed_windows'].get('loaded_modules')
-                require(isinstance(loaded,dict) and loaded, BAD_NATIVE)
+                require(isinstance(loaded, dict) and loaded, BAD_NATIVE)
                 pairs.extend(loaded.items())
     else:
         raise AuditError(BAD_NATIVE)
@@ -272,7 +277,7 @@ def observed_hashes(data):
     result = {}
     for path, digest in pairs:
         key = relpath(path).casefold()
-        require(is_hex(digest,64) and result.get(key,digest) == digest, BAD_NATIVE)
+        require(is_hex(digest, 64) and result.get(key, digest) == digest, BAD_NATIVE)
         result[key] = digest
     return result
 
@@ -281,13 +286,16 @@ def git_blob(root, x, path, expected, sha):
     """只讀 X 的本地物件，partial clone 不准隱式補抓網路物件。"""
     git = shutil.which('git')
     require(git is not None, BAD_GIT)
-    env = {'PATH': os.defpath, 'GIT_CONFIG_NOSYSTEM':'1', 'GIT_CONFIG_GLOBAL': os.devnull,
-           'GIT_NO_LAZY_FETCH':'1', 'GIT_NO_REPLACE_OBJECTS':'1'}
+    env = {'PATH': os.defpath, 'GIT_CONFIG_NOSYSTEM': '1', 'GIT_CONFIG_GLOBAL': os.devnull,
+           'GIT_NO_LAZY_FETCH': '1', 'GIT_NO_REPLACE_OBJECTS': '1', 'GIT_ALLOW_PROTOCOL': ''}
+    # 舊版 Git 可能忽略 GIT_NO_LAZY_FETCH。空白協定清單仍會禁止隱式抓取。
+    # Windows 啟動子行程時仍需 SystemRoot，保留此項即可避免帶入其他環境設定。
     if os.name == 'nt':
         env['SystemRoot'] = os.environ.get('SystemRoot', r'C:\Windows')
+
     def run(*args):
         try:
-            return subprocess.run([git, '--no-replace-objects', '--no-lazy-fetch', '-C', str(root), *args],
+            return subprocess.run([git, '--no-replace-objects', '-C', str(root), *args],
                                   env=env, check=True, stdout=subprocess.PIPE,
                                   stderr=subprocess.DEVNULL, timeout=10).stdout
         except (OSError, subprocess.SubprocessError):
@@ -298,11 +306,10 @@ def git_blob(root, x, path, expected, sha):
 
 
 def apply_rule(e, row, root, x, review, catalogs, *, git):
-    kind, path = row.get('rule'), e.path
+    kind = row.get('rule')
+    path = e.path
     require(isinstance(kind, str) and kind in RULES, BAD_RULE)
-    required = {'profile', 'owner', 'location', 'path', 'sha256', 'rule'}
-    extra = {'bundle_path'} if kind == 'bundled' else {'git_blob'} if kind == 'x-tree-blob' else set()
-    require(set(row) == required | extra, BAD_RULE)
+    require(set(row) == ROW_FIELDS | RULE_FIELDS.get(kind, frozenset()), BAD_RULE)
     require(row['path'] == path and row['sha256'] == e.sha256, BAD_REF)
     read_ref(root, dict(path=path, sha256=e.sha256))
     old = any(HISTORY_DIR.fullmatch(p.casefold()) for p in path.split('/'))
@@ -323,9 +330,10 @@ def apply_rule(e, row, root, x, review, catalogs, *, git):
     if path in catalogs:
         require(kind == 'catalog-source', BAD_RULE)
     if e.location in ('/source_review', '/basis') or name.endswith('-source-review.json'):
-        require(kind in ('candidate-review','row-hashes','native-sha'), BAD_RULE)
+        require(kind in ('candidate-review', 'row-hashes', 'native-sha'), BAD_RULE)
     if kind == 'candidate-review':
-        require((path,e.sha256) == (review.path,review.sha256), BAD_REVIEW)
+        # 候選審閱引用必須指向本次選定的報告與整檔指紋。
+        require((path, e.sha256) == (review.path, review.sha256), BAD_REVIEW)
     elif kind == 'bundled':
         target = relpath(row['bundle_path'])
         # 揭露檔必須落到對應 profile 的固定路徑，不得改用同名或恰巧同摘要的別份資料。
@@ -333,64 +341,72 @@ def apply_rule(e, row, root, x, review, catalogs, *, git):
             if name in ATTACHMENTS:
                 require(e.profile == 'cpu' and target == '_internal/worker-assets/models/' + name, BAD_BUNDLE)
             else:
-                prefix = {'base':'_internal/desktop_app/data/licenses/', 'cpu':'_internal/worker-assets/licenses/'}[e.profile]
+                prefix = {'base': '_internal/desktop_app/data/licenses/',
+                          'cpu': '_internal/worker-assets/licenses/'}[e.profile]
                 require(target == prefix + name, BAD_BUNDLE)
-        require(review.inventory.get(target.casefold()) == (target,e.sha256), BAD_BUNDLE)
+        require(review.inventory.get(target.casefold()) == (target, e.sha256), BAD_BUNDLE)
     elif kind == 'row-hashes':
-        payload = safe_json(stable_path(root,path))
+        # 逐列比對來源狀態與實物，更新整檔摘要不足以通過。
+        payload = safe_json(stable_path(root, path))
         required_rows = map_hashes(payload.get('rows'), 'path', 'sha256', BAD_ROWS)
         require(required_rows and required_rows == review.origin
-                and all(review.inventory.get(k) == v for k,v in required_rows.items()), BAD_ROWS)
+                and all(review.inventory.get(k) == v for k, v in required_rows.items()), BAD_ROWS)
     elif kind == 'native-sha':
-        pairs = observed_hashes(safe_json(stable_path(root,path)))
-        require(all(review.native.get(k, (None,None))[1] == sha for k,sha in pairs.items()), BAD_NATIVE)
+        # 每個已觀測的原生檔都須能對回候選的同一路徑與摘要。
+        pairs = observed_hashes(safe_json(stable_path(root, path)))
+        require(all(review.native.get(k, (None, None))[1] == sha for k, sha in pairs.items()), BAD_NATIVE)
     elif kind == 'decision-archive':
+        # 決定必須引用固定存檔，避免隨 STATUS 改寫而失去稽核基準。
         require(DECISION.fullmatch(path), BAD_ARCHIVE)
     elif kind == 'catalog-source':
+        # 目錄須同時綁定 X 與對應 profile 的候選審閱。
         require(path in catalogs, BAD_CATALOG)
         data = catalogs[path]
         ref = data.get('source_review', data.get('basis'))
         require(data.get('source_commit') == x and isinstance(ref, dict)
-                and (ref.get('path'),ref.get('sha256')) == (review.path,review.sha256), BAD_CATALOG)
+                and (ref.get('path'), ref.get('sha256')) == (review.path, review.sha256), BAD_CATALOG)
     elif kind == 'x-tree-blob':
-        require(is_hex(row['git_blob'],40) and worktree_blob_id(stable_path(root,path)) == row['git_blob'], BAD_GIT)
+        # 工作樹摘要用來驗輸入，只有本機 X 的 Git 樹核對能證明該 blob 確實屬於 X。
+        require(is_hex(row['git_blob'], 40) and worktree_blob_id(stable_path(root, path)) == row['git_blob'], BAD_GIT)
         if not git:
             return SKIP, '未啟用本地 Git 樹核對'
-        git_blob(root,x,path,row['git_blob'],e.sha256)
+        git_blob(root, x, path, row['git_blob'], e.sha256)
     return PASS, None
 
 
 def audit(root, manifest, *, git=False, requested_x=None):
     root = root.resolve()
-    require(isinstance(manifest,dict) and set(manifest) == {'schema_version','source_commit','reviews','rows'}
+    require(isinstance(manifest, dict) and set(manifest) == MANIFEST_FIELDS
             and type(manifest['schema_version']) is int and manifest['schema_version'] == 1)
     x = manifest['source_commit']
-    require(is_hex(x,40) and (requested_x is None or requested_x == x))
-    require(set(manifest['reviews']) == {'base','cpu'} and isinstance(manifest['rows'],list))
+    require(is_hex(x, 40) and (requested_x is None or requested_x == x))
+    require(set(manifest['reviews']) == {'base', 'cpu'} and isinstance(manifest['rows'], list))
     evidence, catalogs, open_entries, registry = enumerate_evidence(root)
     results = []
     reviews = {}
     for profile, ref in manifest['reviews'].items():
         try:
-            require(set(ref) == {'path','sha256'})
-            reviews[profile] = review_from(root,ref,x,profile)
+            require(set(ref) == {'path', 'sha256'})
+            reviews[profile] = review_from(root, ref, x, profile)
             status, reason = PASS, None
         except AuditError as exc:
             status, reason = FAIL, str(exc)
         except (AttributeError, KeyError, TypeError, ValueError):
             status, reason = FAIL, BAD_REVIEW
-        results.append(dict(profile=profile,owner='候選審閱',location='/reviews',path=ref.get('path') if isinstance(ref,dict) else None,
-                            sha256=ref.get('sha256') if isinstance(ref,dict) else None,
-                            status=status,reason=reason,blocking=True))
+        results.append(dict(profile=profile, owner='候選審閱', location='/reviews',
+                            path=ref.get('path') if isinstance(ref, dict) else None,
+                            sha256=ref.get('sha256') if isinstance(ref, dict) else None,
+                            status=status, reason=reason, blocking=True))
         same = registry['profiles'][profile]['source_commit'] == x
-        results.append(dict(profile=profile,owner=REGISTRY,location='/source_commit',path=REGISTRY,
-                            status=PASS if same else FAIL, reason=None if same else '登記表的來源提交不是指定候選',blocking=True))
+        results.append(dict(profile=profile, owner=REGISTRY, location='/source_commit', path=REGISTRY,
+                            status=PASS if same else FAIL, reason=None if same else '登記表的來源提交不是指定候選',
+                            blocking=True))
     rows = {}
     duplicates = set()
     for row in manifest['rows']:
-        require(isinstance(row,dict))
-        key = tuple(row.get(k) for k in ('profile','owner','location'))
-        require(key[0] in ('base','cpu') and all(isinstance(v,str) and v for v in key) and key[2].startswith('/'))
+        require(isinstance(row, dict))
+        key = tuple(row.get(k) for k in ('profile', 'owner', 'location'))
+        require(key[0] in ('base', 'cpu') and all(isinstance(v, str) and v for v in key) and key[2].startswith('/'))
         if key in rows:
             duplicates.add(key)
         rows[key] = row
@@ -400,43 +416,54 @@ def audit(root, manifest, *, git=False, requested_x=None):
         try:
             require(e.key not in existing and e.key not in duplicates, BAD_DUPLICATE)
             if not e.blocking and not row:
-                status, reason = SKIP,'開放條目只記錄，不要求綁定'
+                status, reason = SKIP, '開放條目只記錄，不要求綁定'
             else:
                 require(bool(row), BAD_MISSING)
-                status, reason = apply_rule(e,row,root,x,reviews.get(e.profile),catalogs,git=git)
+                status, reason = apply_rule(e, row, root, x, reviews.get(e.profile), catalogs, git=git)
         except AuditError as exc:
-            status, reason = FAIL,str(exc)
+            status, reason = FAIL, str(exc)
         except (AttributeError, KeyError, TypeError, ValueError, OSError):
-            status, reason = FAIL,BAD_INPUT
+            status, reason = FAIL, BAD_INPUT
         existing.add(e.key)
-        results.append(dict(profile=e.profile,owner=e.owner,location=e.location,path=e.path,sha256=e.sha256,
-                            rule=row.get('rule'),status=status,reason=reason,blocking=e.blocking,
-                            **{k:row[k] for k in ('bundle_path','git_blob') if k in row}))
-    for profile,owner in open_entries:
+        results.append(dict(profile=e.profile, owner=e.owner, location=e.location, path=e.path, sha256=e.sha256,
+                            rule=row.get('rule'), status=status, reason=reason, blocking=e.blocking,
+                            **{k: row[k] for k in ('bundle_path', 'git_blob') if k in row}))
+    for profile, owner in open_entries:
         if not any(e.profile == profile and e.owner == owner for e in evidence):
-            results.append(dict(profile=profile,owner=owner,location='/evidence',status=SKIP,
-                                reason='開放條目尚無證據',blocking=False))
-    for profile,owner,location in sorted(rows.keys()-existing):
-        results.append(dict(profile=profile,owner=owner,location=location,status=FAIL,reason=BAD_EXTRA,blocking=True))
-    return dict(schema_version=1,source_commit=x,git=git,
-                accepted=not any(r['status'] == FAIL and r['blocking'] for r in results),
-                completed=all(r['status'] == PASS for r in results if r['blocking']),rows=results)
+            results.append(dict(profile=profile, owner=owner, location='/evidence', status=SKIP,
+                                reason='開放條目尚無證據', blocking=False))
+    for profile, owner, location in sorted(rows.keys() - existing):
+        results.append(dict(profile=profile, owner=owner, location=location, status=FAIL, reason=BAD_EXTRA, blocking=True))
+    summary = {name: sum(row['status'] == status for row in results)
+               for name, status in (('passed', PASS), ('failed', FAIL), ('skipped', SKIP))}
+    return dict(schema_version=1, source_commit=x, git=git,
+                accepted=not any(row['status'] == FAIL and row['blocking'] for row in results),
+                completed=all(row['status'] == PASS for row in results if row['blocking']),
+                summary=summary, rows=results)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('manifest',type=Path)
-    parser.add_argument('--root',type=Path,default=ROOT)
-    parser.add_argument('--x',help='另由呼叫端明確指定預期候選，須與清單相同')
-    parser.add_argument('--git',action='store_true',help='檢查本機 X Git 樹；缺少物件時拒絕，不補抓')
-    parser.add_argument('--report-only',action='store_true',help='結構有效時仍輸出不通過的歷史差異；不改判定')
+    parser.add_argument('manifest', type=Path)
+    parser.add_argument('--root', type=Path, default=ROOT)
+    parser.add_argument('--x', help='另由呼叫端明確指定預期候選，須與清單相同')
+    parser.add_argument('--git', action='store_true', help='檢查本機 X Git 樹；缺少物件時拒絕，不補抓')
+    parser.add_argument('--report-only', action='store_true', help='只取報告，結構有效即退出 0，保留未完成或失敗判定')
     args = parser.parse_args()
     try:
-        result = audit(args.root,safe_json(args.manifest),git=args.git,requested_x=args.x)
+        result = audit(args.root, safe_json(args.manifest), git=args.git, requested_x=args.x)
     except (AuditError, AttributeError, KeyError, TypeError, ValueError, OSError, RecursionError) as exc:
-        parser.exit(2,(str(exc) if isinstance(exc,AuditError) else BAD_INPUT)+'\n')
-    print(json.dumps(result,ensure_ascii=False,indent=2,sort_keys=True))
-    return 0 if result['accepted'] or args.report_only else 1
+        parser.exit(2, (str(exc) if isinstance(exc, AuditError) else BAD_INPUT) + '\n')
+    print(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
+    summary = result['summary']
+    state = '未完成' if not result['completed'] else '完成'
+    print(f"稽核{state}。通過 {summary['passed']}，失敗 {summary['failed']}，未執行 {summary['skipped']}。",
+          file=sys.stderr)
+    if args.report_only:
+        return 0
+    if not result['accepted']:
+        return 1
+    return 0 if result['completed'] else INCOMPLETE
 
 
 if __name__ == '__main__':
