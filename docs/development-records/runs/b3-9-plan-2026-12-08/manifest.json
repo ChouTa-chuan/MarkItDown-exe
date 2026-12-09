@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-08",
+  "type": "plan",
+  "topic": "B3-9 重新固定候選 X 的分階段計畫（planner）",
+  "source_commit": "d22bf75bd820cdae714e6d29b3578aa339c570f2",
+  "result": "planned",
+  "accepted": false,
+  "keywords": [
+    "B3-9",
+    "9c",
+    "9d",
+    "9e",
+    "X0",
+    "B3-10a",
+    "B3-11a",
+    "U1",
+    "U2"
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 15199,
+      "sha256": "09e750f56f0d555cc493480d6332c644ef0037bb57a1cce491cd9410bfe0558f"
+    }
+  ],
+  "note": "計畫文件，非實作證據；U1 已答（不等）、U2 待 9e 清單"
+}
