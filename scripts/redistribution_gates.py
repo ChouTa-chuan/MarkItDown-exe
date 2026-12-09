@@ -316,6 +316,30 @@ def collect_catalogs(report, profile, config, root, native, reasons, gap_validat
     return dict(mappings=mappings, embedded=embedded, microsoft=microsoft, qt=qt, unknown=unknown)
 
 
+def retained_cpu_ocr_paths(report, files):
+    """只採用同一份 CPU 審閱宣告且能逐列對回精簡 inventory 的 OCR 證據。"""
+    cpu_ocr = report.get('cpu_ocr')
+    if 'classification_version' not in report and (cpu_ocr is None or cpu_ocr == {}):
+        return set()
+    require(isinstance(cpu_ocr, dict) and isinstance(cpu_ocr.get('files'), list), 'Invalid CPU OCR review files')
+    inventory = {row['path']: row for row in files}
+    paths = set()
+    for item in cpu_ocr['files']:
+        require(isinstance(item, dict) and isinstance(item.get('path'), str), 'Invalid CPU OCR review files')
+        path = item['path']
+        require(path not in paths, 'Duplicate CPU OCR review paths')
+        row = inventory.get(path)
+        digest = item.get('sha256')
+        size = item.get('bytes')
+        # 只有路徑相同仍可能指向換過的檔案，故同時核對 SHA-256 與位元組數。
+        require(row is not None and isinstance(digest, str) and re.fullmatch('[0-9a-f]{64}', digest)
+                and digest == row.get('sha256') and type(size) is int and size >= 0
+                and type(row.get('bytes')) is int and size == row['bytes'],
+                'CPU OCR file does not match candidate inventory: ' + path)
+        paths.add(path)
+    return paths
+
+
 def assess(report, registry, *, root=ROOT):
     validate_registry(registry, root)
     profile = report.get('profile')
@@ -330,13 +354,14 @@ def assess(report, registry, *, root=ROOT):
     require(native and len({safe_name(n) for n in native}) == len(native), 'Empty or duplicate native files')
     files = raw['candidate_inventory']['files']
     require(len({safe_name(r['path']) for r in files}) == len(files), 'Duplicate review paths')
+    ocr_paths = retained_cpu_ocr_paths(report, files) if profile == 'cpu' else set()
     reasons = collections.Counter()
     for row in files:
         values = row['review_reasons']
         require(isinstance(values, list) and all(isinstance(x, str) and x for x in values)
                 and len(values) == len(set(values)), 'Invalid review_reasons')
-        # 無 reason 的列只允許是隨包揭露檔（A13b），供 accepted_gaps 以相同 hash 核對；其他無 reason 列仍拒絕。
-        require(values or row['path'] in candidate_review.DISCLOSURE_PATHS[profile],
+        # 審閱器會額外保留隨包揭露檔與 CPU OCR 證據列。按該份審閱放行，避免用全域路徑表擴大範圍。
+        require(values or row['path'] in candidate_review.DISCLOSURE_PATHS[profile] or row['path'] in ocr_paths,
                 'Review row without reason is not a packaged disclosure: '+row['path'])
         reasons.update(values)
     require(dict(reasons) == report.get('review_reasons'), 'Review reason summary differs from input rows')

@@ -324,6 +324,98 @@ class GateTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'not a packaged disclosure'):
             self.assess()
 
+    def ocr_review(self, profile='cpu'):
+        self.synthetic_closed()
+        report = self.reports[profile]
+        files = report['classification_input']['report']['candidate_inventory']['files']
+        records = [
+            ('_internal/rapidocr_onnxruntime/models/ch_PP-OCRv4_det_infer.onnx', 'rapidocr-wheel-model'),
+            ('_internal/rapidocr_onnxruntime/models/ch_PP-OCRv4_rec_infer.onnx', 'rapidocr-wheel-model'),
+            ('_internal/rapidocr_onnxruntime/models/ch_ppocr_mobile_v2.0_cls_infer.onnx', 'rapidocr-wheel-model'),
+            ('_internal/worker-assets/models/ppocrv6-small-rec.onnx', 'pinned-model'),
+            ('_internal/worker-assets/models/ppocrv6-small-rec-keys.txt', 'pinned-model-derived-keys'),
+        ]
+        ocr_files = []
+        for path, category in records:
+            data = path.encode('utf-8')
+            row = dict(path=path, sha256=hashlib.sha256(data).hexdigest(), bytes=len(data))
+            files.append(dict(row, review_reasons=[]))
+            ocr_files.append(dict(row, category=category, status='confirmed', evidence=['synthetic evidence']))
+        report.update(classification_version=2, cpu_ocr=dict(files=ocr_files))
+        return report, files
+
+    def test_new_format_cpu_retains_five_reasonless_ocr_rows_without_changing_gates(self):
+        self.synthetic_closed()
+        legacy = gates.assess(self.reports['cpu'], self.registry, root=self.temp)
+        report, _ = self.ocr_review()
+        self.assertEqual(gates.assess(report, self.registry, root=self.temp), legacy)
+
+    def test_base_does_not_allow_reasonless_cpu_ocr_rows_even_with_metadata(self):
+        report, _ = self.ocr_review('base')
+        with self.assertRaisesRegex(ValueError, 'not a packaged disclosure'):
+            gates.assess(report, self.registry, root=self.temp)
+
+    def test_cpu_reasonless_row_must_appear_in_its_own_ocr_metadata(self):
+        report, _ = self.ocr_review()
+        report['cpu_ocr']['files'].pop()
+        with self.assertRaisesRegex(ValueError, 'not a packaged disclosure: .*rec-keys'):
+            gates.assess(report, self.registry, root=self.temp)
+
+    def test_cpu_ocr_metadata_rejects_sha_mismatch_and_byte_length_mismatch(self):
+        for field, value in (('sha256', '0' * 64), ('bytes', 1)):
+            with self.subTest(field=field):
+                report, _ = self.ocr_review()
+                report['cpu_ocr']['files'][0][field] = value
+                with self.assertRaisesRegex(ValueError, 'CPU OCR file does not match candidate inventory'):
+                    gates.assess(report, self.registry, root=self.temp)
+
+    def test_invalid_or_missing_versioned_cpu_ocr_files_are_rejected(self):
+        for value in (None, {}, {'files': None}, {'files': {}}, {'files': [None]}):
+            with self.subTest(value=value):
+                report, _ = self.ocr_review()
+                report['cpu_ocr'] = value
+                with self.assertRaisesRegex(ValueError, 'Invalid CPU OCR review files'):
+                    gates.assess(report, self.registry, root=self.temp)
+        report, _ = self.ocr_review()
+        del report['cpu_ocr']
+        with self.assertRaisesRegex(ValueError, 'Invalid CPU OCR review files'):
+            gates.assess(report, self.registry, root=self.temp)
+
+    def test_cpu_ocr_metadata_rejects_duplicate_and_missing_inventory_paths(self):
+        report, files = self.ocr_review()
+        removed = files.pop(1)
+        with self.assertRaisesRegex(ValueError, 'CPU OCR file does not match candidate inventory'):
+            gates.assess(report, self.registry, root=self.temp)
+        files.append(removed)
+        report['cpu_ocr']['files'].append(report['cpu_ocr']['files'][0].copy())
+        with self.assertRaisesRegex(ValueError, 'Duplicate CPU OCR review paths'):
+            gates.assess(report, self.registry, root=self.temp)
+
+    def test_cpu_ocr_reasons_still_count_and_must_match_summary(self):
+        report, files = self.ocr_review()
+        files[1]['review_reasons'] = ['synthetic-review']
+        with self.assertRaisesRegex(ValueError, 'Review reason summary differs from input rows'):
+            gates.assess(report, self.registry, root=self.temp)
+        report['review_reasons']['synthetic-review'] = 2
+        result = gates.assess(report, self.registry, root=self.temp)
+        self.assertTrue(result['accepted'])
+        self.assertEqual(set(result['coverage']['review_reasons']), {'synthetic-review'})
+
+    def test_cpu_legacy_reports_allow_empty_ocr_metadata_without_adding_allowlist_paths(self):
+        legacy = self.assess('cpu')
+        report = self.reports['cpu']
+        for value in (None, {}, {'files': []}):
+            with self.subTest(value=value):
+                report['cpu_ocr'] = value
+                self.assertEqual(self.assess('cpu'), legacy)
+                files = report['classification_input']['report']['candidate_inventory']['files']
+                files.append(dict(path='_internal/worker-assets/models/other.onnx', review_reasons=[]))
+                try:
+                    with self.assertRaisesRegex(ValueError, 'not a packaged disclosure'):
+                        self.assess('cpu')
+                finally:
+                    files.pop()
+
     def test_actual_gap_lists_are_accepted_exactly_and_include_qt_and_libffi(self):
         base = self.assess()
         cpu = self.assess('cpu')
