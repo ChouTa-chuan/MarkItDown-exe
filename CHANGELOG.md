@@ -3,6 +3,7 @@
 本檔記錄每次專案更新。**程式版本以 pyproject.toml 為準；架構指引版本獨立計算。** 原始碼版本不代表已發布 Windows 安裝包、Git tag 或 GitHub Release。
 
 ## 更新中
+- 2026-12-08：B3-12d 合併（PR 94）：新增 `scripts/cpu_test_publication_guard.py`（單次公開檢查與結案回執驗證器，離線、未接線）、驗收群組改名 `markitdown-cpu-test-catalog-ci-`、預留公開群組名；測試總數 1543。記錄使用者 U1（B3-9 不等簡中掃描）、U2（等 9e 清單）決定，並提交 [B3-9 計畫](docs/development-records/runs/b3-9-plan-2026-12-08/README.md)。
 - 2026-12-07：B3-12c1 合併（PR 92）：新增 `scripts/assemble_cpu_test_release.py`，把建置紀錄、Setup 與 CPU ZIP 在本機組成 `base/`、`cpu/`、BUILD-INFO.json、SHA256SUMS.txt 與 README 草稿；各紀錄依產生腳本的 schema 版本驗證，失敗關閉，不連網。B3-12e 合併（PR 91）：簽署端改用已審閱公鑰表（目前仍只含現行一把，行為不變）。測試總數 1512。未完成：真實紀錄端對端組裝（12c2 之後）、真實第二把金鑰與輪替（待上傳授權）。
 - 2026-12-07：B3-12b2 合併（PR 89）：workflow 改為 native_inputs（Linux）→ build_and_verify（hosted Windows，無 secret）→ sign_catalog，四語＋測試通道基本包與 CPU ZIP 在 hosted 建成（[實測](docs/development-records/runs/b3-12b2-hosted-run-2026-12-07/README.md)）；新增 `scripts/check_native_transfer.py`、`make_cpu_test_build_records.py --mode base-report`；測試總數 1488。未完成：真實簽署與 App 內正向驗收（12c2）。
 - 2026-12-07：B3-7b3 第一次真實簽署實跑成功（run 47731559639，main 7b7fb28，使用者於 Environment 核准一次）；建置紀錄與簽署目錄 artifact 保留 7 天；App 內真實目錄正向驗收尚未實作（B3-12c2）。
