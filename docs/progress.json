@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-07",
+  "updated": "2026-12-08",
   "environment": "Linux 混合／獨立模組完整回歸與 hosted Windows 的 GEOS 預載及凍結 worker 驗證。",
-  "tests_passed": 1509,
+  "tests_passed": 1540,
   "headline": "B3-6b v6 識別已合併，B3-7b2-3 應用程式內驗收待合併；兩者 hosted Windows 驗證已通過",
   "blocker": "B3-7b 只做 hosted Windows 驗收。實機 CPU 需等 B3-12／13 獲准交付同批基本包、簽章目錄與 ZIP。B3-9 重核揭露與實際候選。B3-6 以官方模型卡宣告作為受管 ZIP 內揭露依據。逐檔授權維持待確認，排除 v4 rec 待真實簡中掃描驗證。",
   "next": "B3-7b2-2 workflow 查驗後待 hosted CI 驗證（含 v6 取得步驟）；hosted Windows 驗收（Qt 匯入、受管安裝、他鑰與不配對拒絕）另案實作後才算 B3-7b2 完成。B3-6b 待 CI 驗證 v6 真實辨識、固定三圖與改檔拒絕後才完成；B3-6c 揭露與限制文字，B3-6d 排除 v4 rec 待真實簡中掃描。CPU 揭露須保留授權證據限制。Windows 觀測留至 B3-9。",
@@ -262,7 +262,7 @@
     "RAM 是軟性預算，無法保證瞬間不超量；模型負載尚未校準。",
     "本頁為可離線開啟的資料快照，不會自動連線取得最新狀態。"
   ],
-  "tests_run": 1512,
+  "tests_run": 1543,
   "tests_expected_failures": 0,
   "component_rollout": {
     "version": "0.4",
@@ -1302,8 +1302,8 @@
     "source_commit": "4349d32ce2c8680c45edac2aa3a8997cbd92d501",
     "date_taipei": "2026-12-07",
     "accepted": false,
-    "run": 1512,
-    "passed": 1509,
+    "run": 1543,
+    "passed": 1540,
     "failed": 0,
     "errors": 0,
     "skipped": 3,
@@ -2952,7 +2952,7 @@
             "id": "B3-12",
             "title": "測試版產出流程更新（含 CPU 產品）",
             "status": "active",
-            "note": "12a、12b1、12b2 已合併，四語＋測試通道基本包與 CPU ZIP 已在 hosted 建成。12c1、12e 已合併，12d 待派，12c2 待使用者批准 Environment。X 待 B3-9 固定，公開上傳待使用者另行授權。"
+            "note": "12a、12b1、12b2 已合併，四語＋測試通道基本包與 CPU ZIP 已在 hosted 建成。12c1、12d、12e 已合併，12c2 待使用者批准 Environment。B3-9 計畫已出，9c、9d 由 GPT 進行中。X 待 B3-9 固定，公開上傳待使用者另行授權。"
           },
           {
             "id": "B3-13",
