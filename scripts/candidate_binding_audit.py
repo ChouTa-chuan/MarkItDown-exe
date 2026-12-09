@@ -443,7 +443,11 @@ def audit(root, manifest, *, git=False, requested_x=None):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        epilog='退出碼：0 通過、1 不接受、2 輸入錯誤、3 未完成。'
+               '指定 --report-only 時，輸入結構有效即退出 0，請以報告中的判定為準。',
+    )
     parser.add_argument('manifest', type=Path)
     parser.add_argument('--root', type=Path, default=ROOT)
     parser.add_argument('--x', help='另由呼叫端明確指定預期候選，須與清單相同')
