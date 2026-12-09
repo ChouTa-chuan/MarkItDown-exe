@@ -165,7 +165,7 @@ def windows_loaded_paths():
 
 
 def delayed_windows_records(cv2, ort, numpy, *, site, loaded, exact):
-    """只保存範圍內已載入檔的 wheel 相對路徑；不用帳號或機器絕對路徑。"""
+    """保存 site-packages 的完整已載入清單，另保留已逐檔對照候選的原生子集。"""
     declarations = build_declarations(cv2.getBuildInformation())
     cfg = numpy.show_config(mode="dicts")
     blas = cfg.get("Build Dependencies", {}).get("blas")
@@ -174,29 +174,39 @@ def delayed_windows_records(cv2, ort, numpy, *, site, loaded, exact):
     ort_build = ort.get_build_info()
     need(all(isinstance(v, str) and v.strip() for v in (ort_version, ort_build)), "ORT 未回傳建置資訊")
     modules = {}
+    site_modules = {}
+    orbbec_loaded = []
     external_orbbec = []
     for full in sorted(loaded):
         path = full.relative_to(site).as_posix() if full.is_relative_to(site) else None
         name = full.name.lower()
         # 同名外部 SDK 另記可辨識的檔名和摘要，避免傳出使用者或 runner 絕對目錄。
-        if not path and "orbbec" in name:
-            external_orbbec.append(dict(file=full.name, location="outside-site-packages", sha256=sha(full)))
-        if path and path.lower().startswith(("cv2/", "onnxruntime/", "numpy/", "numpy.libs/")):
-            if full.suffix.lower() in (".pyd", ".dll"):
-                modules[path] = sha(exact(path))
+        if path is None:
+            if "orbbec" in name:
+                external_orbbec.append(dict(file=full.name, location="outside-site-packages", sha256=sha(full)))
+            continue
+        subset = path.lower().startswith(("cv2/", "onnxruntime/", "numpy/", "numpy.libs/"))
+        if subset and full.suffix.lower() in (".pyd", ".dll"):
+            modules[path] = sha(exact(path))
+            site_modules[path] = modules[path]
+        else:
+            site_modules[path] = sha(full)
+        if "orbbec" in name:
+            orbbec_loaded.append(path)
     need("cv2/cv2.pyd" in modules, "OpenCV 原生模組未觀測到")
     need("onnxruntime/capi/onnxruntime_pybind11_state.pyd" in modules, "ORT 原生模組未觀測到")
     # 僅保存 BLAS 識別欄位，不保存供應商編譯機的目錄或環境內容。
-    blas_keys = ("name", "found", "version", "openblas configuration", "pc file directory", "detection method")
-    public_blas = {key: blas[key] for key in blas_keys if key in blas and key != "pc file directory"}
+    blas_keys = ("name", "found", "version", "openblas configuration", "detection method")
+    public_blas = {key: blas[key] for key in blas_keys if key in blas}
     return dict(
         opencv=dict(build_declarations=declarations,
-                    orbbec_loaded=[p for p in modules if "orbbec" in p.lower()],
+                    orbbec_loaded=orbbec_loaded,
                     orbbec_outside_site_packages=external_orbbec),
         onnxruntime=dict(get_version_string=ort_version, get_build_info=ort_build),
         numpy=dict(blas_build_declarations=public_blas,
                    openblas_loaded=[p for p in modules if p.startswith("numpy.libs/") and "blas" in p.lower()]),
         loaded_modules=modules,
+        site_packages_loaded_modules=site_modules,
     )
 
 
