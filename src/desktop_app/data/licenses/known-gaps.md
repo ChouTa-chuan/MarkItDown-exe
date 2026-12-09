@@ -162,7 +162,7 @@
 | cpu-wheels | pillow/libyuv | libyuv（影像縮放） | wheel pillow 13.0.0 | 待確認 | B3-2a 確認輪內已有 BSD 條文，建置設定指向提交 644251f2，未取得執行期版本。依 2026-11-22 決定不補 PATENTS。 |
 | cpu-wheels | pillow/raqm | Raqm（文字排版） | wheel pillow 13.0.0 | 待確認 | B3-2a 已補 Raqm 0.11.0 MIT 原文。wheel SBOM 與上游建置設定提供版本依據，Pillow 有自有補丁，Windows 執行期未取得版本。 |
 
-OpenCV Orbbec 另外待 Windows 觀測。建置宣告為 Orbbec: YES，但現有 wheel 查無 Orbbec DLL，也未確認靜態併入。wheel 的 Orbbec 原文段只說明 macOS arm64（B3-2b）。
+OpenCV Orbbec 已在 hosted Windows 觀測（B3-9d）。建置宣告為 Orbbec: YES，但當次載入清單未觀測到獨立 Orbbec 模組。未接硬體，仍不能排除靜態併入或其他時間載入。wheel 的 Orbbec 原文段只說明 macOS arm64（B3-2b）。
 
 ### PP-OCR 模型授權（使用者決定 A）
 
