@@ -5,6 +5,7 @@
 """
 import collections
 import copy
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -35,6 +36,113 @@ class KnownGapsTests(unittest.TestCase):
         cls.complete_markdown = cls.markdown + '\n' + cls.cpu_section
         cls.accepted = json.loads(cls.text)['accepted_gaps']
 
+    def registry_with_cpu_approvals(self):
+        registry = copy.deepcopy(self.registry)
+        expected = subject.derive(self.cpu, registry)
+        decision = Path('docs/history/status/2026-12-09-b3-10a-decisions.md')
+        decision_bytes = (ROOT / decision).read_bytes()
+        decision_lines = decision_bytes.decode('utf-8').splitlines()
+        review_ref = dict(path=subject.CPU_REPORT.relative_to(ROOT).as_posix(),
+                          sha256=hashlib.sha256(subject.CPU_REPORT.read_bytes()).hexdigest())
+        for number, key in enumerate(('cpu-cpython', 'cpu-wheels'), 1):
+            entry = next(entry for entry in registry['profiles']['cpu']['entries'] if entry['id'] == key)
+            prefix = f'B3-10a-{number}：{key}）'
+            quote, = [line for line in decision_lines if line.startswith('|') and prefix in line]
+            entry.update(status='user_approved', requires_user_decision=True, accepted_gaps=expected[key],
+                         decision_source=dict(path=decision.as_posix(), sha256=hashlib.sha256(decision_bytes).hexdigest(),
+                                              quote=quote))
+            if not entry['evidence']:
+                entry['evidence'].append(review_ref)
+        return registry, expected
+
+    def test_open_cpu_gaps_keep_the_fixed_base_json_bytes(self):
+        text, _ = subject.render(self.report, self.registry, cpu_report=self.cpu)
+        self.assertFalse(any(key.startswith('cpu-') for key in json.loads(text)['accepted_gaps']))
+        self.assertEqual(hashlib.sha256(text.encode('utf-8')).hexdigest(),
+                         '933165bf3485e9aea99f7608a64d0f0f4173dca56b9c9bce004e258b9399e3b7')
+
+    def test_approved_cpu_gaps_extend_the_existing_flat_json(self):
+        registry, expected = self.registry_with_cpu_approvals()
+        text, _ = subject.render(self.report, registry, cpu_report=self.cpu)
+        self.assertEqual({key: len(value) for key, value in expected.items()}, {'cpu-cpython': 1, 'cpu-wheels': 14})
+        data = json.loads(text)
+        self.assertEqual(data, {'schema_version': 1, 'accepted_gaps': {**self.accepted, **expected}})
+        self.assertEqual(list(data['accepted_gaps']), sorted(data['accepted_gaps']))
+        self.assertTrue(text.startswith(self.text.removesuffix('\n  }\n}\n') + ',\n'))
+
+    def test_incomplete_or_extra_approved_cpu_gaps_are_rejected(self):
+        for omit in (True, False):
+            registry, _ = self.registry_with_cpu_approvals()
+            entry = next(entry for entry in registry['profiles']['cpu']['entries'] if entry['id'] == 'cpu-wheels')
+            if omit:
+                entry['accepted_gaps'].pop()
+            else:
+                entry['accepted_gaps'].append('invented/id')
+            with self.subTest(omit=omit):
+                with self.assertRaisesRegex(ValueError, 'CPU accepted gaps differ from candidate evidence'):
+                    subject.render(self.report, registry, cpu_report=self.cpu)
+                with self.assertRaisesRegex(ValueError, 'CPU accepted gaps differ from candidate evidence'):
+                    subject.render_cpu(self.cpu, registry)
+        registry = copy.deepcopy(self.registry)
+        entry = next(entry for entry in registry['profiles']['cpu']['entries'] if entry['id'] == 'cpu-wheels')
+        entry['accepted_gaps'] = ['invented/id']
+        with self.assertRaisesRegex(ValueError, 'CPU accepted gaps differ from candidate evidence: cpu-wheels'):
+            subject.render_cpu(self.cpu, registry)
+
+    def test_cpu_markdown_accepted_rows_match_the_json(self):
+        registry, _ = self.registry_with_cpu_approvals()
+        text, _ = subject.render(self.report, registry, cpu_report=self.cpu)
+        markdown = subject.render_cpu(self.cpu, registry)
+        rows = [line.removeprefix('| ').removesuffix(' |').split(' | ') for line in markdown.splitlines()]
+        actual = [(cells[0], cells[1]) for cells in rows if len(cells) == 6 and cells[4] == '登記表已接受']
+        expected = [(key, gap) for key, values in json.loads(text)['accepted_gaps'].items()
+                    if key.startswith('cpu-') for gap in values]
+        self.assertCountEqual(actual, expected)
+        self.assertIn('登記表已接受只適用於隨包揭露，不代表允許上傳', markdown)
+
+    def v6_inventory_row(self):
+        pin = gates.read_json(ROOT / subject.V6_PIN)['files']['inference.onnx']
+        return dict(path='_internal/worker-assets/models/ppocrv6-small-rec.onnx', sha256=pin['sha256'], bytes=pin['bytes'])
+
+    def test_model_license_scope_keeps_v4_when_candidate_includes_pinned_v6(self):
+        entries = {entry['id']: entry for entry in self.registry['profiles']['cpu']['entries']}
+        notices = subject.cpu_notices(ROOT)
+        baseline = subject.model_license_rows(self.cpu, entries, notices, ROOT)
+        report = copy.deepcopy(self.cpu)
+        inventory = report['classification_input']['report']['candidate_inventory']['files']
+        row = self.v6_inventory_row()
+        inventory.append(row)
+        self.assertEqual(subject.model_license_rows(report, entries, notices, ROOT), baseline)
+        inventory.append(dict(row, path='other/ppocrv6-small-rec.onnx'))
+        with self.assertRaisesRegex(ValueError, 'must cover all candidate ONNX files'):
+            subject.model_license_rows(report, entries, notices, ROOT)
+
+    def test_model_license_scope_rejects_v6_at_the_fixed_path_with_wrong_hash_or_size(self):
+        entries = {entry['id']: entry for entry in self.registry['profiles']['cpu']['entries']}
+        notices = subject.cpu_notices(ROOT)
+        row = self.v6_inventory_row()
+        for field, value in (('sha256', '0' * 64), ('bytes', row['bytes'] + 1)):
+            with self.subTest(field=field):
+                report = copy.deepcopy(self.cpu)
+                inventory = report['classification_input']['report']['candidate_inventory']['files']
+                inventory.append(dict(row, **{field: value}))
+                with self.assertRaisesRegex(ValueError, 'CPU candidate PP-OCRv6 ONNX differs from the fixed pin'):
+                    subject.model_license_rows(report, entries, notices, ROOT)
+
+    def test_cli_accepts_separate_review_paths_and_the_legacy_profile_option(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            base, cpu = Path(temporary) / 'base.json', Path(temporary) / 'cpu.json'
+            base.write_bytes(subject.DEFAULT_REPORT.read_bytes())
+            cpu.write_bytes(subject.CPU_REPORT.read_bytes())
+            with patch.object(gates, 'read_json', wraps=gates.read_json) as read_json:
+                self.assertEqual(subject.main(['--check', '--base-review', str(base), '--cpu-review', str(cpu)]), 0)
+                read_json.assert_any_call(base)
+                read_json.assert_any_call(cpu)
+            self.assertEqual(subject.main(['--check', '--profile', 'cpu', '--source-review', str(cpu)]), 0)
+            with self.assertRaises(SystemExit) as error:
+                subject.main(['--check', '--profile', 'cpu', '--source-review', str(cpu), '--cpu-review', str(cpu)])
+            self.assertEqual(error.exception.code, 2)
+
     def test_committed_files_match_the_catalog_derivation(self):
         self.assertEqual(subject.JSON_PATH.read_text(encoding='utf-8'), self.text)
         self.assertEqual(subject.MARKDOWN_PATH.read_text(encoding='utf-8'), self.complete_markdown)
@@ -62,7 +170,7 @@ class KnownGapsTests(unittest.TestCase):
                      'onnxruntime/onnxruntime-third-party-superset', 'pillow/fribidi', 'pillow/libyuv'):
             self.assertIn(item, self.cpu_section)
         self.assertIn('待確認', self.cpu_section)
-        self.assertNotIn('登記表已接受', self.cpu_section)
+        self.assertNotIn('| 登記表已接受 |', self.cpu_section)
         for observation in ('已在 hosted Windows 觀測', 'Orbbec: YES', '未觀測到獨立 Orbbec 模組',
                             '未接硬體', '不能排除靜態併入'):
             self.assertIn(observation, self.cpu_section)

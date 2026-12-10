@@ -1,6 +1,6 @@
 """以固定候選與原文清冊產生隨包揭露（A13b、B3-5）。
 
-known-gaps.json 保持 A12c 的基本包封閉格式與固定候選雜湊。known-gaps.md 包含基本包對照、
+known-gaps.json 保持 A12c 的封閉格式，另收錄已核准的 CPU 缺口。known-gaps.md 包含基本包對照、
 CPU 仍待查的缺口、目前庫內的補充原文與模型授權揭露。缺口共用 gates 的推導，列入揭露不會
 變更義務狀態或再散布旗標。使用者是否接受缺口另行登記在 obligations。B3-9 重新固定候選時
 再核對隨包位元組。
@@ -37,6 +37,7 @@ V6_NOTE = 'packaging/ocr-models/MODEL-NOTICE.md'
 V6_LICENSE = 'packaging/ocr-models/PaddleOCR-LICENSE.txt'
 V6_EVIDENCE = 'docs/development-records/runs/b3b5-official-onnx-rerun-2026-11-20/official-onnx-check.json'
 V6_PACKAGED_ONNX = 'ppocrv6-small-rec.onnx'
+V6_CANDIDATE_ONNX = '_internal/worker-assets/models/' + V6_PACKAGED_ONNX
 V6_REQUIRED_FIELDS = (
     ('source', 'repo'), ('source', 'revision'), ('source', 'evidence'),
     ('files', 'inference.onnx', 'bytes'), ('files', 'inference.onnx', 'sha256'),
@@ -52,11 +53,11 @@ CPU_GAP_NOTES = {
     'numpy/gcc-runtime-libgfortran': '靜態併入 OpenBLAS DLL，無獨立 DLL。wheel 內有 GPL-3.0 與 GCC-exception-3.1 原文，精確版本與最終連結範圍待核對（B3-2b）。',
     'numpy/numpy-bundled-sources': 'wheel 內已有原文，個別內含原始碼的版本仍待核對（B3-2b）。',
     'onnxruntime/onnxruntime-third-party-superset': 'wheel 內有 MIT LICENSE 與 ThirdPartyNotices.txt。聲明涵蓋建置超集，實際併入的個別成員及其版本仍待逐成員比對（B3-2b）。',
-    'opencv-python/ipp-icv': 'wheel 原文段標示 2021 Update 10，建置宣告為 2026.0.0。原文是否涵蓋該版、實際版本觀測留待 B3-9（B3-2b）。',
-    'opencv-python/zlib': 'B3-2b 已補 zlib 1.3.2 原文。版本依據為建置設定、二進位字串與 PE 匯入，固定目錄的版本欄留待 B3-9 重核。',
-    'opencv-python/libpng': 'B3-2b 已補 libpng 1.6.57 原文。版本依據為建置設定、二進位字串與 PE 匯入，固定目錄的版本欄留待 B3-9 重核。',
+    'opencv-python/ipp-icv': 'wheel 原文段標示 2021 Update 10，建置宣告為 2026.0.0。原文涵蓋範圍及實際編入版本仍待確認（B3-2b、B3-9d）。',
+    'opencv-python/zlib': 'B3-2b 已補 zlib 1.3.2 原文。版本依據為建置設定、二進位字串與 PE 匯入，尚未取得獨立的執行期版本。',
+    'opencv-python/libpng': 'B3-2b 已補 libpng 1.6.57 原文。版本依據為建置設定、二進位字串與 PE 匯入，尚未取得獨立的執行期版本。',
     'pillow/raqm': 'B3-2a 已補 Raqm 0.11.0 MIT 原文。wheel SBOM 與上游建置設定提供版本依據，Pillow 有自有補丁，Windows 執行期未取得版本。',
-    'pillow/fribidi': 'B3-2a 查明 wheel 只有載入外部 FriBidi 的 shim，FriBidi DLL 未隨 wheel 提供。保留固定目錄舊列，B3-9 重核。',
+    'pillow/fribidi': 'B3-2a 查明 wheel 只有載入外部 FriBidi 的 shim，FriBidi DLL 未隨 wheel 提供。固定目錄保留舊列供核對。',
     'pillow/libyuv': 'B3-2a 確認輪內已有 BSD 條文，建置設定指向提交 644251f2，未取得執行期版本。依 2026-11-22 決定不補 PATENTS。',
 }
 
@@ -85,9 +86,25 @@ def derive(report, registry, *, root=ROOT):
     return {key: sorted(values) for key, values in sorted(unknown.items()) if values}
 
 
+def cpu_accepted_gaps(registry, unknown):
+    """供 JSON 和 CPU 表格共用。唯有已核准且與同候選推導完全一致的清單可列為已接受。"""
+    accepted = {}
+    for entry in registry['profiles']['cpu']['entries']:
+        key = entry['id']
+        listed = set(entry['accepted_gaps'])
+        gaps = unknown.get(key, [])
+        error = 'CPU accepted gaps differ from candidate evidence: ' + key
+        if entry['status'] == 'user_approved' and listed:
+            gates.require(listed == set(gaps), error)
+            accepted[key] = gaps
+        else:
+            gates.require(listed <= set(gaps), error)
+    return accepted
+
+
 def disclosure(accepted):
     """封閉格式：只有 schema_version 與 accepted_gaps；鍵排序以保證每次產生的位元組相同。"""
-    return {'schema_version': 1, 'accepted_gaps': {key: list(values) for key, values in accepted.items()}}
+    return {'schema_version': 1, 'accepted_gaps': {key: list(values) for key, values in sorted(accepted.items())}}
 
 
 def describe(report, accepted, *, root=ROOT):
@@ -104,7 +121,7 @@ def describe(report, accepted, *, root=ROOT):
                 continue
             gap = wheel['distribution']+'/'+component['id']
             if profile == 'cpu':
-                reason = CPU_GAP_NOTES.get(gap, '固定候選盤點仍列為版本或範圍未知，B3-9 重新核對。')
+                reason = CPU_GAP_NOTES.get(gap, '固定候選盤點仍列為版本或範圍未知。')
             else:
                 reason = 'wheel 內無版本文字檔或 METADATA 宣告；A12d 的 Windows 執行期觀測也未取得版本'
             rows[gap] = (component['name'], f"wheel {wheel['distribution']} {wheel['version']}", reason)
@@ -137,7 +154,8 @@ def describe(report, accepted, *, root=ROOT):
 def markdown(rows):
     """人讀對照表；由 disclosure 同一批資料產生，與 JSON 一致。"""
     lines = ['# 基本包已知缺口（隨包揭露）', '',
-             '本表與同目錄的 known-gaps.json 由 scripts/known_gaps.py 產生，兩者列出的元件 id 完全相同。',
+             '本表與同目錄的 known-gaps.json 由 scripts/known_gaps.py 產生。JSON 收錄本表的元件 id，'
+             '以及 CPU 節中標為「登記表已接受」的元件 id。',
              '列出的是版本未知、只有建置宣告，或來源未證明已編入 Windows wheel 的元件。列入本表不代表已取得',
              '再散布核准；它只說明這些元件目前知道什麼、不知道什麼。', '',
              f'共 {len(rows)} 項。', '',
@@ -149,13 +167,20 @@ def markdown(rows):
     return '\n'.join(lines)+'\n'
 
 
-def render(report, registry, *, root=ROOT):
-    """回傳基本包 (JSON, Markdown)；保留 A13b 固定候選的機器讀取格式。"""
+def render(report, registry, *, cpu_report=None, root=ROOT):
+    """回傳共用的 JSON 與基本包表格。CPU 未核准缺口時，JSON 保留原有位元組。"""
     gates.require(report.get('profile') == PROFILE, 'Expected base source-review for the machine-readable disclosure')
     accepted = derive(report, registry, root=root)
     rows = describe(report, accepted, root=root)
     covered = {gap for _, gap, *_ in rows}
     gates.require(covered == {gap for values in accepted.values() for gap in values}, 'Description does not cover every gap')
+    if any(entry['status'] == 'user_approved' and entry['accepted_gaps']
+           for entry in registry['profiles']['cpu']['entries']):
+        if cpu_report is None:
+            cpu_report = gates.read_json(root / CPU_REPORT.relative_to(ROOT))
+        gates.require(cpu_report.get('profile') == 'cpu', 'Expected CPU source-review')
+        # gates 以跨 profile 唯一的義務 id 讀取共用揭露，無須另建 CPU 巢狀區段。
+        accepted.update(cpu_accepted_gaps(registry, derive(cpu_report, registry, root=root)))
     text = json.dumps(disclosure(accepted), ensure_ascii=False, indent=2)+'\n'
     return text, markdown(rows)
 
@@ -204,6 +229,14 @@ def model_license_rows(report, entries, notices, root):
     raw = report['classification_input']['report']
     candidates = {row['path']: (row['sha256'], row['bytes']) for row in raw['candidate_inventory']['files']
                   if row['path'].lower().endswith('.onnx')}
+    if V6_CANDIDATE_ONNX in candidates:
+        digest, size = candidates[V6_CANDIDATE_ONNX]
+        fields = v6_pin_fields(gates.read_json(root / V6_PIN))
+        gates.require(type(size) is int and (digest, size) == (fields['files.inference.onnx.sha256'],
+                                                            fields['files.inference.onnx.bytes']),
+                      'CPU candidate PP-OCRv6 ONNX differs from the fixed pin')
+        # v6 另按官方 pin 揭露，只有固定路徑及兩項指紋全等才從 v4 的成員集合排除。
+        del candidates[V6_CANDIDATE_ONNX]
     members = [row for row in details['members'] if row['candidate_path'].lower().endswith('.onnx')]
     gates.require(candidates and len(members) == len(candidates)
                   and {row['candidate_path']: (row['sha256'], row['bytes']) for row in members} == candidates,
@@ -277,7 +310,7 @@ def v6_disclosure(pin, root=ROOT):
     lines = ['### PP-OCRv6 small 識別模型（B3-6c2）', '',
              '受管 CPU 選配元件已準備改用 PP-OCRv6 small 識別模型，v4 識別模型暫與之並存，待真實簡中掃描驗證後才移除。'
              '開發用非受管 onnx 後端仍用 v4。下表的大小與 SHA-256 是 pin 的固定值，已與 b3b5 官方核對證據及檔案位元組核對；'
-             '實際隨包檔案的 Windows 核對留待 B3-9。', '',
+             '實際隨包檔案須以對應候選的 Windows 審閱核對。', '',
              f"固定來源：`{pin['source']['repo']}`，revision `{fields['source.revision']}`。", '',
              '| 檔案 | 來源或用途 | 大小（bytes） | SHA-256 |', '| --- | --- | --- | --- |']
     lines.extend(table_lines([(name, source, str(size), digest) for name, source, size, digest in file_rows]))
@@ -299,14 +332,12 @@ def render_cpu(report, registry, *, root=ROOT):
     gates.require(report.get('profile') == 'cpu', 'Expected CPU source-review')
     unknown = derive(report, registry, root=root)
     entries = {item['id']: item for item in registry['profiles']['cpu']['entries']}
-    for key, entry in entries.items():
-        gates.require(set(entry['accepted_gaps']) <= set(unknown.get(key, [])),
-                      'CPU accepted gaps differ from candidate evidence: '+key)
+    accepted = cpu_accepted_gaps(registry, unknown)
     notices = cpu_notices(root)
     models = model_license_rows(report, entries, notices, root)
     lines = ['## CPU 選配元件已知缺口（B3-5）', '',
              '本節用固定 CPU 候選的來源盤點列出仍待核對的缺口，並另列目前 Windows inventory 的補充原文。'
-             '補件不代表固定候選已包含新原文，也不變更再散布狀態。B3-9 將重核實際隨包檔案和本揭露的 SHA-256。', '',
+             '隨包原文及本揭露的 SHA-256 以對應候選審閱為準。登記表已接受只適用於隨包揭露，不代表允許上傳。', '',
              '### 已準備隨新包保留的補充原文', '',
              '原文路徑相對於 licenses/windows。PaddleOCR 與 RapidOCR 的 Apache-2.0 原文綁 rapidocr-onnxruntime。'
              'PyYAML 補 LibYAML 0.2.5，pyclipper 補 Clipper 標頭與 BSL-1.0，Pillow 補 libaom 授權與 PATENTS、dav1d 及 Raqm。'
@@ -316,7 +347,7 @@ def render_cpu(report, registry, *, root=ROOT):
     lines += ['', '### 固定 CPU 候選的來源缺口', '',
               '| 義務條目 | 元件 id | 名稱 | 來源或所屬 | 目前狀態 | 依據與待核對事項 |',
               '| --- | --- | --- | --- | --- | --- |']
-    gaps = ((key, gap, name, source, '登記表已接受' if gap in entries[key]['accepted_gaps'] else '待確認', reason)
+    gaps = ((key, gap, name, source, '登記表已接受' if gap in accepted.get(key, []) else '待確認', reason)
             for key, gap, name, source, reason in describe(report, unknown, root=root))
     lines.extend(table_lines(gaps))
     lines += ['', 'OpenCV Orbbec 已在 hosted Windows 觀測（B3-9d）。建置宣告為 Orbbec: YES，'
@@ -326,7 +357,7 @@ def render_cpu(report, registry, *, root=ROOT):
               '使用者選 A，接受 PaddleOCR 與 RapidOCR 的 Apache-2.0 涵蓋作為此項揭露的依據，'
               '隨 CPU 元件附兩份原文。兩個 PP-OCRv4 原始權重及三個 ONNX 轉檔的授權未逐檔確認。'
               '專案原文不代替權重授權證明。RapidOCR 的 config.yaml 屬於套件設定，沒有模型權重。'
-              '本表以固定候選附件為準，模型替換及其授權需於 B3-6／B3-9 重新核對。', '',
+              '本表以固定候選附件為準，模型或授權證據變更時須重新核對。', '',
               '| 模型檔 | Paddle 模型 | 固定候選 SHA-256 | 授權狀態 | 未確認原因 |',
               '| --- | --- | --- | --- | --- |']
     lines.extend(table_lines(models))
@@ -340,15 +371,21 @@ def main(argv=None):
     parser.add_argument('--profile', choices=('base', 'cpu'), default=PROFILE,
                         help='指定 --source-review 要取代哪一份報告')
     parser.add_argument('--source-review', type=Path)
+    parser.add_argument('--base-review', type=Path, help='指定基本包來源審閱')
+    parser.add_argument('--cpu-review', type=Path, help='指定 CPU 來源審閱')
     parser.add_argument('--registry', type=Path, default=gates.REGISTRY)
     parser.add_argument('--check', action='store_true', help='只比對，不寫入')
     args = parser.parse_args(argv)
-    paths = {'base': DEFAULT_REPORT, 'cpu': CPU_REPORT}
+    paths = {'base': args.base_review or DEFAULT_REPORT, 'cpu': args.cpu_review or CPU_REPORT}
     if args.source_review is not None:
+        if getattr(args, args.profile + '_review') is not None:
+            parser.error('同一 profile 不可同時指定 --source-review 與個別來源審閱。')
         paths[args.profile] = args.source_review
     registry = gates.read_json(args.registry)
-    text, markdown_text = render(gates.read_json(paths['base']), registry)
-    markdown_text += '\n' + render_cpu(gates.read_json(paths['cpu']), registry)
+    base_report = gates.read_json(paths['base'])
+    cpu_report = gates.read_json(paths['cpu'])
+    text, markdown_text = render(base_report, registry, cpu_report=cpu_report)
+    markdown_text += '\n' + render_cpu(cpu_report, registry)
     if args.check:
         current = JSON_PATH.read_text(encoding='utf-8') if JSON_PATH.is_file() else None
         current_md = MARKDOWN_PATH.read_text(encoding='utf-8') if MARKDOWN_PATH.is_file() else None
