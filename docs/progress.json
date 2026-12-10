@@ -1,10 +1,10 @@
 {
   "updated": "2026-12-10",
   "environment": "Linux 混合／獨立模組完整回歸與 hosted Windows 的 GEOS 預載及凍結 worker 驗證。",
-  "tests_passed": 1639,
-  "headline": "B3-9 重新固定候選 X 與 B3-9b2（cpu 來源對照、內嵌觀測、建置工具稽核）已合併；cpu 揭露證據綁 X，稽核失敗剩 4 列規則限制，下一步 cpu-geos／rapidocr／microsoft 決定轉登記（B3-11b／c）與 12f",
-  "blocker": "cpu 四旗標仍皆 false：cpu-geos、cpu-microsoft、cpu-rapidocr-models 待轉 user_approved，cpu-redistribution-decision 與乾淨機驗收待做。review-derived 只驗內嵌 277 檔子集。B3-13 上傳授權與 U2（CPU 再散布門檻）待使用者決定；B3-6d 待真實簡中掃描。",
-  "next": "B3-11b／11c（先確認舊 D 列足以作為使用者決定）、B3-12f1／12f2（綁定 X 的測試版產出與逐檔對照）、12c2（需使用者批准 Environment 與日期）、B3-13（上傳授權）。",
+  "tests_passed": 1640,
+  "headline": "B3-11 已完成：cpu-microsoft、cpu-geos、cpu-rapidocr-models 依使用者決定轉為隨包揭露接受；cpu 旗標 (F,T,F,F)，只剩 cpu-redistribution-decision（U2）擋住再散布核准",
+  "blocker": "cpu redistribution_approved 只剩 cpu-redistribution-decision（U2）與乾淨機驗收；B3-13 上傳授權與 U2 待使用者決定；cpu 測試包流程在 U2 前仍被 EXPECTED_FLAGS 拒絕；B3-6d 待真實簡中掃描。",
+  "next": "12f（綁定 X 的測試版產出與逐檔對照；cpu 向量比對 U2 前會失敗）、12c2（需使用者批准 Environment 與日期）、B3-13 與 U2、B3-9b2c（選配）、B3-6d。",
   "milestones": [
     {
       "id": "m0",
@@ -262,7 +262,7 @@
     "RAM 是軟性預算，無法保證瞬間不超量；模型負載尚未校準。",
     "本頁為可離線開啟的資料快照，不會自動連線取得最新狀態。"
   ],
-  "tests_run": 1642,
+  "tests_run": 1643,
   "tests_expected_failures": 0,
   "component_rollout": {
     "version": "0.4",
