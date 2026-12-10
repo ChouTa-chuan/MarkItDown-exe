@@ -59,15 +59,12 @@ class BaseTestBuildTests(unittest.TestCase):
             self.fail('Unexpected API call: '+endpoint)
         return api
 
-    def test_current_policy_and_non_main_cannot_publish(self):
-        result=build.policy(ROOT)
-        self.assertEqual(result['flags'],build.EXPECTED_FLAGS)
-        self.assertEqual(result['source_review']['path'],build.REVIEW)
-        plan=build.make_plan(api=self.fake_api())
-        self.assertEqual(plan['candidate_source'],build.SOURCE)
-        self.assertEqual(plan['source_version'],'0.19.1')
-        self.assertEqual(plan['retention_days'],30)
-        self.assertFalse(plan['publish_allowed'])
+    def test_superseded_b1b_policy_is_refused_and_non_main_cannot_publish(self):
+        # B3-9h：B1b 候選已被 X 取代，政策與計畫都必須明確拒絕（不得靜默沿用舊候選）。
+        with self.assertRaisesRegex(ValueError, 'B1b 候選已被 B3-9 取代'):
+            build.policy(ROOT)
+        with self.assertRaisesRegex(ValueError, 'B1b 候選已被 B3-9 取代'):
+            build.make_plan(api=self.fake_api())
         for ref in ('refs/heads/codex/b1b', 'refs/tags/main', 'refs/pull/38/merge', ''):
             with self.subTest(ref=ref), mock.patch.dict(build.os.environ, {'GITHUB_REF': ref}), \
                  self.assertRaisesRegex(ValueError, 'requires refs/heads/main'):

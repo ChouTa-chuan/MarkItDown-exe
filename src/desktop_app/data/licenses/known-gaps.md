@@ -146,21 +146,21 @@
 
 | 義務條目 | 元件 id | 名稱 | 來源或所屬 | 目前狀態 | 依據與待核對事項 |
 | --- | --- | --- | --- | --- | --- |
-| cpu-cpython | cpython/libffi | libffi | CPython 3.12.10 官方安裝（_ctypes.pyd） | 待確認 | CPython 官方只宣告建置版本 3.4.4，沒有執行期版本觀測 |
-| cpu-wheels | numpy/gcc-runtime-libgfortran | GCC runtime library（libgfortran） | wheel numpy 2.5.4 | 待確認 | 靜態併入 OpenBLAS DLL，無獨立 DLL。wheel 內有 GPL-3.0 與 GCC-exception-3.1 原文，精確版本與最終連結範圍待核對（B3-2b）。 |
-| cpu-wheels | numpy/numpy-bundled-sources | numpy 內附第三方原始碼（highway、x86-simd-sort、pocketfft、libdivide、svml、dragon4、pythoncapi-compat、lapack_lite、random 種子演算法） | wheel numpy 2.5.4 | 待確認 | wheel 內已有原文，個別內含原始碼的版本仍待核對（B3-2b）。 |
-| cpu-wheels | onnxruntime/onnxruntime-third-party-superset | ONNX Runtime 第三方聲明（建置超集） | wheel onnxruntime 1.31.1 | 待確認 | wheel 內有 MIT LICENSE 與 ThirdPartyNotices.txt。聲明涵蓋建置超集，實際併入的個別成員及其版本仍待逐成員比對（B3-2b）。 |
-| cpu-wheels | opencv-python/ipp-icv | Intel IPP ICV | wheel opencv-python 5.0.0.93 | 待確認 | wheel 原文段標示 2021 Update 10，建置宣告為 2026.0.0。原文涵蓋範圍及實際編入版本仍待確認（B3-2b、B3-9d）。 |
-| cpu-wheels | opencv-python/libjpeg-turbo | libjpeg-turbo | wheel opencv-python 5.0.0.93 | 待確認 | 固定候選盤點仍列為版本或範圍未知。 |
-| cpu-wheels | opencv-python/libpng | libpng | wheel opencv-python 5.0.0.93 | 待確認 | B3-2b 已補 libpng 1.6.57 原文。版本依據為建置設定、二進位字串與 PE 匯入，尚未取得獨立的執行期版本。 |
-| cpu-wheels | opencv-python/libtiff | LibTIFF | wheel opencv-python 5.0.0.93 | 待確認 | 固定候選盤點仍列為版本或範圍未知。 |
-| cpu-wheels | opencv-python/libwebp | libwebp | wheel opencv-python 5.0.0.93 | 待確認 | 固定候選盤點仍列為版本或範圍未知。 |
-| cpu-wheels | opencv-python/openjpeg | OpenJPEG | wheel opencv-python 5.0.0.93 | 待確認 | 固定候選盤點仍列為版本或範圍未知。 |
-| cpu-wheels | opencv-python/protobuf | Protobuf | wheel opencv-python 5.0.0.93 | 待確認 | 固定候選盤點仍列為版本或範圍未知。 |
-| cpu-wheels | opencv-python/zlib | zlib | wheel opencv-python 5.0.0.93 | 待確認 | B3-2b 已補 zlib 1.3.2 原文。版本依據為建置設定、二進位字串與 PE 匯入，尚未取得獨立的執行期版本。 |
-| cpu-wheels | pillow/fribidi | FriBidi（雙向文字） | wheel pillow 13.0.0 | 待確認 | B3-2a 查明 wheel 只有載入外部 FriBidi 的 shim，FriBidi DLL 未隨 wheel 提供。固定目錄保留舊列供核對。 |
-| cpu-wheels | pillow/libyuv | libyuv（影像縮放） | wheel pillow 13.0.0 | 待確認 | B3-2a 確認輪內已有 BSD 條文，建置設定指向提交 644251f2，未取得執行期版本。依 2026-11-22 決定不補 PATENTS。 |
-| cpu-wheels | pillow/raqm | Raqm（文字排版） | wheel pillow 13.0.0 | 待確認 | B3-2a 已補 Raqm 0.11.0 MIT 原文。wheel SBOM 與上游建置設定提供版本依據，Pillow 有自有補丁，Windows 執行期未取得版本。 |
+| cpu-cpython | cpython/libffi | libffi | CPython 3.12.10 官方安裝（_ctypes.pyd） | 登記表已接受 | CPython 官方只宣告建置版本 3.4.4，沒有執行期版本觀測 |
+| cpu-wheels | numpy/gcc-runtime-libgfortran | GCC runtime library（libgfortran） | wheel numpy 2.5.4 | 登記表已接受 | 靜態併入 OpenBLAS DLL，無獨立 DLL。wheel 內有 GPL-3.0 與 GCC-exception-3.1 原文，精確版本與最終連結範圍待核對（B3-2b）。 |
+| cpu-wheels | numpy/numpy-bundled-sources | numpy 內附第三方原始碼（highway、x86-simd-sort、pocketfft、libdivide、svml、dragon4、pythoncapi-compat、lapack_lite、random 種子演算法） | wheel numpy 2.5.4 | 登記表已接受 | wheel 內已有原文，個別內含原始碼的版本仍待核對（B3-2b）。 |
+| cpu-wheels | onnxruntime/onnxruntime-third-party-superset | ONNX Runtime 第三方聲明（建置超集） | wheel onnxruntime 1.31.1 | 登記表已接受 | wheel 內有 MIT LICENSE 與 ThirdPartyNotices.txt。聲明涵蓋建置超集，實際併入的個別成員及其版本仍待逐成員比對（B3-2b）。 |
+| cpu-wheels | opencv-python/ipp-icv | Intel IPP ICV | wheel opencv-python 5.0.0.93 | 登記表已接受 | wheel 原文段標示 2021 Update 10，建置宣告為 2026.0.0。原文涵蓋範圍及實際編入版本仍待確認（B3-2b、B3-9d）。 |
+| cpu-wheels | opencv-python/libjpeg-turbo | libjpeg-turbo | wheel opencv-python 5.0.0.93 | 登記表已接受 | 固定候選盤點仍列為版本或範圍未知。 |
+| cpu-wheels | opencv-python/libpng | libpng | wheel opencv-python 5.0.0.93 | 登記表已接受 | B3-2b 已補 libpng 1.6.57 原文。版本依據為建置設定、二進位字串與 PE 匯入，尚未取得獨立的執行期版本。 |
+| cpu-wheels | opencv-python/libtiff | LibTIFF | wheel opencv-python 5.0.0.93 | 登記表已接受 | 固定候選盤點仍列為版本或範圍未知。 |
+| cpu-wheels | opencv-python/libwebp | libwebp | wheel opencv-python 5.0.0.93 | 登記表已接受 | 固定候選盤點仍列為版本或範圍未知。 |
+| cpu-wheels | opencv-python/openjpeg | OpenJPEG | wheel opencv-python 5.0.0.93 | 登記表已接受 | 固定候選盤點仍列為版本或範圍未知。 |
+| cpu-wheels | opencv-python/protobuf | Protobuf | wheel opencv-python 5.0.0.93 | 登記表已接受 | 固定候選盤點仍列為版本或範圍未知。 |
+| cpu-wheels | opencv-python/zlib | zlib | wheel opencv-python 5.0.0.93 | 登記表已接受 | B3-2b 已補 zlib 1.3.2 原文。版本依據為建置設定、二進位字串與 PE 匯入，尚未取得獨立的執行期版本。 |
+| cpu-wheels | pillow/fribidi | FriBidi（雙向文字） | wheel pillow 13.0.0 | 登記表已接受 | B3-2a 查明 wheel 只有載入外部 FriBidi 的 shim，FriBidi DLL 未隨 wheel 提供。固定目錄保留舊列供核對。 |
+| cpu-wheels | pillow/libyuv | libyuv（影像縮放） | wheel pillow 13.0.0 | 登記表已接受 | B3-2a 確認輪內已有 BSD 條文，建置設定指向提交 644251f2，未取得執行期版本。依 2026-11-22 決定不補 PATENTS。 |
+| cpu-wheels | pillow/raqm | Raqm（文字排版） | wheel pillow 13.0.0 | 登記表已接受 | B3-2a 已補 Raqm 0.11.0 MIT 原文。wheel SBOM 與上游建置設定提供版本依據，Pillow 有自有補丁，Windows 執行期未取得版本。 |
 
 OpenCV Orbbec 已在 hosted Windows 觀測（B3-9d）。建置宣告為 Orbbec: YES，但當次載入清單未觀測到獨立 Orbbec 模組。未接硬體，仍不能排除靜態併入或其他時間載入。wheel 的 Orbbec 原文段只說明 macOS arm64（B3-2b）。
 

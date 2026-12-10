@@ -3,7 +3,7 @@
   "description": "A8 義務登記與旗標判定；原生檔精確匹配，review_reason 獨立精確匹配。file_groups 為人工範圍說明，不是通配規則。狀態需審閱證據及使用者決定，不能由檔案數或套件宣告直接核准。",
   "profiles": {
     "base": {
-      "source_commit": "b17d51bc99f8402f16b99f98bbe3b3370530bc6c",
+      "source_commit": "4807d0c8eb8e2b0fe65698f8d5489b12dafbda38",
       "entries": [
         {
           "id": "base-source-attribution",
@@ -18,12 +18,12 @@
           ],
           "evidence": [
             {
-              "path": "docs/development-records/runs/a13b-fixed-review-2026-11-18/base-source-review.json",
-              "sha256": "f65cdbc9a01d95391032fa991d6d4f0e5dfec10b317b983435ce79bfbeaed295"
+              "path": "docs/development-records/runs/b3-9-x-review-2026-12-10/base-source-review.json",
+              "sha256": "14187f3d4ba7244fa1f7ff80ab2cc98e69b00ad12e574204cb6ab886d2dfb327"
             },
             {
-              "path": "docs/development-records/runs/a13c-source-attribution-2026-11-19/origin-known-review.json",
-              "sha256": "76ecb46b2586b3045b79071e066328a86436fa3dd3979cf30ab159b3c024bd07"
+              "path": "docs/development-records/runs/b3-9h-rebind-2026-12-10/origin-known-review.json",
+              "sha256": "639178d032c4e0984be3e8c8136cfba603271e34251e9205ac7118e19b6d7562"
             }
           ],
           "status": "evidence_complete",
@@ -64,7 +64,7 @@
           "evidence": [
             {
               "path": "packaging/microsoft/base-windows.json",
-              "sha256": "7cd4033a4987f9c33c945962d47c39bfd230f3d429115d2e986b2a093e3998f0"
+              "sha256": "41846c9dee616c027c2c8f5e65939b6ed3d73f0f34f9f6edc8e0eceff4dbcbc6"
             },
             {
               "path": "docs/development-records/runs/a12b-evidence-wiring-2026-11-18/community-source.json",
@@ -133,8 +133,8 @@
               "sha256": "19b3233091aef557f418a3ea254327536491c6bbe8801795bf04ad7620d36f6a"
             },
             {
-              "path": "docs/development-records/runs/a12-fixed-review-2026-11-18/base-source-review.json",
-              "sha256": "9b9b299653f094251190e97156ba6f3c6abdab62d718830b0480b4569e1b8b59"
+              "path": "docs/development-records/runs/b3-9-x-review-2026-12-10/base-source-review.json",
+              "sha256": "14187f3d4ba7244fa1f7ff80ab2cc98e69b00ad12e574204cb6ab886d2dfb327"
             },
             {
               "path": "packaging/cpython/windows-3.12.10/original/openssl.txt",
@@ -150,7 +150,7 @@
             },
             {
               "path": "src/desktop_app/data/licenses/known-gaps.json",
-              "sha256": "933165bf3485e9aea99f7608a64d0f0f4173dca56b9c9bce004e258b9399e3b7"
+              "sha256": "db18f348af78cb4fabe22148abd97e0cd9deb3d040c99aaaeb1978bf26bcb144"
             }
           ],
           "status": "user_approved",
@@ -196,15 +196,15 @@
           "evidence": [
             {
               "path": "packaging/embedded/base-windows.json",
-              "sha256": "a24cb8cfdfa48f185bccffbe33ad87aac1d7b228fd6f0c49af5f6401c9000876"
+              "sha256": "8cac9682eea2bee0336c06a592b82e5957495c78ab4de04e66a6236123ac4470"
             },
             {
-              "path": "docs/development-records/runs/a12d-runtime-versions-2026-11-18/embedded-runtime-decoded.json",
-              "sha256": "ebcc3abb203f4c512c8202c57291c2896d801db6553946b6c139f7a7c084803e"
+              "path": "docs/development-records/runs/b3-9g4-runtime-evidence-2026-12-10/embedded-runtime-decoded.json",
+              "sha256": "506c8b2e65f97f5b197de2bc773a7a82c0ec43af57da9c58ea1a1f10af720405"
             },
             {
               "path": "src/desktop_app/data/licenses/known-gaps.json",
-              "sha256": "933165bf3485e9aea99f7608a64d0f0f4173dca56b9c9bce004e258b9399e3b7"
+              "sha256": "db18f348af78cb4fabe22148abd97e0cd9deb3d040c99aaaeb1978bf26bcb144"
             }
           ],
           "status": "user_approved",
@@ -282,11 +282,11 @@
           "evidence": [
             {
               "path": "packaging/embedded/base-windows.json",
-              "sha256": "a24cb8cfdfa48f185bccffbe33ad87aac1d7b228fd6f0c49af5f6401c9000876"
+              "sha256": "8cac9682eea2bee0336c06a592b82e5957495c78ab4de04e66a6236123ac4470"
             },
             {
               "path": "src/desktop_app/data/licenses/known-gaps.json",
-              "sha256": "933165bf3485e9aea99f7608a64d0f0f4173dca56b9c9bce004e258b9399e3b7"
+              "sha256": "db18f348af78cb4fabe22148abd97e0cd9deb3d040c99aaaeb1978bf26bcb144"
             }
           ],
           "status": "user_approved",
@@ -324,15 +324,15 @@
           "evidence": [
             {
               "path": "packaging/embedded/base-windows.json",
-              "sha256": "a24cb8cfdfa48f185bccffbe33ad87aac1d7b228fd6f0c49af5f6401c9000876"
+              "sha256": "8cac9682eea2bee0336c06a592b82e5957495c78ab4de04e66a6236123ac4470"
             },
             {
-              "path": "docs/development-records/runs/a12d-runtime-versions-2026-11-18/embedded-runtime-decoded.json",
-              "sha256": "ebcc3abb203f4c512c8202c57291c2896d801db6553946b6c139f7a7c084803e"
+              "path": "docs/development-records/runs/b3-9g4-runtime-evidence-2026-12-10/embedded-runtime-decoded.json",
+              "sha256": "506c8b2e65f97f5b197de2bc773a7a82c0ec43af57da9c58ea1a1f10af720405"
             },
             {
               "path": "src/desktop_app/data/licenses/known-gaps.json",
-              "sha256": "933165bf3485e9aea99f7608a64d0f0f4173dca56b9c9bce004e258b9399e3b7"
+              "sha256": "db18f348af78cb4fabe22148abd97e0cd9deb3d040c99aaaeb1978bf26bcb144"
             }
           ],
           "status": "user_approved",
@@ -373,15 +373,15 @@
           "evidence": [
             {
               "path": "packaging/embedded/base-windows.json",
-              "sha256": "a24cb8cfdfa48f185bccffbe33ad87aac1d7b228fd6f0c49af5f6401c9000876"
+              "sha256": "8cac9682eea2bee0336c06a592b82e5957495c78ab4de04e66a6236123ac4470"
             },
             {
-              "path": "docs/development-records/runs/a12d-runtime-versions-2026-11-18/embedded-runtime-decoded.json",
-              "sha256": "ebcc3abb203f4c512c8202c57291c2896d801db6553946b6c139f7a7c084803e"
+              "path": "docs/development-records/runs/b3-9g4-runtime-evidence-2026-12-10/embedded-runtime-decoded.json",
+              "sha256": "506c8b2e65f97f5b197de2bc773a7a82c0ec43af57da9c58ea1a1f10af720405"
             },
             {
               "path": "src/desktop_app/data/licenses/known-gaps.json",
-              "sha256": "933165bf3485e9aea99f7608a64d0f0f4173dca56b9c9bce004e258b9399e3b7"
+              "sha256": "db18f348af78cb4fabe22148abd97e0cd9deb3d040c99aaaeb1978bf26bcb144"
             }
           ],
           "status": "user_approved",
@@ -416,7 +416,7 @@
           "evidence": [
             {
               "path": "packaging/embedded/base-windows.json",
-              "sha256": "a24cb8cfdfa48f185bccffbe33ad87aac1d7b228fd6f0c49af5f6401c9000876"
+              "sha256": "8cac9682eea2bee0336c06a592b82e5957495c78ab4de04e66a6236123ac4470"
             },
             {
               "path": "docs/development-records/runs/a9b-openssl-2026-11-18/windows-observation.json",
@@ -424,7 +424,7 @@
             },
             {
               "path": "src/desktop_app/data/licenses/known-gaps.json",
-              "sha256": "933165bf3485e9aea99f7608a64d0f0f4173dca56b9c9bce004e258b9399e3b7"
+              "sha256": "db18f348af78cb4fabe22148abd97e0cd9deb3d040c99aaaeb1978bf26bcb144"
             }
           ],
           "status": "user_approved",
@@ -459,11 +459,11 @@
           "evidence": [
             {
               "path": "packaging/embedded/base-windows.json",
-              "sha256": "a24cb8cfdfa48f185bccffbe33ad87aac1d7b228fd6f0c49af5f6401c9000876"
+              "sha256": "8cac9682eea2bee0336c06a592b82e5957495c78ab4de04e66a6236123ac4470"
             },
             {
               "path": "src/desktop_app/data/licenses/known-gaps.json",
-              "sha256": "933165bf3485e9aea99f7608a64d0f0f4173dca56b9c9bce004e258b9399e3b7"
+              "sha256": "db18f348af78cb4fabe22148abd97e0cd9deb3d040c99aaaeb1978bf26bcb144"
             }
           ],
           "status": "user_approved",
@@ -496,11 +496,11 @@
           "evidence": [
             {
               "path": "packaging/embedded/base-windows.json",
-              "sha256": "a24cb8cfdfa48f185bccffbe33ad87aac1d7b228fd6f0c49af5f6401c9000876"
+              "sha256": "8cac9682eea2bee0336c06a592b82e5957495c78ab4de04e66a6236123ac4470"
             },
             {
               "path": "src/desktop_app/data/licenses/known-gaps.json",
-              "sha256": "933165bf3485e9aea99f7608a64d0f0f4173dca56b9c9bce004e258b9399e3b7"
+              "sha256": "db18f348af78cb4fabe22148abd97e0cd9deb3d040c99aaaeb1978bf26bcb144"
             }
           ],
           "status": "user_approved",
@@ -542,11 +542,11 @@
           "evidence": [
             {
               "path": "packaging/embedded/base-windows.json",
-              "sha256": "a24cb8cfdfa48f185bccffbe33ad87aac1d7b228fd6f0c49af5f6401c9000876"
+              "sha256": "8cac9682eea2bee0336c06a592b82e5957495c78ab4de04e66a6236123ac4470"
             },
             {
               "path": "src/desktop_app/data/licenses/known-gaps.json",
-              "sha256": "933165bf3485e9aea99f7608a64d0f0f4173dca56b9c9bce004e258b9399e3b7"
+              "sha256": "db18f348af78cb4fabe22148abd97e0cd9deb3d040c99aaaeb1978bf26bcb144"
             }
           ],
           "status": "user_approved",
@@ -579,7 +579,7 @@
           "evidence": [
             {
               "path": "packaging/embedded/base-windows.json",
-              "sha256": "a24cb8cfdfa48f185bccffbe33ad87aac1d7b228fd6f0c49af5f6401c9000876"
+              "sha256": "8cac9682eea2bee0336c06a592b82e5957495c78ab4de04e66a6236123ac4470"
             }
           ],
           "status": "evidence_complete",
@@ -605,7 +605,7 @@
           "evidence": [
             {
               "path": "packaging/embedded/base-windows.json",
-              "sha256": "a24cb8cfdfa48f185bccffbe33ad87aac1d7b228fd6f0c49af5f6401c9000876"
+              "sha256": "8cac9682eea2bee0336c06a592b82e5957495c78ab4de04e66a6236123ac4470"
             }
           ],
           "status": "evidence_complete",
@@ -635,12 +635,12 @@
               "sha256": "d10994fa9b9fc72970beed61a69da779e4b242a5c6db7adf70c58aea64c1024e"
             },
             {
-              "path": "docs/development-records/runs/a13b-fixed-review-2026-11-18/base-source-review.json",
-              "sha256": "f65cdbc9a01d95391032fa991d6d4f0e5dfec10b317b983435ce79bfbeaed295"
+              "path": "docs/development-records/runs/b3-9-x-review-2026-12-10/base-source-review.json",
+              "sha256": "14187f3d4ba7244fa1f7ff80ab2cc98e69b00ad12e574204cb6ab886d2dfb327"
             },
             {
-              "path": "docs/development-records/runs/a13c-source-attribution-2026-11-19/evidence-assessment.json",
-              "sha256": "3ac95fa5d8fe76550a34596324649f8768eab458dc95f05aa41da6c23989278a"
+              "path": "docs/development-records/runs/b3-9h-rebind-2026-12-10/evidence-assessment.json",
+              "sha256": "0c71702680f6bec511a301caf16f612b64daf0554e5f7a1cd38cf1c874057e81"
             }
           ],
           "status": "evidence_complete",
@@ -697,11 +697,11 @@
           "evidence": [
             {
               "path": "packaging/qt/6.12.0/thirdparty/catalog.json",
-              "sha256": "a4b2658cba27d68ed22ad9575c513dc3e5eb5a2ec2f4ab0b686430cfb3f372bb"
+              "sha256": "37286f9025e91c24d0d45b37b215519e8f8bc7759e865f4376b5e343c15aa520"
             },
             {
               "path": "src/desktop_app/data/licenses/known-gaps.json",
-              "sha256": "933165bf3485e9aea99f7608a64d0f0f4173dca56b9c9bce004e258b9399e3b7"
+              "sha256": "db18f348af78cb4fabe22148abd97e0cd9deb3d040c99aaaeb1978bf26bcb144"
             }
           ],
           "status": "user_approved",
@@ -831,8 +831,8 @@
               "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
             },
             {
-              "path": "docs/development-records/runs/a12-fixed-review-2026-11-18/base-source-review.json",
-              "sha256": "9b9b299653f094251190e97156ba6f3c6abdab62d718830b0480b4569e1b8b59"
+              "path": "docs/development-records/runs/b3-9-x-review-2026-12-10/base-source-review.json",
+              "sha256": "14187f3d4ba7244fa1f7ff80ab2cc98e69b00ad12e574204cb6ab886d2dfb327"
             },
             {
               "path": "packaging/native/minimal-notices/leptonica-LICENSE.txt",
@@ -947,12 +947,12 @@
               "sha256": "93953f882c7d4d5fd708364d5c39525e088ec5da25dbeb8e017dd68a6a03d230"
             },
             {
-              "path": "docs/development-records/runs/a13b-fixed-review-2026-11-18/base-source-review.json",
-              "sha256": "f65cdbc9a01d95391032fa991d6d4f0e5dfec10b317b983435ce79bfbeaed295"
+              "path": "docs/development-records/runs/b3-9-x-review-2026-12-10/base-source-review.json",
+              "sha256": "14187f3d4ba7244fa1f7ff80ab2cc98e69b00ad12e574204cb6ab886d2dfb327"
             },
             {
-              "path": "docs/development-records/runs/a13c-source-attribution-2026-11-19/evidence-assessment.json",
-              "sha256": "3ac95fa5d8fe76550a34596324649f8768eab458dc95f05aa41da6c23989278a"
+              "path": "docs/development-records/runs/b3-9h-rebind-2026-12-10/evidence-assessment.json",
+              "sha256": "0c71702680f6bec511a301caf16f612b64daf0554e5f7a1cd38cf1c874057e81"
             }
           ],
           "status": "evidence_complete",
@@ -1002,8 +1002,8 @@
           ],
           "evidence": [
             {
-              "path": "docs/development-records/runs/a13b-fixed-review-2026-11-18/base-source-review.json",
-              "sha256": "f65cdbc9a01d95391032fa991d6d4f0e5dfec10b317b983435ce79bfbeaed295"
+              "path": "docs/development-records/runs/b3-9-x-review-2026-12-10/base-source-review.json",
+              "sha256": "14187f3d4ba7244fa1f7ff80ab2cc98e69b00ad12e574204cb6ab886d2dfb327"
             },
             {
               "path": "docs/history/status/2026-11-18-a13-decisions.md",
@@ -1044,7 +1044,7 @@
       ]
     },
     "cpu": {
-      "source_commit": "b17d51bc99f8402f16b99f98bbe3b3370530bc6c",
+      "source_commit": "4807d0c8eb8e2b0fe65698f8d5489b12dafbda38",
       "entries": [
         {
           "id": "cpu-source-attribution",
@@ -1088,11 +1088,11 @@
           "evidence": [
             {
               "path": "packaging/microsoft/cpu-windows.json",
-              "sha256": "c7b48463f8a43bec6dcd917971579312f2dca9f45f046df4a69bdce309f8462a"
+              "sha256": "e39f81ad041b5cf3366176cd0435d2c320713dddbfbd35a5881031597c0dddff"
             },
             {
-              "path": "docs/development-records/runs/b3c-cpu-native-review-2026-11-20/cpu-native-observation.json",
-              "sha256": "f3552fdc0d18c1be2657723c0918da6b6014c5977532f49fc1bc28e87acb398b"
+              "path": "docs/development-records/runs/b3-9g4-runtime-evidence-2026-12-10/cpu-native-observation.json",
+              "sha256": "db65e109e83c291ed35563595af6983676123d45bc427e40b350e584b4188956"
             }
           ],
           "status": "open",
@@ -1137,15 +1137,46 @@
           "required_evidence": [
             "CPython 版本、原文、元件／靜態連結來源與版本對照；libffi 建置宣告限制明列"
           ],
-          "evidence": [],
-          "status": "open",
-          "requires_user_decision": false,
-          "decision_source": null,
+          "evidence": [
+            {
+              "path": "packaging/cpython/windows-3.12.10/profile.json",
+              "sha256": "19b3233091aef557f418a3ea254327536491c6bbe8801795bf04ad7620d36f6a"
+            },
+            {
+              "path": "packaging/cpython/windows-3.12.10/original/openssl.txt",
+              "sha256": "ed72ce2b51ee58f117e5a021e2e04af158857f40269fbc03491f0b2a99dbcc96"
+            },
+            {
+              "path": "packaging/cpython/windows-3.12.10/original/libffi.txt",
+              "sha256": "2c9c2acb9743e6b007b91350475308aee44691d96aa20eacef8e199988c8c388"
+            },
+            {
+              "path": "packaging/cpython/windows-3.12.10/original/sqlite.txt",
+              "sha256": "cc65d76f325d884dd49e319acf3764d5513920f34ad18e34347b8dedc6ddd2ec"
+            },
+            {
+              "path": "docs/development-records/runs/b3-9-x-review-2026-12-10/cpu-source-review.json",
+              "sha256": "c6f343096402ce8256699093a81be3347e6fd40599de6e8d822420476acba737"
+            },
+            {
+              "path": "src/desktop_app/data/licenses/known-gaps.json",
+              "sha256": "db18f348af78cb4fabe22148abd97e0cd9deb3d040c99aaaeb1978bf26bcb144"
+            }
+          ],
+          "status": "user_approved",
+          "requires_user_decision": true,
+          "decision_source": {
+            "path": "docs/history/status/2026-12-09-b3-10a-decisions.md",
+            "sha256": "d16052006a0f9bcdedb594380f27e6efeeef310e868e779cefbbb05db46aa210",
+            "quote": "| 2026-12-09 | 使用者在對話中回覆『U2 要』（針對 [B3-9e 乾跑清單](docs/development-records/runs/b3-9e-x0-dry-run-2026-12-09/README.md)，B3-10a-1：cpu-cpython） | libffi 僅有建置宣告：接受並在 CPU 元件隨包揭露檔註明，且在固定 X 之前決定。不代表允許上傳，PUBLIC_UPLOAD_ENABLED 與 CPU_PUBLIC_UPLOAD_ENABLED 維持關閉 |"
+          },
           "gates": [
             "runtime_sbom_complete",
             "redistribution_approved"
           ],
-          "accepted_gaps": []
+          "accepted_gaps": [
+            "cpython/libffi"
+          ]
         },
         {
           "id": "cpu-wheels",
@@ -1188,33 +1219,60 @@
           "evidence": [
             {
               "path": "packaging/embedded/cpu-windows.json",
-              "sha256": "9a7aa92b7ce5b135cb503188ea409f2b45e66c3aaf02168ed1109193d34cea3c"
+              "sha256": "91399859db082b573a2b0f9706c8bc3199d26b1f2a1914270d4a07412077dda5"
             },
             {
               "path": "docs/development-records/runs/b3c-cpu-native-review-2026-11-20/notice-audit.json",
               "sha256": "f1bb99f318ff62827eadf160259763fd40cc920f03afa5fc6da1fa1159b541ac"
             },
             {
-              "path": "docs/development-records/runs/b3c-cpu-native-review-2026-11-20/cpu-native-observation.json",
-              "sha256": "f3552fdc0d18c1be2657723c0918da6b6014c5977532f49fc1bc28e87acb398b"
+              "path": "docs/development-records/runs/b3-9g4-runtime-evidence-2026-12-10/cpu-native-observation.json",
+              "sha256": "db65e109e83c291ed35563595af6983676123d45bc427e40b350e584b4188956"
             },
             {
-              "path": "docs/development-records/runs/a12d-runtime-versions-2026-11-18/embedded-runtime-decoded.json",
-              "sha256": "ebcc3abb203f4c512c8202c57291c2896d801db6553946b6c139f7a7c084803e"
+              "path": "docs/development-records/runs/b3-9g4-runtime-evidence-2026-12-10/embedded-runtime-decoded.json",
+              "sha256": "506c8b2e65f97f5b197de2bc773a7a82c0ec43af57da9c58ea1a1f10af720405"
             },
             {
               "path": "docs/development-records/runs/b3c-libyaml-notice-gap-2026-11-20/libyaml-gap.json",
               "sha256": "2883020ff7609fc2a52380854f0bbf716dbee77d7efbb68cef27ee26d2ff1b34"
+            },
+            {
+              "path": "docs/development-records/runs/b3-9-x-review-2026-12-10/cpu-source-review.json",
+              "sha256": "c6f343096402ce8256699093a81be3347e6fd40599de6e8d822420476acba737"
+            },
+            {
+              "path": "src/desktop_app/data/licenses/known-gaps.json",
+              "sha256": "db18f348af78cb4fabe22148abd97e0cd9deb3d040c99aaaeb1978bf26bcb144"
             }
           ],
-          "status": "open",
-          "requires_user_decision": false,
-          "decision_source": null,
+          "status": "user_approved",
+          "requires_user_decision": true,
+          "decision_source": {
+            "path": "docs/history/status/2026-12-09-b3-10a-decisions.md",
+            "sha256": "d16052006a0f9bcdedb594380f27e6efeeef310e868e779cefbbb05db46aa210",
+            "quote": "| 2026-12-09 | 使用者在對話中回覆『U2 要』（針對 [B3-9e 乾跑清單](docs/development-records/runs/b3-9e-x0-dry-run-2026-12-09/README.md)，B3-10a-2：cpu-wheels） | 14 項未知元件接受並在隨包揭露：numpy（gcc-runtime-libgfortran、numpy-bundled-sources）、onnxruntime（onnxruntime-third-party-superset）、opencv-python（ipp-icv、libjpeg-turbo、libpng、libtiff、libwebp、openjpeg、protobuf、zlib）、pillow（fribidi、libyuv、raqm），且在固定 X 之前決定。不代表允許上傳 |"
+          },
           "gates": [
             "runtime_sbom_complete",
             "redistribution_approved"
           ],
-          "accepted_gaps": []
+          "accepted_gaps": [
+            "numpy/gcc-runtime-libgfortran",
+            "numpy/numpy-bundled-sources",
+            "onnxruntime/onnxruntime-third-party-superset",
+            "opencv-python/ipp-icv",
+            "opencv-python/libjpeg-turbo",
+            "opencv-python/libpng",
+            "opencv-python/libtiff",
+            "opencv-python/libwebp",
+            "opencv-python/openjpeg",
+            "opencv-python/protobuf",
+            "opencv-python/zlib",
+            "pillow/fribidi",
+            "pillow/libyuv",
+            "pillow/raqm"
+          ]
         },
         {
           "id": "cpu-archives",
@@ -1269,11 +1327,11 @@
           "evidence": [
             {
               "path": "packaging/embedded/cpu-windows.json",
-              "sha256": "9a7aa92b7ce5b135cb503188ea409f2b45e66c3aaf02168ed1109193d34cea3c"
+              "sha256": "91399859db082b573a2b0f9706c8bc3199d26b1f2a1914270d4a07412077dda5"
             },
             {
-              "path": "docs/development-records/runs/b3c-cpu-native-review-2026-11-20/cpu-native-observation.json",
-              "sha256": "f3552fdc0d18c1be2657723c0918da6b6014c5977532f49fc1bc28e87acb398b"
+              "path": "docs/development-records/runs/b3-9g4-runtime-evidence-2026-12-10/cpu-native-observation.json",
+              "sha256": "db65e109e83c291ed35563595af6983676123d45bc427e40b350e584b4188956"
             }
           ],
           "status": "open",
@@ -1289,9 +1347,7 @@
           "id": "cpu-rapidocr-models",
           "title": "RapidOCR 原文及 PP-OCR 模型",
           "native_files": [],
-          "review_reasons": [
-            "package-original-notice-pending:rapidocr-onnxruntime"
-          ],
+          "review_reasons": [],
           "file_groups": [
             "rapidocr-onnxruntime package and model files"
           ],
@@ -1306,8 +1362,8 @@
               "sha256": "e3fae7d4a4d7f67ed73fd00a61821b6f17a08764e2322dd21c8a5ae2314fe346"
             },
             {
-              "path": "docs/development-records/runs/b3b-ppocr-model-review-2026-11-20/current-models.json",
-              "sha256": "14c6026dcd2ac9185e68dbb9363f61e1b5fa0ea3e96a539082028b43feeaaaa1"
+              "path": "docs/development-records/runs/b3-9h-rebind-2026-12-10/current-models.json",
+              "sha256": "e11b1f9264ddcdc0f06d2685f22a015dbb124d0a6bee0d22c438171f98070dc2"
             }
           ],
           "status": "open",
@@ -1323,9 +1379,7 @@
           "id": "cpu-flatbuffers",
           "title": "flatbuffers 原文綁定",
           "native_files": [],
-          "review_reasons": [
-            "package-original-notice-pending:flatbuffers"
-          ],
+          "review_reasons": [],
           "file_groups": [],
           "required_evidence": [
             "flatbuffers 適用原文與實際候選套件綁定"

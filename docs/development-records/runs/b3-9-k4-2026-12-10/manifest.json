@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-10",
+  "type": "ci-run",
+  "topic": "B3-9 K4：PR CI 重建與候選 X 審閱比對",
+  "source_commit": "4fccc2a456bed24909313a3c8a03da3b607a1124",
+  "result": "success",
+  "accepted": true,
+  "keywords": [
+    "B3-9",
+    "K4",
+    "4fccc2a"
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 1928,
+      "sha256": "0ee86d9dfba39a0a16d78585b2b2ad8864fb24c5a2a4dd0a21457ce84e8484d3"
+    },
+    {
+      "path": "k4-summary.json",
+      "bytes": 2207,
+      "sha256": "1fed7f7cb7fc9afad6cd534fd0712a64a1b7cee50104bb3f4b30093922c25dcb"
+    }
+  ],
+  "note": "PR 103 head 的 CI；審閱原檔留在 CI，未入庫",
+  "run_ids": [
+    48539820251,
+    48539820145
+  ]
+}

@@ -20,7 +20,7 @@ class EmbeddedCatalogTests(unittest.TestCase):
     def setUp(self):
         self.catalog = gates.read_json(ROOT/CATALOG_PATH)
         self.entries = gates.read_json(gates.REGISTRY)['profiles']['base']['entries']
-        self.report = gates.read_json(ROOT/'docs/development-records/runs/a13b-fixed-review-2026-11-18/base-source-review.json')
+        self.report = gates.read_json(ROOT/'docs/development-records/runs/b3-9-x-review-2026-12-10/base-source-review.json')
 
     def check(self, catalog=None, entries=None):
         # 與 gates 相同的揭露式關閉檢核：未知元件的條目須為 open，或經使用者決定並逐項揭露。
@@ -241,7 +241,7 @@ class GateIntegrationTests(unittest.TestCase):
 
     def test_base_gate_reports_catalog_and_flags_after_user_decisions(self):
         # A13b 2b：使用者決定寫入後，base 揭露與再散布旗標為 true；完整盤點與 release 仍為 false。
-        report = gates.read_json(ROOT/'docs/development-records/runs/a13b-fixed-review-2026-11-18/base-source-review.json')
+        report = gates.read_json(ROOT/'docs/development-records/runs/b3-9-x-review-2026-12-10/base-source-review.json')
         result = gates.assess(report, gates.read_json(gates.REGISTRY))
         self.assertFalse(result['runtime_sbom_complete'])
         self.assertTrue(result['runtime_sbom_disclosed'])
@@ -251,7 +251,7 @@ class GateIntegrationTests(unittest.TestCase):
         self.assertEqual(result['embedded_catalogs'][0]['wheels'], 10)
 
     def test_cpu_gate_reports_catalog_without_closing_flags(self):
-        report = gates.read_json(ROOT/'docs/development-records/runs/a13b-fixed-review-2026-11-18/cpu-source-review.json')
+        report = gates.read_json(ROOT/'docs/development-records/runs/b3-9-x-review-2026-12-10/cpu-source-review.json')
         result = gates.assess(report, gates.read_json(gates.REGISTRY))
         catalog, = result['embedded_catalogs']
         self.assertEqual(catalog['catalog'], 'packaging/embedded/cpu-windows.json')

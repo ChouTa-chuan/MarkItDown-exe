@@ -376,27 +376,30 @@ class CandidateBindingRepositoryTests(unittest.TestCase):
         self.assertIs(row['additionalProperties'], False)
 
     @unittest.skipUnless(sys.platform.startswith('linux'), '固定候選 CI 檢查使用 Linux')
-    def test_a13b_frozen_repository_baseline(self):
-        # B3-9h 重綁後改指新 X：改成要求全列通過（Git 樹僅 CI 外使用 --git），
-        # 不要把新差異併入歷史例外。現階段核對每列、結果、路徑與摘要的穩定指紋；
-        # 舊 A12 引用等本來就不合格，所以對 A13b 要求一致，不要求 accepted。
-        fixture = ROOT/'tests/fixtures/candidate-binding'
-        r = audit.audit(ROOT,audit.safe_json(fixture/'a13b-manifest.json'))
-        frozen = audit.safe_json(fixture/'a13b-results.json')
-        self.assertEqual(len(r['rows']),frozen['rows'])
+    def test_x_manifest_known_blockers_are_explicit(self):
+        """B3-9h：綁定清單改指候選 X（4807d0c8）。稽核不得通過；下列五列失敗（Qt 兩列併為第 2 點）是已知的設計缺口，
+        需要規劃者或使用者決定，不是可以放寬稽核規則的理由。這裡逐列明列，任何新增或消失的失敗都會被發現。
+        未列入的失敗表示有新的綁定問題，必須回報，不能直接加進這個清單。
+        已知缺口：
+        1. base-wheels-cryptography：觀測檔的原生鍵是 _rust.pyd，候選鍵是 cryptography/hazmat/bindings/_rust.pyd。
+        2. base-qt 與目錄自身（/@catalog）：packaging/qt/.../catalog.json 沒有來源審閱鍵，稽核要求有，但 K2 禁止新增欄位。
+        3. cpu-wheels：b3-9g4 decoded 含 lxml/etree.cp312-win_amd64.pyd，候選 cpu 沒有此檔（與 a12d 同樣的既有問題）。
+        4. packaging/microsoft/cpu-windows.json 的 redist_probe：PySide／shiboken DLL 不在 cpu 候選（既有綁定，官方參考用途）。
+        """
+        manifest = audit.safe_json(ROOT/'docs/development-records/runs/b3-9h-rebind-2026-12-10/candidate-binding-manifest.json')
+        self.assertEqual(manifest['source_commit'], '4807d0c8eb8e2b0fe65698f8d5489b12dafbda38')
+        r = audit.audit(ROOT, manifest)
         self.assertFalse(r['accepted'])
         self.assertFalse(r['completed'])
-        self.assertEqual({row['owner'] for row in r['rows'] if row['reason']==audit.BAD_OLD},
-                         {'base-cpython','base-tesseract-models'})
-        # 舊 fixture 保留原規則。先斷言兩列因新規則遭拒，再還原舊輸出以核對整份固定指紋。
-        rejected = [row for row in r['rows'] if row['reason'] == audit.BAD_RULE]
-        self.assertEqual({(row['owner'], row['path'], row['rule'], row['status']) for row in rejected}, {
-            (owner, 'docs/development-records/runs/a13c-source-attribution-2026-11-19/evidence-assessment.json',
-             'x-tree-blob', audit.FAIL) for owner in ('base-archives', 'base-own-mit-binding')})
-        self.assertEqual(len(rejected), 2)
-        for row in rejected:
-            row.update(status=audit.SKIP, reason='未啟用本地 Git 樹核對')
-        r['summary']['failed'] -= len(rejected)
-        r['summary']['skipped'] += len(rejected)
-        canonical = json.dumps(r, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode()
-        self.assertEqual(hashlib.sha256(canonical).hexdigest(), frozen['report_sha256'])
+        self.assertEqual(r['summary'], {'passed': 77, 'failed': 5, 'skipped': 614})
+        failed = {(row['owner'], row['path'], row['rule']) for row in r['rows'] if row['status'] == audit.FAIL}
+        self.assertEqual(failed, {
+            ('base-wheels-cryptography', 'docs/development-records/runs/a9b-openssl-2026-11-18/windows-observation.json', 'native-sha'),
+            ('base-qt', 'packaging/qt/6.12.0/thirdparty/catalog.json', 'catalog-source'),
+            ('packaging/qt/6.12.0/thirdparty/catalog.json', 'packaging/qt/6.12.0/thirdparty/catalog.json', 'catalog-source'),
+            ('cpu-wheels', 'docs/development-records/runs/b3-9g4-runtime-evidence-2026-12-10/embedded-runtime-decoded.json', 'native-sha'),
+            ('packaging/microsoft/cpu-windows.json', 'docs/development-records/runs/b3-9g4-runtime-evidence-2026-12-10/microsoft-probe.json', 'native-sha'),
+        })
+        # 跳過的列只能是兩種：未啟用 Git 樹核對，或開放條目尚無證據（只記錄，不要求綁定）。
+        skipped = {row['reason'] for row in r['rows'] if row['status'] == audit.SKIP}
+        self.assertEqual(skipped, {'未啟用本地 Git 樹核對', '開放條目尚無證據'})

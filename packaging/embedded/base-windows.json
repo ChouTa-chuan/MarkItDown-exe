@@ -1,15 +1,15 @@
 {
   "schema_version": 1,
   "profile": "base",
-  "source_commit": "b17d51bc99f8402f16b99f98bbe3b3370530bc6c",
+  "source_commit": "4807d0c8eb8e2b0fe65698f8d5489b12dafbda38",
   "scope": "基本包 Windows（win_amd64, CPython 3.12）wheel 內含第三方元件目錄；不含 Qt／PySide6／shiboken6（A11）與 Microsoft 執行期（A10）。原生檔以 A6 實際入包檔為準：wheel 內其他未入包的檔案不列，包括 numpy 的 lapack_lite 與測試／工具 .pyd（_simd、_umath_tests 等）以及 PIL 的 _imagingmath、_imagingmorph。版本未知、只有字串線索或由 LICENSE／宣告推論不到的內含元件，可以沒有 native_files（它們的歸屬無法逐檔驗證，列入以便保持條目 open）。",
   "lock": {
     "path": "packaging/profiles/base-windows-runtime.txt",
     "sha256": "3e6f43f67a4d514a963284d79490987c9a8dcd3db08ed2f77188e1d04d7e99f0"
   },
   "source_review": {
-    "path": "docs/development-records/runs/a13b-fixed-review-2026-11-18/base-source-review.json",
-    "sha256": "f65cdbc9a01d95391032fa991d6d4f0e5dfec10b317b983435ce79bfbeaed295"
+    "path": "docs/development-records/runs/b3-9-x-review-2026-12-10/base-source-review.json",
+    "sha256": "14187f3d4ba7244fa1f7ff80ab2cc98e69b00ad12e574204cb6ab886d2dfb327"
   },
   "inventory": {
     "path": "src/desktop_app/data/licenses/windows/inventory.json",
@@ -81,7 +81,7 @@
           "kind": "bundled",
           "version": "3.12.0",
           "version_basis": "runtime-observed",
-          "version_source": "docs/development-records/runs/a12d-runtime-versions-2026-11-18/embedded-runtime-decoded.json",
+          "version_source": "docs/development-records/runs/b3-9g4-runtime-evidence-2026-12-10/embedded-runtime-decoded.json",
           "upstream": "https://github.com/OpenMathLib/OpenBLAS",
           "license": "見 numpy LICENSE.txt 之 LAPACK 段落",
           "notices": [
@@ -672,7 +672,7 @@
           "kind": "bundled",
           "version": "3.14.1",
           "version_basis": "runtime-observed",
-          "version_source": "docs/development-records/runs/a12d-runtime-versions-2026-11-18/embedded-runtime-decoded.json",
+          "version_source": "docs/development-records/runs/b3-9g4-runtime-evidence-2026-12-10/embedded-runtime-decoded.json",
           "upstream": "https://aomedia.googlesource.com/aom/",
           "license": "未知（LICENSE 無 libaom 段落，原文缺）",
           "notices": [],
@@ -685,7 +685,7 @@
           "kind": "bundled",
           "version": "1.5.3-0-gb546257",
           "version_basis": "runtime-observed",
-          "version_source": "docs/development-records/runs/a12d-runtime-versions-2026-11-18/embedded-runtime-decoded.json",
+          "version_source": "docs/development-records/runs/b3-9g4-runtime-evidence-2026-12-10/embedded-runtime-decoded.json",
           "upstream": "https://code.videolan.org/videolan/dav1d",
           "license": "未知（LICENSE 無 dav1d 段落，原文缺）",
           "notices": [],
@@ -746,7 +746,7 @@
           "kind": "bundled",
           "version": "2.11.9",
           "version_basis": "runtime-observed",
-          "version_source": "docs/development-records/runs/a12d-runtime-versions-2026-11-18/embedded-runtime-decoded.json",
+          "version_source": "docs/development-records/runs/b3-9g4-runtime-evidence-2026-12-10/embedded-runtime-decoded.json",
           "upstream": "https://gitlab.gnome.org/GNOME/libxml2",
           "license": "MIT（見 LICENSES.txt）",
           "notices": [
@@ -764,7 +764,7 @@
           "kind": "bundled",
           "version": "1.1.45",
           "version_basis": "runtime-observed",
-          "version_source": "docs/development-records/runs/a12d-runtime-versions-2026-11-18/embedded-runtime-decoded.json",
+          "version_source": "docs/development-records/runs/b3-9g4-runtime-evidence-2026-12-10/embedded-runtime-decoded.json",
           "upstream": "https://gitlab.gnome.org/GNOME/libxslt",
           "license": "MIT（見 LICENSES.txt）",
           "notices": [

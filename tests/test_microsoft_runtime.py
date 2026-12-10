@@ -298,8 +298,8 @@ class MicrosoftProbeTests(unittest.TestCase):
     def test_repository_catalog_is_wired_to_gates_and_preserves_qt_signer_findings(self):
         import redistribution_gates as gates
         registry = gates.read_json(gates.REGISTRY)
-        # 登記表綁 A13b 候選（b17d51b）；探測基準為同一候選的審閱。A6 與 A10 的探測只作歷史輸入。
-        report = gates.read_json(ROOT/'docs/development-records/runs/a13b-fixed-review-2026-11-18/base-source-review.json')
+        # 登記表綁 B3-9 候選 X（4807d0c）；探測基準為同一候選的審閱。A6 與 A10 的探測只作歷史輸入。
+        report = gates.read_json(ROOT/'docs/development-records/runs/b3-9-x-review-2026-12-10/base-source-review.json')
         result = gates.assess(report,registry)
         self.assertEqual(result['microsoft_catalogs'][0]['files'],14)
         self.assertFalse(result['runtime_sbom_complete'])

@@ -21,8 +21,14 @@ import prepare_base_assets as prepare
 import redistribution_gates as gates
 
 # A13 決定時的缺口數：8 個 base-wheels 條目共 22 個（A12d 之後）、base-cpython 的 libffi 1 個、
-# base-qt 的未知 attribution 84 個加上 opengl32sw.dll 1 個（共 85）。總數 108。
+# base-qt 的未知 attribution 84 個加上 opengl32sw.dll 1 個（共 85）。base 總數 108。
 EXPECTED_FAMILIES = {'wheels': 22, 'cpython': 1, 'qt': 85}
+# B3-9h：候選 X 上 cpu 的 cpu-cpython（libffi 1）與 cpu-wheels（14）已由使用者 2026-12-09 決定接受並揭露，
+# 所以已接受的總數為 base 108 加 cpu 15，共 123。
+BASE_GAP_TOTAL = 108
+CPU_APPROVED_GAPS = {'cpu-cpython': 1, 'cpu-wheels': 14}
+# 所有 cpu 條目都回到 open 的狀態：此時揭露 JSON 只含 base 條目，位元組與 A13 固定值相同。
+OPEN_BASE_JSON_SHA256 = '933165bf3485e9aea99f7608a64d0f0f4173dca56b9c9bce004e258b9399e3b7'
 
 
 class KnownGapsTests(unittest.TestCase):
@@ -35,6 +41,18 @@ class KnownGapsTests(unittest.TestCase):
         cls.cpu_section = subject.render_cpu(cls.cpu, cls.registry)
         cls.complete_markdown = cls.markdown + '\n' + cls.cpu_section
         cls.accepted = json.loads(cls.text)['accepted_gaps']
+        cls.open_registry = cls.open_cpu_registry(cls.registry)
+        cls.open_text, _ = subject.render(cls.report, cls.open_registry, cpu_report=cls.cpu)
+
+    @staticmethod
+    def open_cpu_registry(registry):
+        """回傳 cpu 條目全部退回 open（未決定）的登記表副本，作為「尚未核准」的基準。"""
+        open_registry = copy.deepcopy(registry)
+        for entry in open_registry['profiles']['cpu']['entries']:
+            if entry['status'] == 'user_approved':
+                entry.update(status='open', requires_user_decision=True, accepted_gaps=[])
+                entry.pop('decision_source', None)
+        return open_registry
 
     def registry_with_cpu_approvals(self):
         registry = copy.deepcopy(self.registry)
@@ -56,19 +74,18 @@ class KnownGapsTests(unittest.TestCase):
         return registry, expected
 
     def test_open_cpu_gaps_keep_the_fixed_base_json_bytes(self):
-        text, _ = subject.render(self.report, self.registry, cpu_report=self.cpu)
-        self.assertFalse(any(key.startswith('cpu-') for key in json.loads(text)['accepted_gaps']))
-        self.assertEqual(hashlib.sha256(text.encode('utf-8')).hexdigest(),
-                         '933165bf3485e9aea99f7608a64d0f0f4173dca56b9c9bce004e258b9399e3b7')
+        self.assertFalse(any(key.startswith('cpu-') for key in json.loads(self.open_text)['accepted_gaps']))
+        self.assertEqual(hashlib.sha256(self.open_text.encode('utf-8')).hexdigest(), OPEN_BASE_JSON_SHA256)
 
     def test_approved_cpu_gaps_extend_the_existing_flat_json(self):
         registry, expected = self.registry_with_cpu_approvals()
         text, _ = subject.render(self.report, registry, cpu_report=self.cpu)
-        self.assertEqual({key: len(value) for key, value in expected.items()}, {'cpu-cpython': 1, 'cpu-wheels': 14})
+        self.assertEqual({key: len(value) for key, value in expected.items()}, CPU_APPROVED_GAPS)
         data = json.loads(text)
-        self.assertEqual(data, {'schema_version': 1, 'accepted_gaps': {**self.accepted, **expected}})
+        self.assertEqual(data, {'schema_version': 1, 'accepted_gaps': {**json.loads(self.open_text)['accepted_gaps'], **expected}})
         self.assertEqual(list(data['accepted_gaps']), sorted(data['accepted_gaps']))
-        self.assertTrue(text.startswith(self.text.removesuffix('\n  }\n}\n') + ',\n'))
+        self.assertTrue(text.startswith(self.open_text.removesuffix('\n  }\n}\n') + ',\n'))
+        self.assertEqual(text, self.text)
 
     def test_incomplete_or_extra_approved_cpu_gaps_are_rejected(self):
         for omit in (True, False):
@@ -170,7 +187,8 @@ class KnownGapsTests(unittest.TestCase):
                      'onnxruntime/onnxruntime-third-party-superset', 'pillow/fribidi', 'pillow/libyuv'):
             self.assertIn(item, self.cpu_section)
         self.assertIn('待確認', self.cpu_section)
-        self.assertNotIn('| 登記表已接受 |', self.cpu_section)
+        # B3-9h：cpu-cpython 與 cpu-wheels 已登記接受，其餘條目仍待確認。
+        self.assertIn('| 登記表已接受 |', self.cpu_section)
         for observation in ('已在 hosted Windows 觀測', 'Orbbec: YES', '未觀測到獨立 Orbbec 模組',
                             '未接硬體', '不能排除靜態併入'):
             self.assertIn(observation, self.cpu_section)
@@ -212,9 +230,14 @@ class KnownGapsTests(unittest.TestCase):
         changed_model = copy.deepcopy(evidence)
         changed_model['members'][-1]['sha256'] = '0'*64
         notices = subject.cpu_notices(ROOT)
+        real_read_json = gates.read_json
+        model_path = ROOT/subject.MODEL_SOURCE
+        # 只替換模型證據檔，其餘檔案（例如 v6 pin）仍讀真實內容。
+        def read_with_model(path, *args, **kwargs):
+            return report if Path(path) == model_path else real_read_json(path, *args, **kwargs)
         for report, error in ((incomplete, 'cover all'), (missing_scope, 'Missing model license status or reason'),
                               (changed_model, 'matching hashes')):
-            with self.subTest(error=error), patch.object(gates, 'read_json', return_value=report):
+            with self.subTest(error=error), patch.object(gates, 'read_json', side_effect=read_with_model):
                 with self.assertRaisesRegex(ValueError, error):
                     subject.model_license_rows(self.cpu, entries, notices, ROOT)
 
@@ -266,20 +289,24 @@ class KnownGapsTests(unittest.TestCase):
         self.assertNotRegex(v6, r'已確認|已核對授權')
 
     def test_gap_counts_match_the_a13_inventory(self):
-        self.assertEqual(sum(len(v) for k, v in self.accepted.items() if k.startswith('base-wheels-')),
+        base = {k: v for k, v in self.accepted.items() if k.startswith('base-')}
+        self.assertEqual(sum(len(v) for k, v in base.items() if k.startswith('base-wheels-')),
                          EXPECTED_FAMILIES['wheels'])
-        self.assertEqual(self.accepted['base-cpython'], ['cpython/libffi'])
-        self.assertEqual(len(self.accepted['base-qt']), EXPECTED_FAMILIES['qt'])
-        self.assertEqual(len(self.accepted), 10)
-        self.assertEqual(sum(len(v) for v in self.accepted.values()), 108)
+        self.assertEqual(base['base-cpython'], ['cpython/libffi'])
+        self.assertEqual(len(base['base-qt']), EXPECTED_FAMILIES['qt'])
+        self.assertEqual(len(base), 10)
+        self.assertEqual(sum(len(v) for v in base.values()), BASE_GAP_TOTAL)
+        cpu = {k: v for k, v in self.accepted.items() if k.startswith('cpu-')}
+        self.assertEqual({k: len(v) for k, v in cpu.items()}, CPU_APPROVED_GAPS)
+        self.assertEqual(sum(len(v) for v in self.accepted.values()), BASE_GAP_TOTAL + sum(CPU_APPROVED_GAPS.values()))
 
     def test_disclosure_shape_matches_the_gate_contract(self):
         data = json.loads(self.text)
         self.assertEqual(set(data), {'schema_version', 'accepted_gaps'})
         self.assertIs(type(data['schema_version']), int)
         self.assertEqual(data['schema_version'], 1)
-        base_ids = {entry['id'] for entry in self.registry['profiles']['base']['entries']}
-        self.assertTrue(set(data['accepted_gaps']) <= base_ids)
+        known_ids = {entry['id'] for profile in self.registry['profiles'].values() for entry in profile['entries']}
+        self.assertTrue(set(data['accepted_gaps']) <= known_ids)
         for key, values in data['accepted_gaps'].items():
             self.assertRegex(key, r'^[a-z0-9-]+$')
             gates.validate_gap_ids(values)
@@ -287,10 +314,11 @@ class KnownGapsTests(unittest.TestCase):
             self.assertEqual(len(values), len(set(values)))
 
     def test_every_gap_has_a_human_description_and_the_table_is_complete(self):
+        # cpu 的登記表已接受列在 CPU 節，所以比對完整的揭露 Markdown（基本包表＋CPU 節）。
         for values in self.accepted.values():
             for gap in values:
-                self.assertIn('| '+gap+' |', self.markdown)
-        self.assertIn('共 108 項。', self.markdown)
+                self.assertIn('| '+gap+' |', self.complete_markdown)
+        self.assertIn(f'共 {BASE_GAP_TOTAL} 項。', self.markdown)
 
     def test_derivation_follows_the_source_review(self):
         # 候選中 libffi 若已有執行期觀測，就不再是缺口；推導結果必須跟著變，不能沿用舊清單。
@@ -301,7 +329,8 @@ class KnownGapsTests(unittest.TestCase):
                 row['version_status'] = 'runtime-observed'
         accepted = subject.derive(changed, self.registry)
         self.assertNotIn('base-cpython', accepted)
-        self.assertEqual(subject.derive(self.report, self.registry), self.accepted)
+        base_accepted = {k: v for k, v in self.accepted.items() if k.startswith('base-')}
+        self.assertEqual(subject.derive(self.report, self.registry), base_accepted)
 
     def test_limitations_text_keeps_every_a13_6_item(self):
         text = (DATA/'licenses'/prepare.LIMITATIONS_MD).read_text(encoding='utf-8')

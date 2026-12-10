@@ -6,10 +6,15 @@
 出錯或需要追溯時：先用日期、主題或關鍵字在下表找到那一筆，再打開它的路徑。
 「來源」是當次受測的提交；「結果」只列該筆清單檔實際記錄的欄位，空白表示沒有記錄，不代表通過。
 
-共 197 筆。
+共 202 筆。
 
 | 日期 | 類型 | 主題 | 來源 | 結果 | 關鍵字 | 路徑 |
 | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-10 | 證據 | B3-9 K4：PR CI 重建與候選 X 審閱的逐列比對（2026-12-10） |  | 接受 | B3-9、K4、4fccc2a | [development-records/runs/b3-9-k4-2026-12-10/README.md](development-records/runs/b3-9-k4-2026-12-10/README.md) |
+| 2026-12-10 | 證據 | B3-9 固定候選 X 的來源審閱（2026-12-10） |  | 未接受 | B3-9、9g、X、4807d0c | [development-records/runs/b3-9-x-review-2026-12-10/README.md](development-records/runs/b3-9-x-review-2026-12-10/README.md) |
+| 2026-12-10 | 證據 | B3-9g4：S1 上的微軟探測、內嵌執行期與 CPU 原生觀測（2026-12-10） |  | 接受 | B3-9、9g4、Microsoft、CPU native observation、S1 | [development-records/runs/b3-9g4-runtime-evidence-2026-12-10/README.md](development-records/runs/b3-9g4-runtime-evidence-2026-12-10/README.md) |
+| 2026-12-10 | 證據 | B3-9h：登記表、目錄與綁定重綁到候選 X（2026-12-10） |  | 未接受 | B3-9、9h、rebind、candidate X、candidate binding、origin-known、redistribution gates | [development-records/runs/b3-9h-rebind-2026-12-10/README.md](development-records/runs/b3-9h-rebind-2026-12-10/README.md) |
+| 2026-12-10 | 現況存檔 | 現況 |  |  |  | [history/status/2026-12-10-b3-9-x-rebind.md](history/status/2026-12-10-b3-9-x-rebind.md) |
 | 2026-12-09 | 證據 | B3-9e 預備候選 X0 乾跑結果（2026-12-09） |  | 未接受 | B3-9、9e、X0、U2 | [development-records/runs/b3-9e-x0-dry-run-2026-12-09/README.md](development-records/runs/b3-9e-x0-dry-run-2026-12-09/README.md) |
 | 2026-12-09 | 證據 | B3-9f／9g／9h 細化計畫（planner，2026-12-09） |  | 未接受 | B3-9、9f、9g、9h、X、K1-K4 | [development-records/runs/b3-9fgh-plan-2026-12-09/README.md](development-records/runs/b3-9fgh-plan-2026-12-09/README.md) |
 | 2026-12-09 | 現況存檔 | 現況 |  |  |  | [history/status/2026-12-09-b3-10a-decisions.md](history/status/2026-12-09-b3-10a-decisions.md) |

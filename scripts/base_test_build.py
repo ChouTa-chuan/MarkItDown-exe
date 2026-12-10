@@ -74,11 +74,13 @@ def git_source(root):
 
 
 def policy(root=ROOT):
+    # B3-9h：基本包候選已由 B1b（SOURCE）改為 X。這個 B1b 測試建置政策不再適用，
+    # 因此明確拒絕，不沿用舊候選產生計畫；重新定義與 REVIEW 值屬於 12f，不在此修改。
     import redistribution_gates as gates
     registry = gates.read_json(root/'packaging/redistribution/obligations.json')
     review = gates.read_json(root/REVIEW)
     require(registry['profiles']['base']['source_commit'] == SOURCE == review['selection']['source_commit'],
-            'Test build source must remain the approved fixed candidate')
+            'B1b 候選已被 B3-9 取代，明確拒絕，待 12f')
     result = gates.assess(review, registry, root=root)
     flags = {key:result[key] for key in FLAGS}
     require(flags == EXPECTED_FLAGS, 'Base test-build approval/limitations differ from the recorded policy')

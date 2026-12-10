@@ -44,7 +44,7 @@ def evidence_commit(path):
 class GateTests(unittest.TestCase):
     def setUp(self):
         self.registry = gates.read_json(gates.REGISTRY)
-        path = ROOT/'docs/development-records/runs/a13b-fixed-review-2026-11-18'
+        path = ROOT/'docs/development-records/runs/b3-9-x-review-2026-12-10'
         self.reports = {p:gates.read_json(path/(p+'-source-review.json')) for p in ('base', 'cpu')}
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
@@ -87,6 +87,12 @@ class GateTests(unittest.TestCase):
         audit = next(r for r in entry['evidence'] if r['path'].endswith('/notice-audit.json'))
         audit['sha256'] = '0'*64
         with self.assertRaisesRegex(ValueError, 'hash mismatch'):
+            self.assess('cpu')
+
+    def test_cpu_registry_source_commit_must_match_the_cpu_review(self):
+        """B3-9h 反例：cpu 登記表若仍指舊候選（b17d51），與 X 的 cpu 審閱不符，必須拒絕。"""
+        self.registry['profiles']['cpu']['source_commit'] = 'b17d51bc99f8402f16b99f98bbe3b3370530bc6c'
+        with self.assertRaisesRegex(ValueError, 'Source differs from registry basis'):
             self.assess('cpu')
 
     def test_cpu_runtime_and_redist_reject_misbound_bytes(self):
@@ -168,7 +174,7 @@ class GateTests(unittest.TestCase):
             self.assertEqual(profile, 'base')
             raw['native_files'][0]['distributions'] = [dict(name='sample', version='1')]
             lock = self.write('packaging/profiles/base-windows-runtime.txt', 'sample==1 --hash=sha256:'+'f'*64+'\n')
-            source = self.write('docs/development-records/runs/a13b-fixed-review-2026-11-18/base-source-review.json',
+            source = self.write('docs/development-records/runs/b3-9-x-review-2026-12-10/base-source-review.json',
                                 json.dumps(self.reports[profile]))
             inventory = self.write('src/desktop_app/data/licenses/windows/inventory.json', '{"files":{}}')
             def component(cid, kind, unknown=False):
@@ -402,27 +408,42 @@ class GateTests(unittest.TestCase):
         self.assertEqual(set(result['coverage']['review_reasons']), {'synthetic-review'})
 
     def test_cpu_legacy_reports_allow_empty_ocr_metadata_without_adding_allowlist_paths(self):
-        legacy = self.assess('cpu')
-        report = self.reports['cpu']
-        for value in (None, {}, {'files': []}):
+        """B3-9h：候選 X 的 cpu 審閱已帶 classification_version 與完整 OCR 列，不能再用它測舊格式。
+        舊格式（無 classification_version）允許空的 OCR 元資料且不新增 allowlist 路徑；
+        新格式（有 classification_version）缺少 OCR 列則必須拒絕。
+        另外保留反例：多出一個不在揭露清單內的模型檔，必須被拒絕。"""
+        report = copy.deepcopy(self.reports['cpu'])
+        files = report['classification_input']['report']['candidate_inventory']['files']
+        report.pop('classification_version')
+        for value in (None, {}):
             with self.subTest(value=value):
                 report['cpu_ocr'] = value
-                self.assertEqual(self.assess('cpu'), legacy)
-                files = report['classification_input']['report']['candidate_inventory']['files']
-                files.append(dict(path='_internal/worker-assets/models/other.onnx', review_reasons=[]))
-                try:
-                    with self.assertRaisesRegex(ValueError, 'not a packaged disclosure'):
-                        self.assess('cpu')
-                finally:
-                    files.pop()
+                self.assertEqual(gates.retained_cpu_ocr_paths(report, files), set())
+        report['classification_version'] = 2
+        report['cpu_ocr'] = None
+        with self.assertRaisesRegex(ValueError, 'Invalid CPU OCR review files'):
+            gates.retained_cpu_ocr_paths(report, files)
+        original = self.reports['cpu']
+        original_files = original['classification_input']['report']['candidate_inventory']['files']
+        original_files.append(dict(path='_internal/worker-assets/models/other.onnx', review_reasons=[]))
+        try:
+            with self.assertRaisesRegex(ValueError, 'not a packaged disclosure'):
+                self.assess('cpu')
+        finally:
+            original_files.pop()
 
     def test_actual_gap_lists_are_accepted_exactly_and_include_qt_and_libffi(self):
         base = self.assess()
         cpu = self.assess('cpu')
-        # A13b 2b：base 的決定已寫入，揭露清單與推導的未知集合逐條相等；cpu 仍未決定，不得被接受。
+        # A13b 2b：base 的決定已寫入，揭露清單與推導的未知集合逐條相等。
+        # B3-9h：cpu 的 cpu-cpython（libffi）與 cpu-wheels（14 項）已由使用者 2026-12-09 決定接受並揭露；
+        # 其餘 cpu 條目仍 open，所以 cpu 的揭露旗標仍為假，接受的缺口也不得擴大到其他條目。
         self.assertTrue(base['runtime_sbom_disclosed'])
         self.assertFalse(cpu['runtime_sbom_disclosed'])
-        self.assertEqual(cpu['accepted_gaps'], {})
+        self.assertEqual(sorted(cpu['accepted_gaps']), ['cpu-cpython', 'cpu-wheels'])
+        self.assertEqual(cpu['accepted_gaps']['cpu-cpython'], ['cpython/libffi'])
+        self.assertEqual(len(cpu['accepted_gaps']['cpu-wheels']), 14)
+        self.assertFalse({'cpu-cpython', 'cpu-wheels'} & set(cpu['blocked_by_gate']['runtime_sbom_disclosed']))
         for result in (base, cpu):
             self.assertEqual(result['registry_schema_version'], 3)
         self.assertEqual(base['unknown_components']['base-cpython'], ['cpython/libffi'])
@@ -533,8 +554,10 @@ class GateTests(unittest.TestCase):
             committed_sha256(commit, '../outside')
 
     def test_a13c_attribution_and_engineering_pins_match_the_current_candidate(self):
-        """已關閉的工程義務也要對到當前候選；來源 hash 變動不能只靠舊快照通過。"""
-        folder = ROOT/'docs/development-records/runs/a13c-source-attribution-2026-11-19'
+        """已關閉的工程義務也要對到當前候選 X；來源 hash 變動不能只靠舊快照通過。
+        B3-9h：證明改放在 b3-9h-rebind-2026-12-10，與 a13c 的差異只能是明列的 4 條路徑。"""
+        folder = ROOT/'docs/development-records/runs/b3-9h-rebind-2026-12-10'
+        old_proof = gates.read_json(ROOT/'docs/development-records/runs/a13c-source-attribution-2026-11-19/origin-known-review.json')
         proof = gates.read_json(folder/'origin-known-review.json')
         report = self.reports['base']
         source = report['selection']['source_commit']
@@ -562,12 +585,13 @@ class GateTests(unittest.TestCase):
             self.assertEqual(row['details']['file_version'], '14.44.35211.0')
             self.assertIn('Redist', row['details']['source_directory'])
             self.assertTrue(row['details']['official_comparison']['matches_official'])
-        changes = gates.read_json(folder/'changes-from-a12b.json')['changed_rows']
-        self.assertEqual({r['path'] for r in changes}, {
-            '_internal/vcruntime140.dll', '_internal/vcruntime140_1.dll', '_internal/base_library.zip',
+        old_rows = {r['path']:r for r in old_proof['rows']}
+        changed = {path for path, row in actual.items() if row['sha256'] != old_rows[path]['sha256']}
+        self.assertEqual(changed, {
+            '_internal/base_library.zip',
+            '_internal/desktop_app/data/licenses/installed/manifest.json',
             '_internal/desktop_app/data/licenses/native/manifest.json',
-            '_internal/desktop_app/data/licenses/native/python-modules.json',
-            '_internal/desktop_app/data/third-party.md'})
+            '_internal/desktop_app/data/licenses/native/python-modules.json'})
         assessment = gates.read_json(folder/'evidence-assessment.json')
         self.assertEqual(assessment['source_commit'], source)
         self.assertEqual(assessment['archives']['pure_modules_sha256'], report['pure_modules_sha256'])
@@ -720,6 +744,7 @@ class GateTests(unittest.TestCase):
         self.synthetic_closed()
         # 兩個 profile 共用合成根目錄，真實 CPU 條目的證據也要在此可驗證。
         paths = {ref['path'] for entry in original_cpu['entries'] for ref in entry['evidence']}
+        paths.update(entry['decision_source']['path'] for entry in original_cpu['entries'] if entry.get('decision_source'))
         embedded = gates.read_json(ROOT/'packaging/embedded/cpu-windows.json')
         paths.update(embedded[key]['path'] for key in ('lock', 'source_review', 'inventory'))
         paths.update(n['path'] for w in embedded['wheels'] for c in w['components'] for n in c['notices'])
@@ -791,7 +816,7 @@ class GateTests(unittest.TestCase):
             gates.read_json(path)
 
     def test_cli_reads_real_evidence_and_refuses_overwrite_or_partial_output(self):
-        report = ROOT/'docs/development-records/runs/a13b-fixed-review-2026-11-18/base-source-review.json'
+        report = ROOT/'docs/development-records/runs/b3-9-x-review-2026-12-10/base-source-review.json'
         output = self.temp/'gates.json'
         command = [sys.executable, str(ROOT/'scripts/redistribution_gates.py'), '--source-review', str(report), '--output', str(output)]
         result = subprocess.run(command, capture_output=True, text=True)
