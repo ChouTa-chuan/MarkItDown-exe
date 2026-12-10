@@ -96,7 +96,7 @@ jobs:
           EXPECTED_SOURCE: ${{ github.sha }}
         run: |
           New-Item -ItemType Directory -Force out/cpu-evidence-reports | Out-Null
-          & out/cpu-evidence-env/Scripts/python.exe scripts/cpu_native_observation.py --expected-source "$env:EXPECTED_SOURCE" --basis docs/development-records/runs/a13b-fixed-review-2026-11-18/cpu-source-review.json --output out/cpu-evidence-reports/cpu-native.json
+          & out/cpu-evidence-env/Scripts/python.exe scripts/cpu_native_observation.py --expected-source "$env:EXPECTED_SOURCE" --basis docs/development-records/runs/b3-9-x-review-2026-12-10/cpu-source-review.json --output out/cpu-evidence-reports/cpu-native.json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         if: always()

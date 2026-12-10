@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-10",
+  "type": "ci-run",
+  "topic": "B3-9 固定候選 X 的來源審閱（base 與 cpu）",
+  "source_commit": "4807d0c8eb8e2b0fe65698f8d5489b12dafbda38",
+  "result": "success",
+  "accepted": false,
+  "keywords": [
+    "B3-9",
+    "9g",
+    "X",
+    "4807d0c"
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 2455,
+      "sha256": "80ab03cf87f5f345f0599a3e412878a649811d9a8e02bb2e5e24722957b12e67"
+    },
+    {
+      "path": "base-source-review.json",
+      "bytes": 351859,
+      "sha256": "14187f3d4ba7244fa1f7ff80ab2cc98e69b00ad12e574204cb6ab886d2dfb327"
+    },
+    {
+      "path": "cpu-source-review.json",
+      "bytes": 384819,
+      "sha256": "c6f343096402ce8256699093a81be3347e6fd40599de6e8d822420476acba737"
+    }
+  ],
+  "note": "審閱由 Checks 註解分片還原；artifact 2026-12-17 到期；不是發布，未上傳任何產品",
+  "run_ids": [
+    48528880299,
+    48528884732
+  ]
+}
