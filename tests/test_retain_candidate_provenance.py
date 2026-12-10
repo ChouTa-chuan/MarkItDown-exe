@@ -91,6 +91,13 @@ class RetainTests(Fixture):
         self.assertEqual(restored['pure_modules'], self.pure)
         self.assertEqual(restored['source_commit'], SOURCE)
 
+    def test_restore_accepts_subset_larger_than_eight_mebibytes(self):
+        # 回歸：真實 cpu 子集超過 8 MiB，舊上限使離線還原失敗（hosted 第一次 dispatch 實際發生）。
+        big = dict(check=subject.CHECK, schema_version=subject.SCHEMA_VERSION, profile='cpu',
+                   source_commit=SOURCE, blob='x' * (9 * 1024 * 1024))
+        restored = subject.decode_parts(subject.encode_parts(big), 'cpu', SOURCE)
+        self.assertEqual(len(restored['blob']), 9 * 1024 * 1024)
+
     def test_hashes_use_the_same_canonical_as_the_review(self):
         # 重算方法必須與 candidate_review 完全一致；這裡不自創序列化。
         self.assertIs(subject.canonical, review_module.canonical)

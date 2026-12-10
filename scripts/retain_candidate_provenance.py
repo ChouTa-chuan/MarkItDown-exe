@@ -33,7 +33,8 @@ SCHEMA_VERSION = 1
 # 與 candidate_review.MAX_SOURCE_REPORT 相同：cpu 完整 provenance 約 10 MB，上限留有餘裕。
 MAX_PROVENANCE = 16 * 1024 * 1024
 MAX_REVIEW = 4 * 1024 * 1024
-MAX_SUBSET = 8 * 1024 * 1024
+# 子集必然不大於完整 provenance，上限與它相同（cpu 子集實測超過 8 MB，原 8 MB 上限導致還原失敗）。
+MAX_SUBSET = MAX_PROVENANCE
 # 每則分片的 data 長度與 candidate_review.PART_SIZE 相同，整則訊息仍遠低於 3800 位元組。
 PART_SIZE = 2900
 ANNOTATION_LIMIT = 3800
