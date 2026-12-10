@@ -2,6 +2,9 @@
 
 沒有 API、API 未提供值、或 Windows 需要包外 DLL 時保留未知。公開註記只保存有界 JSON，
 不包含 wheel／DLL。此證據不判斷原文或散布義務是否充分。
+
+B3-9b2b：--profile cpu 觀測 cpu 候選的 pillow 與 numpy 版本 API（不含 lxml），報告為 schema 2 並帶 profile 欄；
+base 預設輸出與 schema 1 不變。兩個 profile 都必須在 win32 上執行，觀測集合與目錄完全對應。
 """
 import argparse
 import base64
@@ -17,7 +20,9 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-CATALOG = 'packaging/embedded/base-windows.json'
+# 每個 profile 有自己的目錄；base 的預設輸出與 schema 1 維持不變，cpu 另用 schema 2 並帶 profile 欄。
+CATALOGS = {'base': 'packaging/embedded/base-windows.json', 'cpu': 'packaging/embedded/cpu-windows.json'}
+CATALOG = CATALOGS['base']
 # 僅允許已核對上游實作的 API；不能以任意字串、編譯版本或外層套件版本代替。
 APIS = {
     'lxml/libxml2': ('lxml.etree.LIBXML_VERSION', 'lxml/etree.cp312-win_amd64.pyd'),
@@ -28,10 +33,16 @@ APIS = {
     'pillow/dav1d': ('PIL._avif.codec_versions(dav1d)', 'PIL/_avif.cp312-win_amd64.pyd'),
     'numpy/numpy-lapack': ('scipy_LAPACKE_ilaver64_', None),
 }
+# cpu 候選不含 lxml（lxml 只屬於 base），因此 cpu 的 API 集合是 base 的子集，其餘項目與 base 完全相同。
+# validate_report 要求報告的 records 與所選 profile 的集合「完全相等」，不能靠少報或多報通過。
+PROFILE_APIS = {'base': tuple(APIS), 'cpu': tuple(k for k in APIS if not k.startswith('lxml/'))}
 RECORD_KEYS = {'component', 'distribution_version', 'api', 'status', 'version', 'raw_value', 'binary', 'reason'}
 BINARY_KEYS = {'file', 'sha256'}
+# schema 1 只代表 base（不含 profile 欄，輸出與既有 g4 證據相同）；schema 2 起必須帶 profile。
 REPORT_KEYS = {'check', 'schema_version', 'platform', 'observed_source', 'basis_review', 'basis_source',
                'records', 'not_probed', 'accepted', 'redistribution_approved'}
+REPORT_KEYS_V2 = REPORT_KEYS | {'profile'}
+TITLES = {'base': 'embedded runtime observation', 'cpu': 'cpu embedded runtime observation'}
 
 
 def require(condition, message):
@@ -113,10 +124,10 @@ def call_api(identity):
     return numpy_lapack()
 
 
-def validate_record(record, native, versions):
+def validate_record(record, native, versions, profile='base'):
     require(isinstance(record, dict) and set(record) == RECORD_KEYS, 'Invalid runtime record structure')
     identity = record['component']
-    require(identity in APIS and record['api'] == APIS[identity][0], 'Unreviewed runtime version API')
+    require(identity in PROFILE_APIS[profile] and record['api'] == APIS[identity][0], 'Unreviewed runtime version API')
     dist = identity.split('/')[0]
     require(record['distribution_version'] == versions.get(dist), 'Runtime distribution version differs')
     require(record['status'] in ('observed', 'unavailable', 'error'), 'Invalid runtime observation status')
@@ -153,24 +164,46 @@ def validate_record(record, native, versions):
         require(expected == version, 'Pillow API version differs')
 
 
-def validate_report(value):
-    require(isinstance(value, dict) and set(value) == REPORT_KEYS and value['check'] == 'embedded-runtime-observation'
-            and type(value['schema_version']) is int and value['schema_version'] == 1,
-            'Invalid embedded runtime observation')
+def report_profile(value):
+    """回傳報告所屬 profile：schema 1 一律是 base，schema 2 必須明示 profile。"""
+    require(isinstance(value, dict) and value.get('check') == 'embedded-runtime-observation'
+            and type(value.get('schema_version')) is int, 'Invalid embedded runtime observation')
+    if value['schema_version'] == 1:
+        require(set(value) == REPORT_KEYS, 'Invalid embedded runtime observation')
+        return 'base'
+    require(value['schema_version'] == 2 and set(value) == REPORT_KEYS_V2
+            and value.get('profile') in CATALOGS, 'Invalid embedded runtime observation')
+    return value['profile']
+
+
+def validate_report(value, profile='base'):
+    """驗證整份報告；profile 由呼叫端指定（對應目錄），與報告自身宣告不符即拒絕。"""
+    require(profile in CATALOGS, 'Unknown runtime profile')
+    declared = report_profile(value)
+    require(declared == profile, 'Runtime observation profile differs from the catalog')
     require(value['platform'] == 'win32' and value['accepted'] is True
             and value['redistribution_approved'] is False, 'Runtime observation needs successful hosted Windows evidence')
     require(isinstance(value['observed_source'], str) and re.fullmatch('[0-9a-f]{40}', value['observed_source'])
             and isinstance(value['basis_source'], str) and re.fullmatch('[0-9a-f]{40}', value['basis_source']),
             'Invalid runtime source identity')
-    require(isinstance(value['records'], list) and {r['component'] for r in value['records']} == set(APIS)
-            and len(value['records']) == len(APIS), 'Missing or duplicate runtime API records')
-    require(all(isinstance(r, dict) and set(r) == RECORD_KEYS and r['status'] in ('observed', 'unavailable')
-                for r in value['records']), 'Runtime report contains errors or invalid records')
+    records = value['records']
+    require(isinstance(records, list) and all(isinstance(r, dict) for r in records), 'Missing or duplicate runtime API records')
+    expected = set(PROFILE_APIS[profile])
+    require({r.get('component') for r in records} == expected and len(records) == len(expected),
+            'Missing or duplicate runtime API records')
+    require(all(set(r) == RECORD_KEYS and r['status'] in ('observed', 'unavailable')
+                for r in records), 'Runtime report contains errors or invalid records')
 
 
-def check_component(component, wheel, proof, report, root=ROOT):
-    """觀測可在後續候選沿用的唯一依據是同一原生檔 bytes；原觀測來源與 A12 基準保留。"""
-    validate_report(proof)
+def check_component(component, wheel, proof, report, root=ROOT, profile=None):
+    """觀測可在後續候選沿用的唯一依據是同一原生檔 bytes；原觀測來源與 A12 基準保留。
+
+    profile 預設為報告自己宣告的 profile：cpu 目錄可以沿用 base 的 schema 1 觀測（例如 pillow 的
+    libaom 與 dav1d，同一原生檔 bytes），只要該元件在那份報告的 API 集合內且綁定相同 bytes。
+    明確傳入 profile 時，報告必須與它完全相符。
+    """
+    profile = report_profile(proof) if profile is None else profile
+    validate_report(proof, profile)
     pin = proof['basis_review']
     require(isinstance(pin, dict) and set(pin) == {'path', 'sha256'}
             and pin['path'].startswith('docs/development-records/runs/') and '..' not in pin['path'].split('/')
@@ -185,22 +218,26 @@ def check_component(component, wheel, proof, report, root=ROOT):
     versions = {wheel['distribution']:wheel['version']}
     for source in (basis, report):
         native = {r['file']:r for r in source['classification_input']['report']['native_files']}
-        validate_record(record, native, versions)
+        validate_record(record, native, versions, profile)
     require(component['version'] == record['version'], 'Catalog version differs from runtime API')
 
 
-def observe(expected_source, root=ROOT):
+def observe(expected_source, root=ROOT, profile='base'):
+    require(profile in CATALOGS, 'Unknown runtime profile')
     require(sys.platform == 'win32', 'Runtime evidence must be observed on Windows')
     actual = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip()
     require(actual == expected_source and re.fullmatch('[0-9a-f]{40}', actual), 'Runtime checkout source differs')
-    catalog = json.loads((root/CATALOG).read_text(encoding='utf-8'))
+    catalog = json.loads((root/CATALOGS[profile]).read_text(encoding='utf-8'))
+    # 目錄必須自己宣告同一 profile；否則 cpu 報告可能被套到 base 目錄的 API 集合上。
+    require(catalog.get('profile') == profile, 'Catalog profile differs from the requested runtime profile')
     pin = catalog['source_review']
     require(sha(root/pin['path']) == pin['sha256'], 'Candidate basis fingerprint differs')
     basis = json.loads((root/pin['path']).read_text(encoding='utf-8'))
     native = {r['file']:r for r in basis['classification_input']['report']['native_files']}
     versions = {w['distribution']:w['version'] for w in catalog['wheels']}
     records = []
-    for identity, (api, _) in APIS.items():
+    for identity in PROFILE_APIS[profile]:
+        api = APIS[identity][0]
         dist = identity.split('/')[0]
         row = dict(component=identity, distribution_version=metadata.version(dist), api=api,
                    status='unavailable', version=None, raw_value=None, binary=None, reason=None)
@@ -216,11 +253,13 @@ def observe(expected_source, root=ROOT):
             else:
                 row['reason'] = ('Optional Windows FriBidi needs a separately bound loaded DLL; retained unknown'
                                  if identity == 'pillow/fribidi' else 'Version API unavailable or did not report this codec')
-            validate_record(row, native, versions)
+            validate_record(row, native, versions, profile)
         except Exception as exc:
             row.update(status='error', version=None, reason=type(exc).__name__+': '+str(exc))
         records.append(row)
-    value = dict(check='embedded-runtime-observation', schema_version=1, platform=sys.platform,
+    # base 維持 schema 1 且不加 profile 欄，輸出與既有證據逐位元組相同；其他 profile 使用 schema 2。
+    header = dict(schema_version=1) if profile == 'base' else dict(schema_version=2, profile=profile)
+    value = dict(check='embedded-runtime-observation', **header, platform=sys.platform,
                  observed_source=actual, basis_review=pin, basis_source=basis['selection']['source_commit'],
                  records=records, not_probed=[w['distribution']+'/'+c['id'] for w in catalog['wheels']
                     for c in w['components'] if c['version_basis'] == 'unknown' and w['distribution']+'/'+c['id'] not in APIS],
@@ -252,12 +291,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--expected-source', required=True)
     parser.add_argument('--output', required=True, type=Path)
+    # 預設 base，維持既有 workflow 與證據的行為；cpu 只觀測 cpu 候選實際收錄的元件。
+    parser.add_argument('--profile', choices=sorted(CATALOGS), default='base')
     args = parser.parse_args()
     require(not args.output.exists(), 'Runtime report output must be new')
-    value = observe(args.expected_source)
+    value = observe(args.expected_source, profile=args.profile)
     args.output.write_text(json.dumps(value, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
     if os.environ.get('GITHUB_ACTIONS') == 'true':
-        print('::notice title=embedded runtime observation::'+canonical(receipt(value)).decode().replace('%', '%25'))
+        print('::notice title='+TITLES[args.profile]+'::'+canonical(receipt(value)).decode().replace('%', '%25'))
     return 0 if value['accepted'] else 1
 
 
