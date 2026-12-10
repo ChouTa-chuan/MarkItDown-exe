@@ -36,7 +36,7 @@
         "location": {"type": "string", "pattern": "^/", "description": "引用的 JSON Pointer；/@catalog 代表整份目錄，/pin 代表 pin 本身"},
         "path": {"$ref": "#/$defs/path"},
         "sha256": {"$ref": "#/$defs/sha256"},
-        "rule": {"enum": ["candidate-review", "bundled", "row-hashes", "native-sha", "x-tree-blob", "decision-archive", "catalog-source"]},
+        "rule": {"enum": ["candidate-review", "bundled", "row-hashes", "native-sha", "x-tree-blob", "decision-archive", "catalog-source", "review-derived"]},
         "bundle_path": {"$ref": "#/$defs/path"},
         "git_blob": {"$ref": "#/$defs/commit"}
       },
