@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-09",
+  "updated": "2026-12-10",
   "environment": "Linux 混合／獨立模組完整回歸與 hosted Windows 的 GEOS 預載及凍結 worker 驗證。",
-  "tests_passed": 1575,
+  "tests_passed": 1588,
   "headline": "B3-6b v6 識別已合併，B3-7b2-3 應用程式內驗收待合併；兩者 hosted Windows 驗證已通過",
   "blocker": "B3-7b 只做 hosted Windows 驗收。實機 CPU 需等 B3-12／13 獲准交付同批基本包、簽章目錄與 ZIP。B3-9 重核揭露與實際候選。B3-6 以官方模型卡宣告作為受管 ZIP 內揭露依據。逐檔授權維持待確認，排除 v4 rec 待真實簡中掃描驗證。",
   "next": "B3-7b2-2 workflow 查驗後待 hosted CI 驗證（含 v6 取得步驟）；hosted Windows 驗收（Qt 匯入、受管安裝、他鑰與不配對拒絕）另案實作後才算 B3-7b2 完成。B3-6b 待 CI 驗證 v6 真實辨識、固定三圖與改檔拒絕後才完成；B3-6c 揭露與限制文字，B3-6d 排除 v4 rec 待真實簡中掃描。CPU 揭露須保留授權證據限制。Windows 觀測留至 B3-9。",
@@ -262,7 +262,7 @@
     "RAM 是軟性預算，無法保證瞬間不超量；模型負載尚未校準。",
     "本頁為可離線開啟的資料快照，不會自動連線取得最新狀態。"
   ],
-  "tests_run": 1578,
+  "tests_run": 1591,
   "tests_expected_failures": 0,
   "component_rollout": {
     "version": "0.4",
@@ -1299,11 +1299,11 @@
   "full_regression": {
     "source_version": "0.19.1",
     "architecture_version": "0.4",
-    "source_commit": "4349d32ce2c8680c45edac2aa3a8997cbd92d501",
-    "date_taipei": "2026-12-07",
+    "source_commit": "X 4807d0c／分支 claude/b3-9-rebind",
+    "date_taipei": "2026-12-10",
     "accepted": false,
-    "run": 1578,
-    "passed": 1575,
+    "run": 1591,
+    "passed": 1588,
     "failed": 0,
     "errors": 0,
     "skipped": 3,
@@ -1320,8 +1320,8 @@
     "traditional_chinese_onnx_quality_passed": false,
     "clean_machine_accepted": false,
     "release_ready": false,
-    "evidence": "development-records/runs/b3-9b-impl-2026-12/README.md",
-    "note": "混合與逐模組回歸計數相同。本機缺少 PP-OCRv6 模型，三項辨識測試跳過，兩支檢核腳本皆依規則退出 1。候選 X 的 Windows 驗證尚未執行。",
+    "evidence": "development-records/runs/b3-9h-rebind-2026-12-10/README.md",
+    "note": "依 CI 計數慣例（本機缺 v6 模型 3 項跳過）。9h 分支的本機另有缺 chi_tra 與模型目錄的環境性失敗與跳過，以 CI 為準。EXPECTED_TESTS 1591。",
     "isolated_process_exit": 1
   },
   "tests_failed": 0,
@@ -2933,8 +2933,8 @@
           {
             "id": "B3-9",
             "title": "重新固定候選（base 與 cpu）",
-            "status": "pending",
-            "note": "內容變更全部合併後才做；附證據逐條綁定稽核表"
+            "status": "active",
+            "note": "候選 X＝4807d0c 已固定，base 與 cpu hosted 驗證成功；9h 重綁完成，K1～K3 與 gates 通過，等 PR CI、K4 與查驗。"
           },
           {
             "id": "B3-9b",
@@ -2946,7 +2946,7 @@
             "id": "B3-10",
             "title": "CPU 門檻確認與接線",
             "status": "user",
-            "note": "逐條請使用者決定後接線登記表"
+            "note": "cpu-cpython（libffi）與 cpu-wheels（14 項）已於 2026-12-09 決定並由 B3-9 接線；其餘 cpu 條目仍待決定"
           },
           {
             "id": "B3-12",
