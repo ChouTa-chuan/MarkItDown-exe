@@ -28,6 +28,11 @@ on:
         required: false
         default: ''
         type: string
+      cpu_archive_audit:
+        description: '（可選）以固定候選 X 的保存 provenance 擷取 cpu 建置工具稽核並輸出註解；不上傳 artifact'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -109,6 +114,17 @@ jobs:
           New-Item -ItemType Directory -Force out/cpu-evidence-reports | Out-Null
           & out/cpu-evidence-env/Scripts/python.exe scripts/cpu_native_observation.py --expected-source "$env:EXPECTED_SOURCE" --basis docs/development-records/runs/b3-9-x-review-2026-12-10/cpu-source-review.json --output out/cpu-evidence-reports/cpu-native.json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      # B3-9b2b：cpu 專用的內嵌執行期觀測（schema 2，不含 lxml）；與上一步同一次 dispatch、同一個 X 的 checkout。
+      - name: Observe CPU embedded component version APIs against the fixed candidate
+        shell: pwsh
+        env:
+          EXPECTED_SOURCE: ${{ github.sha }}
+        run: |
+          if (-not ($env:EXPECTED_SOURCE -cmatch '^[0-9a-f]{40}\z') -or $env:EXPECTED_SOURCE.Length -ne 40) {
+            throw "EXPECTED_SOURCE must be a full 40-character hexadecimal commit"
+          }
+          & out/cpu-evidence-env/Scripts/python.exe scripts/embedded_runtime.py --profile cpu --expected-source "$env:EXPECTED_SOURCE" --output out/cpu-evidence-reports/embedded-runtime-cpu.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -186,3 +202,55 @@ jobs:
           path: out/retained/
           retention-days: 90
           if-no-files-found: error
+
+  # B3-9b2b：以固定候選 X 的保存 provenance 重新擷取 cpu 建置工具稽核（hosted artifact 2026-12-17 到期前的離線替代）。
+  # 責任：只讀 retained-candidate-provenance 與庫內 X 審閱；不上傳任何 artifact，結果只以 Checks 註解分片輸出。
+  # 無 secrets；只有手動 dispatch 且勾選 cpu_archive_audit 時執行，PR 與 push 事件都不會進入此 job。
+  cpu-archive-audit:
+    name: CPU build tools audit from retained X provenance
+    if: github.event_name == 'workflow_dispatch' && inputs.cpu_archive_audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    env:
+      PYTHONUTF8: '1'
+      # 固定候選 X 與其保存 run（見 docs/development-records/runs/b3-9-x-review-2026-12-10/README.md）；不由 input 改寫。
+      EXPECTED_SOURCE: 4807d0c8eb8e2b0fe65698f8d5489b12dafbda38
+      RETAINED_RUN_ID: '48575942719'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download retained candidate provenance
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ env.RETAINED_RUN_ID }}
+          name: retained-candidate-provenance
+          path: out/archive
+      - name: Rebuild CPU subsets from raw provenance, replay restore, and audit build tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          review="docs/development-records/runs/b3-9-x-review-2026-12-10/cpu-source-review.json"
+          raw="out/archive/raw/cpu-bundle-provenance.json"
+          saved="out/archive/subsets/retained-cpu-subsets.json"
+          test -f "$raw"
+          test -f "$saved"
+          mkdir -p out/audit/rebuilt
+          # 由 raw 重算子集，與保存的子集比對內容雜湊；再離線還原核對 cpu 子集。
+          python scripts/retain_candidate_provenance.py --profile cpu --provenance "$raw" --review "$review" --expected-source "$EXPECTED_SOURCE" --output-dir out/audit/rebuilt
+          # 不比對檔案位元組：gzip 輸出依 runner 的 zlib 版本而異；改比對子集 canonical 內容的雜湊。
+          python - "$saved" out/audit/rebuilt/retained-cpu-subsets.json <<'PY'
+          import json, sys
+          a, b = (json.load(open(path, encoding='utf-8')) for path in sys.argv[1:])
+          assert a['sha256'] == b['sha256'] and a['raw_bytes'] == b['raw_bytes'], 'rebuilt subset differs from retained subset'
+          PY
+          python scripts/retain_candidate_provenance.py --profile cpu --review "$review" --expected-source "$EXPECTED_SOURCE" --restore "$saved"
+          # 建置工具稽核以 X 的 cpu 審閱為基準（預設）；檔案只留在本次 job，註解分片供離線還原。
+          python scripts/cpu_build_tools_audit.py --provenance "$raw" --output out/audit/cpu-build-tools-audit.json --annotate

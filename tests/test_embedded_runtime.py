@@ -182,5 +182,110 @@ class RuntimeObservationTests(unittest.TestCase):
             check(pinned)
 
 
+class CpuProfileObservationTests(unittest.TestCase):
+    """B3-9b2b：cpu profile 的觀測（schema 2、不含 lxml）；base 與 g4 的 schema 1 行為不變。
+
+    全部使用合成資料，不連網，也不假裝在 Windows 上觀測過；真實 cpu 觀測由 hosted 流程產生。
+    """
+
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.avif = dict(file='PIL/_avif.cp312-win_amd64.pyd', source_sha256='1'*64, bundled_sha256='1'*64,
+                         distributions=[dict(name='pillow', version='13.0.0')])
+        self.lapack = dict(file='numpy.libs/libscipy_openblas64_-abc123.dll', source_sha256='2'*64,
+                           bundled_sha256='2'*64, distributions=[dict(name='numpy', version='2.5.4')])
+        self.source = dict(selection=dict(source_commit='a'*40),
+                           classification_input=dict(report=dict(native_files=[self.avif, self.lapack])))
+        name = 'docs/development-records/runs/synthetic-cpu/cpu-source-review.json'
+        path = self.root/name
+        path.parent.mkdir(parents=True)
+        path.write_text(json.dumps(self.source))
+        self.pin = dict(path=name, sha256=runtime.sha(path))
+        versions = {'pillow': '13.0.0', 'numpy': '2.5.4'}
+        self.rows = [dict(component=identity, distribution_version=versions[identity.split('/')[0]],
+                          api=runtime.APIS[identity][0], status='unavailable', version=None, raw_value=None,
+                          binary=None, reason='合成未觀測')
+                     for identity in runtime.PROFILE_APIS['cpu']]
+        self.record = next(r for r in self.rows if r['component'] == 'pillow/libaom')
+        self.record.update(status='observed', version='3.14.1', reason=None,
+                           raw_value='aom [enc]:3.14.1, dav1d [dec]:1.5.3',
+                           binary=dict(file=self.avif['file'], sha256='1'*64))
+        self.proof = dict(check='embedded-runtime-observation', schema_version=2, profile='cpu', platform='win32',
+                          observed_source='b'*40, basis_review=self.pin, basis_source='a'*40, records=self.rows,
+                          not_probed=[], accepted=True, redistribution_approved=False)
+        self.component = dict(id='libaom', version='3.14.1')
+        self.wheel = dict(distribution='pillow', version='13.0.0')
+
+    def test_cpu_api_set_is_exactly_pillow_and_numpy_without_lxml(self):
+        self.assertEqual(set(runtime.PROFILE_APIS['cpu']), {
+            'pillow/raqm', 'pillow/fribidi', 'pillow/libaom', 'pillow/dav1d', 'numpy/numpy-lapack'})
+        self.assertEqual(set(runtime.PROFILE_APIS['base']), set(runtime.APIS))
+        self.assertEqual(runtime.CATALOGS['cpu'], 'packaging/embedded/cpu-windows.json')
+        self.assertEqual(runtime.CATALOG, runtime.CATALOGS['base'])
+
+    def test_cpu_report_without_lxml_is_accepted_only_under_the_cpu_profile(self):
+        runtime.validate_report(self.proof, 'cpu')
+        with self.assertRaisesRegex(ValueError, 'profile differs'):
+            runtime.validate_report(self.proof, 'base')
+
+    def test_cpu_report_with_lxml_duplicate_or_missing_records_is_rejected(self):
+        lxml = dict(self.rows[0], component='lxml/libxml2', api=runtime.APIS['lxml/libxml2'][0],
+                    distribution_version='6.1.3')
+        for records in (self.rows + [lxml],
+                        self.rows[:-1] + [dict(self.rows[0])],
+                        self.rows[:-1]):
+            with self.subTest(count=len(records)), self.assertRaisesRegex(ValueError, 'Missing or duplicate'):
+                runtime.validate_report(dict(self.proof, records=records), 'cpu')
+
+    def test_profile_and_schema_must_agree_with_the_catalog(self):
+        with self.assertRaisesRegex(ValueError, 'profile differs'):
+            runtime.validate_report(dict(self.proof, profile='base'), 'cpu')
+        schema_one = {k: v for k, v in self.proof.items() if k != 'profile'} | dict(schema_version=1)
+        with self.assertRaisesRegex(ValueError, 'profile differs'):
+            runtime.validate_report(schema_one, 'cpu')
+        with self.assertRaisesRegex(ValueError, 'Invalid embedded runtime observation'):
+            runtime.validate_report(dict(schema_one, profile='cpu'), 'base')
+        with self.assertRaisesRegex(ValueError, 'Unknown runtime profile'):
+            runtime.validate_report(self.proof, 'gpu')
+
+    def test_schema_one_g4_evidence_still_validates_as_base_only(self):
+        path = ROOT/'docs/development-records/runs/b3-9g4-runtime-evidence-2026-12-10/embedded-runtime-decoded.json'
+        value = json.loads(path.read_text(encoding='utf-8'))
+        self.assertEqual(value['schema_version'], 1)
+        runtime.validate_report(value)
+        runtime.validate_report(value, 'base')
+        with self.assertRaisesRegex(ValueError, 'profile differs'):
+            runtime.validate_report(value, 'cpu')
+
+    def test_cpu_receipt_uses_its_own_title_and_stays_within_the_annotation_budget(self):
+        self.assertEqual(runtime.TITLES['cpu'], 'cpu embedded runtime observation')
+        self.assertNotEqual(runtime.TITLES['cpu'], runtime.TITLES['base'])
+        receipt = runtime.receipt(self.proof)
+        self.assertEqual(runtime.decode(receipt), self.proof)
+        self.assertLess(len(runtime.canonical(receipt)), 3800)
+
+    def test_cpu_component_binds_to_candidate_bytes_under_its_profile(self):
+        runtime.check_component(self.component, self.wheel, self.proof, self.source, self.root, profile='cpu')
+        # 未指定時沿用報告自己宣告的 profile，因此 cpu 目錄可以沿用同一 bytes 的 base 觀測（見 g4 的 gate 測試）。
+        runtime.check_component(self.component, self.wheel, self.proof, self.source, self.root)
+        with self.assertRaisesRegex(ValueError, 'profile differs'):
+            runtime.check_component(self.component, self.wheel, self.proof, self.source, self.root, profile='base')
+        changed = copy.deepcopy(self.source)
+        changed['classification_input']['report']['native_files'][0]['bundled_sha256'] = '0'*64
+        with self.assertRaisesRegex(ValueError, 'candidate bytes'):
+            runtime.check_component(self.component, self.wheel, self.proof, changed, self.root, profile='cpu')
+        with self.assertRaisesRegex(ValueError, 'catalog version differs|Catalog version differs'):
+            runtime.check_component(dict(self.component, version='3.14.2'), self.wheel, self.proof, self.source,
+                                    self.root, profile='cpu')
+
+    def test_observation_refuses_unknown_profiles_and_non_windows_hosts(self):
+        with self.assertRaisesRegex(ValueError, 'Unknown runtime profile'):
+            runtime.observe('a'*40, root=self.root, profile='gpu')
+        with self.assertRaisesRegex(ValueError, 'observed on Windows'):
+            runtime.observe('a'*40, root=ROOT, profile='cpu')
+
+
 if __name__ == '__main__':
     unittest.main()
