@@ -377,7 +377,7 @@ class CandidateBindingRepositoryTests(unittest.TestCase):
 
     @unittest.skipUnless(sys.platform.startswith('linux'), '固定候選 CI 檢查使用 Linux')
     def test_x_manifest_known_blockers_are_explicit(self):
-        """B3-9h：綁定清單改指候選 X（4807d0c8）。稽核不得通過；下列五列失敗是已知的設計缺口，
+        """B3-9h：綁定清單改指候選 X（4807d0c8）。稽核不得通過；下列五列失敗（Qt 兩列併為第 2 點）是已知的設計缺口，
         需要規劃者或使用者決定，不是可以放寬稽核規則的理由。這裡逐列明列，任何新增或消失的失敗都會被發現。
         未列入的失敗表示有新的綁定問題，必須回報，不能直接加進這個清單。
         已知缺口：
