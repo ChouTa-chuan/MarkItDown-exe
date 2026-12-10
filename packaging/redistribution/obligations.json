@@ -1057,8 +1057,17 @@
           "required_evidence": [
             "逐列來源分類、來源版本與證據對照；可接受有來源依據的非 wheel 檔案，不以未對照計數歸零代替審閱"
           ],
-          "evidence": [],
-          "status": "open",
+          "evidence": [
+            {
+              "path": "docs/development-records/runs/b3-9-x-review-2026-12-10/cpu-source-review.json",
+              "sha256": "c6f343096402ce8256699093a81be3347e6fd40599de6e8d822420476acba737"
+            },
+            {
+              "path": "docs/development-records/runs/b3-9b2b-cpu-attribution-2026-12-10/origin-known-review.json",
+              "sha256": "2e78d7231f4c4a83207ac60b14a6837ae8210e7c4aa74cda99a2f7226ea5155f"
+            }
+          ],
+          "status": "evidence_complete",
           "requires_user_decision": false,
           "decision_source": null,
           "gates": [
@@ -1244,6 +1253,10 @@
             {
               "path": "src/desktop_app/data/licenses/known-gaps.json",
               "sha256": "db18f348af78cb4fabe22148abd97e0cd9deb3d040c99aaaeb1978bf26bcb144"
+            },
+            {
+              "path": "docs/development-records/runs/b3-9b2b-cpu-attribution-2026-12-10/legacy-evidence-rebind.json",
+              "sha256": "4296537ec96822b431fc90b3c7404a601ceef0e64b4ae301db3c71a2d23ab008"
             }
           ],
           "status": "user_approved",
@@ -1388,6 +1401,10 @@
             {
               "path": "docs/development-records/runs/b3a-cpu-original-notices-2026-11-20/worker-originals.json",
               "sha256": "e3fae7d4a4d7f67ed73fd00a61821b6f17a08764e2322dd21c8a5ae2314fe346"
+            },
+            {
+              "path": "docs/development-records/runs/b3-9b2b-cpu-attribution-2026-12-10/legacy-evidence-rebind.json",
+              "sha256": "4296537ec96822b431fc90b3c7404a601ceef0e64b4ae301db3c71a2d23ab008"
             }
           ],
           "status": "evidence_complete",
