@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "check": "b3-9b2b-cpu-archives-evidence-assessment",
+  "source_commit": "4807d0c8eb8e2b0fe65698f8d5489b12dafbda38",
+  "source_review": {
+    "path": "docs/development-records/runs/b3-9-x-review-2026-12-10/cpu-source-review.json",
+    "sha256": "c6f343096402ce8256699093a81be3347e6fd40599de6e8d822420476acba737"
+  },
+  "archives": {
+    "python_archive_summary": {
+      "base_library_members": 155,
+      "by_origin": {
+        "application": 13,
+        "distribution": 307,
+        "stdlib": 243,
+        "unknown": 0
+      },
+      "pure_modules": 563,
+      "unknown_modules": 0,
+      "unknown_names": []
+    },
+    "pure_modules_sha256": "bccde2ee67c7fe6922bdfacc42cfed090e9538d132fcc51d1a5f2e2d7d8e0856",
+    "base_library": {
+      "file_path": "_internal/base_library.zip",
+      "x_file_bytes": 1333717,
+      "x_file_sha256": "6001361b731521bb00985479640b18ee7912094bc8fe072ecf42849d22bbc1c9",
+      "a13b_file_sha256": "f68105838f643036ab43b847dea1e0220b3646a537515f7b1f7b32ccc4725abe",
+      "members": 155,
+      "members_canonical_sha256": "7fe9ba7a33885a25770920e0fb92d12a320d8f7ce989c1eeeca2c97a6b2adb94",
+      "members_equal_to_a13b": true,
+      "file_sha_change_cause": "未查證（成員清單、大小與 CRC 相同，封存容器的整檔雜湊不同）"
+    },
+    "pure_modules": {
+      "count": 563,
+      "a13b_count": 562,
+      "application_count": 13,
+      "a13b_application_count": 12,
+      "note": "X 的應用程式模組數 13、A13b 為 12，總數 562→563；A13b 審閱只存計數，未存模組名，因此無法逐列確認差異來源，本檔不推定。"
+    },
+    "application_modules": {
+      "count": 13,
+      "all_match_x_tree": true,
+      "mismatched": [],
+      "rows": [
+        {
+          "module": "desktop_app",
+          "x_tree_path": "src/desktop_app/__init__.py",
+          "x_tree_bytes": 91,
+          "x_tree_sha256": "8e750dbc16a7fe88e1e076d9e8ee56dc6a9f79df36c3c96b22d2a93540ba831a",
+          "audit_source_bytes": 91,
+          "audit_source_sha256": "8e750dbc16a7fe88e1e076d9e8ee56dc6a9f79df36c3c96b22d2a93540ba831a",
+          "match": true
+        },
+        {
+          "module": "desktop_app.component_workers",
+          "x_tree_path": "src/desktop_app/component_workers/__init__.py",
+          "x_tree_bytes": 112,
+          "x_tree_sha256": "78663db812c7df81cec2130a6d12340162593f61dc3f2277bb389478f5b59d95",
+          "audit_source_bytes": 112,
+          "audit_source_sha256": "78663db812c7df81cec2130a6d12340162593f61dc3f2277bb389478f5b59d95",
+          "match": true
+        },
+        {
+          "module": "desktop_app.component_workers.geos_replacement",
+          "x_tree_path": "src/desktop_app/component_workers/geos_replacement.py",
+          "x_tree_bytes": 8751,
+          "x_tree_sha256": "de14544d16fb2aa6c1ebbc6a2ebf572b552637fc42786948ee2f2a76af03042b",
+          "audit_source_bytes": 8751,
+          "audit_source_sha256": "de14544d16fb2aa6c1ebbc6a2ebf572b552637fc42786948ee2f2a76af03042b",
+          "match": true
+        },
+        {
+          "module": "desktop_app.component_workers.protocol",
+          "x_tree_path": "src/desktop_app/component_workers/protocol.py",
+          "x_tree_bytes": 6409,
+          "x_tree_sha256": "7ae4ad18b690a5e74a18cbef7f43be1cfaa8bd473b5f83a62b08d06806fb5f2b",
+          "audit_source_bytes": 6409,
+          "audit_source_sha256": "7ae4ad18b690a5e74a18cbef7f43be1cfaa8bd473b5f83a62b08d06806fb5f2b",
+          "match": true
+        },
+        {
+          "module": "desktop_app.component_workers.server",
+          "x_tree_path": "src/desktop_app/component_workers/server.py",
+          "x_tree_bytes": 11175,
+          "x_tree_sha256": "50ac51ac20bb4141e42990d7bff62e4bcb19c2b16016b1c7e8a24f79ef0adb54",
+          "audit_source_bytes": 11175,
+          "audit_source_sha256": "50ac51ac20bb4141e42990d7bff62e4bcb19c2b16016b1c7e8a24f79ef0adb54",
+          "match": true
+        },
+        {
+          "module": "desktop_app.components",
+          "x_tree_path": "src/desktop_app/components/__init__.py",
+          "x_tree_bytes": 97,
+          "x_tree_sha256": "971b15e6d93ef124f58c84d1952087b2b062ced8c87deab4f0934dde2a1dcc3b",
+          "audit_source_bytes": 97,
+          "audit_source_sha256": "971b15e6d93ef124f58c84d1952087b2b062ced8c87deab4f0934dde2a1dcc3b",
+          "match": true
+        },
+        {
+          "module": "desktop_app.components.contracts",
+          "x_tree_path": "src/desktop_app/components/contracts.py",
+          "x_tree_bytes": 11151,
+          "x_tree_sha256": "703bb56c64f6253fc54eeb3096717a19e419ce55e1d23a310eb7b8f8e15f677a",
+          "audit_source_bytes": 11151,
+          "audit_source_sha256": "703bb56c64f6253fc54eeb3096717a19e419ce55e1d23a310eb7b8f8e15f677a",
+          "match": true
+        },
+        {
+          "module": "desktop_app.components.locks",
+          "x_tree_path": "src/desktop_app/components/locks.py",
+          "x_tree_bytes": 3038,
+          "x_tree_sha256": "ba0c967ea64a2e82b7138b130396ace1a0bb179582267008bb2764936fca004e",
+          "audit_source_bytes": 3038,
+          "audit_source_sha256": "ba0c967ea64a2e82b7138b130396ace1a0bb179582267008bb2764936fca004e",
+          "match": true
+        },
+        {
+          "module": "desktop_app.components.registry",
+          "x_tree_path": "src/desktop_app/components/registry.py",
+          "x_tree_bytes": 18471,
+          "x_tree_sha256": "a5d143afa88d6be434694d703f692404cf2614451971e54bff3a2b82eab3fdab",
+          "audit_source_bytes": 18471,
+          "audit_source_sha256": "a5d143afa88d6be434694d703f692404cf2614451971e54bff3a2b82eab3fdab",
+          "match": true
+        },
+        {
+          "module": "desktop_app.core",
+          "x_tree_path": "src/desktop_app/core.py",
+          "x_tree_bytes": 1301,
+          "x_tree_sha256": "2a71d467b6050f32c59becbe18ef1b46895e2b4b54306be647fc3fcf62be52c8",
+          "audit_source_bytes": 1301,
+          "audit_source_sha256": "2a71d467b6050f32c59becbe18ef1b46895e2b4b54306be647fc3fcf62be52c8",
+          "match": true
+        },
+        {
+          "module": "desktop_app.devices",
+          "x_tree_path": "src/desktop_app/devices.py",
+          "x_tree_bytes": 3311,
+          "x_tree_sha256": "ad76116e40afb0fa60ecd6c896c28e5c92eaba65a05367f33182981e690203cc",
+          "audit_source_bytes": 3311,
+          "audit_source_sha256": "ad76116e40afb0fa60ecd6c896c28e5c92eaba65a05367f33182981e690203cc",
+          "match": true
+        },
+        {
+          "module": "desktop_app.models",
+          "x_tree_path": "src/desktop_app/models.py",
+          "x_tree_bytes": 4088,
+          "x_tree_sha256": "6c7e8866d22e66d97c3c9dff7975242dfbc71b5fe2b49632ecd1bd688a3b540e",
+          "audit_source_bytes": 4088,
+          "audit_source_sha256": "6c7e8866d22e66d97c3c9dff7975242dfbc71b5fe2b49632ecd1bd688a3b540e",
+          "match": true
+        },
+        {
+          "module": "desktop_app.onnx_ocr",
+          "x_tree_path": "src/desktop_app/onnx_ocr.py",
+          "x_tree_bytes": 10690,
+          "x_tree_sha256": "d3b973f367a772f4fad7e5e32cf7cd1dd88151508fa2cabc25e6b7ef6018d2a0",
+          "audit_source_bytes": 10690,
+          "audit_source_sha256": "d3b973f367a772f4fad7e5e32cf7cd1dd88151508fa2cabc25e6b7ef6018d2a0",
+          "match": true
+        }
+      ]
+    },
+    "build_only": {
+      "pyz_sources": [],
+      "pyz_sources_empty": true,
+      "base_library_members": [],
+      "base_library_members_empty": true
+    },
+    "supporting_evidence": [
+      {
+        "path": "scripts/python_archive_inventory.py",
+        "sha256": "d10994fa9b9fc72970beed61a69da779e4b242a5c6db7adf70c58aea64c1024e",
+        "source_commit": "4807d0c8eb8e2b0fe65698f8d5489b12dafbda38"
+      }
+    ],
+    "evidence_boundary": "CArchive 外層只在 A13b 的 Windows 重建中驗證過；X 之後 worker 腳本有變動（約 680 行），本次未重跑 Windows 重建，不宣稱 X 的外層已驗證。review-derived 規則只驗證內嵌於 X cpu 審閱的 277 檔子集；完整 740 檔 inventory 僅在 hosted artifact （retained-candidate-provenance，run 48575942719），本環境未取得。這不是「全量驗證」。base_library 的 155 成員與 A13b 逐一相同，但整檔 sha 不同，成因未查證。應用程式 13 模組的雜湊已對 X 樹逐一以 git show 重算比對。pure modules 563 只以 X 審閱的 python_archive_summary 與 pure_modules_sha256 為準，未逐列重驗。PYZ 內部位元組未反編譯，不宣稱重新建置一致。"
+  },
+  "gate_flags_modified": false
+}

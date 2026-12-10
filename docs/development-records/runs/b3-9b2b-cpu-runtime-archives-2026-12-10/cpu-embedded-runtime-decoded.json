@@ -1,0 +1,102 @@
+{
+  "accepted": true,
+  "basis_review": {
+    "path": "docs/development-records/runs/b3-9-x-review-2026-12-10/cpu-source-review.json",
+    "sha256": "c6f343096402ce8256699093a81be3347e6fd40599de6e8d822420476acba737"
+  },
+  "basis_source": "4807d0c8eb8e2b0fe65698f8d5489b12dafbda38",
+  "check": "embedded-runtime-observation",
+  "not_probed": [
+    "numpy/gcc-runtime-libgfortran",
+    "numpy/numpy-bundled-sources",
+    "onnxruntime/onnxruntime-third-party-superset",
+    "opencv-python/zlib",
+    "opencv-python/libjpeg-turbo",
+    "opencv-python/libwebp",
+    "opencv-python/libpng",
+    "opencv-python/libtiff",
+    "opencv-python/openjpeg",
+    "opencv-python/protobuf",
+    "opencv-python/ipp-icv",
+    "pillow/libyuv"
+  ],
+  "observed_source": "1535adf0694d4325b2cc9022fd95b98b07e6995b",
+  "platform": "win32",
+  "profile": "cpu",
+  "records": [
+    {
+      "api": "PIL.features.version_feature(raqm)",
+      "binary": {
+        "file": "PIL/_imagingft.cp312-win_amd64.pyd",
+        "sha256": "985228f6086171978abb5d04f2f625c489fdc9d7f0a92f2077a621ff184a599e"
+      },
+      "component": "pillow/raqm",
+      "distribution_version": "13.0.0",
+      "raw_value": null,
+      "reason": "Version API unavailable or did not report this codec",
+      "status": "unavailable",
+      "version": null
+    },
+    {
+      "api": "PIL.features.version_feature(fribidi)",
+      "binary": {
+        "file": "PIL/_imagingft.cp312-win_amd64.pyd",
+        "sha256": "985228f6086171978abb5d04f2f625c489fdc9d7f0a92f2077a621ff184a599e"
+      },
+      "component": "pillow/fribidi",
+      "distribution_version": "13.0.0",
+      "raw_value": null,
+      "reason": "Optional Windows FriBidi needs a separately bound loaded DLL; retained unknown",
+      "status": "unavailable",
+      "version": null
+    },
+    {
+      "api": "PIL._avif.codec_versions(aom)",
+      "binary": {
+        "file": "PIL/_avif.cp312-win_amd64.pyd",
+        "sha256": "3c31d65c8b3b4c91ac2838d5c843a6b2479d775b6904fe654d60b56d41772411"
+      },
+      "component": "pillow/libaom",
+      "distribution_version": "13.0.0",
+      "raw_value": "dav1d [dec]:1.5.3-0-gb546257, aom [enc]:3.14.1",
+      "reason": null,
+      "status": "observed",
+      "version": "3.14.1"
+    },
+    {
+      "api": "PIL._avif.codec_versions(dav1d)",
+      "binary": {
+        "file": "PIL/_avif.cp312-win_amd64.pyd",
+        "sha256": "3c31d65c8b3b4c91ac2838d5c843a6b2479d775b6904fe654d60b56d41772411"
+      },
+      "component": "pillow/dav1d",
+      "distribution_version": "13.0.0",
+      "raw_value": "dav1d [dec]:1.5.3-0-gb546257, aom [enc]:3.14.1",
+      "reason": null,
+      "status": "observed",
+      "version": "1.5.3-0-gb546257"
+    },
+    {
+      "api": "scipy_LAPACKE_ilaver64_",
+      "binary": {
+        "file": "numpy.libs/libscipy_openblas64_-ed4f167a5330424524f45258e7ca2c8d.dll",
+        "sha256": "ed4f167a5330424524f45258e7ca2c8d7f03c0cba1f30ee4985553ac1f88ecf8"
+      },
+      "component": "numpy/numpy-lapack",
+      "distribution_version": "2.5.4",
+      "raw_value": {
+        "openblas_configuration": "OpenBLAS 0.3.34.106.0  USE64BITINT DYNAMIC_ARCH NO_AFFINITY SkylakeX MAX_THREADS=24",
+        "version_values": [
+          3,
+          12,
+          0
+        ]
+      },
+      "reason": null,
+      "status": "observed",
+      "version": "3.12.0"
+    }
+  ],
+  "redistribution_approved": false,
+  "schema_version": 2
+}
