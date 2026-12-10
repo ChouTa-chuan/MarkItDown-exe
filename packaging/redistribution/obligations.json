@@ -150,7 +150,7 @@
             },
             {
               "path": "src/desktop_app/data/licenses/known-gaps.json",
-              "sha256": "933165bf3485e9aea99f7608a64d0f0f4173dca56b9c9bce004e258b9399e3b7"
+              "sha256": "db18f348af78cb4fabe22148abd97e0cd9deb3d040c99aaaeb1978bf26bcb144"
             }
           ],
           "status": "user_approved",
@@ -204,7 +204,7 @@
             },
             {
               "path": "src/desktop_app/data/licenses/known-gaps.json",
-              "sha256": "933165bf3485e9aea99f7608a64d0f0f4173dca56b9c9bce004e258b9399e3b7"
+              "sha256": "db18f348af78cb4fabe22148abd97e0cd9deb3d040c99aaaeb1978bf26bcb144"
             }
           ],
           "status": "user_approved",
@@ -286,7 +286,7 @@
             },
             {
               "path": "src/desktop_app/data/licenses/known-gaps.json",
-              "sha256": "933165bf3485e9aea99f7608a64d0f0f4173dca56b9c9bce004e258b9399e3b7"
+              "sha256": "db18f348af78cb4fabe22148abd97e0cd9deb3d040c99aaaeb1978bf26bcb144"
             }
           ],
           "status": "user_approved",
@@ -332,7 +332,7 @@
             },
             {
               "path": "src/desktop_app/data/licenses/known-gaps.json",
-              "sha256": "933165bf3485e9aea99f7608a64d0f0f4173dca56b9c9bce004e258b9399e3b7"
+              "sha256": "db18f348af78cb4fabe22148abd97e0cd9deb3d040c99aaaeb1978bf26bcb144"
             }
           ],
           "status": "user_approved",
@@ -381,7 +381,7 @@
             },
             {
               "path": "src/desktop_app/data/licenses/known-gaps.json",
-              "sha256": "933165bf3485e9aea99f7608a64d0f0f4173dca56b9c9bce004e258b9399e3b7"
+              "sha256": "db18f348af78cb4fabe22148abd97e0cd9deb3d040c99aaaeb1978bf26bcb144"
             }
           ],
           "status": "user_approved",
@@ -424,7 +424,7 @@
             },
             {
               "path": "src/desktop_app/data/licenses/known-gaps.json",
-              "sha256": "933165bf3485e9aea99f7608a64d0f0f4173dca56b9c9bce004e258b9399e3b7"
+              "sha256": "db18f348af78cb4fabe22148abd97e0cd9deb3d040c99aaaeb1978bf26bcb144"
             }
           ],
           "status": "user_approved",
@@ -463,7 +463,7 @@
             },
             {
               "path": "src/desktop_app/data/licenses/known-gaps.json",
-              "sha256": "933165bf3485e9aea99f7608a64d0f0f4173dca56b9c9bce004e258b9399e3b7"
+              "sha256": "db18f348af78cb4fabe22148abd97e0cd9deb3d040c99aaaeb1978bf26bcb144"
             }
           ],
           "status": "user_approved",
@@ -500,7 +500,7 @@
             },
             {
               "path": "src/desktop_app/data/licenses/known-gaps.json",
-              "sha256": "933165bf3485e9aea99f7608a64d0f0f4173dca56b9c9bce004e258b9399e3b7"
+              "sha256": "db18f348af78cb4fabe22148abd97e0cd9deb3d040c99aaaeb1978bf26bcb144"
             }
           ],
           "status": "user_approved",
@@ -546,7 +546,7 @@
             },
             {
               "path": "src/desktop_app/data/licenses/known-gaps.json",
-              "sha256": "933165bf3485e9aea99f7608a64d0f0f4173dca56b9c9bce004e258b9399e3b7"
+              "sha256": "db18f348af78cb4fabe22148abd97e0cd9deb3d040c99aaaeb1978bf26bcb144"
             }
           ],
           "status": "user_approved",
@@ -701,7 +701,7 @@
             },
             {
               "path": "src/desktop_app/data/licenses/known-gaps.json",
-              "sha256": "933165bf3485e9aea99f7608a64d0f0f4173dca56b9c9bce004e258b9399e3b7"
+              "sha256": "db18f348af78cb4fabe22148abd97e0cd9deb3d040c99aaaeb1978bf26bcb144"
             }
           ],
           "status": "user_approved",
@@ -1137,15 +1137,46 @@
           "required_evidence": [
             "CPython 版本、原文、元件／靜態連結來源與版本對照；libffi 建置宣告限制明列"
           ],
-          "evidence": [],
-          "status": "open",
-          "requires_user_decision": false,
-          "decision_source": null,
+          "evidence": [
+            {
+              "path": "packaging/cpython/windows-3.12.10/profile.json",
+              "sha256": "19b3233091aef557f418a3ea254327536491c6bbe8801795bf04ad7620d36f6a"
+            },
+            {
+              "path": "packaging/cpython/windows-3.12.10/original/openssl.txt",
+              "sha256": "ed72ce2b51ee58f117e5a021e2e04af158857f40269fbc03491f0b2a99dbcc96"
+            },
+            {
+              "path": "packaging/cpython/windows-3.12.10/original/libffi.txt",
+              "sha256": "2c9c2acb9743e6b007b91350475308aee44691d96aa20eacef8e199988c8c388"
+            },
+            {
+              "path": "packaging/cpython/windows-3.12.10/original/sqlite.txt",
+              "sha256": "cc65d76f325d884dd49e319acf3764d5513920f34ad18e34347b8dedc6ddd2ec"
+            },
+            {
+              "path": "docs/development-records/runs/a13b-fixed-review-2026-11-18/cpu-source-review.json",
+              "sha256": "8bfe8b065c5d08618bf45f162771dad208038130956b853153f7817f503d8cd6"
+            },
+            {
+              "path": "src/desktop_app/data/licenses/known-gaps.json",
+              "sha256": "db18f348af78cb4fabe22148abd97e0cd9deb3d040c99aaaeb1978bf26bcb144"
+            }
+          ],
+          "status": "user_approved",
+          "requires_user_decision": true,
+          "decision_source": {
+            "path": "docs/history/status/2026-12-09-b3-10a-decisions.md",
+            "sha256": "d16052006a0f9bcdedb594380f27e6efeeef310e868e779cefbbb05db46aa210",
+            "quote": "| 2026-12-09 | 使用者在對話中回覆『U2 要』（針對 [B3-9e 乾跑清單](docs/development-records/runs/b3-9e-x0-dry-run-2026-12-09/README.md)，B3-10a-1：cpu-cpython） | libffi 僅有建置宣告：接受並在 CPU 元件隨包揭露檔註明，且在固定 X 之前決定。不代表允許上傳，PUBLIC_UPLOAD_ENABLED 與 CPU_PUBLIC_UPLOAD_ENABLED 維持關閉 |"
+          },
           "gates": [
             "runtime_sbom_complete",
             "redistribution_approved"
           ],
-          "accepted_gaps": []
+          "accepted_gaps": [
+            "cpython/libffi"
+          ]
         },
         {
           "id": "cpu-wheels",
@@ -1205,16 +1236,43 @@
             {
               "path": "docs/development-records/runs/b3c-libyaml-notice-gap-2026-11-20/libyaml-gap.json",
               "sha256": "2883020ff7609fc2a52380854f0bbf716dbee77d7efbb68cef27ee26d2ff1b34"
+            },
+            {
+              "path": "docs/development-records/runs/a13b-fixed-review-2026-11-18/cpu-source-review.json",
+              "sha256": "8bfe8b065c5d08618bf45f162771dad208038130956b853153f7817f503d8cd6"
+            },
+            {
+              "path": "src/desktop_app/data/licenses/known-gaps.json",
+              "sha256": "db18f348af78cb4fabe22148abd97e0cd9deb3d040c99aaaeb1978bf26bcb144"
             }
           ],
-          "status": "open",
-          "requires_user_decision": false,
-          "decision_source": null,
+          "status": "user_approved",
+          "requires_user_decision": true,
+          "decision_source": {
+            "path": "docs/history/status/2026-12-09-b3-10a-decisions.md",
+            "sha256": "d16052006a0f9bcdedb594380f27e6efeeef310e868e779cefbbb05db46aa210",
+            "quote": "| 2026-12-09 | 使用者在對話中回覆『U2 要』（針對 [B3-9e 乾跑清單](docs/development-records/runs/b3-9e-x0-dry-run-2026-12-09/README.md)，B3-10a-2：cpu-wheels） | 14 項未知元件接受並在隨包揭露：numpy（gcc-runtime-libgfortran、numpy-bundled-sources）、onnxruntime（onnxruntime-third-party-superset）、opencv-python（ipp-icv、libjpeg-turbo、libpng、libtiff、libwebp、openjpeg、protobuf、zlib）、pillow（fribidi、libyuv、raqm），且在固定 X 之前決定。不代表允許上傳 |"
+          },
           "gates": [
             "runtime_sbom_complete",
             "redistribution_approved"
           ],
-          "accepted_gaps": []
+          "accepted_gaps": [
+            "numpy/gcc-runtime-libgfortran",
+            "numpy/numpy-bundled-sources",
+            "onnxruntime/onnxruntime-third-party-superset",
+            "opencv-python/ipp-icv",
+            "opencv-python/libjpeg-turbo",
+            "opencv-python/libpng",
+            "opencv-python/libtiff",
+            "opencv-python/libwebp",
+            "opencv-python/openjpeg",
+            "opencv-python/protobuf",
+            "opencv-python/zlib",
+            "pillow/fribidi",
+            "pillow/libyuv",
+            "pillow/raqm"
+          ]
         },
         {
           "id": "cpu-archives",

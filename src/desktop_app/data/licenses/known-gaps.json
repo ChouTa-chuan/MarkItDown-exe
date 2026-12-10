@@ -128,6 +128,25 @@
       "pypdfium2/llvm-libc",
       "pypdfium2/simdutf",
       "pypdfium2/zlib"
+    ],
+    "cpu-cpython": [
+      "cpython/libffi"
+    ],
+    "cpu-wheels": [
+      "numpy/gcc-runtime-libgfortran",
+      "numpy/numpy-bundled-sources",
+      "onnxruntime/onnxruntime-third-party-superset",
+      "opencv-python/ipp-icv",
+      "opencv-python/libjpeg-turbo",
+      "opencv-python/libpng",
+      "opencv-python/libtiff",
+      "opencv-python/libwebp",
+      "opencv-python/openjpeg",
+      "opencv-python/protobuf",
+      "opencv-python/zlib",
+      "pillow/fribidi",
+      "pillow/libyuv",
+      "pillow/raqm"
     ]
   }
 }
