@@ -436,10 +436,11 @@ class GateTests(unittest.TestCase):
         base = self.assess()
         cpu = self.assess('cpu')
         # A13b 2b：base 的決定已寫入，揭露清單與推導的未知集合逐條相等。
-        # B3-9h：cpu 的 cpu-cpython（libffi）與 cpu-wheels（14 項）已由使用者 2026-12-09 決定接受並揭露；
-        # 其餘 cpu 條目仍 open，所以 cpu 的揭露旗標仍為假，接受的缺口也不得擴大到其他條目。
+        # B3-9h：cpu 的 cpu-cpython（libffi）與 cpu-wheels（14 項）已由使用者 2026-12-09 決定接受並揭露。
+        # B3-11：cpu-microsoft、cpu-geos、cpu-rapidocr-models 已由使用者 2026-12-10 決定接受並隨包揭露，
+        # 三者沒有未知元件，所以不進 accepted_gaps；cpu 的揭露旗標因此為真。
         self.assertTrue(base['runtime_sbom_disclosed'])
-        self.assertFalse(cpu['runtime_sbom_disclosed'])
+        self.assertTrue(cpu['runtime_sbom_disclosed'])
         self.assertEqual(sorted(cpu['accepted_gaps']), ['cpu-cpython', 'cpu-wheels'])
         self.assertEqual(cpu['accepted_gaps']['cpu-cpython'], ['cpython/libffi'])
         self.assertEqual(len(cpu['accepted_gaps']['cpu-wheels']), 14)
@@ -468,8 +469,33 @@ class GateTests(unittest.TestCase):
         self.assertIs(base['runtime_sbom_disclosed'], True)
         self.assertIs(base['redistribution_approved'], True)
         cpu = self.assess('cpu')
-        self.assertIs(cpu['runtime_sbom_disclosed'], False)
-        self.assertIs(cpu['redistribution_approved'], False)
+        # B3-11：cpu 的四旗標預期為 (complete F, disclosed T, redistribution F, release F)。
+        # 再散布仍被 cpu-redistribution-decision 擋住，release 仍被 cpu-clean-machine-manual 擋住。
+        self.assertEqual(
+            (cpu['runtime_sbom_complete'], cpu['runtime_sbom_disclosed'], cpu['redistribution_approved'], cpu['release_ready']),
+            (False, True, False, False))
+        self.assertEqual(cpu['blocked_by_gate']['runtime_sbom_disclosed'], [])
+        self.assertEqual(cpu['blocked_by_gate']['redistribution_approved'], ['cpu-redistribution-decision'])
+        self.assertEqual(cpu['blocked_by_gate']['release_ready'], ['cpu-clean-machine-manual'])
+        self.assertEqual(cpu['blocked_by_gate']['runtime_sbom_complete'], ['cpu-cpython', 'cpu-wheels'])
+
+    def cpu_entry(self, identifier):
+        return next(e for e in self.registry['profiles']['cpu']['entries'] if e['id'] == identifier)
+
+    def test_cpu_decision_quotes_must_be_exact_archived_rows(self):
+        """B3-11：cpu-microsoft、cpu-geos、cpu-rapidocr-models 的決定出處必須逐字對回存檔 D 節的整列。
+        改一個字或指到不存在的列都要被拒絕；不能因為條目已是 user_approved 就略過檢查。"""
+        for identifier in ('cpu-microsoft', 'cpu-geos', 'cpu-rapidocr-models'):
+            with self.subTest(entry=identifier):
+                self.setUp()
+                quote = self.cpu_entry(identifier)['decision_source']['quote']
+                self.cpu_entry(identifier)['decision_source']['quote'] = quote.replace('推薦', '推荐', 1)
+                with self.assertRaisesRegex(ValueError, 'Decision quotation'):
+                    self.assess('cpu')
+                self.setUp()
+                self.cpu_entry(identifier)['decision_source']['quote'] = '| 2026-12-10 | 使用者 | 不存在的列 |'
+                with self.assertRaisesRegex(ValueError, 'Decision quotation'):
+                    self.assess('cpu')
 
     def base_entry(self, identifier):
         return next(e for e in self.registry['profiles']['base']['entries'] if e['id'] == identifier)

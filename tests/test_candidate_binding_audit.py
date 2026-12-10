@@ -378,7 +378,8 @@ class CandidateBindingRepositoryTests(unittest.TestCase):
 
     @unittest.skipUnless(sys.platform.startswith('linux'), '固定候選 CI 檢查使用 Linux')
     def test_x_manifest_known_blockers_are_explicit(self):
-        """B3-9b2b-3：綁定清單改指 cpu-archives 結案後重生的版本（候選 X＝4807d0c8；9b2b 與 9h 清單保留為歷史，不再作為基準）。
+        """B3-11：綁定清單改指 cpu 三條使用者決定（cpu-microsoft、cpu-geos、cpu-rapidocr-models）後重生的版本
+        （候選 X＝4807d0c8；新增 15 列為 3 列決定出處與 12 列證據，皆通過；9b2b-3 清單保留為歷史，不再作為基準）。
         稽核不得通過；下列四列失敗是已知的設計缺口，需要規劃者或使用者決定，不是可以放寬稽核規則的理由。
         這裡逐列明列，任何新增或消失的失敗都會被發現。未列入的失敗表示有新的綁定問題，必須回報，不能直接加進這個清單。
         已知缺口：
@@ -387,12 +388,12 @@ class CandidateBindingRepositoryTests(unittest.TestCase):
         3. packaging/microsoft/cpu-windows.json 的 redist_probe：PySide／shiboken DLL 不在 cpu 候選（既有綁定，官方參考用途）。
         B3-9b2b-3 已移除原第 3 項（cpu-wheels 的 lxml 內嵌觀測）：內嵌觀測改為 X 基準的 cpu-embedded-runtime-decoded.json，不含 lxml。
         """
-        manifest = audit.safe_json(ROOT/'docs/development-records/runs/b3-9b2b-cpu-runtime-archives-2026-12-10/candidate-binding-manifest.json')
+        manifest = audit.safe_json(ROOT/'docs/development-records/runs/b3-11-cpu-approvals-2026-12-10/candidate-binding-manifest.json')
         self.assertEqual(manifest['source_commit'], '4807d0c8eb8e2b0fe65698f8d5489b12dafbda38')
         r = audit.audit(ROOT, manifest)
         self.assertFalse(r['accepted'])
         self.assertFalse(r['completed'])
-        self.assertEqual(r['summary'], {'passed': 86, 'failed': 4, 'skipped': 611})
+        self.assertEqual(r['summary'], {'passed': 93, 'failed': 4, 'skipped': 619})
         failed = {(row['owner'], row['path'], row['rule']) for row in r['rows'] if row['status'] == audit.FAIL}
         self.assertEqual(failed, {
             ('base-wheels-cryptography', 'docs/development-records/runs/a9b-openssl-2026-11-18/windows-observation.json', 'native-sha'),

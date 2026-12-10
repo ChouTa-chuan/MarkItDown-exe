@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-10",
+  "type": "local-rebind",
+  "topic": "B3-11 cpu-microsoft、cpu-geos、cpu-rapidocr-models 依使用者 2026-12-10 決定轉為 user_approved（候選 X＝4807d0c8）",
+  "source_commit": "4807d0c8eb8e2b0fe65698f8d5489b12dafbda38",
+  "reviewed_at_commit": "9e9569d",
+  "result": "cpu gates 退出碼 0，cpu 旗標 (F,T,F,F)，base 旗標不變；候選綁定稽核（--git）通過 709、失敗 4（與前版相同的規則限制）、未執行 3；不接受",
+  "accepted": false,
+  "keywords": [
+    "B3-11",
+    "cpu-microsoft",
+    "cpu-geos",
+    "cpu-rapidocr-models",
+    "user_approved",
+    "decision-archive",
+    "candidate binding",
+    "redistribution gates",
+    "candidate X"
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 5273,
+      "sha256": "28d17d42d0174b4eaedb0a7902d41628d335555e750eb262b88689e6ffbc80ef"
+    },
+    {
+      "path": "candidate-binding-manifest.json",
+      "bytes": 289453,
+      "sha256": "cbc9e8ed60305471c6d9aba8ebdb0786cc9b7b57898028092df710bc7eeda809"
+    }
+  ],
+  "note": "舊清單 b3-9b2b-cpu-runtime-archives-2026-12-10/candidate-binding-manifest.json 原地保留；本目錄清單由稽核器枚舉重生。",
+  "run_ids": []
+}
