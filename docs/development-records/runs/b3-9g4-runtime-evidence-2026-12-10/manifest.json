@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-10",
+  "type": "ci-run",
+  "topic": "B3-9g4 S1 上的微軟探測、內嵌執行期與 CPU 原生觀測",
+  "source_commit": "0eda06b80e7eb42891c1462a3936775a1d5a871e",
+  "result": "success",
+  "accepted": true,
+  "keywords": [
+    "B3-9",
+    "9g4",
+    "Microsoft",
+    "CPU native observation",
+    "S1"
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 1640,
+      "sha256": "e8e28977e1aece03358c9b278ea112e1312be7ec633fd66b7e32b0396e88355c"
+    },
+    {
+      "path": "microsoft-probe.json",
+      "bytes": 19546,
+      "sha256": "f5ab71a02e3026a0e6c6e5bb52980e01effcdba6500b0608447a28fff39b14de"
+    },
+    {
+      "path": "embedded-runtime-decoded.json",
+      "bytes": 3399,
+      "sha256": "506c8b2e65f97f5b197de2bc773a7a82c0ec43af57da9c58ea1a1f10af720405"
+    },
+    {
+      "path": "cpu-native-observation.json",
+      "bytes": 7095,
+      "sha256": "db65e109e83c291ed35563595af6983676123d45bc427e40b350e584b4188956"
+    }
+  ],
+  "note": "從 Checks 註解還原；artifact 2026-12-17 到期；不是發布",
+  "run_ids": [
+    48533228114
+  ]
+}
