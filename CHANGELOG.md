@@ -3,6 +3,7 @@
 本檔記錄每次專案更新。**程式版本以 pyproject.toml 為準；架構指引版本獨立計算。** 原始碼版本不代表已發布 Windows 安裝包、Git tag 或 GitHub Release。
 
 ## 更新中
+- 2026-12-10：B3-9b2 完成（PR 104、105、107、108、109）：保存候選 X 的 provenance（artifact 16419199061）；`embedded_runtime.py --profile cpu` 與 X 基準 `cpu_build_tools_audit.py`（Checks 註解分片取回）；cpu 28 列來源對照、71 對舊證據改綁 X；cpu-source-attribution 與 cpu-archives 轉 evidence_complete；綁定稽核失敗 5→4（皆為規則限制）。相對前版：cpu 四旗標仍 false，`runtime_sbom_disclosed` 阻擋剩 cpu-geos／cpu-microsoft／cpu-rapidocr-models；base 旗標不變。驗證：CI 全綠、完整回歸 1642（本機 chi_tra 為環境失敗）。未完成：B3-11b／c、12f、12c2、B3-13、B3-6d。測試總數 1642。
 - 2026-12-10：B3-9b2b-1（PR 107）：`embedded_runtime.py` 新增 `--profile cpu`（schema 2、不含 lxml，base 輸出與 schema 1 不變）；`cpu_build_tools_audit.py` 預設基準改為 X 的 cpu 審閱、輸出 schema 2 並新增 `--provenance`／`--annotate`／`--restore-parts`；`microsoft-runtime-evidence.yml` 新增 cpu 內嵌觀測步驟與手動 `cpu-archive-audit` job（不上傳）。+18 測試，EXPECTED_TESTS 1640。
 - 2026-12-10：B3-9b2b-2（PR 108）：cpu 28 列 origin-known 逐列對照綁定 X 審閱（`b3-9b2b-cpu-attribution-2026-12-10`）；舊證據 notice-audit 67 對、libyaml-gap 2 對、worker-originals 2 對逐一對回 X cpu 審閱；`cpu-source-attribution` 改 evidence_complete，cpu-wheels、cpu-flatbuffers 加引用；新候選綁定清單稽核 失敗 5（同 9h）、未執行 3；EXPECTED_TESTS 依實際數字。
 - 2026-12-10：B3-9b2b-3：cpu-archives 以 X 的 cpu 審閱、新 `evidence-assessment.json`、X 基準的 cpu 建置工具稽核與 repo 授權複本綁定，改為 evidence_complete；cpu-wheels 的內嵌觀測改為 X 基準的 `cpu-embedded-runtime-decoded.json`（不含 lxml）；候選綁定清單重生為 694 列（稽核失敗 4 列、未執行 3 列）；`cpu_build_tools_audit.py --repo-copies` 輸出改綁 `source_commit` 與 `source_review`。（`b3-9b2b-cpu-runtime-archives-2026-12-10`）
