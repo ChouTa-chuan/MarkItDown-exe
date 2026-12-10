@@ -1,6 +1,6 @@
 # 基本包已知缺口（隨包揭露）
 
-本表與同目錄的 known-gaps.json 由 scripts/known_gaps.py 產生，兩者列出的元件 id 完全相同。
+本表與同目錄的 known-gaps.json 由 scripts/known_gaps.py 產生。JSON 收錄本表的元件 id，以及 CPU 節中標為「登記表已接受」的元件 id。
 列出的是版本未知、只有建置宣告，或來源未證明已編入 Windows wheel 的元件。列入本表不代表已取得
 再散布核准；它只說明這些元件目前知道什麼、不知道什麼。
 
@@ -119,7 +119,7 @@
 
 ## CPU 選配元件已知缺口（B3-5）
 
-本節用固定 CPU 候選的來源盤點列出仍待核對的缺口，並另列目前 Windows inventory 的補充原文。補件不代表固定候選已包含新原文，也不變更再散布狀態。B3-9 將重核實際隨包檔案和本揭露的 SHA-256。
+本節用固定 CPU 候選的來源盤點列出仍待核對的缺口，並另列目前 Windows inventory 的補充原文。隨包原文及本揭露的 SHA-256 以對應候選審閱為準。登記表已接受只適用於隨包揭露，不代表允許上傳。
 
 ### 已準備隨新包保留的補充原文
 
@@ -150,15 +150,15 @@
 | cpu-wheels | numpy/gcc-runtime-libgfortran | GCC runtime library（libgfortran） | wheel numpy 2.5.4 | 待確認 | 靜態併入 OpenBLAS DLL，無獨立 DLL。wheel 內有 GPL-3.0 與 GCC-exception-3.1 原文，精確版本與最終連結範圍待核對（B3-2b）。 |
 | cpu-wheels | numpy/numpy-bundled-sources | numpy 內附第三方原始碼（highway、x86-simd-sort、pocketfft、libdivide、svml、dragon4、pythoncapi-compat、lapack_lite、random 種子演算法） | wheel numpy 2.5.4 | 待確認 | wheel 內已有原文，個別內含原始碼的版本仍待核對（B3-2b）。 |
 | cpu-wheels | onnxruntime/onnxruntime-third-party-superset | ONNX Runtime 第三方聲明（建置超集） | wheel onnxruntime 1.31.1 | 待確認 | wheel 內有 MIT LICENSE 與 ThirdPartyNotices.txt。聲明涵蓋建置超集，實際併入的個別成員及其版本仍待逐成員比對（B3-2b）。 |
-| cpu-wheels | opencv-python/ipp-icv | Intel IPP ICV | wheel opencv-python 5.0.0.93 | 待確認 | wheel 原文段標示 2021 Update 10，建置宣告為 2026.0.0。原文是否涵蓋該版、實際版本觀測留待 B3-9（B3-2b）。 |
-| cpu-wheels | opencv-python/libjpeg-turbo | libjpeg-turbo | wheel opencv-python 5.0.0.93 | 待確認 | 固定候選盤點仍列為版本或範圍未知，B3-9 重新核對。 |
-| cpu-wheels | opencv-python/libpng | libpng | wheel opencv-python 5.0.0.93 | 待確認 | B3-2b 已補 libpng 1.6.57 原文。版本依據為建置設定、二進位字串與 PE 匯入，固定目錄的版本欄留待 B3-9 重核。 |
-| cpu-wheels | opencv-python/libtiff | LibTIFF | wheel opencv-python 5.0.0.93 | 待確認 | 固定候選盤點仍列為版本或範圍未知，B3-9 重新核對。 |
-| cpu-wheels | opencv-python/libwebp | libwebp | wheel opencv-python 5.0.0.93 | 待確認 | 固定候選盤點仍列為版本或範圍未知，B3-9 重新核對。 |
-| cpu-wheels | opencv-python/openjpeg | OpenJPEG | wheel opencv-python 5.0.0.93 | 待確認 | 固定候選盤點仍列為版本或範圍未知，B3-9 重新核對。 |
-| cpu-wheels | opencv-python/protobuf | Protobuf | wheel opencv-python 5.0.0.93 | 待確認 | 固定候選盤點仍列為版本或範圍未知，B3-9 重新核對。 |
-| cpu-wheels | opencv-python/zlib | zlib | wheel opencv-python 5.0.0.93 | 待確認 | B3-2b 已補 zlib 1.3.2 原文。版本依據為建置設定、二進位字串與 PE 匯入，固定目錄的版本欄留待 B3-9 重核。 |
-| cpu-wheels | pillow/fribidi | FriBidi（雙向文字） | wheel pillow 13.0.0 | 待確認 | B3-2a 查明 wheel 只有載入外部 FriBidi 的 shim，FriBidi DLL 未隨 wheel 提供。保留固定目錄舊列，B3-9 重核。 |
+| cpu-wheels | opencv-python/ipp-icv | Intel IPP ICV | wheel opencv-python 5.0.0.93 | 待確認 | wheel 原文段標示 2021 Update 10，建置宣告為 2026.0.0。原文涵蓋範圍及實際編入版本仍待確認（B3-2b、B3-9d）。 |
+| cpu-wheels | opencv-python/libjpeg-turbo | libjpeg-turbo | wheel opencv-python 5.0.0.93 | 待確認 | 固定候選盤點仍列為版本或範圍未知。 |
+| cpu-wheels | opencv-python/libpng | libpng | wheel opencv-python 5.0.0.93 | 待確認 | B3-2b 已補 libpng 1.6.57 原文。版本依據為建置設定、二進位字串與 PE 匯入，尚未取得獨立的執行期版本。 |
+| cpu-wheels | opencv-python/libtiff | LibTIFF | wheel opencv-python 5.0.0.93 | 待確認 | 固定候選盤點仍列為版本或範圍未知。 |
+| cpu-wheels | opencv-python/libwebp | libwebp | wheel opencv-python 5.0.0.93 | 待確認 | 固定候選盤點仍列為版本或範圍未知。 |
+| cpu-wheels | opencv-python/openjpeg | OpenJPEG | wheel opencv-python 5.0.0.93 | 待確認 | 固定候選盤點仍列為版本或範圍未知。 |
+| cpu-wheels | opencv-python/protobuf | Protobuf | wheel opencv-python 5.0.0.93 | 待確認 | 固定候選盤點仍列為版本或範圍未知。 |
+| cpu-wheels | opencv-python/zlib | zlib | wheel opencv-python 5.0.0.93 | 待確認 | B3-2b 已補 zlib 1.3.2 原文。版本依據為建置設定、二進位字串與 PE 匯入，尚未取得獨立的執行期版本。 |
+| cpu-wheels | pillow/fribidi | FriBidi（雙向文字） | wheel pillow 13.0.0 | 待確認 | B3-2a 查明 wheel 只有載入外部 FriBidi 的 shim，FriBidi DLL 未隨 wheel 提供。固定目錄保留舊列供核對。 |
 | cpu-wheels | pillow/libyuv | libyuv（影像縮放） | wheel pillow 13.0.0 | 待確認 | B3-2a 確認輪內已有 BSD 條文，建置設定指向提交 644251f2，未取得執行期版本。依 2026-11-22 決定不補 PATENTS。 |
 | cpu-wheels | pillow/raqm | Raqm（文字排版） | wheel pillow 13.0.0 | 待確認 | B3-2a 已補 Raqm 0.11.0 MIT 原文。wheel SBOM 與上游建置設定提供版本依據，Pillow 有自有補丁，Windows 執行期未取得版本。 |
 
@@ -166,7 +166,7 @@ OpenCV Orbbec 已在 hosted Windows 觀測（B3-9d）。建置宣告為 Orbbec: 
 
 ### PP-OCR 模型授權（使用者決定 A）
 
-使用者選 A，接受 PaddleOCR 與 RapidOCR 的 Apache-2.0 涵蓋作為此項揭露的依據，隨 CPU 元件附兩份原文。兩個 PP-OCRv4 原始權重及三個 ONNX 轉檔的授權未逐檔確認。專案原文不代替權重授權證明。RapidOCR 的 config.yaml 屬於套件設定，沒有模型權重。本表以固定候選附件為準，模型替換及其授權需於 B3-6／B3-9 重新核對。
+使用者選 A，接受 PaddleOCR 與 RapidOCR 的 Apache-2.0 涵蓋作為此項揭露的依據，隨 CPU 元件附兩份原文。兩個 PP-OCRv4 原始權重及三個 ONNX 轉檔的授權未逐檔確認。專案原文不代替權重授權證明。RapidOCR 的 config.yaml 屬於套件設定，沒有模型權重。本表以固定候選附件為準，模型或授權證據變更時須重新核對。
 
 | 模型檔 | Paddle 模型 | 固定候選 SHA-256 | 授權狀態 | 未確認原因 |
 | --- | --- | --- | --- | --- |
@@ -176,7 +176,7 @@ OpenCV Orbbec 已在 hosted Windows 觀測（B3-9d）。建置宣告為 Orbbec: 
 
 ### PP-OCRv6 small 識別模型（B3-6c2）
 
-受管 CPU 選配元件已準備改用 PP-OCRv6 small 識別模型，v4 識別模型暫與之並存，待真實簡中掃描驗證後才移除。開發用非受管 onnx 後端仍用 v4。下表的大小與 SHA-256 是 pin 的固定值，已與 b3b5 官方核對證據及檔案位元組核對；實際隨包檔案的 Windows 核對留待 B3-9。
+受管 CPU 選配元件已準備改用 PP-OCRv6 small 識別模型，v4 識別模型暫與之並存，待真實簡中掃描驗證後才移除。開發用非受管 onnx 後端仍用 v4。下表的大小與 SHA-256 是 pin 的固定值，已與 b3b5 官方核對證據及檔案位元組核對；實際隨包檔案須以對應候選的 Windows 審閱核對。
 
 固定來源：`PaddlePaddle/PP-OCRv6_small_rec_onnx`，revision `b8f84f0b80c529de40b4fbb3544b84fa7233a513`。
 
