@@ -16,7 +16,7 @@ PIN = 'packaging/ocr-models/ppocrv6-small-rec.json'
 ATTACHMENTS = ('MODEL-NOTICE.md', 'PaddleOCR-LICENSE.txt')
 CATALOG_ROOTS = ('packaging/embedded', 'packaging/qt/6.12.0/thirdparty', 'packaging/microsoft')
 RULES = frozenset(('candidate-review', 'bundled', 'row-hashes', 'native-sha', 'x-tree-blob',
-                   'decision-archive', 'catalog-source'))
+                   'decision-archive', 'catalog-source', 'review-derived'))
 MANIFEST_FIELDS = frozenset(('schema_version', 'source_commit', 'reviews', 'rows'))
 ROW_FIELDS = frozenset(('profile', 'owner', 'location', 'path', 'sha256', 'rule'))
 RULE_FIELDS = {'bundled': frozenset(('bundle_path',)), 'x-tree-blob': frozenset(('git_blob',))}
@@ -39,6 +39,8 @@ BAD_RULE = '規則未知或不適用於此類證據'
 BAD_MISSING = '證據沒有綁定列'
 BAD_EXTRA = '綁定列沒有證據引用'
 BAD_DUPLICATE = '證據或綁定列重複'
+BAD_DERIVED_SOURCE = '衍生證據的來源提交或審閱指紋不符'
+BAD_DERIVED_HASH = '衍生證據的檔案摘要與候選清單不符'
 
 
 class AuditError(ValueError):
@@ -305,6 +307,32 @@ def git_blob(root, x, path, expected, sha):
             and hashlib.sha256(run('cat-file', 'blob', expected)).hexdigest() == sha, BAD_GIT)
 
 
+def check_review_derived(data, x, review):
+    """以同一 profile 的 X 審閱驗證後續產出的證據，允許只引用實物清單的一部分。"""
+    require(isinstance(data, dict), BAD_DERIVED_SOURCE)
+    fixed = data.get('fixed_candidate', {})
+    require(isinstance(fixed, dict), BAD_DERIVED_SOURCE)
+    sources = [section['source_commit'] for section in (data, fixed) if 'source_commit' in section]
+    refs = [section[key] for section, key in ((data, 'source_review'), (fixed, 'review')) if key in section]
+    expected = dict(path=review.path, sha256=review.sha256)
+    # 兩種證據格式可共存，出現互相矛盾的提交或審閱引用時不能擇一放行。
+    require(sources and all(source == x for source in sources) and refs and all(ref == expected for ref in refs),
+            BAD_DERIVED_SOURCE)
+    pending = [data]
+    while pending:
+        node = pending.pop()
+        if isinstance(node, dict):
+            if 'sha256' in node:
+                for field in ('path', 'candidate_path'):
+                    path = node.get(field)
+                    candidate = review.inventory.get(path.casefold()) if isinstance(path, str) else None
+                    # 庫內腳本等非實物引用不屬於此規則的證明範圍。
+                    require(candidate is None or node['sha256'] == candidate[1], BAD_DERIVED_HASH)
+            pending.extend(node.values())
+        elif isinstance(node, list):
+            pending.extend(node)
+
+
 def apply_rule(e, row, root, x, review, catalogs, *, git):
     kind = row.get('rule')
     path = e.path
@@ -312,11 +340,13 @@ def apply_rule(e, row, root, x, review, catalogs, *, git):
     require(set(row) == ROW_FIELDS | RULE_FIELDS.get(kind, frozenset()), BAD_RULE)
     require(row['path'] == path and row['sha256'] == e.sha256, BAD_REF)
     read_ref(root, dict(path=path, sha256=e.sha256))
+    name = Path(path).name
+    if name.casefold() == 'evidence-assessment.json':
+        require(kind == 'review-derived', BAD_RULE)
     old = any(HISTORY_DIR.fullmatch(p.casefold()) for p in path.split('/'))
     current = review and Path(path).parent == Path(review.path).parent
-    require(not old or current or kind in ('row-hashes', 'native-sha'), BAD_OLD)
+    require(not old or current or kind in ('row-hashes', 'native-sha', 'review-derived'), BAD_OLD)
     require(review is not None, BAD_REVIEW)
-    name = Path(path).name
     if name in DISCLOSURES:
         require(kind == 'bundled', BAD_RULE)
     if path == PIN:
@@ -355,6 +385,8 @@ def apply_rule(e, row, root, x, review, catalogs, *, git):
         # 每個已觀測的原生檔都須能對回候選的同一路徑與摘要。
         pairs = observed_hashes(safe_json(stable_path(root, path)))
         require(all(review.native.get(k, (None, None))[1] == sha for k, sha in pairs.items()), BAD_NATIVE)
+    elif kind == 'review-derived':
+        check_review_derived(safe_json(stable_path(root, path)), x, review)
     elif kind == 'decision-archive':
         # 決定必須引用固定存檔，避免隨 STATUS 改寫而失去稽核基準。
         require(DECISION.fullmatch(path), BAD_ARCHIVE)

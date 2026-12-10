@@ -302,6 +302,63 @@ class CandidateBindingAuditTests(unittest.TestCase):
             self.assertEqual(call.kwargs['env']['GIT_NO_LAZY_FETCH'], '1')
             self.assertEqual(call.kwargs['env']['GIT_ALLOW_PROTOCOL'], '')
 
+    def bind_review_derived(self, payload):
+        ref = self.write('evidence/evidence-assessment.json', payload)
+        evidence = self.entries['base'][0]['evidence']
+        row = dict(**ref, profile='base', owner='base-binding',
+                   location=f'/evidence/{len(evidence)}', rule='review-derived')
+        evidence.append(ref)
+        self.manifest['rows'].append(row)
+        self.update_registry()
+        return row
+
+    def test_review_derived_accepts_both_source_shapes_and_inventory_subset(self):
+        for binding in (dict(source_commit=X, source_review=self.refs['base']),
+                        dict(fixed_candidate=dict(source_commit=X, review=self.refs['base']))):
+            with self.subTest(binding=binding):
+                self.setUp()
+                payload = dict(binding, evidence=[
+                    {'group': [{'candidate_path': BUNDLE, 'sha256': self.license['sha256']}]},
+                    {'path': 'scripts/reference.py', 'sha256': 'd' * 64},
+                ])
+                self.bind_review_derived(payload)
+                result = audit.audit(self.root, self.manifest, git=True)
+                self.assertTrue(result['accepted'], result)
+                self.assertTrue(result['completed'])
+
+    def test_review_derived_rejects_wrong_or_conflicting_source_commit(self):
+        self.bind_review_derived(dict(source_commit=X, source_review=self.refs['base'],
+                                      fixed_candidate=dict(source_commit='3' * 40)))
+        self.assert_blocked(audit.BAD_DERIVED_SOURCE, owner='base-binding')
+
+    def test_review_derived_rejects_wrong_review_path_sha_or_profile(self):
+        base = self.refs['base']
+        for ref in (dict(base, path='evidence/other-review.json'), dict(base, sha256='4' * 64), self.refs['cpu']):
+            with self.subTest(ref=ref):
+                self.setUp()
+                self.bind_review_derived(dict(fixed_candidate=dict(source_commit=X, review=ref)))
+                self.assert_blocked(audit.BAD_DERIVED_SOURCE, owner='base-binding')
+
+    def test_review_derived_checks_nested_path_pairs_against_full_inventory(self):
+        for field in ('path', 'candidate_path'):
+            with self.subTest(field=field):
+                self.setUp()
+                self.bind_review_derived(dict(source_commit=X, source_review=self.refs['base'],
+                                              evidence=[{'nested': [{field: BUNDLE, 'sha256': 'd' * 64}]}]))
+                self.assert_blocked(audit.BAD_DERIVED_HASH, owner='base-binding')
+
+    def test_evidence_assessment_rejects_every_other_rule(self):
+        row = self.bind_review_derived(dict(source_commit=X, source_review=self.refs['base']))
+        for rule in audit.RULES - {'review-derived'}:
+            with self.subTest(rule=rule):
+                other = dict(row, rule=rule)
+                if rule == 'bundled':
+                    other['bundle_path'] = BUNDLE
+                if rule == 'x-tree-blob':
+                    other['git_blob'] = audit.worktree_blob_id(self.root / row['path'])
+                self.manifest['rows'][-1] = other
+                self.assert_blocked(audit.BAD_RULE, owner='base-binding')
+
 
 class CandidateBindingRepositoryTests(unittest.TestCase):
     def test_schema_manifest_fields_and_rules_agree_with_script(self):
@@ -326,10 +383,20 @@ class CandidateBindingRepositoryTests(unittest.TestCase):
         fixture = ROOT/'tests/fixtures/candidate-binding'
         r = audit.audit(ROOT,audit.safe_json(fixture/'a13b-manifest.json'))
         frozen = audit.safe_json(fixture/'a13b-results.json')
-        canonical = json.dumps(r,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()
         self.assertEqual(len(r['rows']),frozen['rows'])
-        self.assertEqual(hashlib.sha256(canonical).hexdigest(),frozen['report_sha256'])
         self.assertFalse(r['accepted'])
         self.assertFalse(r['completed'])
         self.assertEqual({row['owner'] for row in r['rows'] if row['reason']==audit.BAD_OLD},
                          {'base-cpython','base-tesseract-models'})
+        # 舊 fixture 保留原規則。先斷言兩列因新規則遭拒，再還原舊輸出以核對整份固定指紋。
+        rejected = [row for row in r['rows'] if row['reason'] == audit.BAD_RULE]
+        self.assertEqual({(row['owner'], row['path'], row['rule'], row['status']) for row in rejected}, {
+            (owner, 'docs/development-records/runs/a13c-source-attribution-2026-11-19/evidence-assessment.json',
+             'x-tree-blob', audit.FAIL) for owner in ('base-archives', 'base-own-mit-binding')})
+        self.assertEqual(len(rejected), 2)
+        for row in rejected:
+            row.update(status=audit.SKIP, reason='未啟用本地 Git 樹核對')
+        r['summary']['failed'] -= len(rejected)
+        r['summary']['skipped'] += len(rejected)
+        canonical = json.dumps(r, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode()
+        self.assertEqual(hashlib.sha256(canonical).hexdigest(), frozen['report_sha256'])
