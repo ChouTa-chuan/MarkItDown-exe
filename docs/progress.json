@@ -1299,7 +1299,7 @@
   "full_regression": {
     "source_version": "0.19.1",
     "architecture_version": "0.4",
-    "source_commit": "X 4807d0c／分支 claude/b3-9-rebind",
+    "source_commit": "4fccc2a456bed24909313a3c8a03da3b607a1124",
     "date_taipei": "2026-12-10",
     "accepted": false,
     "run": 1591,

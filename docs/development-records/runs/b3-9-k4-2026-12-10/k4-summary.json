@@ -1,0 +1,53 @@
+{
+  "cpu": {
+    "ci_run": 48539820145,
+    "ci_job": 149128775606,
+    "pr_review_sha256": "7c6e43c56290a6d9921e20db98628b6a02dafa3979f24581c2af6cc796a9f819",
+    "x_review_sha256": "c6f343096402ce8256699093a81be3347e6fd40599de6e8d822420476acba737",
+    "files": 272,
+    "same_path_set": true,
+    "differing_hash_paths": [
+      "_internal/base_library.zip",
+      "_internal/numpy-2.5.4.dist-info/RECORD",
+      "_internal/onnxruntime-1.31.1.dist-info/RECORD",
+      "_internal/rapidocr_onnxruntime-1.4.4.dist-info/RECORD",
+      "_internal/worker-assets/native/manifest.json"
+    ],
+    "candidate_bytes_x": 110983450,
+    "candidate_bytes_pr": 110983249,
+    "unresolved": 272
+  },
+  "base": {
+    "ci_run": 48539820251,
+    "ci_job": 149130254619,
+    "pr_review_sha256": "3f1128a5c06e93ecb04cfd35efa0220a82531660c0f82cb8bb54c538756b4bfc",
+    "x_review_sha256": "14187f3d4ba7244fa1f7ff80ab2cc98e69b00ad12e574204cb6ab886d2dfb327",
+    "files": 264,
+    "same_path_set": true,
+    "differing_hash_paths": [
+      "_internal/base_library.zip",
+      "_internal/cffi-2.1.1.dist-info/RECORD",
+      "_internal/charset_normalizer-3.5.2.dist-info/RECORD",
+      "_internal/desktop_app/data/build-profile.json",
+      "_internal/desktop_app/data/licenses/native/manifest.json",
+      "_internal/desktop_app/data/licenses/qt-thirdparty/catalog.json",
+      "_internal/desktop_app/data/native/manifest.json",
+      "_internal/desktop_app/data/native/source.json",
+      "_internal/idna-3.20.dist-info/RECORD",
+      "_internal/mammoth-1.13.0.dist-info/RECORD",
+      "_internal/markdownify-1.2.3.dist-info/RECORD",
+      "_internal/markitdown-0.1.9.dist-info/RECORD",
+      "_internal/markitdown_desktop-0.19.1.dist-info/RECORD",
+      "_internal/numpy-2.5.4.dist-info/RECORD",
+      "_internal/onnxruntime-1.31.1.dist-info/RECORD",
+      "_internal/pdfplumber-0.11.9.dist-info/RECORD",
+      "_internal/pypdfium2-5.14.0.dist-info/RECORD",
+      "_internal/pyside6_essentials-6.12.0.dist-info/RECORD",
+      "base-install-catalog.json"
+    ],
+    "candidate_bytes_x": 102480287,
+    "candidate_bytes_pr": 102479287,
+    "unresolved": 264
+  },
+  "pr_merge_commit": "9519b4ec34c580ae02882ae62345738d7e2b00ae"
+}
