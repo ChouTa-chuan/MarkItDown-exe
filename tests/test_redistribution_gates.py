@@ -750,7 +750,8 @@ class GateTests(unittest.TestCase):
         paths.update(n['path'] for w in embedded['wheels'] for c in w['components'] for n in c['notices'])
         microsoft = gates.read_json(ROOT/'packaging/microsoft/cpu-windows.json')
         paths.add(microsoft['redist_probe']['path'])
-        old_observation = next(p for p in paths if p.endswith('/embedded-runtime-decoded.json'))
+        # B3-9b2b-3 起 cpu-wheels 改引用 cpu-embedded-runtime-decoded.json，後綴比對需容許檔名前綴。
+        old_observation = next(p for p in paths if p.endswith('embedded-runtime-decoded.json'))
         paths.add(gates.read_json(ROOT/old_observation)['basis_review']['path'])
         for path in paths:
             target = self.temp/path

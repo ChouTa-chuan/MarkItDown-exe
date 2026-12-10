@@ -378,27 +378,26 @@ class CandidateBindingRepositoryTests(unittest.TestCase):
 
     @unittest.skipUnless(sys.platform.startswith('linux'), '固定候選 CI 檢查使用 Linux')
     def test_x_manifest_known_blockers_are_explicit(self):
-        """B3-9b2b：綁定清單改指 B3-9b2b 重生的版本（候選 X＝4807d0c8；9h 清單保留為歷史，不再作為基準）。
-        稽核不得通過；下列五列失敗與 9h 相同，是已知的設計缺口，需要規劃者或使用者決定，不是可以放寬稽核規則的理由。
+        """B3-9b2b-3：綁定清單改指 cpu-archives 結案後重生的版本（候選 X＝4807d0c8；9b2b 與 9h 清單保留為歷史，不再作為基準）。
+        稽核不得通過；下列四列失敗是已知的設計缺口，需要規劃者或使用者決定，不是可以放寬稽核規則的理由。
         這裡逐列明列，任何新增或消失的失敗都會被發現。未列入的失敗表示有新的綁定問題，必須回報，不能直接加進這個清單。
         已知缺口：
         1. base-wheels-cryptography：觀測檔的原生鍵是 _rust.pyd，候選鍵是 cryptography/hazmat/bindings/_rust.pyd。
         2. base-qt 與目錄自身（/@catalog）：packaging/qt/.../catalog.json 沒有來源審閱鍵，稽核要求有，但 K2 禁止新增欄位。
-        3. cpu-wheels：b3-9g4 decoded 含 lxml/etree.cp312-win_amd64.pyd，候選 cpu 沒有此檔（與 a12d 同樣的既有問題）。
-        4. packaging/microsoft/cpu-windows.json 的 redist_probe：PySide／shiboken DLL 不在 cpu 候選（既有綁定，官方參考用途）。
+        3. packaging/microsoft/cpu-windows.json 的 redist_probe：PySide／shiboken DLL 不在 cpu 候選（既有綁定，官方參考用途）。
+        B3-9b2b-3 已移除原第 3 項（cpu-wheels 的 lxml 內嵌觀測）：內嵌觀測改為 X 基準的 cpu-embedded-runtime-decoded.json，不含 lxml。
         """
-        manifest = audit.safe_json(ROOT/'docs/development-records/runs/b3-9b2b-cpu-attribution-2026-12-10/candidate-binding-manifest.json')
+        manifest = audit.safe_json(ROOT/'docs/development-records/runs/b3-9b2b-cpu-runtime-archives-2026-12-10/candidate-binding-manifest.json')
         self.assertEqual(manifest['source_commit'], '4807d0c8eb8e2b0fe65698f8d5489b12dafbda38')
         r = audit.audit(ROOT, manifest)
         self.assertFalse(r['accepted'])
         self.assertFalse(r['completed'])
-        self.assertEqual(r['summary'], {'passed': 81, 'failed': 5, 'skipped': 613})
+        self.assertEqual(r['summary'], {'passed': 86, 'failed': 4, 'skipped': 611})
         failed = {(row['owner'], row['path'], row['rule']) for row in r['rows'] if row['status'] == audit.FAIL}
         self.assertEqual(failed, {
             ('base-wheels-cryptography', 'docs/development-records/runs/a9b-openssl-2026-11-18/windows-observation.json', 'native-sha'),
             ('base-qt', 'packaging/qt/6.12.0/thirdparty/catalog.json', 'catalog-source'),
             ('packaging/qt/6.12.0/thirdparty/catalog.json', 'packaging/qt/6.12.0/thirdparty/catalog.json', 'catalog-source'),
-            ('cpu-wheels', 'docs/development-records/runs/b3-9g4-runtime-evidence-2026-12-10/embedded-runtime-decoded.json', 'native-sha'),
             ('packaging/microsoft/cpu-windows.json', 'docs/development-records/runs/b3-9g4-runtime-evidence-2026-12-10/microsoft-probe.json', 'native-sha'),
         })
         # 跳過的列只能是兩種：未啟用 Git 樹核對，或開放條目尚無證據（只記錄，不要求綁定）。

@@ -1228,7 +1228,7 @@
           "evidence": [
             {
               "path": "packaging/embedded/cpu-windows.json",
-              "sha256": "91399859db082b573a2b0f9706c8bc3199d26b1f2a1914270d4a07412077dda5"
+              "sha256": "eea2fc5a9287fc243b04f78ee305478ecea8cbad40f5e0f1eec909d3940931a5"
             },
             {
               "path": "docs/development-records/runs/b3c-cpu-native-review-2026-11-20/notice-audit.json",
@@ -1239,8 +1239,8 @@
               "sha256": "db65e109e83c291ed35563595af6983676123d45bc427e40b350e584b4188956"
             },
             {
-              "path": "docs/development-records/runs/b3-9g4-runtime-evidence-2026-12-10/embedded-runtime-decoded.json",
-              "sha256": "506c8b2e65f97f5b197de2bc773a7a82c0ec43af57da9c58ea1a1f10af720405"
+              "path": "docs/development-records/runs/b3-9b2b-cpu-runtime-archives-2026-12-10/cpu-embedded-runtime-decoded.json",
+              "sha256": "2728df78163042dc99d5e8f0d9c6bff0471572e36ac186b4689eb120eb8a5b57"
             },
             {
               "path": "docs/development-records/runs/b3c-libyaml-notice-gap-2026-11-20/libyaml-gap.json",
@@ -1301,19 +1301,27 @@
           ],
           "evidence": [
             {
-              "path": "docs/development-records/runs/b3d-cpu-build-tools-2026-11-21/original-cpu-build-tools.json",
-              "sha256": "baa96a23be5b73c9f2afc4d9cac9c43d681053e21b8d90736e013e6c9c4dbf5e"
+              "path": "docs/development-records/runs/b3-9-x-review-2026-12-10/cpu-source-review.json",
+              "sha256": "c6f343096402ce8256699093a81be3347e6fd40599de6e8d822420476acba737"
             },
             {
-              "path": "docs/development-records/runs/b3d-cpu-build-tools-2026-11-21/repo-notice-sources.json",
-              "sha256": "1c600c85914d0088e343e909aa7719ff4dc0b660112423e8b8b455cfcdd8968d"
+              "path": "docs/development-records/runs/b3-9b2b-cpu-runtime-archives-2026-12-10/evidence-assessment.json",
+              "sha256": "05a99a1c67a0133b7cbef837534afe0cf800ec400a0f8501b6f9dd421b9936f8"
             },
             {
-              "path": "docs/development-records/runs/b3d-cpu-build-tools-2026-11-21/frozen-runtime.json",
-              "sha256": "15174acd7ad5877feecd339495d49c90e25374931fd9d93efe5a45e42be5bad8"
+              "path": "docs/development-records/runs/b3-9b2b-cpu-runtime-archives-2026-12-10/cpu-build-tools-audit.json",
+              "sha256": "e42ce33ba434fd6bfc6df982188703022bae0de5c54b3ce39e50edb707433fe1"
+            },
+            {
+              "path": "docs/development-records/runs/b3-9b2b-cpu-runtime-archives-2026-12-10/repo-notice-sources.json",
+              "sha256": "49553abe6a018702d8b4919f6f3c7e01d641164e3c0f5a879e882e9678b805aa"
+            },
+            {
+              "path": "scripts/python_archive_inventory.py",
+              "sha256": "d10994fa9b9fc72970beed61a69da779e4b242a5c6db7adf70c58aea64c1024e"
             }
           ],
-          "status": "open",
+          "status": "evidence_complete",
           "requires_user_decision": false,
           "decision_source": null,
           "gates": [
@@ -1340,7 +1348,7 @@
           "evidence": [
             {
               "path": "packaging/embedded/cpu-windows.json",
-              "sha256": "91399859db082b573a2b0f9706c8bc3199d26b1f2a1914270d4a07412077dda5"
+              "sha256": "eea2fc5a9287fc243b04f78ee305478ecea8cbad40f5e0f1eec909d3940931a5"
             },
             {
               "path": "docs/development-records/runs/b3-9g4-runtime-evidence-2026-12-10/cpu-native-observation.json",

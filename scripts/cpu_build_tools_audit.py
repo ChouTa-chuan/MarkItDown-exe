@@ -266,8 +266,13 @@ def main(argv=None):
         report = extract(read_bounded(args.provenance, MAX_PROVENANCE), review, source_review)
     else:
         original = json.loads(args.repo_copies.read_bytes())
+        # 原始稽核必須是本基準綁定的 schema 2 輸出；輸出沿用其 source_commit 與 source_review，供 review-derived 規則驗證。
+        _, source_review = load_basis(args.basis)
+        require(original.get('schema_version') == SCHEMA_VERSION and original.get('check') == CHECK
+                and original.get('source_review') == source_review, E_SOURCE_REVIEW)
         inventory = LICENSE_INVENTORY.read_bytes()
-        report = dict(candidate_source=original['candidate_source'],
+        report = dict(source_commit=original['source_commit'], source_review=source_review,
+                      candidate_source=original['candidate_source'],
                       original_audit_sha256=sha(canonical(original)), inventory_sha256=sha(inventory),
                       files=repo_notice_sources(original, json.loads(inventory), LICENSE_INVENTORY.parent))
     if args.output is not None:
