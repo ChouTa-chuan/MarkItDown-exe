@@ -25,12 +25,12 @@ import redistribution_gates as gates
 
 ROOT = gates.ROOT
 PROFILE = 'base'
-DEFAULT_REPORT = ROOT/'docs/development-records/runs/a13b-fixed-review-2026-11-18/base-source-review.json'
+DEFAULT_REPORT = ROOT/'docs/development-records/runs/b3-9-x-review-2026-12-10/base-source-review.json'
 CPU_REPORT = DEFAULT_REPORT.with_name('cpu-source-review.json')
 JSON_PATH = ROOT/'src/desktop_app/data/licenses/known-gaps.json'
 MARKDOWN_PATH = ROOT/'src/desktop_app/data/licenses/known-gaps.md'
 MODEL_OBLIGATION = 'cpu-rapidocr-models'
-MODEL_SOURCE = 'docs/development-records/runs/b3b-ppocr-model-review-2026-11-20/current-models.json'
+MODEL_SOURCE = 'docs/development-records/runs/b3-9h-rebind-2026-12-10/current-models.json'
 # PP-OCRv6 small（B3-6c2）：固定值只來自 pin，這裡不寫死任何雜湊或大小。
 V6_PIN = 'packaging/ocr-models/ppocrv6-small-rec.json'
 V6_NOTE = 'packaging/ocr-models/MODEL-NOTICE.md'

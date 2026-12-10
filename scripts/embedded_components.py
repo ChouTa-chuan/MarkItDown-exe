@@ -135,7 +135,7 @@ def check_profile(catalog, *, catalog_path, entries, report, root=ROOT, gap_vali
     require(catalog['source_commit'] == source, 'Catalog source differs from the source-review')
     lock_path = LOCK_PATH if profile == 'base' else 'packaging/profiles/cpu-windows-build.txt'
     check_pin(catalog['lock'], lock_path, root, 'lock')
-    check_pin(catalog['source_review'], f'docs/development-records/runs/a13b-fixed-review-2026-11-18/{profile}-source-review.json',
+    check_pin(catalog['source_review'], f'docs/development-records/runs/b3-9-x-review-2026-12-10/{profile}-source-review.json',
               root, 'source_review')
     check_pin(catalog['inventory'], INVENTORY_KEY, root, 'inventory')
     require(isinstance(catalog['scope'], str) and catalog['scope'].strip(), 'Missing catalog scope')

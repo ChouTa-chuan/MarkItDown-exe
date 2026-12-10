@@ -1,0 +1,212 @@
+{
+  "schema_version": 1,
+  "check": "b3-9h-cpu-origin-known-table",
+  "source_commit": "4807d0c8eb8e2b0fe65698f8d5489b12dafbda38",
+  "source_review": {
+    "path": "docs/development-records/runs/b3-9-x-review-2026-12-10/cpu-source-review.json",
+    "sha256": "c6f343096402ce8256699093a81be3347e6fd40599de6e8d822420476acba737"
+  },
+  "basis_a13b": {
+    "path": "docs/development-records/runs/a13b-fixed-review-2026-11-18/cpu-source-review.json"
+  },
+  "scope": "機械對照表：只列路徑、類別與 hash 是否相對 A13b 改變；逐列理由與 cpu-archives 留給 9b2。",
+  "changed_rows": 4,
+  "rows": [
+    {
+      "path": "_internal/MSVCP140_1.dll",
+      "category": "microsoft-vc-redist",
+      "a13b_sha256": "bfad5aef4c63a669e3c140655cdfdf395b6c979b400a447bd5dcb65ed8826c3d",
+      "x_sha256": "bfad5aef4c63a669e3c140655cdfdf395b6c979b400a447bd5dcb65ed8826c3d",
+      "hash_changed": false
+    },
+    {
+      "path": "_internal/_asyncio.pyd",
+      "category": "cpython-runtime",
+      "a13b_sha256": "c77de90cad749087a0c5dc5e19d78d24f6ef44e7e5ac19b8420cfc0cea62395d",
+      "x_sha256": "c77de90cad749087a0c5dc5e19d78d24f6ef44e7e5ac19b8420cfc0cea62395d",
+      "hash_changed": false
+    },
+    {
+      "path": "_internal/_bz2.pyd",
+      "category": "cpython-runtime",
+      "a13b_sha256": "65f610646d10d5babea080e060d244b546ec52c54012e5e937dc72dcc2e2e7bc",
+      "x_sha256": "65f610646d10d5babea080e060d244b546ec52c54012e5e937dc72dcc2e2e7bc",
+      "hash_changed": false
+    },
+    {
+      "path": "_internal/_ctypes.pyd",
+      "category": "cpython-component-evidence",
+      "a13b_sha256": "0e56107a891100535f2da79d85a5ae65ff1227b4765bd108f8593ac1a1110d81",
+      "x_sha256": "0e56107a891100535f2da79d85a5ae65ff1227b4765bd108f8593ac1a1110d81",
+      "hash_changed": false
+    },
+    {
+      "path": "_internal/_decimal.pyd",
+      "category": "cpython-runtime",
+      "a13b_sha256": "aeacfead2befcc0768063a037bb64bd32109ae09cb144e5f571b04dd7965db9d",
+      "x_sha256": "aeacfead2befcc0768063a037bb64bd32109ae09cb144e5f571b04dd7965db9d",
+      "hash_changed": false
+    },
+    {
+      "path": "_internal/_elementtree.pyd",
+      "category": "cpython-runtime",
+      "a13b_sha256": "5009a9a53c03ef8387443b5cf6ce08e5c3a79727466a0b931c5bbca915bf89ca",
+      "x_sha256": "5009a9a53c03ef8387443b5cf6ce08e5c3a79727466a0b931c5bbca915bf89ca",
+      "hash_changed": false
+    },
+    {
+      "path": "_internal/_lzma.pyd",
+      "category": "cpython-runtime",
+      "a13b_sha256": "e3deecc1f59a3b811c608861decd84de1e8df8bafd5e2b39188861318c5a38cf",
+      "x_sha256": "e3deecc1f59a3b811c608861decd84de1e8df8bafd5e2b39188861318c5a38cf",
+      "hash_changed": false
+    },
+    {
+      "path": "_internal/_multiprocessing.pyd",
+      "category": "cpython-runtime",
+      "a13b_sha256": "2c636df7059cb0dd7e978dd735c7c5c8ddb09cf94754cf9e232296b96c5c545a",
+      "x_sha256": "2c636df7059cb0dd7e978dd735c7c5c8ddb09cf94754cf9e232296b96c5c545a",
+      "hash_changed": false
+    },
+    {
+      "path": "_internal/_overlapped.pyd",
+      "category": "cpython-runtime",
+      "a13b_sha256": "662126ff80c3a1b4cedf74074029c12ae4743e6d3b37376e39ac70aacb7d4d3c",
+      "x_sha256": "662126ff80c3a1b4cedf74074029c12ae4743e6d3b37376e39ac70aacb7d4d3c",
+      "hash_changed": false
+    },
+    {
+      "path": "_internal/_queue.pyd",
+      "category": "cpython-runtime",
+      "a13b_sha256": "48e76e0ad63f6932b4a77b5819f41c1e7595636ca8d9e824f0943a14b8bb5035",
+      "x_sha256": "48e76e0ad63f6932b4a77b5819f41c1e7595636ca8d9e824f0943a14b8bb5035",
+      "hash_changed": false
+    },
+    {
+      "path": "_internal/_socket.pyd",
+      "category": "cpython-runtime",
+      "a13b_sha256": "3efa4636cf9e350856f6927d67a4c2564bf9bd2758a00bbf17d3aece5b60016d",
+      "x_sha256": "3efa4636cf9e350856f6927d67a4c2564bf9bd2758a00bbf17d3aece5b60016d",
+      "hash_changed": false
+    },
+    {
+      "path": "_internal/_wmi.pyd",
+      "category": "cpython-runtime",
+      "a13b_sha256": "a980f1e7a29842bd946863fc2693fbeb555a9dc0f9e1630dfed9a2fcdef3ece2",
+      "x_sha256": "a980f1e7a29842bd946863fc2693fbeb555a9dc0f9e1630dfed9a2fcdef3ece2",
+      "hash_changed": false
+    },
+    {
+      "path": "_internal/base_library.zip",
+      "category": "archive-members-enumerated",
+      "a13b_sha256": "f68105838f643036ab43b847dea1e0220b3646a537515f7b1f7b32ccc4725abe",
+      "x_sha256": "6001361b731521bb00985479640b18ee7912094bc8fe072ecf42849d22bbc1c9",
+      "hash_changed": true
+    },
+    {
+      "path": "_internal/libffi-8.dll",
+      "category": "cpython-component-evidence",
+      "a13b_sha256": "eff52743773eb550fcc6ce3efc37c85724502233b6b002a35496d828bd7b280a",
+      "x_sha256": "eff52743773eb550fcc6ce3efc37c85724502233b6b002a35496d828bd7b280a",
+      "hash_changed": false
+    },
+    {
+      "path": "_internal/msvcp140.dll",
+      "category": "microsoft-vc-redist",
+      "a13b_sha256": "0f885b509a685d2bbfa652fed26b5fb31d88fbdab0a978c641d1c7b8aa460aa9",
+      "x_sha256": "0f885b509a685d2bbfa652fed26b5fb31d88fbdab0a978c641d1c7b8aa460aa9",
+      "hash_changed": false
+    },
+    {
+      "path": "_internal/pyexpat.pyd",
+      "category": "cpython-runtime",
+      "a13b_sha256": "d615e193d1affcdbfe504e90d3621cbdcff94bf72b79d899126534507fd6d27a",
+      "x_sha256": "d615e193d1affcdbfe504e90d3621cbdcff94bf72b79d899126534507fd6d27a",
+      "hash_changed": false
+    },
+    {
+      "path": "_internal/python3.dll",
+      "category": "cpython-runtime",
+      "a13b_sha256": "fb975a606e7fbf74f64260e3f60c3490b4f74a183c0926fd6ed1ac4c52ac7b1c",
+      "x_sha256": "fb975a606e7fbf74f64260e3f60c3490b4f74a183c0926fd6ed1ac4c52ac7b1c",
+      "hash_changed": false
+    },
+    {
+      "path": "_internal/python312.dll",
+      "category": "cpython-runtime",
+      "a13b_sha256": "9a0e3435aaa680d868150f87ab3e388ad2eebc22f87e036155c7b4eda8cd2120",
+      "x_sha256": "9a0e3435aaa680d868150f87ab3e388ad2eebc22f87e036155c7b4eda8cd2120",
+      "hash_changed": false
+    },
+    {
+      "path": "_internal/select.pyd",
+      "category": "cpython-runtime",
+      "a13b_sha256": "d4d7181b11db0bd22a6cd5cda6f8583d1f5c77615fd0a6ca33350619d6e0438a",
+      "x_sha256": "d4d7181b11db0bd22a6cd5cda6f8583d1f5c77615fd0a6ca33350619d6e0438a",
+      "hash_changed": false
+    },
+    {
+      "path": "_internal/unicodedata.pyd",
+      "category": "cpython-runtime",
+      "a13b_sha256": "208ee1cd3cbad0828433ca7246b05be2b1ff5569983d27d296c0b38888585488",
+      "x_sha256": "208ee1cd3cbad0828433ca7246b05be2b1ff5569983d27d296c0b38888585488",
+      "hash_changed": false
+    },
+    {
+      "path": "_internal/vcruntime140.dll",
+      "category": "cpython-runtime",
+      "a13b_sha256": "052ad6a20d375957e82aa6a3c441ea548d89be0981516ca7eb306e063d5027f4",
+      "x_sha256": "052ad6a20d375957e82aa6a3c441ea548d89be0981516ca7eb306e063d5027f4",
+      "hash_changed": false
+    },
+    {
+      "path": "_internal/vcruntime140_1.dll",
+      "category": "cpython-runtime",
+      "a13b_sha256": "6a99bc0128e0c7d6cbbf615fcc26909565e17d4ca3451b97f8987f9c6acbc6c8",
+      "x_sha256": "6a99bc0128e0c7d6cbbf615fcc26909565e17d4ca3451b97f8987f9c6acbc6c8",
+      "hash_changed": false
+    },
+    {
+      "path": "_internal/worker-assets/bootloader/manifest.json",
+      "category": "project-generated",
+      "a13b_sha256": "5b9756b8845f7b9822c954d5292528f90d8d5ecab45f33b8aa7243c07b851604",
+      "x_sha256": "5b9756b8845f7b9822c954d5292528f90d8d5ecab45f33b8aa7243c07b851604",
+      "hash_changed": false
+    },
+    {
+      "path": "_internal/worker-assets/installed-manifest.json",
+      "category": "project-generated",
+      "a13b_sha256": "66bdfc29f295dabb82e3c852b9ee2673420f7014207d3c81bbe4e92d3853ef56",
+      "x_sha256": "5669afe2c2fb8c06edb44f3ac10655ae1e2c591baee04e8988ac7515627ded79",
+      "hash_changed": true
+    },
+    {
+      "path": "_internal/worker-assets/native/cpython-components.json",
+      "category": "project-generated",
+      "a13b_sha256": "892479a9ff0c8b7f1d0dcfc5f69b601dd7f3b69a0053981ada06a5c1001cd6ea",
+      "x_sha256": "892479a9ff0c8b7f1d0dcfc5f69b601dd7f3b69a0053981ada06a5c1001cd6ea",
+      "hash_changed": false
+    },
+    {
+      "path": "_internal/worker-assets/native/manifest.json",
+      "category": "project-generated",
+      "a13b_sha256": "dfe6c9e45a7261bd5dba8080db569c7f9287cd4c5f20b7f4785a9aeb308ab93c",
+      "x_sha256": "13e3d639f2cfa5bba52de3a6d1c7ec22e9b89d47870503f66b1ee2ec128b1540",
+      "hash_changed": true
+    },
+    {
+      "path": "_internal/worker-assets/native/python-modules.json",
+      "category": "project-generated",
+      "a13b_sha256": "e5f89781cb31e9c0645a48450b55fa6d2af095e408118c17e8178963ed34fced",
+      "x_sha256": "0db555be0b37264dd51f24256353b67aadd03129da31f01429f1e022c9be476c",
+      "hash_changed": true
+    },
+    {
+      "path": "_internal/worker-assets/python-runtime/LICENSE.txt",
+      "category": "cpython-license-text",
+      "a13b_sha256": "e502c6b880ff58d614901495a9009c136539cd0b1e2a2abb8fc00b934c203419",
+      "x_sha256": "e502c6b880ff58d614901495a9009c136539cd0b1e2a2abb8fc00b934c203419",
+      "hash_changed": false
+    }
+  ]
+}

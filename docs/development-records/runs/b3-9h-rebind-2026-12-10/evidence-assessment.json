@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "check": "b3-9h-current-evidence-assessment",
+  "source_commit": "4807d0c8eb8e2b0fe65698f8d5489b12dafbda38",
+  "source_review": {
+    "path": "docs/development-records/runs/b3-9-x-review-2026-12-10/base-source-review.json",
+    "sha256": "14187f3d4ba7244fa1f7ff80ab2cc98e69b00ad12e574204cb6ab886d2dfb327"
+  },
+  "archives": {
+    "base_library_sha256": "84ba1afabdec60f08786c950b2a290a1e100f48bb77f1cf01a31ca6f979250dd",
+    "base_library_members": 155,
+    "pure_modules_sha256": "5b6f2e66b200425fe0b45c5d38257fb355da86c56529bc78334a28b0ab03dbc5",
+    "summary": {
+      "base_library_members": 155,
+      "build_only_modules_absent": true,
+      "by_origin": {
+        "application": 51,
+        "distribution": 1239,
+        "stdlib": 268,
+        "unknown": 0
+      },
+      "pure_modules": 1558,
+      "unknown_modules": 0,
+      "unknown_names": []
+    },
+    "supporting_evidence": [
+      {
+        "path": "scripts/python_archive_inventory.py",
+        "sha256": "d10994fa9b9fc72970beed61a69da779e4b242a5c6db7adf70c58aea64c1024e",
+        "source_commit": "4807d0c8eb8e2b0fe65698f8d5489b12dafbda38"
+      },
+      {
+        "path": "scripts/check_bundle_provenance.py",
+        "sha256": "a0ea63169618445da126005c80f4fae9bbc32e180635ccc56586f251b365810d",
+        "source_commit": "4807d0c8eb8e2b0fe65698f8d5489b12dafbda38"
+      },
+      {
+        "path": "packaging/base.spec",
+        "sha256": "3b3ffa3f982e60ef8a7e80d61a092b247c6af325c436f6dba52ab3da312d3794",
+        "source_commit": "4807d0c8eb8e2b0fe65698f8d5489b12dafbda38"
+      }
+    ],
+    "evidence_boundary": "完整 pure TOC 原始明細仍在 A13b CI 報告；repo 保存其 hash 與摘要。X 與 A13b 的 pure modules 數不同（1556→1558），摘要以 X 審閱為準。build_only_modules_absent 仍只代表既有 setuptools 排除規則，不擴寫成所有建置工具都不存在；不宣稱 PYZ bytecode 反編譯或重新建置一致。"
+  },
+  "own_mit_binding": {
+    "package": "markitdown-desktop",
+    "version": "0.19.1",
+    "metadata_sha256": "4ebc13ea5d8f8fec2d735340c500eb83b1aa6bb58176c89693ddf3a47175a916",
+    "notice": {
+      "bytes": 1081,
+      "path": "_internal/desktop_app/data/licenses/markitdown-desktop/LICENSE",
+      "sha256": "93953f882c7d4d5fd708364d5c39525e088ec5da25dbeb8e017dd68a6a03d230"
+    },
+    "license": {
+      "path": "LICENSE",
+      "sha256": "93953f882c7d4d5fd708364d5c39525e088ec5da25dbeb8e017dd68a6a03d230"
+    },
+    "exactly_one_own_notice": true
+  },
+  "gate_flags_modified": false
+}

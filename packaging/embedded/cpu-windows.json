@@ -1,15 +1,15 @@
 {
   "schema_version": 1,
   "profile": "cpu",
-  "source_commit": "b17d51bc99f8402f16b99f98bbe3b3370530bc6c",
+  "source_commit": "4807d0c8eb8e2b0fe65698f8d5489b12dafbda38",
   "scope": "固定 CPU 候選的八個含原生檔 wheel。改名 Microsoft DLL 另見 packaging/microsoft/cpu-windows.json。",
   "lock": {
     "path": "packaging/profiles/cpu-windows-build.txt",
     "sha256": "243efad87865d215c4f5314cfcb093d0f0201cb7aaee5dc47c0a878ec1a7c2a5"
   },
   "source_review": {
-    "path": "docs/development-records/runs/a13b-fixed-review-2026-11-18/cpu-source-review.json",
-    "sha256": "8bfe8b065c5d08618bf45f162771dad208038130956b853153f7817f503d8cd6"
+    "path": "docs/development-records/runs/b3-9-x-review-2026-12-10/cpu-source-review.json",
+    "sha256": "c6f343096402ce8256699093a81be3347e6fd40599de6e8d822420476acba737"
   },
   "inventory": {
     "path": "src/desktop_app/data/licenses/windows/inventory.json",
@@ -81,7 +81,7 @@
           "kind": "bundled",
           "version": "3.12.0",
           "version_basis": "runtime-observed",
-          "version_source": "docs/development-records/runs/a12d-runtime-versions-2026-11-18/embedded-runtime-decoded.json",
+          "version_source": "docs/development-records/runs/b3-9g4-runtime-evidence-2026-12-10/embedded-runtime-decoded.json",
           "upstream": "https://github.com/OpenMathLib/OpenBLAS",
           "license": "見 numpy LICENSE.txt 之 LAPACK 段落",
           "notices": [
@@ -285,7 +285,7 @@
           "kind": "bundled",
           "version": "5.0.0",
           "version_basis": "runtime-observed",
-          "version_source": "docs/development-records/runs/b3c-cpu-native-review-2026-11-20/cpu-native-observation.json",
+          "version_source": "docs/development-records/runs/b3-9g4-runtime-evidence-2026-12-10/cpu-native-observation.json",
           "upstream": "https://github.com/opencv/opencv/tree/5.0.0",
           "license": "Apache-2.0",
           "notices": [
@@ -723,7 +723,7 @@
           "kind": "bundled",
           "version": "3.14.1",
           "version_basis": "runtime-observed",
-          "version_source": "docs/development-records/runs/a12d-runtime-versions-2026-11-18/embedded-runtime-decoded.json",
+          "version_source": "docs/development-records/runs/b3-9g4-runtime-evidence-2026-12-10/embedded-runtime-decoded.json",
           "upstream": "https://aomedia.googlesource.com/aom/",
           "license": "未知（LICENSE 無 libaom 段落，原文缺）",
           "notices": [],
@@ -736,7 +736,7 @@
           "kind": "bundled",
           "version": "1.5.3-0-gb546257",
           "version_basis": "runtime-observed",
-          "version_source": "docs/development-records/runs/a12d-runtime-versions-2026-11-18/embedded-runtime-decoded.json",
+          "version_source": "docs/development-records/runs/b3-9g4-runtime-evidence-2026-12-10/embedded-runtime-decoded.json",
           "upstream": "https://code.videolan.org/videolan/dav1d",
           "license": "BSD-2-Clause（隨包文本只可直接對到 libavif 的 src/obu.c）",
           "notices": [
@@ -872,7 +872,7 @@
           "kind": "bundled",
           "version": "0.2.5",
           "version_basis": "runtime-observed",
-          "version_source": "docs/development-records/runs/b3c-cpu-native-review-2026-11-20/cpu-native-observation.json",
+          "version_source": "docs/development-records/runs/b3-9g4-runtime-evidence-2026-12-10/cpu-native-observation.json",
           "upstream": "https://github.com/yaml/libyaml/tree/2c891fc7a770e8ba2fec34fc6b545c672beb37e6",
           "license": "MIT",
           "notices": [],
@@ -920,7 +920,7 @@
           "kind": "bundled",
           "version": "3.14.1",
           "version_basis": "runtime-observed",
-          "version_source": "docs/development-records/runs/b3c-cpu-native-review-2026-11-20/cpu-native-observation.json",
+          "version_source": "docs/development-records/runs/b3-9g4-runtime-evidence-2026-12-10/cpu-native-observation.json",
           "upstream": "https://github.com/libgeos/geos/tree/c389f532d25fe6228861d9b19339f9cb57ca4bdb",
           "license": "LGPL-2.1-or-later（隨包 LICENSE_GEOS 具 LGPL 2.1 原文）",
           "notices": [
