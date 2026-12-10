@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-10",
+  "type": "local-rebind",
+  "topic": "B3-9b2b cpu 28 列來源對照與舊證據重綁到候選 X",
+  "source_commit": "4807d0c8eb8e2b0fe65698f8d5489b12dafbda38",
+  "reviewed_at_commit": "22c18a0",
+  "result": "gates 通過（base 旗標不變、cpu 四旗標 false）；candidate binding audit 不接受（5 列已知設計缺口，與 9h 相同，未執行 3）",
+  "accepted": false,
+  "keywords": [
+    "B3-9",
+    "9b2b",
+    "cpu-source-attribution",
+    "origin-known",
+    "candidate X",
+    "legacy rebind",
+    "candidate binding",
+    "redistribution gates"
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 6817,
+      "sha256": "781e0afaf452f0780c8ee586f2849f49417c56a69c2e7cd72d09aa2d3a09f866"
+    },
+    {
+      "path": "origin-known-review.json",
+      "bytes": 49340,
+      "sha256": "2e78d7231f4c4a83207ac60b14a6837ae8210e7c4aa74cda99a2f7226ea5155f"
+    },
+    {
+      "path": "legacy-evidence-rebind.json",
+      "bytes": 31271,
+      "sha256": "4296537ec96822b431fc90b3c7404a601ceef0e64b4ae301db3c71a2d23ab008"
+    },
+    {
+      "path": "candidate-binding-manifest.json",
+      "bytes": 283678,
+      "sha256": "cd73c8f9c6c1dd856084939f4a0e48d64124cc2fa69039961f71ea98aa9de2f3"
+    }
+  ],
+  "note": "本機工作樹結果，尚未在 CI 執行；提交前工作樹有未提交變更；完整回歸 1624 項中 2 項失敗（chi_tra 環境因素、索引已重產）",
+  "run_ids": []
+}

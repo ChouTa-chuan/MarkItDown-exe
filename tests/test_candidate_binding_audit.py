@@ -1,4 +1,5 @@
 """B3-9c：合成證據及 A13b 歷史差異皆可重跑，不使用產品或真實使用者文件。"""
+import copy
 import hashlib
 import json
 import os
@@ -377,21 +378,21 @@ class CandidateBindingRepositoryTests(unittest.TestCase):
 
     @unittest.skipUnless(sys.platform.startswith('linux'), '固定候選 CI 檢查使用 Linux')
     def test_x_manifest_known_blockers_are_explicit(self):
-        """B3-9h：綁定清單改指候選 X（4807d0c8）。稽核不得通過；下列五列失敗（Qt 兩列併為第 2 點）是已知的設計缺口，
-        需要規劃者或使用者決定，不是可以放寬稽核規則的理由。這裡逐列明列，任何新增或消失的失敗都會被發現。
-        未列入的失敗表示有新的綁定問題，必須回報，不能直接加進這個清單。
+        """B3-9b2b：綁定清單改指 B3-9b2b 重生的版本（候選 X＝4807d0c8；9h 清單保留為歷史，不再作為基準）。
+        稽核不得通過；下列五列失敗與 9h 相同，是已知的設計缺口，需要規劃者或使用者決定，不是可以放寬稽核規則的理由。
+        這裡逐列明列，任何新增或消失的失敗都會被發現。未列入的失敗表示有新的綁定問題，必須回報，不能直接加進這個清單。
         已知缺口：
         1. base-wheels-cryptography：觀測檔的原生鍵是 _rust.pyd，候選鍵是 cryptography/hazmat/bindings/_rust.pyd。
         2. base-qt 與目錄自身（/@catalog）：packaging/qt/.../catalog.json 沒有來源審閱鍵，稽核要求有，但 K2 禁止新增欄位。
         3. cpu-wheels：b3-9g4 decoded 含 lxml/etree.cp312-win_amd64.pyd，候選 cpu 沒有此檔（與 a12d 同樣的既有問題）。
         4. packaging/microsoft/cpu-windows.json 的 redist_probe：PySide／shiboken DLL 不在 cpu 候選（既有綁定，官方參考用途）。
         """
-        manifest = audit.safe_json(ROOT/'docs/development-records/runs/b3-9h-rebind-2026-12-10/candidate-binding-manifest.json')
+        manifest = audit.safe_json(ROOT/'docs/development-records/runs/b3-9b2b-cpu-attribution-2026-12-10/candidate-binding-manifest.json')
         self.assertEqual(manifest['source_commit'], '4807d0c8eb8e2b0fe65698f8d5489b12dafbda38')
         r = audit.audit(ROOT, manifest)
         self.assertFalse(r['accepted'])
         self.assertFalse(r['completed'])
-        self.assertEqual(r['summary'], {'passed': 77, 'failed': 5, 'skipped': 614})
+        self.assertEqual(r['summary'], {'passed': 81, 'failed': 5, 'skipped': 613})
         failed = {(row['owner'], row['path'], row['rule']) for row in r['rows'] if row['status'] == audit.FAIL}
         self.assertEqual(failed, {
             ('base-wheels-cryptography', 'docs/development-records/runs/a9b-openssl-2026-11-18/windows-observation.json', 'native-sha'),
@@ -403,3 +404,44 @@ class CandidateBindingRepositoryTests(unittest.TestCase):
         # 跳過的列只能是兩種：未啟用 Git 樹核對，或開放條目尚無證據（只記錄，不要求綁定）。
         skipped = {row['reason'] for row in r['rows'] if row['status'] == audit.SKIP}
         self.assertEqual(skipped, {'未啟用本地 Git 樹核對', '開放條目尚無證據'})
+
+    def test_b3_9b2b_legacy_rebind_pairs_match_x_cpu_review(self):
+        """B3-9b2b：舊證據（b3c notice-audit 67 對、libyaml-gap 2 對、b3a worker-originals 2 對）的候選 (path, sha256)
+        必須逐一出現在 X cpu 審閱的 packages[].notices 或 native_files 中，不得略過任何一對。"""
+        data = audit.safe_json(ROOT/'docs/development-records/runs/b3-9b2b-cpu-attribution-2026-12-10/legacy-evidence-rebind.json')
+        review = audit.safe_json(ROOT/'docs/development-records/runs/b3-9-x-review-2026-12-10/cpu-source-review.json')
+        self.assertEqual(data['source_commit'], '4807d0c8eb8e2b0fe65698f8d5489b12dafbda38')
+        self.assertEqual(data['summary'], {'pairs': 71, 'candidate_notice_pairs': 36, 'native_file_pairs': 35, 'unmatched': 0})
+        self.assertEqual(sum(len(legacy['pairs']) for legacy in data['legacy_files']), 71)
+        self.assertEqual(rebind_mismatches(data, review), [])
+
+    def test_b3_9b2b_rebind_recomputation_catches_tampered_pairs(self):
+        """竄改候選對的摘要、路徑或類別，都必須被由 X 審閱重算的比對抓到，不能只看重綁檔自己的欄位。"""
+        data = audit.safe_json(ROOT/'docs/development-records/runs/b3-9b2b-cpu-attribution-2026-12-10/legacy-evidence-rebind.json')
+        review = audit.safe_json(ROOT/'docs/development-records/runs/b3-9-x-review-2026-12-10/cpu-source-review.json')
+        pairs = data['legacy_files'][0]['pairs']
+        notice = next(p for p in pairs if p['kind'] == 'candidate-notice')
+        native = next(p for p in pairs if p['kind'] == 'native-file')
+        tampers = {
+            'digest': (notice, lambda p: p.update(sha256='0' * 64)),
+            'path': (notice, lambda p: p.update(path=p['path'] + '.bak')),
+            'kind': (native, lambda p: p.update(kind='candidate-notice')),
+        }
+        for label, (target, tamper) in tampers.items():
+            with self.subTest(tamper=label):
+                tampered = copy.deepcopy(data)
+                tamper(next(p for p in tampered['legacy_files'][0]['pairs'] if p['path'] == target['path']))
+                self.assertEqual(len(rebind_mismatches(tampered, review)), 1)
+
+
+def rebind_mismatches(data, review):
+    """回傳與 X cpu 審閱不相符的重綁對；類別決定比對 packages[].notices 或 native_files。"""
+    notices = {(n['path'], n['sha256']) for pkg in review['packages'] for n in pkg.get('notices', [])}
+    natives = {(n['file'], n['bundled_sha256']) for n in review['classification_input']['report']['native_files']}
+    mismatches = []
+    for legacy in data['legacy_files']:
+        for pair in legacy['pairs']:
+            allowed = notices if pair['kind'] == 'candidate-notice' else natives
+            if (pair['path'], pair['sha256']) not in allowed:
+                mismatches.append((legacy['id'], pair['kind'], pair['path']))
+    return mismatches
