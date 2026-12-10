@@ -17,6 +17,17 @@ on:
       - 'packaging/microsoft/**'
       - 'packaging/redistribution/obligations.json'
   workflow_dispatch:
+    inputs:
+      base_run_id:
+        description: '（可選）base 驗證 run 編號；與 cpu_run_id 須同時填寫，留空則不執行保存 job'
+        required: false
+        default: ''
+        type: string
+      cpu_run_id:
+        description: '（可選）cpu 驗證 run 編號；與 base_run_id 須同時填寫，留空則不執行保存 job'
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: read
@@ -105,3 +116,73 @@ jobs:
           path: out/cpu-evidence-reports/
           retention-days: 7
           if-no-files-found: warn
+
+  # 保存固定候選 X 的 provenance 子集：hosted artifact 2026-12-17 到期，這個 job 只在手動指定 run 時執行。
+  # 只讀取兩份已報告的 JSON 並與庫內審閱的雜湊核對；不下載、不上傳 Setup、ZIP 或模型。
+  retain-candidate-provenance:
+    name: Retain fixed candidate provenance subsets
+    # 責任：手動 dispatch 且填入 run 編號時才執行；一般 dispatch 與所有 PR 事件都不會進入此 job。
+    if: github.event_name == 'workflow_dispatch' && (inputs.base_run_id != '' || inputs.cpu_run_id != '')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    env:
+      PYTHONUTF8: '1'
+      # 固定候選 X（見 docs/development-records/runs/b3-9-x-review-2026-12-10/README.md）；不由 input 改寫。
+      EXPECTED_SOURCE: 4807d0c8eb8e2b0fe65698f8d5489b12dafbda38
+      BASE_RUN_ID: ${{ inputs.base_run_id }}
+      CPU_RUN_ID: ${{ inputs.cpu_run_id }}
+    steps:
+      - name: Validate both run identifiers
+        shell: bash
+        run: |
+          # 兩個編號必須都是純數字；只填一個代表輸入不完整，直接失敗而不是默默略過。
+          for id in "$BASE_RUN_ID" "$CPU_RUN_ID"; do
+            if [[ ! "$id" =~ ^[0-9]+$ ]]; then
+              echo "base_run_id and cpu_run_id must both be set to numeric run ids" >&2
+              exit 1
+            fi
+          done
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download base validation reports
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.base_run_id }}
+          name: windows-base-validation-reports
+          path: out/source/base
+      - name: Download cpu validation reports
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.cpu_run_id }}
+          name: windows-cpu-validation-reports
+          path: out/source/cpu
+      - name: Verify, retain subsets, and replay restore offline
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out/retained/raw out/retained/subsets
+          # 下載的報告只當資料讀取；腳本位於已檢出的庫內，輸出目錄不在 sys.path 上。
+          for profile in base cpu; do
+            review="docs/development-records/runs/b3-9-x-review-2026-12-10/${profile}-source-review.json"
+            provenance="out/source/${profile}/bundle-provenance.json"
+            test -f "$provenance"
+            cp "$provenance" "out/retained/raw/${profile}-bundle-provenance.json"
+            python scripts/retain_candidate_provenance.py --profile "$profile" --provenance "$provenance" --review "$review" --expected-source "$EXPECTED_SOURCE" --output-dir out/retained/subsets
+            python scripts/retain_candidate_provenance.py --profile "$profile" --review "$review" --expected-source "$EXPECTED_SOURCE" --restore "out/retained/subsets/retained-${profile}-subsets.json"
+          done
+      - name: Upload retained provenance
+        uses: actions/upload-artifact@v4
+        with:
+          name: retained-candidate-provenance
+          path: out/retained/
+          retention-days: 90
+          if-no-files-found: error
