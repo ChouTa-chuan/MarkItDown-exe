@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-10",
+  "type": "ci-run",
+  "topic": "B3-9b2a 保存候選 X 的 provenance 子集",
+  "source_commit": "4807d0c8eb8e2b0fe65698f8d5489b12dafbda38",
+  "result": "success",
+  "accepted": true,
+  "keywords": [
+    "B3-9b2a",
+    "4807d0c",
+    "provenance",
+    "artifact"
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 1799,
+      "sha256": "c2d4539a8bcd5a9f42488c8c6cb30657517a0e8f3217137ddd2785b23a585e8f"
+    }
+  ],
+  "note": "retained-candidate-provenance artifact 16419199061（digest sha256:a735617f…，到期 2027-03-10）留在 CI，未入庫",
+  "run_ids": [
+    48575942719,
+    48570153052
+  ]
+}
