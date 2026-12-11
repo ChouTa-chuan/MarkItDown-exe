@@ -281,5 +281,99 @@ class CpuTestBuildTests(unittest.TestCase):
         self.assertIn('--publish', result.stderr)
 
 
+def vector_assess(vectors, blocked=None):
+    """回傳假的 assess：依 vectors 給每個 profile 的四旗標，blocked 給各 profile 的阻擋條目。只用來測觀測報告的結構。"""
+    def assess(report, registry, *, root=None):
+        profile = report['profile']
+        flags = dict(zip(FLAG_NAMES, vectors[profile]))
+        return dict(profile=profile, source_commit=report['selection']['source_commit'],
+                    blocked_by_gate=(blocked or {}).get(profile, {}), **flags)
+    return assess
+
+
+# 目前真實 gates 的預期情況（合成）：cpu 只剩 redistribution_approved 擋住。
+CURRENT_CPU_VECTOR = (False, True, False, False)
+CURRENT_BLOCKS = {'cpu': {'redistribution_approved': ['cpu-redistribution-decision']}}
+
+
+class CpuObserveTests(unittest.TestCase):
+    """B3-12f3：observe() 只報告實際向量與阻擋條目，不改預期、不放行、永不輸出 publish_allowed 為 True。"""
+
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.review_dir = self.root/'reviews'
+        self.review_dir.mkdir()
+        self.shas = {}
+        for profile, name in build.REVIEW_FILES.items():
+            path = self.review_dir/name
+            report = dict(check='candidate-source-review', schema_version=1, accepted=True, profile=profile,
+                          selection=dict(source_commit=CANDIDATE))
+            path.write_text(json.dumps(report, ensure_ascii=False), encoding='utf-8')
+            self.shas[profile] = build.digest(path)
+        self.registry = self.root/'obligations.json'
+        self.registry.write_text('{}', encoding='utf-8')
+
+    def observe(self, assess, **overrides):
+        args = dict(candidate=CANDIDATE, control=CONTROL, review_dir=self.review_dir, review_sha256=self.shas,
+                    root=self.root, registry_path=self.registry)
+        args.update(overrides)
+        with mock.patch.object(build.gates, 'assess', side_effect=assess):
+            return build.observe(**args)
+
+    def test_current_cpu_vector_is_reported_not_eligible_with_blocking_entry(self):
+        vectors = {'base': build.EXPECTED_FLAGS['base'], 'cpu': CURRENT_CPU_VECTOR}
+        report = self.observe(vector_assess(vectors, CURRENT_BLOCKS))
+        cpu = report['profiles']['cpu']
+        self.assertEqual(cpu['actual_vector'], list(CURRENT_CPU_VECTOR))
+        self.assertEqual(cpu['expected_vector'], list(build.EXPECTED_FLAGS['cpu']))
+        self.assertIs(cpu['eligible'], False)
+        self.assertIn('cpu-redistribution-decision', cpu['blocked_by_gate']['redistribution_approved'])
+        self.assertIs(report['profiles']['base']['eligible'], True)
+        self.assertIs(report['eligible'], False)
+        self.assertIs(report['publish_allowed'], False)
+
+    def test_matching_vectors_are_eligible_but_still_never_publish(self):
+        vectors = {profile: build.EXPECTED_FLAGS[profile] for profile in build.PROFILES}
+        report = self.observe(vector_assess(vectors))
+        self.assertIs(report['eligible'], True)
+        self.assertIs(report['publish_allowed'], False)
+
+    def test_publish_flag_true_in_source_does_not_change_observation(self):
+        vectors = {profile: build.EXPECTED_FLAGS[profile] for profile in build.PROFILES}
+        with mock.patch.object(build, 'CPU_PUBLIC_UPLOAD_ENABLED', True):
+            report = self.observe(vector_assess(vectors))
+        self.assertIs(report['publish_allowed'], False)
+
+    def test_non_boolean_flag_is_recorded_as_null_and_not_eligible(self):
+        vectors = {'base': build.EXPECTED_FLAGS['base'], 'cpu': ('no', True, True, False)}
+        report = self.observe(vector_assess(vectors))
+        self.assertIsNone(report['profiles']['cpu']['actual_vector'][0])
+        self.assertIs(report['profiles']['cpu']['eligible'], False)
+
+    def test_identity_or_review_hash_problems_still_refuse(self):
+        vectors = {profile: build.EXPECTED_FLAGS[profile] for profile in build.PROFILES}
+        with self.assertRaises(ValueError):
+            self.observe(vector_assess(vectors), review_sha256=dict(self.shas, cpu='0'*64))
+        with self.assertRaises(ValueError):
+            self.observe(vector_assess(vectors), candidate='9'*40)
+        with self.assertRaises(ValueError):
+            self.observe(vector_assess(vectors), control='xyz')
+
+    def test_expected_flags_literal_and_publish_allowed_literal_in_observe_source(self):
+        """以 AST 讀取：EXPECTED_FLAGS 仍是 cpu (F,T,T,F)；observe 內 publish_allowed 只能是字面值 False。"""
+        tree = ast.parse(SCRIPT.read_text(encoding='utf-8'))
+        assigns = [n for n in tree.body if isinstance(n, ast.Assign)
+                   and any(isinstance(t, ast.Name) and t.id == 'EXPECTED_FLAGS' for t in n.targets)]
+        self.assertEqual(len(assigns), 1)
+        self.assertEqual(ast.literal_eval(assigns[0].value)['cpu'], (False, True, True, False))
+        observe_fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'observe')
+        keywords = [n for n in ast.walk(observe_fn) if isinstance(n, ast.keyword) and n.arg == 'publish_allowed']
+        self.assertEqual(len(keywords), 1)
+        self.assertIsInstance(keywords[0].value, ast.Constant)
+        self.assertIs(keywords[0].value.value, False)
+
+
 if __name__ == '__main__':
     unittest.main()

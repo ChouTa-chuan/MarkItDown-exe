@@ -180,5 +180,46 @@ def main(argv=None, environ=None):
     return 0
 
 
+# B3-12f3：只報告的觀測。
+# 與 make_plan 不同：make_plan 旗標不符就拋錯（拒絕），observe 把實際向量與阻擋條目寫進報告，
+# 讓協調者看到目前 gates 真正的結果。observe 不改 EXPECTED_FLAGS、不改 make_plan 的比對，也沒有任何上傳或公開動作。
+# 報告的 publish_allowed 是字面值 False，不讀取任何開關、環境變數或授權紀錄。
+OBSERVE_CHECK = 'cpu-test-build-observe'
+
+
+def observe(*, candidate, control, review_dir, review_sha256, root=ROOT, registry_path=gates.REGISTRY):
+    """回傳實際旗標與預期向量的比對報告；任何審閱的 SHA、身分或提交格式不符仍直接拒絕（與 make_plan 相同的 fail-closed）。
+
+    eligible 只在 base 與 cpu 兩份的實際向量逐位等於 EXPECTED_FLAGS、且每個值都是 bool 時為 True。
+    阻擋條目來自 gates.assess 的 blocked_by_gate，原樣記錄，不推斷。
+    """
+    check_commits(candidate, control, control)
+    require(isinstance(review_sha256, dict) and set(review_sha256) == set(PROFILES), 'Expected SHA-256 for base and cpu')
+    check_review_dir(review_dir)
+    reports = {profile: read_review(review_dir, profile, review_sha256[profile], candidate) for profile in PROFILES}
+    registry = gates.read_json(registry_path)
+    profiles = {}
+    for profile in PROFILES:
+        result = gates.assess(reports[profile], registry, root=root)
+        require(result.get('profile') == profile and result.get('source_commit') == candidate,
+                'Gate result identity differs: '+profile)
+        raw = [result.get(key) for key in FLAG_ORDER]
+        # 非 bool 的值記為 None，並使 eligible 為 False；不把真值或假值強制轉換。
+        vector = [value if type(value) is bool else None for value in raw]
+        expected = list(EXPECTED_FLAGS[profile])
+        blocked = result.get('blocked_by_gate')
+        profiles[profile] = dict(review_file=REVIEW_FILES[profile], review_sha256=review_sha256[profile],
+                                 actual=dict(zip(FLAG_ORDER, vector)), actual_vector=vector,
+                                 expected_vector=expected,
+                                 blocked_by_gate=blocked if isinstance(blocked, dict) else {},
+                                 eligible=all(type(value) is bool for value in raw) and vector == expected)
+    return dict(check=OBSERVE_CHECK, schema_version=SCHEMA_VERSION,
+                candidate_source=candidate, control_source=control,
+                registry_sha256=digest(registry_path), profiles=profiles,
+                eligible=all(entry['eligible'] for entry in profiles.values()),
+                public_upload_enabled=CPU_PUBLIC_UPLOAD_ENABLED, publish_allowed=False,
+                scope='只報告實際旗標與阻擋條目；未建置、未簽署、未上傳任何產品，也不改變 EXPECTED_FLAGS')
+
+
 if __name__ == '__main__':
     raise SystemExit(main())
