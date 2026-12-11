@@ -8,7 +8,8 @@ import unittest
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'scripts'))
-from base_content_equivalence import compare, provenance_input, sha_json, DATA
+from base_content_equivalence import (compare, provenance_input, sha_json, DATA, BASELINE_RUN, BASELINE_ARTIFACT,
+                                      PROVENANCE_PATHS, DEADLINE)
 from python_archive_inventory import zip_members
 from candidate_inventory import snapshot
 from base_test_build import SOURCE, write
@@ -27,7 +28,9 @@ class ContentEquivalenceTests(unittest.TestCase):
         self.put(self.other_generated, b'original manifest')
         self.original = dict(source_commit=SOURCE, profile='base', host_platform='win32', accepted=True,
                              **self.rebuilt())
-        self.file = self.root/'bundle-provenance.json'
+        # 保存 artifact 的固定路徑：raw/base-bundle-provenance.json（不是根目錄下的任意檔名）。
+        self.file = self.root/'raw'/'base-bundle-provenance.json'
+        self.file.parent.mkdir(parents=True)
         write(self.file,self.original)
         self.review = dict(selection=dict(source_commit=SOURCE), inventory_summary=dict(files=3),
                            pure_modules_sha256=sha_json(self.original['python_archives']['pure_modules']),
@@ -135,9 +138,12 @@ class ContentEquivalenceTests(unittest.TestCase):
         self.review.update(classification=dict(files=kept), packages=[],
                            classification_input=dict(report=dict(native_files=[],candidate_inventory=dict(files=[]))))
         kwargs = dict(bundle=self.bundle,rebuilt=self.rebuilt(),review=self.review,original=None)
+        # 保存 artifact 到期（2027-03-10T15:05:55Z）前，不得改用 repo 內較弱的證據退路。
         with self.assertRaisesRegex(ValueError,'after the baseline deadline'):
-            compare(**kwargs,now=datetime(2026,11,24,tzinfo=timezone.utc))
-        after = datetime(2026,11,26,tzinfo=timezone.utc)
+            compare(**kwargs,now=datetime(2026,12,10,tzinfo=timezone.utc))
+        with self.assertRaisesRegex(ValueError,'after the baseline deadline'):
+            compare(**kwargs,now=datetime(2027,3,10,15,5,54,tzinfo=timezone.utc))
+        after = datetime(2027,3,10,15,5,55,tzinfo=timezone.utc)
         result = compare(**kwargs,now=after)
         self.assertEqual(result['mode'],'retained-review')
         self.assertFalse(result['full_path_set_verified'])
@@ -146,3 +152,38 @@ class ContentEquivalenceTests(unittest.TestCase):
         self.put('app.dll',b'changed!')
         with self.assertRaisesRegex(ValueError,'Unexpected changed files: app.dll'):
             compare(self.bundle,self.rebuilt(),self.review,None,now=after)
+
+    def test_baseline_constants_point_to_retained_x_provenance(self):
+        self.assertEqual(BASELINE_RUN, 48575942719)
+        self.assertEqual(BASELINE_ARTIFACT, 'retained-candidate-provenance')
+        self.assertEqual(PROVENANCE_PATHS, {'base':'raw/base-bundle-provenance.json','cpu':'raw/cpu-bundle-provenance.json'})
+        self.assertEqual(DEADLINE, datetime(2027,3,10,15,5,55,tzinfo=timezone.utc))
+
+    def test_base_and_cpu_provenance_are_selected_by_exact_profile_path(self):
+        # 同一保存 artifact 內 base 與 cpu 並存：各 profile 只取自己的固定路徑。
+        cpu_file = self.root/'raw'/'cpu-bundle-provenance.json'
+        write(cpu_file, dict(self.original, profile='cpu'))
+        _, base = provenance_input(self.root, self.review, SOURCE)
+        self.assertEqual(base['profile'], 'base')
+        cpu_review = dict(self.review, provenance_report_sha256=hashlib.sha256(cpu_file.read_bytes()).hexdigest())
+        _, cpu = provenance_input(self.root, cpu_review, SOURCE, profile='cpu')
+        self.assertEqual(cpu['profile'], 'cpu')
+
+    def test_cpu_provenance_placed_at_base_path_is_refused(self):
+        # 選錯 profile：給 cpu 檔當 base。雜湊即使與審閱相符，profile 不符仍必須拒絕。
+        write(self.file, dict(self.original, profile='cpu'))
+        self.review['provenance_report_sha256'] = hashlib.sha256(self.file.read_bytes()).hexdigest()
+        with self.assertRaisesRegex(ValueError,'outside the fixed accepted review'):
+            self.check()
+
+    def test_missing_exact_file_is_refused_even_when_copies_exist_elsewhere(self):
+        # 少檔：基準檔缺席時不得改用其他位置的副本，也不得以另一 profile 代替。
+        decoy = self.root/'elsewhere'/'base-bundle-provenance.json'
+        decoy.parent.mkdir()
+        write(decoy, self.original)
+        write(self.root/'raw'/'cpu-bundle-provenance.json', dict(self.original, profile='cpu'))
+        self.file.unlink()
+        with self.assertRaisesRegex(ValueError,'Missing or unsafe original provenance report: raw/base-bundle-provenance.json'):
+            provenance_input(self.root, self.review, SOURCE)
+        with self.assertRaisesRegex(ValueError,'Unknown provenance profile'):
+            provenance_input(self.root, self.review, SOURCE, profile='x64')
