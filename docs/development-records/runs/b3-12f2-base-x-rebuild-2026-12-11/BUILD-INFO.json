@@ -1,0 +1,34 @@
+{
+  "check": "base-test-build",
+  "schema_version": 1,
+  "candidate_source": "4807d0c8eb8e2b0fe65698f8d5489b12dafbda38",
+  "workflow_source": "02c1b1fd086e6fbac803f763e0b9eb8f9acfed33",
+  "source_version": "0.19.1",
+  "approval_policy": {
+    "source_commit": "02c1b1fd086e6fbac803f763e0b9eb8f9acfed33",
+    "registry_sha256": "aabc31cfca238e3dacab5368e1b1dbda106fe81779228c84035cc17802f0f350",
+    "source_review": {
+      "path": "docs/development-records/runs/b3-9-x-review-2026-12-10/base-source-review.json",
+      "sha256": "14187f3d4ba7244fa1f7ff80ab2cc98e69b00ad12e574204cb6ab886d2dfb327"
+    },
+    "flags": {
+      "runtime_sbom_complete": false,
+      "runtime_sbom_disclosed": true,
+      "redistribution_approved": true,
+      "release_ready": false
+    }
+  },
+  "retention_days": 30,
+  "installer": {
+    "file": "MarkItDownBase-Setup-0.19.1-windows-x64.exe",
+    "sha256": "ad2bfc01375371abe90901436ed2fb399ba146f82d9f8fa548c98131a8fc6225",
+    "bytes": 102476666
+  },
+  "fixed_review_installer_sha256": "baa698875f50fba79083daa58db5156b2dd91ae0d0adecdc16604ba5c32234b8",
+  "byte_identical_installer_to_original": false,
+  "scope": "Fixed application source and native/input/original-notice bytes verified; generated metadata and installer may have build differences",
+  "package_upload_allowed": false,
+  "public_upload_enabled": false,
+  "content_equivalence_sha256": "c8e5acac949d640d69eebd2606d6e88b6ee55cb488c56fc6405c3bf5a0b58add",
+  "content_equivalence_mode": "full-inventory"
+}

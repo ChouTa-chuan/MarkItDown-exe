@@ -1,0 +1,68 @@
+{
+  "check": "base-test-build-audit",
+  "schema_version": 1,
+  "accepted": true,
+  "candidate_source": "4807d0c8eb8e2b0fe65698f8d5489b12dafbda38",
+  "package_files": {
+    "BUILD-INFO.json": {
+      "sha256": "d70325e7c7001279aa3ab0152eeb51a31982a525ca2a73732417899b3c64a85c",
+      "bytes": 1502
+    },
+    "CONTENT-EQUIVALENCE.json": {
+      "sha256": "c8e5acac949d640d69eebd2606d6e88b6ee55cb488c56fc6405c3bf5a0b58add",
+      "bytes": 9830
+    },
+    "known-gaps.json": {
+      "sha256": "db18f348af78cb4fabe22148abd97e0cd9deb3d040c99aaaeb1978bf26bcb144",
+      "bytes": 7527
+    },
+    "known-gaps.md": {
+      "sha256": "545e764d8ec73e5344b7d802c2fe8fe44da01697a967bfcd13f2dc1f7c15ae74",
+      "bytes": 34381
+    },
+    "LICENSE-FILES.json": {
+      "sha256": "5be8b28fd3cd340f341fb1324d2997c10b7e08636cc04527e639e1d332202724",
+      "bytes": 75974
+    },
+    "MarkItDownBase-Setup-0.19.1-windows-x64.exe": {
+      "sha256": "ad2bfc01375371abe90901436ed2fb399ba146f82d9f8fa548c98131a8fc6225",
+      "bytes": 102476666
+    },
+    "README.md": {
+      "sha256": "eb5fcecca6d0f0b755a619113465c9717fa02347bbe0e8a91e31d739ff54199f",
+      "bytes": 1803
+    },
+    "SHA256SUMS.txt": {
+      "sha256": "aa7479cf4f7146dd1e642f11a3acecfb78d9e53afae4077df0500618dd176746",
+      "bytes": 706
+    },
+    "test-build-limitations.md": {
+      "sha256": "be463402a1a98564632edd7ca11ee14c1d7482bfe0a021edc7df945b688ba3af",
+      "bytes": 729
+    }
+  },
+  "license_files": 323,
+  "report_only": true,
+  "package_upload_allowed": false,
+  "retention_days": 30,
+  "lifecycle_installer_sha256": "ad2bfc01375371abe90901436ed2fb399ba146f82d9f8fa548c98131a8fc6225",
+  "windows_executed": true,
+  "hosted_runner": true,
+  "clean_machine_accepted": false,
+  "gpu_executed": false,
+  "generated_native_source_sha256": "45471c146e3b8e43d30c465cc8d769da332055495b00924ffa64ae1f4469d74b",
+  "native_build_evidence_sha256": "0ea6e33211ea7742f2155a11bdae9ac9c4d42a8642e825c72a784d2e1ebfe6af",
+  "application_checks_passed": 10,
+  "lifecycle": {
+    "install_verified": true,
+    "repair_verified": true,
+    "uninstall_verified": true
+  },
+  "environment": {
+    "runner_os": "Windows",
+    "image_version": "20261129.381.1",
+    "platform": "Windows-2022Server-10.0.20348-SP0"
+  },
+  "windows_build_report_sha256": "7b0cb48bc8c4d01a0174f4a693dcc39e1e69ae8e86a4033dd0f5e4e6a5785d64",
+  "installer_validation_sha256": "8d3491b76cb9668916c3597dbfe3bb699d2e900fb28b0829ddce7ec69f5424cb"
+}

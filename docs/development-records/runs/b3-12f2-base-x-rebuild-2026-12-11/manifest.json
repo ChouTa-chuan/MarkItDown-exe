@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-11",
+  "source_commit": "02c1b1fd086e6fbac803f763e0b9eb8f9acfed33",
+  "candidate": "4807d0c8eb8e2b0fe65698f8d5489b12dafbda38",
+  "workflow_run": 48708646825,
+  "ocr_inputs_run": 48706573827,
+  "baseline_run": 48575942719,
+  "result": "accepted",
+  "files": {
+    "plan.json": {
+      "sha256": "288ed9a6d44b978f8fb49c1f32d10c83259a515909525219257a8c96baf72b11",
+      "bytes": 1309
+    },
+    "BUILD-INFO.json": {
+      "sha256": "d70325e7c7001279aa3ab0152eeb51a31982a525ca2a73732417899b3c64a85c",
+      "bytes": 1502
+    },
+    "CONTENT-EQUIVALENCE.json": {
+      "sha256": "c8e5acac949d640d69eebd2606d6e88b6ee55cb488c56fc6405c3bf5a0b58add",
+      "bytes": 9830
+    },
+    "package-audit.json": {
+      "sha256": "73d7e27d890a3f26fe804772da03db44158f3bb5fb29b4ae0a19a939533f9fe9",
+      "bytes": 2460
+    }
+  },
+  "keywords": [
+    "b3-12f2",
+    "base",
+    "candidate X",
+    "content equivalence",
+    "report-only"
+  ]
+}

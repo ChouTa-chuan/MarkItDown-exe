@@ -1,0 +1,36 @@
+{
+  "baseline_run": 48575942719,
+  "retained_review": false,
+  "baseline_artifact": "retained-candidate-provenance",
+  "check": "base-test-build-plan",
+  "schema_version": 1,
+  "candidate_source": "4807d0c8eb8e2b0fe65698f8d5489b12dafbda38",
+  "source_version": "0.19.1",
+  "retention_days": 30,
+  "publish_requested": false,
+  "public_upload_enabled": false,
+  "publish_allowed": false,
+  "approval_policy": {
+    "source_commit": "02c1b1fd086e6fbac803f763e0b9eb8f9acfed33",
+    "registry_sha256": "aabc31cfca238e3dacab5368e1b1dbda106fe81779228c84035cc17802f0f350",
+    "source_review": {
+      "path": "docs/development-records/runs/b3-9-x-review-2026-12-10/base-source-review.json",
+      "sha256": "14187f3d4ba7244fa1f7ff80ab2cc98e69b00ad12e574204cb6ab886d2dfb327"
+    },
+    "flags": {
+      "runtime_sbom_complete": false,
+      "runtime_sbom_disclosed": true,
+      "redistribution_approved": true,
+      "release_ready": false
+    }
+  },
+  "ocr_inputs": {
+    "run_id": 48706573827,
+    "producer_head": "02c1b1fd086e6fbac803f763e0b9eb8f9acfed33",
+    "producer_branch": "main",
+    "artifact_name": "windows-ocr-ci-inputs",
+    "artifact_id": 16484260731,
+    "artifact_digest": "sha256:0e33eaef2a1894260a174596eaa591b8ef1ad280e1d47a2f12001e00995e0087",
+    "expires_at": "2026-12-12T03:35:00Z"
+  }
+}

@@ -1,0 +1,247 @@
+{
+  "check": "base-content-equivalence",
+  "schema_version": 1,
+  "accepted": true,
+  "mode": "full-inventory",
+  "candidate_source": "4807d0c8eb8e2b0fe65698f8d5489b12dafbda38",
+  "counts": {
+    "files": 1774
+  },
+  "pure_modules_sha256": "5b6f2e66b200425fe0b45c5d38257fb355da86c56529bc78334a28b0ab03dbc5",
+  "original_provenance_sha256": "fd63b5c5f698587b531f847a1d349990f1ff0af9da0d025e6ec29bd20bab5cf3",
+  "original_provenance_run": 48575942719,
+  "baseline_download_run": 48575942719,
+  "rebuilt_inventory_sha256": "70bc0ffe4a29d819b7cb852ad4c21f3fff1070aae6975a878d34bf17cb683590",
+  "full_path_set_verified": true,
+  "base_library_member_changes": [],
+  "changed_generated_files": [
+    {
+      "path": "MarkItDownBase.exe",
+      "reason": "PyInstaller 產生的程式入口。Windows 封裝會寫入建置時間及 PE checksum，模組來源清單 SHA-256 另行核對。",
+      "original": {
+        "sha256": "e95825945849f864567ff450300ef0e5da384f42781179a6af746d58dac347dd",
+        "bytes": 12616967
+      },
+      "rebuilt": {
+        "sha256": "3ee59ed6bd17bf515e9e75372618aa0e643457dca5738d83b8fafca0b6fa9327",
+        "bytes": 12616967
+      }
+    },
+    {
+      "path": "_internal/base_library.zip",
+      "reason": "PyInstaller 從固定 CPython 重建的啟動 bytecode ZIP。成員名稱、大小和 CRC 必須與原清單相同。",
+      "original": {
+        "sha256": "84ba1afabdec60f08786c950b2a290a1e100f48bb77f1cf01a31ca6f979250dd",
+        "bytes": 1333717
+      },
+      "rebuilt": {
+        "sha256": "6e896ba0c38abeef65725f40ecafcf62589df491de20dd0a70e9281a631176f4",
+        "bytes": 1333717
+      }
+    },
+    {
+      "path": "_internal/cffi-2.1.1.dist-info/RECORD",
+      "reason": "pip 安裝時重建的套件檔案清單，會反映 wheel 安裝紀錄與本機生成檔。其餘同目錄檔案仍對照。",
+      "original": {
+        "sha256": "8180ef1fdc3df00304f26b3735b95bf75b433a07d50691c7eb69c38c538e2960",
+        "bytes": 3596
+      },
+      "rebuilt": {
+        "sha256": "7b7b9d7c1914879dbfbc791417b946d30e3b5f4e73ce4ad7ff0bada49de89da4",
+        "bytes": 3596
+      }
+    },
+    {
+      "path": "_internal/charset_normalizer-3.5.2.dist-info/RECORD",
+      "reason": "pip 安裝時重建的套件檔案清單，會反映 wheel 安裝紀錄與本機生成檔。其餘同目錄檔案仍對照。",
+      "original": {
+        "sha256": "0a5e4fb5e0d9e0cb51003a1b805d8eb96a96dbbcfe68064592ecdb563fd64997",
+        "bytes": 2868
+      },
+      "rebuilt": {
+        "sha256": "64dd6667a285516e778134e0e770ff713cd492c1502f005f5a647754eacdc4c9",
+        "bytes": 2868
+      }
+    },
+    {
+      "path": "_internal/desktop_app/data/build-profile.json",
+      "reason": "記錄本次生成資產的 SHA-256；固定版本與資產內容由建置驗收重核。",
+      "original": {
+        "sha256": "9ba270b5a066789b9ae09887758cf0e5bcd6911a278b9c8ee06575a13546aa9e",
+        "bytes": 54412
+      },
+      "rebuilt": {
+        "sha256": "9435ee636af8b946e1f191d711f04b87859f9bfc9918f439541a75df08bacd7b",
+        "bytes": 54412
+      }
+    },
+    {
+      "path": "_internal/desktop_app/data/licenses/native/manifest.json",
+      "reason": "記錄本次 PyInstaller 收集的本機來源目錄；DLL 本身仍逐檔對照。",
+      "original": {
+        "sha256": "cca6fe301369305c9edd9d8a68b7dd739341a9f348cb9726e33ed5f88c436675",
+        "bytes": 73169
+      },
+      "rebuilt": {
+        "sha256": "defc97496527aee6a418c065c5dfce55a400a11504c6a028a7594c1b38f35be3",
+        "bytes": 73169
+      }
+    },
+    {
+      "path": "_internal/desktop_app/data/native/manifest.json",
+      "reason": "包含本次生成 native/source.json 的指紋；OCR 引擎與模型本身仍逐檔對照。",
+      "original": {
+        "sha256": "56fec4a92cbf76fc38963e9325afcee477905b40d5c1b960f1a70035d26b627d",
+        "bytes": 4687
+      },
+      "rebuilt": {
+        "sha256": "c9a11c0d3aef2844cb0818163cc9686f419072699003d320dabeb66f5537409b",
+        "bytes": 4687
+      }
+    },
+    {
+      "path": "_internal/desktop_app/data/native/source.json",
+      "reason": "記錄本次 OCR 輸入建置收據的 SHA-256，已重核收據與固定來源。",
+      "original": {
+        "sha256": "580678369b873cf5774029fad988447be9e5c9cb224127a833e544a7ea37950b",
+        "bytes": 536
+      },
+      "rebuilt": {
+        "sha256": "45471c146e3b8e43d30c465cc8d769da332055495b00924ffa64ae1f4469d74b",
+        "bytes": 536
+      }
+    },
+    {
+      "path": "_internal/idna-3.20.dist-info/RECORD",
+      "reason": "pip 安裝時重建的套件檔案清單，會反映 wheel 安裝紀錄與本機生成檔。其餘同目錄檔案仍對照。",
+      "original": {
+        "sha256": "bf1a542d3903d40767a88ea2bee6ee48f21a2cfc1c8cc2ec3291d457b672d2de",
+        "bytes": 1877
+      },
+      "rebuilt": {
+        "sha256": "33b7a1a349834b9e5e7509b5ffb0fa1ea47f18e8aa46f8015ff8a71e6972fd1d",
+        "bytes": 1877
+      }
+    },
+    {
+      "path": "_internal/mammoth-1.13.0.dist-info/RECORD",
+      "reason": "pip 安裝時重建的套件檔案清單，會反映 wheel 安裝紀錄與本機生成檔。其餘同目錄檔案仍對照。",
+      "original": {
+        "sha256": "1b5b30b988008832ef64caa52147f25d5cfb26d706419a6875d1d223bf848029",
+        "bytes": 6998
+      },
+      "rebuilt": {
+        "sha256": "a4f2296b077938d78057761d16211dc4b3c2cc12a0fc52d0dfd2926f69aef73f",
+        "bytes": 6998
+      }
+    },
+    {
+      "path": "_internal/markdownify-1.2.3.dist-info/RECORD",
+      "reason": "pip 安裝時重建的套件檔案清單，會反映 wheel 安裝紀錄與本機生成檔。其餘同目錄檔案仍對照。",
+      "original": {
+        "sha256": "355a3569029773a763d508d273bfb422c9dcf48ddd9c66fc327067a5f17d1d22",
+        "bytes": 1200
+      },
+      "rebuilt": {
+        "sha256": "9be457538e90ec9188a893ea7e0846c7095527798c31cb76c0280b08603c1a0e",
+        "bytes": 1200
+      }
+    },
+    {
+      "path": "_internal/markitdown-0.1.9.dist-info/RECORD",
+      "reason": "pip 安裝時重建的套件檔案清單，會反映 wheel 安裝紀錄與本機生成檔。其餘同目錄檔案仍對照。",
+      "original": {
+        "sha256": "d9728f3dbf508c21618e74a3222c7ceb38835ab1ca0cbb395c5e5f924eaaeaf2",
+        "bytes": 7537
+      },
+      "rebuilt": {
+        "sha256": "2bc658df447b365401a93854edce14ca24e4c21e332b3cc255d0fe03894efa5b",
+        "bytes": 7537
+      }
+    },
+    {
+      "path": "_internal/markitdown_desktop-0.19.1.dist-info/RECORD",
+      "reason": "pip 安裝時重建的套件檔案清單，會反映 wheel 安裝紀錄與本機生成檔。其餘同目錄檔案仍對照。",
+      "original": {
+        "sha256": "40ec836f2cbaa4f7134de058724347b5ee603aa86efdc295059122c1f7715b62",
+        "bytes": 44455
+      },
+      "rebuilt": {
+        "sha256": "b8559253ba19f89ff83fd082b849e2d8acccdc1489fcfe0de720d60939fa9502",
+        "bytes": 44455
+      }
+    },
+    {
+      "path": "_internal/numpy-2.5.4.dist-info/RECORD",
+      "reason": "pip 安裝時重建的套件檔案清單，會反映 wheel 安裝紀錄與本機生成檔。其餘同目錄檔案仍對照。",
+      "original": {
+        "sha256": "d3dc91e603635c101a655ce2103a42e1ae588afdb89e3412f91553982bdf2d37",
+        "bytes": 113361
+      },
+      "rebuilt": {
+        "sha256": "309e58f934acb0a1217de0c7dbc35be5d252170a71a91fc4c5a7c507a9e52289",
+        "bytes": 113361
+      }
+    },
+    {
+      "path": "_internal/onnxruntime-1.31.1.dist-info/RECORD",
+      "reason": "pip 安裝時重建的套件檔案清單，會反映 wheel 安裝紀錄與本機生成檔。其餘同目錄檔案仍對照。",
+      "original": {
+        "sha256": "79bfc2328de34059b28010c16aa013f57e87dd01669815f1d80d20bfc6db4e2c",
+        "bytes": 60839
+      },
+      "rebuilt": {
+        "sha256": "65d17c4395f5345c5c13f1171db0d0082c5c8528b0777e91960f7b827cee89fc",
+        "bytes": 60839
+      }
+    },
+    {
+      "path": "_internal/pdfplumber-0.11.9.dist-info/RECORD",
+      "reason": "pip 安裝時重建的套件檔案清單，會反映 wheel 安裝紀錄與本機生成檔。其餘同目錄檔案仍對照。",
+      "original": {
+        "sha256": "d7a9c1a86e379107390af220a95b6d94f43b3818e7a3a6ca2eeec7189e9b4305",
+        "bytes": 3527
+      },
+      "rebuilt": {
+        "sha256": "211e60081fc1dfcfd694bc95c76925bd865f5dcefd661ded597208e080f56e48",
+        "bytes": 3527
+      }
+    },
+    {
+      "path": "_internal/pypdfium2-5.14.0.dist-info/RECORD",
+      "reason": "pip 安裝時重建的套件檔案清單，會反映 wheel 安裝紀錄與本機生成檔。其餘同目錄檔案仍對照。",
+      "original": {
+        "sha256": "48825639144018018ce62cb5fbb916aec6df31557a7e98a0038a7efc0affce54",
+        "bytes": 9614
+      },
+      "rebuilt": {
+        "sha256": "be369b332490c22ac0c975a98ce8d676db22ebfa4b1f80898c2187e6aeacc61f",
+        "bytes": 9614
+      }
+    },
+    {
+      "path": "_internal/pyside6_essentials-6.12.0.dist-info/RECORD",
+      "reason": "pip 安裝時重建的套件檔案清單，會反映 wheel 安裝紀錄與本機生成檔。其餘同目錄檔案仍對照。",
+      "original": {
+        "sha256": "440a3fb3101476414563ab1c0ee05e7a82efd86e6b04f2984a74c090845c5009",
+        "bytes": 302299
+      },
+      "rebuilt": {
+        "sha256": "c602342d5c7ed55fd9c2b5bf06ddcfe6124b9d9406a9eea70ac3b8c9ebe8a86d",
+        "bytes": 302299
+      }
+    },
+    {
+      "path": "base-install-catalog.json",
+      "reason": "安裝器從本次 bundle 生成路徑及指紋索引，跟隨生成資產差異。",
+      "original": {
+        "sha256": "37c57e9a6e2dc59d611fd4daed54ced0d879c16917dbdf9eb4963f7f08410a44",
+        "bytes": 335525
+      },
+      "rebuilt": {
+        "sha256": "f84aa81faafa0d8f1efab4ad2b19e15d377ff578b293cb06b01017487b4dbfdf",
+        "bytes": 335525
+      }
+    }
+  ]
+}
