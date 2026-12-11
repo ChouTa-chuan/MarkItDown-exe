@@ -291,9 +291,13 @@ def vector_assess(vectors, blocked=None):
     return assess
 
 
-# 目前真實 gates 的預期情況（合成）：cpu 只剩 redistribution_approved 擋住。
-CURRENT_CPU_VECTOR = (False, True, False, False)
-CURRENT_BLOCKS = {'cpu': {'redistribution_approved': ['cpu-redistribution-decision']}}
+# 目前真實 gates 的預期情況（合成）：B3-11d 後 cpu 為 (F,T,T,F)，再散布已無阻擋；runtime_sbom_complete 與 release_ready 仍擋住。
+CURRENT_CPU_VECTOR = (False, True, True, False)
+CURRENT_BLOCKS = {'cpu': {'runtime_sbom_complete': ['cpu-cpython', 'cpu-wheels'],
+                          'release_ready': ['cpu-clean-machine-manual']}}
+# B3-11 之前的 cpu 向量（再散布仍被 cpu-redistribution-decision 擋住），用來證明向量不符時 observe 不會放行。
+PRE_B311D_CPU_VECTOR = (False, True, False, False)
+PRE_B311D_BLOCKS = {'cpu': {'redistribution_approved': ['cpu-redistribution-decision']}}
 
 
 class CpuObserveTests(unittest.TestCase):
@@ -322,15 +326,27 @@ class CpuObserveTests(unittest.TestCase):
         with mock.patch.object(build.gates, 'assess', side_effect=assess):
             return build.observe(**args)
 
-    def test_current_cpu_vector_is_reported_not_eligible_with_blocking_entry(self):
+    def test_current_cpu_vector_is_eligible_but_still_never_publish(self):
+        """B3-11d：cpu 實際向量 (F,T,T,F) 與 EXPECTED_FLAGS 吻合，observe 報告 eligible，但 publish_allowed 恆為 False。"""
         vectors = {'base': build.EXPECTED_FLAGS['base'], 'cpu': CURRENT_CPU_VECTOR}
         report = self.observe(vector_assess(vectors, CURRENT_BLOCKS))
         cpu = report['profiles']['cpu']
         self.assertEqual(cpu['actual_vector'], list(CURRENT_CPU_VECTOR))
         self.assertEqual(cpu['expected_vector'], list(build.EXPECTED_FLAGS['cpu']))
+        self.assertIs(cpu['eligible'], True)
+        self.assertEqual(cpu['blocked_by_gate']['runtime_sbom_complete'], ['cpu-cpython', 'cpu-wheels'])
+        self.assertIs(report['profiles']['base']['eligible'], True)
+        self.assertIs(report['eligible'], True)
+        self.assertIs(report['publish_allowed'], False)
+
+    def test_pre_b311d_cpu_vector_is_not_eligible_with_redistribution_block(self):
+        """B3-11 之前的 (F,T,F,F) 與預期不符，observe 必須報告 not eligible 並列出再散布阻擋條目。"""
+        vectors = {'base': build.EXPECTED_FLAGS['base'], 'cpu': PRE_B311D_CPU_VECTOR}
+        report = self.observe(vector_assess(vectors, PRE_B311D_BLOCKS))
+        cpu = report['profiles']['cpu']
+        self.assertEqual(cpu['actual_vector'], list(PRE_B311D_CPU_VECTOR))
         self.assertIs(cpu['eligible'], False)
         self.assertIn('cpu-redistribution-decision', cpu['blocked_by_gate']['redistribution_approved'])
-        self.assertIs(report['profiles']['base']['eligible'], True)
         self.assertIs(report['eligible'], False)
         self.assertIs(report['publish_allowed'], False)
 

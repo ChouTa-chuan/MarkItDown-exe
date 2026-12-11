@@ -3,6 +3,7 @@
 本檔記錄每次專案更新。**程式版本以 pyproject.toml 為準；架構指引版本獨立計算。** 原始碼版本不代表已發布 Windows 安裝包、Git tag 或 GitHub Release。
 
 ## 更新中
+- 2026-12-11：B3-11d：`cpu-redistribution-decision` 依使用者 U2 決定轉為 user_approved（決定出處為 2026-12-11 存檔 D 節整列，證據比照 B3-11 的 12 項；只代表再散布門檻關閉，不代表允許上傳）；cpu 旗標 (F,T,T,F)，與 `EXPECTED_FLAGS` 吻合；候選綁定清單重生為 722 列（`b3-11d-cpu-redistribution-2026-12-11`，`--git` 通過 722、失敗 4、未執行 2）；重生 `docs/history-index.md`（15c99c4 未重生）。測試總數 1699（+2），workflow `EXPECTED_TESTS` 同步為 1699。
 - 2026-12-10：B3-12f1（Linux 程式與測試，未提交）：基本包測試版建置腳本改綁固定候選 X（`4807d0c`，審閱 `b3-9-x-review-2026-12-10`），明確拒絕舊 b17d51b；對照基準改為 X 的保存 provenance（run 48575942719，`retained-candidate-provenance`，依 profile 取固定路徑 `raw/base-bundle-provenance.json`，不搜尋）；到期日 2027-03-10T15:05:55Z 前不得用 repo 證據退路。`PUBLIC_UPLOAD_ENABLED` 維持 False。測試總數 1648（+5），workflow 未改（12f2）。
 - 2026-12-10：B3-12f3（coder 實作，尚未提交）：新增 `scripts/cpu_content_equivalence.py`（cpu bundle 與 X 保存子集的路徑集合、非生成檔逐檔與 K4 確切生成檔對照、base_library 成員 CRC；cpu ZIP 內部一致性；測試通道基本包的結構對照）；`cpu_test_build.observe()` 只報告實際向量與阻擋條目、publish_allowed 恆為 False；新增 49 個測試，合併 12f1 後 EXPECTED_TESTS 1697。
 - 2026-12-10：B3-11 STATUS／進度頁同步：cpu 旗標 (F,T,F,F)，測試總數 1643；下一步 U2、12f、12c2、B3-13。
