@@ -3,6 +3,7 @@
 本檔記錄每次專案更新。**程式版本以 pyproject.toml 為準；架構指引版本獨立計算。** 原始碼版本不代表已發布 Windows 安裝包、Git tag 或 GitHub Release。
 
 ## 更新中
+- 2026-12-10：B3-12f1（Linux 程式與測試，未提交）：基本包測試版建置腳本改綁固定候選 X（`4807d0c`，審閱 `b3-9-x-review-2026-12-10`），明確拒絕舊 b17d51b；對照基準改為 X 的保存 provenance（run 48575942719，`retained-candidate-provenance`，依 profile 取固定路徑 `raw/base-bundle-provenance.json`，不搜尋）；到期日 2027-03-10T15:05:55Z 前不得用 repo 證據退路。`PUBLIC_UPLOAD_ENABLED` 維持 False。測試總數 1648（+5），workflow 未改（12f2）。
 - 2026-12-10：B3-11 STATUS／進度頁同步：cpu 旗標 (F,T,F,F)，測試總數 1643；下一步 U2、12f、12c2、B3-13。
 - 2026-12-10：B3-11：cpu-microsoft、cpu-geos、cpu-rapidocr-models 依使用者決定轉為 user_approved（決定出處為 2026-12-10 B3-10b／B3-10c 存檔，皆為隨包揭露，不代表允許上傳）；候選綁定清單重生為 709 列（`b3-11-cpu-approvals-2026-12-10`）；cpu 旗標 (F,T,F,F)，再散布仍待 cpu-redistribution-decision。測試總數 1643（+1）。
 - 2026-12-10：B3-9b2 完成（PR 104、105、107、108、109）：保存候選 X 的 provenance（artifact 16419199061）；`embedded_runtime.py --profile cpu` 與 X 基準 `cpu_build_tools_audit.py`（Checks 註解分片取回）；cpu 28 列來源對照、71 對舊證據改綁 X；cpu-source-attribution 與 cpu-archives 轉 evidence_complete；綁定稽核失敗 5→4（皆為規則限制）。相對前版：cpu 四旗標仍 false，`runtime_sbom_disclosed` 阻擋剩 cpu-geos／cpu-microsoft／cpu-rapidocr-models；base 旗標不變。驗證：CI 全綠、完整回歸 1642（本機 chi_tra 為環境失敗）。未完成：B3-11b／c、12f、12c2、B3-13、B3-6d。測試總數 1642。
