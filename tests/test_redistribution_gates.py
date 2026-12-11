@@ -462,30 +462,46 @@ class GateTests(unittest.TestCase):
                 self.assertEqual(set(result['coverage']['native_files']), {x['file'] for x in native})
                 self.assertEqual(set(result['coverage']['review_reasons']), set(self.reports[profile]['review_reasons']))
                 self.assertTrue(result['unclosed_obligations'])
-                # 兩 profile 都不得宣告完整盤點或 release；只有 base 的揭露與再散布由使用者決定推導為 true。
+                # 兩 profile 都不得宣告完整盤點或 release；base 與 cpu 的揭露與再散布由使用者決定推導為 true。
                 self.assertIs(result['runtime_sbom_complete'], False)
                 self.assertIs(result['release_ready'], False)
         base = self.assess('base')
         self.assertIs(base['runtime_sbom_disclosed'], True)
         self.assertIs(base['redistribution_approved'], True)
         cpu = self.assess('cpu')
-        # B3-11：cpu 的四旗標預期為 (complete F, disclosed T, redistribution F, release F)。
-        # 再散布仍被 cpu-redistribution-decision 擋住，release 仍被 cpu-clean-machine-manual 擋住。
+        # B3-11d：cpu-redistribution-decision 於 2026-12-11 經使用者 U2 決定轉為 user_approved，
+        # cpu 的四旗標因此為 (complete F, disclosed T, redistribution T, release F)，與 cpu_test_build.EXPECTED_FLAGS 吻合。
+        # 再散布門檻關閉不代表允許上傳；runtime_sbom_complete 仍擋 cpu-cpython、cpu-wheels，release 仍被 cpu-clean-machine-manual 擋住。
         self.assertEqual(
             (cpu['runtime_sbom_complete'], cpu['runtime_sbom_disclosed'], cpu['redistribution_approved'], cpu['release_ready']),
-            (False, True, False, False))
+            (False, True, True, False))
         self.assertEqual(cpu['blocked_by_gate']['runtime_sbom_disclosed'], [])
-        self.assertEqual(cpu['blocked_by_gate']['redistribution_approved'], ['cpu-redistribution-decision'])
+        self.assertEqual(cpu['blocked_by_gate']['redistribution_approved'], [])
         self.assertEqual(cpu['blocked_by_gate']['release_ready'], ['cpu-clean-machine-manual'])
         self.assertEqual(cpu['blocked_by_gate']['runtime_sbom_complete'], ['cpu-cpython', 'cpu-wheels'])
+
+    def test_cpu_redistribution_decision_is_user_approved_from_archived_u2_row(self):
+        """B3-11d：cpu-redistribution-decision 依使用者 U2（2026-12-11）轉為 user_approved，決定出處指向固定存檔的整列。
+        requires_user_decision 保持 true、accepted_gaps 為空；這只代表再散布門檻關閉，不代表允許上傳。"""
+        entry = self.cpu_entry('cpu-redistribution-decision')
+        self.assertEqual(entry['status'], 'user_approved')
+        self.assertIs(entry['requires_user_decision'], True)
+        self.assertEqual(entry['accepted_gaps'], [])
+        self.assertEqual(entry['gates'], ['redistribution_approved'])
+        source = entry['decision_source']
+        self.assertEqual(source['path'], 'docs/history/status/2026-12-11-u2-decisions.md')
+        self.assertEqual(source['sha256'], 'e408cff9fe3c983d622119eec5d809e5086f163701629d44f4358f83b0e5ab57')
+        self.assertTrue(source['quote'].startswith('| 2026-12-11 | 使用者'))
+        self.assertIn('U2：cpu-redistribution-decision', source['quote'])
+        self.assertTrue(source['quote'].endswith('B3-13 上傳授權另行詢問 |'))
 
     def cpu_entry(self, identifier):
         return next(e for e in self.registry['profiles']['cpu']['entries'] if e['id'] == identifier)
 
     def test_cpu_decision_quotes_must_be_exact_archived_rows(self):
-        """B3-11：cpu-microsoft、cpu-geos、cpu-rapidocr-models 的決定出處必須逐字對回存檔 D 節的整列。
-        改一個字或指到不存在的列都要被拒絕；不能因為條目已是 user_approved 就略過檢查。"""
-        for identifier in ('cpu-microsoft', 'cpu-geos', 'cpu-rapidocr-models'):
+        """B3-11／B3-11d：cpu-microsoft、cpu-geos、cpu-rapidocr-models 與 cpu-redistribution-decision 的決定出處
+        必須逐字對回存檔 D 節的整列。改一個字或指到不存在的列都要被拒絕；不能因為條目已是 user_approved 就略過檢查。"""
+        for identifier in ('cpu-microsoft', 'cpu-geos', 'cpu-rapidocr-models', 'cpu-redistribution-decision'):
             with self.subTest(entry=identifier):
                 self.setUp()
                 quote = self.cpu_entry(identifier)['decision_source']['quote']
@@ -788,7 +804,10 @@ class GateTests(unittest.TestCase):
         base = gates.assess(self.reports['base'], self.registry, root=self.temp)
         cpu = gates.assess(self.reports['cpu'], self.registry, root=self.temp)
         self.assertTrue(all(base[f] is True for f in gates.FLAGS))
-        self.assertTrue(all(cpu[f] is False for f in gates.FLAGS))
+        # B3-11d：真實 cpu 條目在 U2 後再散布門檻為 true；完整盤點與 release 仍未關閉，故仍為 false。
+        self.assertIs(cpu['runtime_sbom_complete'], False)
+        self.assertIs(cpu['redistribution_approved'], True)
+        self.assertIs(cpu['release_ready'], False)
 
     def test_engineering_completion_does_not_grant_redistribution(self):
         self.synthetic_closed()

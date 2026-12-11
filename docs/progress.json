@@ -1,10 +1,10 @@
 {
   "updated": "2026-12-10",
   "environment": "Linux 混合／獨立模組完整回歸與 hosted Windows 的 GEOS 預載及凍結 worker 驗證。",
-  "tests_passed": 1640,
-  "headline": "B3-11 已完成：cpu-microsoft、cpu-geos、cpu-rapidocr-models 依使用者決定轉為隨包揭露接受；cpu 旗標 (F,T,F,F)，只剩 cpu-redistribution-decision（U2）擋住再散布核准",
-  "blocker": "cpu redistribution_approved 只剩 cpu-redistribution-decision（U2）與乾淨機驗收；B3-13 上傳授權與 U2 待使用者決定；cpu 測試包流程在 U2 前仍被 EXPECTED_FLAGS 拒絕；B3-6d 待真實簡中掃描。",
-  "next": "12f（綁定 X 的測試版產出與逐檔對照；cpu 向量比對 U2 前會失敗）、12c2（需使用者批准 Environment 與日期）、B3-13 與 U2、B3-9b2c（選配）、B3-6d。",
+  "tests_passed": 1699,
+  "headline": "B3-11d 已完成：使用者 U2＝A，cpu 再散布門檻關閉，cpu 旗標 (F,T,T,F)；12f1／12f3 已合併、12f2 審查通過，接著 hosted 只報告試跑",
+  "blocker": "cpu runtime_sbom_complete 擋於 cpu-cpython／cpu-wheels，release_ready 擋於乾淨機驗收；B3-13 上傳授權尚未詢問（不上傳維持）；12f4 的 12c2 簽署需使用者在 GitHub 核准 Environment；B3-6d 待真實簡中掃描。",
+  "next": "12f2 合併後 hosted 只報告試跑、12f4（含 12c2 簽署）、12f5 證據；B3-9b2c（選配）、B3-6d。須在 2027-03-10 前完成。",
   "milestones": [
     {
       "id": "m0",
@@ -262,7 +262,7 @@
     "RAM 是軟性預算，無法保證瞬間不超量；模型負載尚未校準。",
     "本頁為可離線開啟的資料快照，不會自動連線取得最新狀態。"
   ],
-  "tests_run": 1643,
+  "tests_run": 1702,
   "tests_expected_failures": 0,
   "component_rollout": {
     "version": "0.4",

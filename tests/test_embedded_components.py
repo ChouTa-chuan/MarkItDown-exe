@@ -257,7 +257,10 @@ class GateIntegrationTests(unittest.TestCase):
         self.assertEqual(catalog['catalog'], 'packaging/embedded/cpu-windows.json')
         self.assertEqual(catalog['wheels'], 8)
         self.assertEqual(set(catalog['unknown_by_entry']), {'cpu-wheels'})
-        self.assertTrue(all(result[flag] is False for flag in gates.FLAGS))
+        # B3-11d：cpu-redistribution-decision 已 user_approved，再散布門檻為 true；完整盤點與 release 仍未關閉。
+        self.assertIs(result['runtime_sbom_complete'], False)
+        self.assertIs(result['redistribution_approved'], True)
+        self.assertIs(result['release_ready'], False)
 
 
 if __name__ == '__main__':

@@ -1492,10 +1492,63 @@
           "required_evidence": [
             "對應候選的門檻確認：Microsoft、適用 LGPL、版本／建置宣告未知處與工具／模型限制，不由協調者代決定"
           ],
-          "evidence": [],
-          "status": "open",
+          "evidence": [
+            {
+              "path": "docs/development-records/runs/b3-4-cpu-microsoft-redistribution-2026-11-21/cpu-microsoft-basis.json",
+              "sha256": "9ef6a4dcb48fb71fa56d656c94b451075e72db286a80839a14263d3f4f2f47a9"
+            },
+            {
+              "path": "docs/development-records/runs/b3-4-cpu-microsoft-redistribution-2026-11-21/cpython-PC-crtlicense.txt",
+              "sha256": "3c71b3ae243121f6f227374cd1ef7c59ed07b1969b330d0e947f91a3a1b3fd73"
+            },
+            {
+              "path": "docs/development-records/runs/b3-4b-cpython-vcruntime-official-2026-11-21/README.md",
+              "sha256": "30ed7f2f0fd8fa08802e2fa848a3f95a13c409c24c26631b2ba8c19728f66e73"
+            },
+            {
+              "path": "docs/development-records/runs/a12b-evidence-wiring-2026-11-18/community-source.json",
+              "sha256": "9c4b38eefaee0f3ed73ae8de72828ee65577ea2971c09be2f6965c0041097a07"
+            },
+            {
+              "path": "src/desktop_app/data/licenses/geos-lgpl-notice.md",
+              "sha256": "20d7cac1503594c6f6422cf7c7d386bcf271df6191eb0aeb07e094eb4884a736"
+            },
+            {
+              "path": "docs/development-records/runs/b3-3-geos-replacement-2026-11-21/frozen-worker.json",
+              "sha256": "7b9ed96ef901ae43e97dec83f855f5335783ad9070331e0e0839bb35a154c87e"
+            },
+            {
+              "path": "docs/development-records/runs/b3-3-geos-replacement-2026-11-21/README.md",
+              "sha256": "ffdd8b6666c895a4f57aa9b64e1c3a713ba3e225d13a4e2140fe2f23d6fffb36"
+            },
+            {
+              "path": "packaging/ocr-models/ppocrv6-small-rec.json",
+              "sha256": "0e42d4a71702350eda3ce916bdb438112c13113a70ea6419f6b1668692d31f48"
+            },
+            {
+              "path": "packaging/ocr-models/MODEL-NOTICE.md",
+              "sha256": "d1d339037ee2965ad568a95863881d5a48c8d1d98f5c54feab171073fc1d8138"
+            },
+            {
+              "path": "packaging/ocr-models/PaddleOCR-LICENSE.txt",
+              "sha256": "3840c5c0c61c294264d2dd77b8777be6ddd90121ef4e0e64abcd22edea581d6e"
+            },
+            {
+              "path": "src/desktop_app/data/licenses/known-gaps.md",
+              "sha256": "545e764d8ec73e5344b7d802c2fe8fe44da01697a967bfcd13f2dc1f7c15ae74"
+            },
+            {
+              "path": "docs/development-records/runs/b3b5-official-onnx-rerun-2026-11-20/official-onnx-check.json",
+              "sha256": "1d7a683f794d5549e2b77df5eb8d70eeef567affdad0e7f2a220780d9b18be68"
+            }
+          ],
+          "status": "user_approved",
           "requires_user_decision": true,
-          "decision_source": null,
+          "decision_source": {
+            "path": "docs/history/status/2026-12-11-u2-decisions.md",
+            "sha256": "e408cff9fe3c983d622119eec5d809e5086f163701629d44f4358f83b0e5ab57",
+            "quote": "| 2026-12-11 | 使用者在對話中選擇『A．同意（推薦）』（AskUserQuestion，針對 U2：cpu-redistribution-decision，CPU 再散布門檻視為已達成） | cpu-redistribution-decision 轉 user_approved，只代表再散布門檻關閉，不代表允許上傳；PUBLIC_UPLOAD_ENABLED 與 CPU_PUBLIC_UPLOAD_ENABLED 維持關閉，B3-13 上傳授權另行詢問 |"
+          },
           "gates": [
             "redistribution_approved"
           ],
