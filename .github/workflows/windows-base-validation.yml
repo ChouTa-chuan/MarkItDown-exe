@@ -32,7 +32,7 @@ on:
         required: false
         type: string
       prepare_test_build:
-        description: '組裝並對照固定 b17d51b 測試版'
+        description: '組裝並對照固定候選 X（4807d0c）測試版'
         required: false
         type: boolean
         default: false
@@ -46,7 +46,9 @@ on:
         required: false
         type: string
       saved_baseline_run:
-        description: '已備份原始 provenance 的試跑 run；空白使用固定 run 44295039865'
+        # 留空即可：預設使用 X 的保存 provenance（run 48575942719，artifact retained-candidate-provenance）。
+        # 腳本若收到此值會改用 b1b-fixed-baseline-report 名稱，該名稱已不再產生，不建議填寫。
+        description: '留空（預設為 X 保存 provenance 的 run 48575942719）；不建議填寫'
         required: false
         type: string
       retained_review:
@@ -258,7 +260,8 @@ jobs:
     timeout-minutes: 35
     env:
       # payload 與政策分開 checkout；不得把 workflow 的 SHA 改寫成 payload 的來源。
-      MARKITDOWN_CANDIDATE_SOURCE: b17d51bc99f8402f16b99f98bbe3b3370530bc6c
+      # B3-12f2：固定候選 X（4807d0c）。舊 b17d51b 已由 X 取代，腳本也會明確拒絕它。
+      MARKITDOWN_CANDIDATE_SOURCE: 4807d0c8eb8e2b0fe65698f8d5489b12dafbda38
     steps:
       # 還原固定審閱使用的工作區與建置路徑，避免本機 wheel 的 direct_url.json 因子資料夾重寫。
       - name: Checkout immutable application source
@@ -274,7 +277,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
-          # A13b 固定候選的 python312.dll PE 版本；避免 minor 選擇器日後漂移。
+          # 固定候選 X 審閱記錄的 CPython 3.12.10（python312.dll PE 版本）；避免 minor 選擇器日後漂移。
           python-version: '3.12.10'
       - name: Plan fixed source and validated OCR inputs
         id: plan
@@ -296,6 +299,9 @@ jobs:
           run-id: ${{ steps.plan.outputs.inputs_run }}
           name: ${{ steps.plan.outputs.inputs_name }}
           path: out/test-build-inputs
+      # 下載 X 的保存 provenance（retained-candidate-provenance，run 48575942719）。
+      # artifact 內固定路徑為 raw/base-bundle-provenance.json 與 raw/cpu-bundle-provenance.json；
+      # 腳本只打開 raw/base-bundle-provenance.json，不搜尋。解壓根目錄需為 artifact 的上傳根（actions/download-artifact@v4 行為）。
       - name: Download fixed baseline provenance reports
         if: ${{ steps.plan.outputs.retained_review == 'false' }}
         uses: actions/download-artifact@v4
@@ -304,12 +310,13 @@ jobs:
           run-id: ${{ steps.plan.outputs.baseline_run }}
           name: ${{ steps.plan.outputs.baseline_artifact }}
           path: out/test-build-baseline
+      # 只核對不複製：原件已由 X 的保存 artifact 保留，不再另存一份新的基準 artifact。
       - name: Verify original provenance before rebuilding the bundle
         if: ${{ steps.plan.outputs.retained_review == 'false' }}
         working-directory: control
         shell: pwsh
         run: |
-          python scripts/base_test_build.py --verify-baseline --plan-file "$env:GITHUB_WORKSPACE/out/test-build-reports/plan.json" --baseline "$env:GITHUB_WORKSPACE/out/test-build-baseline" --baseline-copy "$env:GITHUB_WORKSPACE/out/test-build-baseline-backup/bundle-provenance.json"
+          python scripts/base_test_build.py --verify-baseline --plan-file "$env:GITHUB_WORKSPACE/out/test-build-reports/plan.json" --baseline "$env:GITHUB_WORKSPACE/out/test-build-baseline"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Verify native input bytes against the fixed candidate
         working-directory: control
@@ -360,15 +367,8 @@ jobs:
         run: |
           python scripts/base_test_build.py --publish-page 3 --plan-file "$env:GITHUB_WORKSPACE/out/test-build-reports/plan.json" --reports "$env:GITHUB_WORKSPACE/out/test-build-reports"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      # 只有報告式試跑可備份有期限的原件。公開 run 僅有產品與報告兩個 artifact。
-      - name: Preserve verified original provenance from the trial
-        if: ${{ always() && steps.plan.outcome == 'success' && !inputs.publish_test_build && !inputs.retained_review }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: b1b-fixed-baseline-report
-          path: out/test-build-baseline-backup/bundle-provenance.json
-          retention-days: 30
-          if-no-files-found: ignore
+      # 不再另存原始 provenance：X 的原件已由 retained-candidate-provenance 保留（到期 2027-03-10），
+      # 重複上傳只會多出一份 30 天的副本，且舊的 b1b-fixed-baseline-report 名稱已不再產生。
       # 產品目錄與報告目錄不可互用。
       - name: Upload test-build reports only
         if: always()
