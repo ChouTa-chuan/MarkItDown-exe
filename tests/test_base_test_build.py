@@ -59,12 +59,35 @@ class BaseTestBuildTests(unittest.TestCase):
             self.fail('Unexpected API call: '+endpoint)
         return api
 
-    def test_superseded_b1b_policy_is_refused_and_non_main_cannot_publish(self):
-        # B3-9h：B1b 候選已被 X 取代，政策與計畫都必須明確拒絕（不得靜默沿用舊候選）。
-        with self.assertRaisesRegex(ValueError, 'B1b 候選已被 B3-9 取代'):
+    def test_policy_accepts_fixed_candidate_x_and_refuses_legacy_or_other_commits(self):
+        # B3-12f1：政策綁固定候選 X，旗標 (F,T,T,F)；舊 b17d51b 與其他提交一律拒絕。
+        result = build.policy(ROOT)
+        self.assertEqual(result['flags'], dict(zip(build.FLAGS, (False, True, True, False))))
+        self.assertEqual(result['flags'], build.EXPECTED_FLAGS)
+        self.assertEqual(result['source_review']['path'], build.REVIEW)
+        self.assertEqual(build.SOURCE, '4807d0c8eb8e2b0fe65698f8d5489b12dafbda38')
+        self.assertIn('b3-9-x-review-2026-12-10', build.REVIEW)
+        with mock.patch.object(build, 'SOURCE', build.LEGACY_SOURCE), \
+             self.assertRaisesRegex(ValueError, 'Superseded B1b candidate b17d51b'):
             build.policy(ROOT)
-        with self.assertRaisesRegex(ValueError, 'B1b 候選已被 B3-9 取代'):
+        with mock.patch.object(build, 'SOURCE', build.LEGACY_SOURCE), \
+             self.assertRaisesRegex(ValueError, 'Superseded B1b candidate b17d51b'):
             build.make_plan(api=self.fake_api())
+        with mock.patch.object(build, 'SOURCE', '0'*40), \
+             self.assertRaisesRegex(ValueError, 'differs from the fixed candidate X'):
+            build.policy(ROOT)
+        # 登記表若被改指其他提交（即使 SOURCE 不變），也必須拒絕。
+        import redistribution_gates as gates
+        real_read_json = gates.read_json
+        def tampered(path):
+            data = real_read_json(path)
+            if str(path).endswith('obligations.json'):
+                data = copy.deepcopy(data)
+                data['profiles']['base']['source_commit'] = 'e'*40
+            return data
+        with mock.patch.object(gates, 'read_json', side_effect=tampered), \
+             self.assertRaisesRegex(ValueError, 'differs from the fixed candidate X'):
+            build.policy(ROOT)
         for ref in ('refs/heads/codex/b1b', 'refs/tags/main', 'refs/pull/38/merge', ''):
             with self.subTest(ref=ref), mock.patch.dict(build.os.environ, {'GITHUB_REF': ref}), \
                  self.assertRaisesRegex(ValueError, 'requires refs/heads/main'):
@@ -224,7 +247,7 @@ class BaseTestBuildTests(unittest.TestCase):
         reports=root/'build/reports'
         (reports/'installer').mkdir(parents=True)
         policy=dict(source_commit='a'*40)
-        build.write(root/'plan.json',dict(check='base-test-build-plan',approval_policy=policy,publish_requested=False,publish_allowed=False,retained_review=False,baseline_run=44295039865,source_version='0.19.1'))
+        build.write(root/'plan.json',dict(check='base-test-build-plan',approval_policy=policy,publish_requested=False,publish_allowed=False,retained_review=False,baseline_run=build.equivalence.BASELINE_RUN,source_version='0.19.1'))
         build.write(reports/'windows-build.json',dict(commit='a'*40,**{name:True for name in
                     ('build_verified','validation_accepted','installer_accepted','provenance_accepted','qt_replacement_accepted','overall_accepted')}))
         (root/'inputs').mkdir()
@@ -299,8 +322,23 @@ class BaseTestBuildTests(unittest.TestCase):
         self.assertNotIn('.exe',report_upload)
         self.assertNotIn('/actions/workflows/windows-build.yml/dispatches',text)
         self.assertIn('ref: ${{ env.MARKITDOWN_CANDIDATE_SOURCE }}',job)
-        self.assertIn('MARKITDOWN_CANDIDATE_SOURCE: '+build.SOURCE,job)
+        # B3-12f1 不改 workflow（屬 12f2）。workflow 目前仍寫舊 b17d51b，腳本會明確拒絕它；
+        # 12f2 改 workflow 時必須同步把這裡改為 build.SOURCE。
+        self.assertIn('MARKITDOWN_CANDIDATE_SOURCE: '+build.LEGACY_SOURCE,job)
+        self.assertNotEqual(build.LEGACY_SOURCE, build.SOURCE)
         self.assertIn("python-version: '3.12.10'",job)
+
+    def test_public_upload_switch_is_literal_false_in_source(self):
+        # 以 AST 確認 PUBLIC_UPLOAD_ENABLED 只有一個模組層級指派，且字面值為 False（不是運算式或 True）。
+        import ast
+        tree = ast.parse((ROOT/'scripts/base_test_build.py').read_text(encoding='utf-8'))
+        assigns = [node for node in tree.body if isinstance(node, ast.Assign)
+                   and any(isinstance(t, ast.Name) and t.id == 'PUBLIC_UPLOAD_ENABLED' for t in node.targets)]
+        self.assertEqual(len(assigns), 1)
+        value = assigns[0].value
+        self.assertIsInstance(value, ast.Constant)
+        self.assertIs(value.value, False)
+        self.assertEqual(build.PUBLIC_UPLOAD_ENABLED, False)
 
 
 if __name__=='__main__':

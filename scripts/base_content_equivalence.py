@@ -8,10 +8,14 @@ from candidate_inventory import verify_inventory
 from candidate_review import MAX_SOURCE_REPORT, canonical
 from python_archive_inventory import zip_members
 
-BASELINE_RUN = 44295039865
-BASELINE_ARTIFACT = 'windows-base-validation-reports'
+# B3-12f1：對照基準改為 X 的保存 provenance（run 48575942719，artifact 90 天）。
+# 同一 artifact 內同時有 base 與 cpu 兩份 provenance，必須依 profile 取固定路徑，不搜尋。
+BASELINE_RUN = 48575942719
+BASELINE_ARTIFACT = 'retained-candidate-provenance'
+PROVENANCE_PATHS = {'base': 'raw/base-bundle-provenance.json', 'cpu': 'raw/cpu-bundle-provenance.json'}
 SAVED_ARTIFACT = 'b1b-fixed-baseline-report'
-DEADLINE = datetime(2026, 11, 25, 11, 45, tzinfo=timezone.utc)
+# 保存 artifact 到期（2027-03-10T15:05:55Z）後，才允許改用 repo 內較弱的證據退路。
+DEADLINE = datetime(2027, 3, 10, 15, 5, 55, tzinfo=timezone.utc)
 DATA = '_internal/desktop_app/data/'
 # 僅准許已說明的確切路徑。分類或副檔名相同不能自動成為例外。
 GENERATED = {
@@ -29,18 +33,22 @@ def sha_json(value):
     return hashlib.sha256(canonical(value)).hexdigest()
 
 
-def provenance_input(directory, review, source):
-    matches = list(directory.rglob('bundle-provenance.json'))
-    if len(matches) != 1:
-        raise ValueError('Expected one original bundle-provenance.json')
-    file = matches[0]
+def provenance_input(directory, review, source, profile='base'):
+    """依 profile 從保存 artifact 取出單一固定路徑的 provenance。
+
+    保存 artifact 同時含 base 與 cpu 兩份，所以不搜尋（不用 rglob）：只打開 PROVENANCE_PATHS 指定的檔，
+    缺檔、符號連結、profile 錯誤或雜湊不符都直接拒絕。
+    """
+    if profile not in PROVENANCE_PATHS:
+        raise ValueError('Unknown provenance profile')
+    file = directory/PROVENANCE_PATHS[profile]
     if not file.is_file() or file.is_symlink() or file.stat().st_size > MAX_SOURCE_REPORT:
-        raise ValueError('Unsafe original provenance report')
+        raise ValueError('Missing or unsafe original provenance report: '+PROVENANCE_PATHS[profile])
     raw = file.read_bytes()
     if hashlib.sha256(raw).hexdigest() != review['provenance_report_sha256']:
         raise ValueError('Original provenance SHA-256 mismatch')
     baseline = json.loads(raw)
-    if (baseline['source_commit'] != source or baseline.get('profile') != 'base'
+    if (baseline['source_commit'] != source or baseline.get('profile') != profile
             or baseline.get('host_platform') != 'win32' or baseline.get('accepted') is not True
             or sha_json(baseline['candidate_inventory']) != review['inventory_sha256']):
         raise ValueError('Original provenance is outside the fixed accepted review')

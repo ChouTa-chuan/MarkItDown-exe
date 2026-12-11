@@ -26,8 +26,11 @@ import check_test_channel_isolation as isolation_check
 
 ROOT = Path(__file__).resolve().parents[1]
 REPOSITORY = 'ChouTa-chuan/MarkItDown-exe'
-SOURCE = 'b17d51bc99f8402f16b99f98bbe3b3370530bc6c'
-REVIEW = 'docs/development-records/runs/a13b-fixed-review-2026-11-18/base-source-review.json'
+# B3-12f1：基本包測試版改綁固定候選 X（B3-9 重新固定，隨包位元組已固定）。
+SOURCE = '4807d0c8eb8e2b0fe65698f8d5489b12dafbda38'
+# 舊 B1b 候選（A13b）已被 X 取代；政策明確拒絕，不得以它產生計畫或對照基準。
+LEGACY_SOURCE = 'b17d51bc99f8402f16b99f98bbe3b3370530bc6c'
+REVIEW = 'docs/development-records/runs/b3-9-x-review-2026-12-10/base-source-review.json'
 RETENTION_DAYS = 30
 # 只在 B1b 核准的公開期間開啟。完成一次公開後另開 PR 關回。
 PUBLIC_UPLOAD_ENABLED = False
@@ -74,13 +77,14 @@ def git_source(root):
 
 
 def policy(root=ROOT):
-    # B3-9h：基本包候選已由 B1b（SOURCE）改為 X。這個 B1b 測試建置政策不再適用，
-    # 因此明確拒絕，不沿用舊候選產生計畫；重新定義與 REVIEW 值屬於 12f，不在此修改。
+    # B3-12f1：政策綁定固定候選 X。登記表與 X 審閱都必須等於 SOURCE；
+    # 舊候選 b17d51b（LEGACY_SOURCE）與其他任何提交一律拒絕，不沿用舊結果產生計畫。
     import redistribution_gates as gates
+    require(SOURCE != LEGACY_SOURCE, 'Superseded B1b candidate b17d51b is refused; the base test build is bound to X')
     registry = gates.read_json(root/'packaging/redistribution/obligations.json')
     review = gates.read_json(root/REVIEW)
     require(registry['profiles']['base']['source_commit'] == SOURCE == review['selection']['source_commit'],
-            'B1b 候選已被 B3-9 取代，明確拒絕，待 12f')
+            'Base candidate differs from the fixed candidate X; refuse to build a test package')
     result = gates.assess(review, registry, root=root)
     flags = {key:result[key] for key in FLAGS}
     require(flags == EXPECTED_FLAGS, 'Base test-build approval/limitations differ from the recorded policy')
