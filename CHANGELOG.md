@@ -3,6 +3,7 @@
 本檔記錄每次專案更新。**程式版本以 pyproject.toml 為準；架構指引版本獨立計算。** 原始碼版本不代表已發布 Windows 安裝包、Git tag 或 GitHub Release。
 
 ## 更新中
+- 2026-12-11：B3-12f2（Linux 程式與測試，未提交）：`windows-base-validation.yml` 的 b1-test-build 改綁固定候選 X（`4807d0c`），預設對照基準改為 X 的保存 provenance（run 48575942719，`retained-candidate-provenance`，下載到 `out/test-build-baseline`，腳本固定讀 `raw/base-bundle-provenance.json`）；移除只為重存原件的 `b1b-fixed-baseline-report` 上傳與 `--baseline-copy`；上傳步驟不放寬，`PUBLIC_UPLOAD_ENABLED` 維持 False。新增 3 項 workflow 靜態測試，EXPECTED_TESTS 1697→1700（實跑 1700，本機僅 chi_tra 環境失敗）。
 - 2026-12-10：B3-12f1（Linux 程式與測試，未提交）：基本包測試版建置腳本改綁固定候選 X（`4807d0c`，審閱 `b3-9-x-review-2026-12-10`），明確拒絕舊 b17d51b；對照基準改為 X 的保存 provenance（run 48575942719，`retained-candidate-provenance`，依 profile 取固定路徑 `raw/base-bundle-provenance.json`，不搜尋）；到期日 2027-03-10T15:05:55Z 前不得用 repo 證據退路。`PUBLIC_UPLOAD_ENABLED` 維持 False。測試總數 1648（+5），workflow 未改（12f2）。
 - 2026-12-10：B3-12f3（coder 實作，尚未提交）：新增 `scripts/cpu_content_equivalence.py`（cpu bundle 與 X 保存子集的路徑集合、非生成檔逐檔與 K4 確切生成檔對照、base_library 成員 CRC；cpu ZIP 內部一致性；測試通道基本包的結構對照）；`cpu_test_build.observe()` 只報告實際向量與阻擋條目、publish_allowed 恆為 False；新增 49 個測試，合併 12f1 後 EXPECTED_TESTS 1697。
 - 2026-12-10：B3-11 STATUS／進度頁同步：cpu 旗標 (F,T,F,F)，測試總數 1643；下一步 U2、12f、12c2、B3-13。

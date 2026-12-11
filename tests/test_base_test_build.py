@@ -312,7 +312,8 @@ class BaseTestBuildTests(unittest.TestCase):
         job=text.split('  b1-test-build:')[1]
         self.assertIn("github.event_name == 'workflow_dispatch' && inputs.prepare_test_build",job)
         self.assertIn("steps.plan.outputs.publish_allowed == 'true'",job)
-        self.assertEqual(job.count('retention-days: 30'),3)
+        # B3-12f2 移除原件重新上傳步驟後，30 天 artifact 只剩公開安裝包與報告兩個。
+        self.assertEqual(job.count('retention-days: 30'),2)
         upload=job.split('name: Upload installer package only when B1b is enabled')[1]
         self.assertIn("github.ref == 'refs/heads/main'", upload)
         self.assertIn("steps.authorize.outcome == 'success'", upload)
@@ -322,9 +323,9 @@ class BaseTestBuildTests(unittest.TestCase):
         self.assertNotIn('.exe',report_upload)
         self.assertNotIn('/actions/workflows/windows-build.yml/dispatches',text)
         self.assertIn('ref: ${{ env.MARKITDOWN_CANDIDATE_SOURCE }}',job)
-        # B3-12f1 不改 workflow（屬 12f2）。workflow 目前仍寫舊 b17d51b，腳本會明確拒絕它；
-        # 12f2 改 workflow 時必須同步把這裡改為 build.SOURCE。
-        self.assertIn('MARKITDOWN_CANDIDATE_SOURCE: '+build.LEGACY_SOURCE,job)
+        # B3-12f2：workflow 已改綁固定候選 X；舊 b17d51b 不得再出現在 b1-test-build 的 env 或 checkout ref。
+        self.assertIn('MARKITDOWN_CANDIDATE_SOURCE: '+build.SOURCE,job)
+        self.assertNotIn('MARKITDOWN_CANDIDATE_SOURCE: '+build.LEGACY_SOURCE,job)
         self.assertNotEqual(build.LEGACY_SOURCE, build.SOURCE)
         self.assertIn("python-version: '3.12.10'",job)
 
@@ -339,6 +340,60 @@ class BaseTestBuildTests(unittest.TestCase):
         self.assertIsInstance(value, ast.Constant)
         self.assertIs(value.value, False)
         self.assertEqual(build.PUBLIC_UPLOAD_ENABLED, False)
+
+    def load_workflow(self):
+        # 以 YAML 解析而非字串切片，避免註解或縮排變動造成誤判。
+        import yaml
+        return yaml.safe_load((ROOT/'.github/workflows/windows-base-validation.yml').read_text(encoding='utf-8'))
+
+    def test_b1_test_build_is_bound_to_fixed_candidate_x_and_not_the_old_default_run(self):
+        # B3-12f2：b1-test-build 的候選固定為 X，預設基準為 X 的保存 provenance，不再指向舊 run 44295039865。
+        workflow = self.load_workflow()
+        job = workflow['jobs']['b1-test-build']
+        self.assertEqual(job['env']['MARKITDOWN_CANDIDATE_SOURCE'], build.SOURCE)
+        self.assertEqual(build.SOURCE, '4807d0c8eb8e2b0fe65698f8d5489b12dafbda38')
+        checkout = [s for s in job['steps'] if s.get('uses') == 'actions/checkout@v4'
+                    and s.get('with', {}).get('ref') == '${{ env.MARKITDOWN_CANDIDATE_SOURCE }}']
+        self.assertEqual(len(checkout), 1)
+        text = (ROOT/'.github/workflows/windows-base-validation.yml').read_text(encoding='utf-8')
+        section = text.split('  b1-test-build:')[1]
+        self.assertNotIn(build.LEGACY_SOURCE, section)
+        self.assertNotIn('44295039865', section)
+        self.assertIn('48575942719', text)
+        self.assertEqual(build.equivalence.BASELINE_RUN, 48575942719)
+        self.assertNotIn(build.LEGACY_SOURCE, build.REVIEW)
+
+    def test_only_publish_path_uploads_installer_or_package_and_no_new_baseline_artifact(self):
+        # 所有 upload-artifact 的路徑若含安裝包、ZIP、產品目錄或產品名稱，都必須只在 publish_allowed 的步驟。
+        # 原件保存 artifact 不再於 b1-test-build 重新上傳（原 b1b-fixed-baseline-report 已移除）。
+        workflow = self.load_workflow()
+        risky = ('Setup', '.zip', 'MarkItDownBase', 'out/test-build-package', 'out/windows/dist', 'installer')
+        uploads = []
+        for job_name, job in workflow['jobs'].items():
+            for step in job.get('steps', []):
+                if str(step.get('uses', '')).startswith('actions/upload-artifact'):
+                    uploads.append((job_name, step))
+                    path = str(step.get('with', {}).get('path', ''))
+                    if any(term in path for term in risky):
+                        self.assertIn("publish_allowed == 'true'", str(step.get('if', '')),
+                                      'Installer-like upload outside publish path: '+path)
+                    self.assertNotEqual(step.get('with', {}).get('name'), 'b1b-fixed-baseline-report')
+        self.assertTrue(any(s.get('with', {}).get('name') == 'base-test-build-reports' for _, s in uploads))
+
+    def test_baseline_download_fetches_retained_candidate_provenance_into_fixed_path(self):
+        # 下載 X 的保存 provenance 到 out/test-build-baseline；腳本以固定路徑 raw/base-bundle-provenance.json 讀取。
+        workflow = self.load_workflow()
+        steps = workflow['jobs']['b1-test-build']['steps']
+        downloads = [s for s in steps if str(s.get('uses', '')).startswith('actions/download-artifact')
+                     and s.get('with', {}).get('path') == 'out/test-build-baseline']
+        self.assertEqual(len(downloads), 1)
+        self.assertEqual(downloads[0]['with']['name'], '${{ steps.plan.outputs.baseline_artifact }}')
+        self.assertEqual(downloads[0]['with']['run-id'], '${{ steps.plan.outputs.baseline_run }}')
+        self.assertEqual(build.equivalence.BASELINE_ARTIFACT, 'retained-candidate-provenance')
+        self.assertEqual(build.equivalence.PROVENANCE_PATHS['base'], 'raw/base-bundle-provenance.json')
+        verify = [s for s in steps if '--verify-baseline' in str(s.get('run', ''))]
+        self.assertEqual(len(verify), 1)
+        self.assertNotIn('--baseline-copy', verify[0]['run'])
 
 
 if __name__=='__main__':
