@@ -324,9 +324,13 @@ class PublicationWorkflowTests(unittest.TestCase):
                    for name, job in workflow['jobs'].items()}
         self.assertEqual(uploads, {
             'native_inputs': ['cpu-test-native-inputs'],
-            'build_and_verify': ['cpu-test-build-records'],
+            # B3-12f4：固定候選模式多一個只含單一 .txt 報告的 artifact（見 windows-cpu-test-catalog 的註解與測試）。
+            'build_and_verify': ['cpu-test-build-records', 'x-cpu-report'],
             'sign_catalog': ['cpu-test-catalog'],
         })
+        report = next(step for step in upload_steps(workflow['jobs']['build_and_verify'])
+                      if step['with']['name'] == 'x-cpu-report')
+        self.assertEqual(report['with']['path'].strip(), 'out/x-upload/fixed-candidate-report.txt')
         self.assertNotIn('cpu_test_publication_guard', yaml.safe_dump(workflow))
 
     def test_default_is_closed_and_minimum_matches_the_signer(self):

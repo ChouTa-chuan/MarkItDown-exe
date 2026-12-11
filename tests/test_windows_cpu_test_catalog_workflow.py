@@ -130,7 +130,8 @@ class WorkflowStructureTest(WorkflowCase):
 
     def test_job_permissions_are_minimal(self):
         self.assertEqual(self.jobs[NATIVE_JOB]['permissions'], {'contents': 'read'})
-        self.assertEqual(self.jobs[BUILD_JOB]['permissions'], {'contents': 'read'})
+        # B3-12f4：建置 job 多一個 actions: read，只供固定模式下載 X 的保存 provenance；沒有任何寫入權限。
+        self.assertEqual(self.jobs[BUILD_JOB]['permissions'], {'contents': 'read', 'actions': 'read'})
         self.assertEqual(self.jobs[SIGN_JOB]['permissions'], {'contents': 'read', 'actions': 'read'})
 
     def test_timeouts_match_the_design(self):
@@ -212,9 +213,10 @@ class EnvironmentAndSecretTest(WorkflowCase):
 class ArtifactAllowlistTest(WorkflowCase):
     def test_build_job_uploads_only_allowed_json_records(self):
         uploads = upload_paths(self.jobs[BUILD_JOB])
-        self.assertEqual(len(uploads), 1)
+        self.assertEqual(len(uploads), 2)
         names = [path.split('/')[-1] for path in uploads[0]]
         self.assertEqual(set(names), records.BUILD_ARTIFACT_FILES)
+        self.assertEqual(uploads[1], ['out/x-upload/fixed-candidate-report.txt'])
         self.assertEqual(len(names), len(set(names)))
         self.assertTrue(all(path.startswith('out/records/') for path in uploads[0]))
         self.assertTrue(all(path.endswith('.json') for path in uploads[0]))
@@ -252,7 +254,8 @@ class ArtifactAllowlistTest(WorkflowCase):
         for name, job in self.jobs.items():
             for step in upload_steps(job):
                 mapping[step['with']['name']] = step['with']['retention-days']
-        self.assertEqual(mapping, {'cpu-test-native-inputs': 1, 'cpu-test-build-records': 7, 'cpu-test-catalog': 7})
+        self.assertEqual(mapping, {'cpu-test-native-inputs': 1, 'cpu-test-build-records': 7, 'cpu-test-catalog': 7,
+                                   'x-cpu-report': 7})
 
     def test_no_zip_setup_worker_or_model_is_uploaded_except_the_declared_transfer(self):
         for name, job in self.jobs.items():
@@ -320,7 +323,7 @@ class BuildJobContentTest(WorkflowCase):
         self.assertEqual(steps[download]['with']['name'], 'cpu-test-native-inputs')
         self.assertEqual(steps[download]['with']['path'], TRANSFER_DIR)
         check = download + 1
-        self.assertIn('python -I scripts/check_native_transfer.py', steps[check]['run'])
+        self.assertIn('python -I "$CONTROL_DIR/scripts/check_native_transfer.py"', steps[check]['run'])
         base = next(i for i, s in enumerate(steps) if 'run_windows_base_ci.py' in str(s.get('run', '')))
         self.assertLess(check, base)
 
@@ -437,7 +440,7 @@ class InAppAcceptanceStepTest(WorkflowCase):
 
     def test_harness_runs_with_build_venv_frozen_exe_and_new_paths(self):
         run = self.step()['run']
-        self.assertIn(self.VENV + ' scripts/cpu_test_channel_acceptance.py', run)
+        self.assertIn(self.VENV + ' "$CONTROL_DIR/scripts/cpu_test_channel_acceptance.py"', run)
         self.assertIn('--frozen-exe ' + self.FROZEN_EXE, run)
         self.assertIn('--frozen-expect rejected', run)
         self.assertIn('--work ' + self.WORK_DIR, run)
@@ -450,7 +453,7 @@ class InAppAcceptanceStepTest(WorkflowCase):
 
     def test_rehearsal_also_uses_the_base_ci_build_venv(self):
         rehearsal = next(s for s in self.jobs[BUILD_JOB]['steps'] if 'Rehearse signing' in s.get('name', ''))
-        self.assertIn(self.VENV + ' scripts/cpu_test_channel_rehearsal.py', rehearsal['run'])
+        self.assertIn(self.VENV + ' "$CONTROL_DIR/scripts/cpu_test_channel_rehearsal.py"', rehearsal['run'])
 
     def test_order_is_base_ci_then_rehearsal_then_acceptance_then_base_report_then_check(self):
         steps = self.jobs[BUILD_JOB]['steps']
@@ -466,7 +469,8 @@ class InAppAcceptanceStepTest(WorkflowCase):
 
     def test_report_names_match_the_allowlist_and_are_the_only_uploaded_files(self):
         uploads = upload_paths(self.jobs[BUILD_JOB])
-        self.assertEqual(len(uploads), 1)
+        # 第一個上傳是白名單紀錄；第二個只允許是固定模式的單一文字報告（見 FixedCandidateStepTest）。
+        self.assertEqual(len(uploads), 2)
         self.assertEqual({path.split('/')[-1] for path in uploads[0]}, records.BUILD_ARTIFACT_FILES)
         self.assertIn('out/records/cpu-test-acceptance-report.json', uploads[0])
 
@@ -562,3 +566,133 @@ else:
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class FixedCandidateStepTest(WorkflowCase):
+    """B3-12f4：固定候選 X 模式。只在 main 的 workflow_dispatch 且輸入為 true 時啟用；其餘情況與改動前相同。"""
+    X = '4807d0c8eb8e2b0fe65698f8d5489b12dafbda38'
+    RETAINED_RUN = '48575942719'
+    FIXED_PREFIX = 'fixed-candidate mode'
+
+    def fixed_steps(self):
+        return [s for s in self.jobs[BUILD_JOB]['steps'] if self.FIXED_PREFIX in s.get('name', '')]
+
+    def build_steps(self):
+        return self.jobs[BUILD_JOB]['steps']
+
+    def test_input_is_boolean_and_defaults_to_false(self):
+        inputs = self.doc[True]['workflow_dispatch']['inputs'] if True in self.doc else self.triggers['workflow_dispatch']['inputs']
+        self.assertEqual(set(inputs), {'fixed_candidate_report'})
+        self.assertEqual(inputs['fixed_candidate_report']['type'], 'boolean')
+        self.assertIs(inputs['fixed_candidate_report']['default'], False)
+        self.assertIs(inputs['fixed_candidate_report']['required'], False)
+
+    def test_mode_decision_refuses_anything_but_main_dispatch(self):
+        decide = next(s for s in self.build_steps() if s.get('name') == 'Decide fixed-candidate mode (no secret)')
+        run = decide['run']
+        self.assertIn('"$EVENT_NAME" = "workflow_dispatch"', run)
+        self.assertIn('"$REF_NAME" = "refs/heads/main"', run)
+        self.assertIn('"$FIXED_INPUT" = "true"', run)
+        self.assertIn('exit 1', run)
+        self.assertIn('FIXED_CANDIDATE=$fixed', run)
+        self.assertIn('CONTROL_DIR=control', run)
+        self.assertIn('CONTROL_DIR=.', run)
+        self.assertEqual(decide['env']['FIXED_INPUT'], '${{ inputs.fixed_candidate_report }}')
+
+    def test_decision_step_precedes_every_checkout_and_mode_is_not_a_job_env(self):
+        steps = self.build_steps()
+        decide = next(i for i, s in enumerate(steps) if s.get('name') == 'Decide fixed-candidate mode (no secret)')
+        for i, step in enumerate(steps):
+            if str(step.get('uses', '')).startswith('actions/checkout@'):
+                self.assertGreater(i, decide)
+        self.assertNotIn('env', self.jobs[BUILD_JOB])
+
+    def test_application_checkout_is_x_only_in_fixed_mode(self):
+        checkout = next(s for s in self.build_steps() if str(s.get('uses', '')).startswith('actions/checkout@')
+                        and 'path' not in s.get('with', {}))
+        self.assertEqual(checkout['with']['ref'], "${{ env.FIXED_CANDIDATE == 'true' && '%s' || github.sha }}" % self.X)
+
+    def test_controller_is_main_in_control_dir_only_in_fixed_mode(self):
+        control = next(s for s in self.build_steps() if s.get('name', '').startswith('Check out current controller'))
+        self.assertEqual(control['if'], "${{ env.FIXED_CANDIDATE == 'true' }}")
+        self.assertEqual(control['with']['path'], 'control')
+        self.assertEqual(control['with']['ref'], '${{ github.sha }}')
+
+    def test_fixed_candidate_literal_equals_the_base_and_driver_constants(self):
+        # base_test_build 會以裸名匯入同目錄模組，因此要先把 scripts/ 放進搜尋路徑。
+        sys.path.insert(0, str(SCRIPTS))
+        try:
+            base_spec = importlib.util.spec_from_file_location('base_test_build_probe', SCRIPTS / 'base_test_build.py')
+            base = importlib.util.module_from_spec(base_spec)
+            base_spec.loader.exec_module(base)
+            driver_spec = importlib.util.spec_from_file_location('cpu_fixed_probe', SCRIPTS / 'cpu_fixed_candidate_report.py')
+            driver = importlib.util.module_from_spec(driver_spec)
+            driver_spec.loader.exec_module(driver)
+        finally:
+            sys.path.remove(str(SCRIPTS))
+        self.assertEqual(base.SOURCE, self.X)
+        self.assertEqual(driver.CANDIDATE, self.X)
+        self.assertIn(self.X, self.text)
+
+    def test_every_fixed_only_step_is_gated_by_the_fixed_flag(self):
+        # 模式判斷步驟本身對所有執行都要跑（它負責寫入旗標），因此不在此列。
+        steps = self.fixed_steps() + [s for s in self.build_steps() if s.get('name', '').startswith('Check out current controller')]
+        steps = [s for s in steps if not s.get('name', '').startswith('Decide fixed-candidate mode')]
+        self.assertGreaterEqual(len(steps), 6)
+        for step in steps:
+            with self.subTest(step=step.get('name')):
+                self.assertIn('env.FIXED_CANDIDATE', str(step.get('if', '')))
+
+    def test_retained_provenance_is_downloaded_by_its_pinned_run_and_name_only_in_fixed_mode(self):
+        download = next(s for s in self.build_steps() if s.get('name', '').startswith('Download retained X provenance'))
+        self.assertEqual(download['with']['name'], 'retained-candidate-provenance')
+        self.assertEqual(download['with']['run-id'], self.RETAINED_RUN)
+        self.assertEqual(download['with']['path'], 'out/x-retained')
+        self.assertEqual(download['with']['github-token'], '${{ github.token }}')
+        self.assertIn('env.FIXED_CANDIDATE', download['if'])
+
+    def test_rebuilt_provenance_is_stamped_with_x_only_for_the_two_fixed_calls(self):
+        write = next(s for s in self.build_steps() if s.get('name', '').startswith('Write provenance of the rebuilt'))
+        lines = [line.strip() for line in write['run'].splitlines() if 'check_bundle_provenance.py' in line]
+        self.assertEqual(len(lines), 2)
+        for line in lines:
+            self.assertTrue(line.startswith('GITHUB_SHA=' + self.X + ' '), line)
+        self.assertIn('--profile cpu', lines[0])
+        self.assertIn('--profile base', lines[1])
+
+    def test_report_step_runs_driver_from_the_controller_and_writes_only_to_upload_dir(self):
+        step = next(s for s in self.build_steps() if s.get('name', '').startswith('Compare X provenance'))
+        run = step['run']
+        self.assertIn('"$CONTROL_DIR/scripts/cpu_fixed_candidate_report.py"', run)
+        self.assertIn('--candidate ' + self.X, run)
+        self.assertIn('--control "$GITHUB_SHA"', run)
+        self.assertIn('--report out/x-upload/fixed-candidate-report.txt', run)
+        # 比對步驟沒有 continue-on-error：失敗即停止後續紀錄上傳與簽署。
+        self.assertNotIn('continue-on-error', step)
+
+    def test_text_report_is_uploaded_alone_as_a_separate_artifact(self):
+        uploads = upload_steps(self.jobs[BUILD_JOB])
+        report = next(s for s in uploads if s['with']['name'] == 'x-cpu-report')
+        self.assertEqual(report['if'], "${{ always() && env.FIXED_CANDIDATE == 'true' }}")
+        self.assertEqual(report['with']['path'].strip(), 'out/x-upload/fixed-candidate-report.txt')
+        self.assertEqual(report['with']['retention-days'], 7)
+        self.assertEqual(report['with']['if-no-files-found'], 'error')
+
+    def test_records_upload_still_needs_success_so_a_failed_comparison_never_reaches_signing(self):
+        records_upload = next(s for s in upload_steps(self.jobs[BUILD_JOB]) if s['with']['name'] == 'cpu-test-build-records')
+        self.assertEqual(records_upload['if'], 'success()')
+        steps = self.build_steps()
+        compare = next(i for i, s in enumerate(steps) if s.get('name', '').startswith('Compare X provenance'))
+        check = next(i for i, s in enumerate(steps) if 'check-artifact' in str(s.get('run', '')))
+        self.assertLess(compare, check)
+
+    def test_fixed_steps_add_no_secret_environment_or_write_permission(self):
+        self.assertNotIn('secrets', yaml.safe_dump(self.fixed_steps()))
+        self.assertNotIn('environment', self.jobs[BUILD_JOB])
+        self.assertEqual(self.jobs[BUILD_JOB]['permissions'], {'contents': 'read', 'actions': 'read'})
+
+    def test_sign_job_is_unchanged_and_still_waits_for_the_same_records_artifact(self):
+        sign = self.jobs[SIGN_JOB]
+        self.assertEqual(sign['if'], '${{ %s }}' % SIGN_CONDITION)
+        self.assertIn('.name=="cpu-test-build-records"', self.text)
+        self.assertNotIn('needs', sign)
