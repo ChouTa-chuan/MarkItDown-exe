@@ -6,12 +6,13 @@
 出錯或需要追溯時：先用日期、主題或關鍵字在下表找到那一筆，再打開它的路徑。
 「來源」是當次受測的提交；「結果」只列該筆清單檔實際記錄的欄位，空白表示沒有記錄，不代表通過。
 
-共 216 筆。
+共 217 筆。
 
 | 日期 | 類型 | 主題 | 來源 | 結果 | 關鍵字 | 路徑 |
 | --- | --- | --- | --- | --- | --- | --- |
 | 2026-12-12 | 證據 | B3-12f4／12c2：以固定候選 X 重建 cpu 與測試通道 base（只報告）並簽署 |  |  | b3-12f4、cpu、candidate X、signing、12c2、report-only | [development-records/runs/b3-12f4-x-cpu-report-2026-12-12/README.md](development-records/runs/b3-12f4-x-cpu-report-2026-12-12/README.md) |
 | 2026-12-12 | 證據 | B3-6d1：公開簡中掃描範例的 OCR 識別比較（PP-OCRv4 開發用 vs PP-OCRv6 small） |  |  | PP-OCRv6、PP-OCRv4、簡體中文、掃描、XFUND、CC-OCR、公開範例、B3-6d、identification、Linux | [development-records/runs/b3-6d1-public-zh-hans-scan-2026-12-12/README.md](development-records/runs/b3-6d1-public-zh-hans-scan-2026-12-12/README.md) |
+| 2026-12-12 | 證據 | B3-6d-3 固定候選 X′ 的來源審閱（2026-12-12） |  | 未接受 | B3-6d-3、6d-3b、X′、69d3a7c | [development-records/runs/b3-6d3-xp-review-2026-12-12/README.md](development-records/runs/b3-6d3-xp-review-2026-12-12/README.md) |
 | 2026-12-12 | 現況存檔 | 現況 |  |  |  | [history/status/2026-12-12-b3-12f-done.md](history/status/2026-12-12-b3-12f-done.md) |
 | 2026-12-11 | 證據 | B3-11d：cpu-redistribution-decision 轉為 user_approved（2026-12-11） |  | 未接受 | B3-11d、U2、cpu-redistribution-decision、user_approved、decision-archive、candidate binding、redistribution gates、candidate X、2026-12-11 | [development-records/runs/b3-11d-cpu-redistribution-2026-12-11/README.md](development-records/runs/b3-11d-cpu-redistribution-2026-12-11/README.md) |
 | 2026-12-11 | 證據 | B3-12f2：以固定候選 X 重建 base 並對照保存的 provenance（只報告） |  |  | b3-12f2、base、candidate X、content equivalence、report-only | [development-records/runs/b3-12f2-base-x-rebuild-2026-12-11/README.md](development-records/runs/b3-12f2-base-x-rebuild-2026-12-11/README.md) |

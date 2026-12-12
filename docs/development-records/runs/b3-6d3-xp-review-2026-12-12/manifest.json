@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-12",
+  "type": "ci-run",
+  "topic": "B3-6d-3 固定候選 X′ 的來源審閱（base 與 cpu）",
+  "source_commit": "69d3a7c4655ebf5bcea5aa8023ff6e4e118023d8",
+  "result": "success",
+  "accepted": false,
+  "keywords": [
+    "B3-6d-3",
+    "6d-3b",
+    "X′",
+    "69d3a7c"
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 2609,
+      "sha256": "c42cb80d7e41f73243b8294eccca7536b718c86c08be5bd1b0f508f230ab4c7b"
+    },
+    {
+      "path": "base-source-review.json",
+      "bytes": 351861,
+      "sha256": "45424dfa09db016af748486e152b733f72e94857d340d81a0751b80b6921a7ee"
+    },
+    {
+      "path": "cpu-source-review.json",
+      "bytes": 384821,
+      "sha256": "7358c96d6c2b3c3d8744c8d7a6f0fc887e6b2bb4b304a958427393e5c3380067"
+    }
+  ],
+  "note": "審閱由 Checks 註解分片還原；artifact 7 天後到期；不是發布，未上傳任何產品",
+  "run_ids": [
+    49018963787,
+    49018965626
+  ]
+}
