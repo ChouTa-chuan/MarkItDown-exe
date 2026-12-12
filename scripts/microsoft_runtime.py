@@ -23,9 +23,25 @@ from native_identity import describe
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG_PATH = 'packaging/microsoft/base-windows.json'
 BASIS_PATH = 'docs/development-records/runs/b3-9-x-review-2026-12-10/base-source-review.json'
+CPU_BASIS_PATH = 'docs/development-records/runs/b3-9-x-review-2026-12-10/cpu-source-review.json'
 MAX_BYTES = 256 * 1024
 MAX_ENCODED = 8 * 2900
 FLAGS = ('runtime_sbom_complete', 'redistribution_approved', 'release_ready')
+# 每個 profile 的探測只涵蓋自己登記表條目的候選檔。base 的 14 檔沿用原來的探測；
+# cpu 另產只含 cpu 候選 DLL 的探測（B3-9b2c），不改 base 探測的內容或既有 14 檔的規則。
+PROFILE_ENTRIES = {
+    'base': dict(entry='base-microsoft', basis=BASIS_PATH, count=14, count_message='Probe must contain exactly fourteen separate files'),
+    'cpu': dict(entry='cpu-microsoft', basis=CPU_BASIS_PATH, count=6, count_message='CPU probe must contain exactly six separate files'),
+}
+# 與登記表 cpu-microsoft 的 native_files 相同；測試會核對，避免只看數量就放行 PySide／shiboken 等其他檔案。
+CPU_FILES = frozenset((
+    'MSVCP140_1.dll',
+    'Shapely.libs/msvcp140-0fa7eb792d3fbcf2233e4ea47e9144b9.dll',
+    'msvcp140.dll',
+    'numpy.libs/msvcp140-a4c2229bdc2a2a630acdc095b4d86008.dll',
+    'vcruntime140.dll',
+    'vcruntime140_1.dll',
+))
 
 
 def require(condition, message):
@@ -38,15 +54,16 @@ def digest(path):
 
 
 def official_name(name):
-    """改名只移除這兩個已登記複本的 hash 後綴，不猜測任意 DLL 的身分。"""
-    if re.fullmatch(r'(numpy|pandas)\.libs/msvcp140-[0-9a-f]{32}\.dll', name):
+    """改名只移除這些已登記複本的 hash 後綴（numpy、pandas、cpu 的 Shapely），不猜測任意 DLL 的身分。"""
+    if re.fullmatch(r'(numpy|pandas|Shapely)\.libs/msvcp140-[0-9a-f]{32}\.dll', name):
         return 'msvcp140.dll'
     return PurePosixPath(name).name.lower()
 
 
-def targets(root=ROOT):
+def targets(root=ROOT, profile='base'):
     registry = json.loads((root/'packaging/redistribution/obligations.json').read_text(encoding='utf-8'))
-    return next(e['native_files'] for e in registry['profiles']['base']['entries'] if e['id'] == 'base-microsoft')
+    entry = PROFILE_ENTRIES[profile]['entry']
+    return next(e['native_files'] for e in registry['profiles'][profile]['entries'] if e['id'] == entry)
 
 
 def installed_terms(redist):
@@ -113,18 +130,21 @@ def probe(bundle, review, *, root=ROOT, redist=None, identity=describe):
                    root=root, identity=identity, scope='built-bundle')
 
 
-def probe_sources(selection, *, root=ROOT):
+def probe_sources(selection, *, root=ROOT, profile='base'):
     """快速重取已鎖來源；只觀測來源 bytes，不假稱已重建候選或跑安裝驗收。
 
     A6 hash 相同才能把 PE／簽章觀測對應回 A6；真正 bundle 另由完整 Windows CI 重驗。
+    profile 為 cpu 時只探測 cpu 候選的六個檔案，輸出為新檔，不改 base 的探測。
     """
     require(sys.platform == 'win32', 'Microsoft runtime probe requires Windows')
-    basis = json.loads((root/BASIS_PATH).read_text(encoding='utf-8'))
+    require(profile in PROFILE_ENTRIES, 'Unknown Microsoft probe profile')
+    basis_path = PROFILE_ENTRIES[profile]['basis']
+    basis = json.loads((root/basis_path).read_text(encoding='utf-8'))
     historical = {r['file']:r for r in basis['classification_input']['report']['native_files']}
     redist = find_vc_redist()
     require(redist is not None, 'Official VS Redist directory missing')
     sources = {}
-    for name in targets(root):
+    for name in targets(root, profile):
         row = historical[name]
         if row['origin'] == 'installed-wheel':
             owner = row['distributions'][0]
@@ -137,10 +157,12 @@ def probe_sources(selection, *, root=ROOT):
             sources[name] = redist/PurePosixPath(name).name
         require(sources[name].is_file(), 'Missing installed runtime source: '+name)
     return collect(sources, sources, historical, historical, basis, selection, redist,
-                   root=root, identity=describe, scope='installed-source-reconstruction')
+                   root=root, identity=describe, scope='installed-source-reconstruction',
+                   profile=profile, basis_path=basis_path)
 
 
-def collect(files, sources, current, historical, basis, selection, redist, *, root, identity, scope):
+def collect(files, sources, current, historical, basis, selection, redist, *, root, identity, scope,
+            profile='base', basis_path=BASIS_PATH):
     available = {p.name.lower():p for p in redist.iterdir() if p.is_file()}
     refs = {official_name(n):available.get(official_name(n)) for n in files}
     require(all(refs.values()), 'Official Redist same-name reference missing')
@@ -158,8 +180,8 @@ def collect(files, sources, current, historical, basis, selection, redist, *, ro
                          renamed=PurePosixPath(name).name.lower() != original,
                          official_name=original, official_sha256=references[original]['sha256'],
                          matches_official=actual == references[original]['sha256']))
-    return dict(check='microsoft-runtime-probe', schema_version=1, profile='base',
-                selection=selection, basis=dict(path=BASIS_PATH, sha256=digest(root/BASIS_PATH),
+    return dict(check='microsoft-runtime-probe', schema_version=1, profile=profile,
+                selection=selection, basis=dict(path=basis_path, sha256=digest(root/basis_path),
                                                         source_commit=basis['selection']['source_commit']),
                 observation_scope=scope, runner=dict(os=os.environ.get('RUNNER_OS'), image_version=os.environ.get('ImageVersion')),
                 official_redist_directory=str(redist), references=references, files=rows,
@@ -169,13 +191,19 @@ def collect(files, sources, current, historical, basis, selection, redist, *, ro
 
 def validate_probe(report):
     require(report.get('check') == 'microsoft-runtime-probe' and report.get('schema_version') == 1
-            and report.get('profile') == 'base' and all(report.get(f) is False for f in FLAGS), 'Invalid Microsoft probe')
+            and report.get('profile') in PROFILE_ENTRIES and all(report.get(f) is False for f in FLAGS), 'Invalid Microsoft probe')
+    profile = PROFILE_ENTRIES[report['profile']]
+    require(isinstance(report.get('basis'), dict) and report['basis'].get('path') == profile['basis'],
+            'Probe basis differs from its profile')
     require(report.get('observation_scope') in ('built-bundle','installed-source-reconstruction'),
             'Missing Microsoft observation scope')
     require(re.fullmatch('[0-9a-f]{40}', report.get('selection', {}).get('source_commit', '')),
             'Missing immutable probe source')
-    require(len(report.get('files', [])) == 14 and len({r['file'] for r in report['files']}) == 14,
-            'Probe must contain exactly fourteen separate files')
+    require(len(report.get('files', [])) == profile['count'] and len({r['file'] for r in report['files']}) == profile['count'],
+            profile['count_message'])
+    if report['profile'] == 'cpu':
+        # cpu 探測不得混入 PySide／shiboken 等 base 檔案；只接受六個 cpu 候選檔。
+        require({r['file'] for r in report['files']} == CPU_FILES, 'CPU probe must contain only the CPU candidate runtime files')
     for row in report['files']:
         require(row['official_name'] == official_name(row['file']), 'Wrong official filename')
         ref = report['references'][row['official_name']]
@@ -294,6 +322,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--bundle', type=Path)
     parser.add_argument('--installed-sources', action='store_true')
+    parser.add_argument('--profile', choices=sorted(PROFILE_ENTRIES), default='base',
+                        help='cpu 只能搭配 --installed-sources，輸出僅含六個 cpu 候選檔')
     parser.add_argument('--source-review', type=Path)
     parser.add_argument('--expected-source', required=True)
     parser.add_argument('--output', required=True, type=Path)
@@ -302,7 +332,9 @@ def main():
     require(not args.output.exists() and not args.output.is_symlink(), 'Probe output must be new')
     if args.installed_sources:
         require(args.bundle is None and args.source_review is None, 'Source-only mode does not accept a bundle')
-        result = probe_sources(selection)
+        result = probe_sources(selection, profile=args.profile)
+    elif args.profile != 'base':
+        raise ValueError('Bundle mode supports only the base profile')
     else:
         require(args.bundle is not None and args.source_review is not None, 'Bundle mode needs its source-review')
         review = json.loads(args.source_review.read_text(encoding='utf-8'))
