@@ -3,6 +3,7 @@
 本檔記錄每次專案更新。**程式版本以 pyproject.toml 為準；架構指引版本獨立計算。** 原始碼版本不代表已發布 Windows 安裝包、Git tag 或 GitHub Release。
 
 ## 更新中
+- 2026-12-12：B3-6d1（證據，未合併）：`docs/development-records/runs/b3-6d1-public-zh-hans-scan-2026-12-12` 以公開簡中範例（XFUND zh.val 50 頁為主、CC-OCR 為輔）比較 v4 與固定 v6 small 的識別結果；影像與答案文字不進 repo。新增評估腳本與 `tests/test_b3_6d1_zh_hans_scan.py`（12 項，測試總數 1746→1758）；`scripts/fetch_ppocrv6_models.py` 註解更新為 2026-12-12 已能實際下載。
 - 2026-12-12：B3-13 依使用者『先不上傳』暫不上傳；文件同步：STATUS 現況、docs/progress.json（階段計畫 B3 各項、限制文字、測試快照註記）、redistribution-gates.md 基準改為候選 X。不改程式。
 - 2026-12-12：B3-12 完成（PR 112～117）與證據：base（run 48708646825）、cpu＋測試通道 base（run 48960562452，13 項通過；首次 run 48713328775 的 4 項失敗已記錄並修正）；12c2 簽署 job 成功，簽署 JSON 僅為報告。未上傳 Setup、ZIP 或模型。相對前版：cpu 旗標 (F,T,T,F)；測試總數 1746。未完成：B3-13（尚未詢問）、B3-9b2c、B3-6d。
 - 2026-12-12：B3-12f4b（已合併）：修正 hosted 實跑 run 48713328775 的四項未通過：(9) cpu 入口 `MarkItDownOCRWorker.exe` 列入確切生成檔白名單（理由與來源已註明）；(11) `compare_cpu_archive` 原先要求描述檔恰好四個欄位，真實 component.json 有 22 個欄位，改為只要求必要欄位，成員集合仍逐一相同，錯誤訊息列出差異細節；(12) 測試通道基本包：python-modules.json 改為逐列核對與同次重建的純模組清單相同，dist-info 的 RECORD 以 `_internal/<名稱>.dist-info/RECORD` 樣式放行，其他 dist-info 檔仍逐檔比對；(13) `observe` 的審閱目錄檢查允許 README.md、manifest.json，其他額外檔案仍拒絕（make_plan 維持嚴格）。測試：新增 21 個（EXPECTED_TESTS 1725→1746）；本機完整回歸未達 CI 條件（環境缺 rapidocr 精確版本、Qt 與 Tesseract 等），未在 runner 上執行。

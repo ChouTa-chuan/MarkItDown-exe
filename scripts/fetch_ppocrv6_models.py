@@ -12,8 +12,9 @@
   RapidOCR 讀入時會自行加上 blank 與空白，所以字表行數 + 2 應等於 ONNX 的 CTC 輸出類別數。
 
 限制：
-- 真實檔案取得在 2026-12-04 的雲端環境無法驗證（huggingface.co 回 CONNECT 403），目前只有假 opener 的單元測試。
-  真實取得須待 hosted Windows 實跑確認。
+- 真實檔案取得：2026-12-04 的雲端環境曾無法連到 huggingface.co（回 CONNECT 403）；2026-12-12 同一類雲端環境已能連線，
+  以本腳本實際下載並通過大小與 SHA-256 核對（證據見 docs/development-records/runs/b3-6d1-public-zh-hans-scan-2026-12-12）。
+  仍須待 hosted Windows 實跑確認。
 - 本模組不判斷授權是否足夠；授權揭露與待確認事項見 packaging/ocr-models/MODEL-NOTICE.md。
 """
 import argparse

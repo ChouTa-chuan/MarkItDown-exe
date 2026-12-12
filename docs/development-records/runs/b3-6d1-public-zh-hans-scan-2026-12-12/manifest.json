@@ -1,0 +1,80 @@
+{
+  "id": "b3-6d1-public-zh-hans-scan-2026-12-12",
+  "date": "2026-12-12",
+  "source_commit": "9b02de2（基底；本次檔案未提交）",
+  "scope": "公開簡中掃描範例比較 PP-OCRv4（開發用）與 PP-OCRv6 small（固定版）；只在本環境 Linux 手動執行，不上傳、不進 CI",
+  "result": {
+    "primary_xfund_zh_val": {
+      "pages": 50,
+      "boxes": 3629,
+      "ref_chars": 28560,
+      "v4_edits": 1886,
+      "v6_edits": 1738,
+      "v4_punct_edits": 1224,
+      "v6_punct_edits": 1162,
+      "total_passes": true,
+      "strict_per_page_passes": false,
+      "strict_failure_pages": 18,
+      "pages_v6_better": 27,
+      "pages_equal": 5
+    },
+    "auxiliary": "XFUND 整頁、CC-OCR scan 與 zh_doc 整頁多重集合誤差，見 results.json（不判定）",
+    "judgement": "逐頁嚴格未通過（18 頁），合計通過；是否翻盤由使用者決定"
+  },
+  "inputs": {
+    "xfund_zip": {
+      "url": "https://github.com/doc-analysis/XFUND/releases/download/v1.0/zh.val.zip",
+      "sha256": "a30e6e5c274ea8236c9b00c46ab96d59829a5bcd08baee966fa433028b644456",
+      "bytes": 69217820,
+      "license_note": "CC BY-NC-SA 4.0（依使用者決定記載，未另行核對原文）"
+    },
+    "xfund_json": {
+      "url": "https://github.com/doc-analysis/XFUND/releases/download/v1.0/zh.val.json",
+      "sha256": "b11140881255916a16670ea5006295d0185b8376287aa4aa76ae4e1107f61e3d",
+      "bytes": 1711142
+    },
+    "cc_scan_tsv": {
+      "url": "https://huggingface.co/datasets/wulipc/CC-OCR/resolve/c64517e92179991d509776064174776700cdd5a2/doc_parsing/doc/doc_scan_chn_75.tsv",
+      "sha256": "cb35531f42eb4608fc6b5e0aa6ee8138dbf380624e8b6a042fb31b51544c9747",
+      "bytes": 32244365,
+      "license_note": "資料卡 MIT"
+    },
+    "cc_doc_tsv": {
+      "url": "https://huggingface.co/datasets/wulipc/CC-OCR/resolve/c64517e92179991d509776064174776700cdd5a2/multi_scene_ocr/document_text/zh_doc_100.tsv",
+      "sha256": "81a4a92e7d34b63d9c14a941b6ac40ad42cbfe56b1eb392a8b6e8fb2cf7d8d25",
+      "bytes": 45402311,
+      "license_note": "資料卡 MIT"
+    },
+    "v4_rec": {
+      "source": "rapidocr-onnxruntime 1.4.4 內附",
+      "sha256": "48fc40f24f6d2a207a2b1091d3437eb3cc3eb6b676dc3ef9c37384005483683b"
+    },
+    "v6_onnx": {
+      "source": "PaddlePaddle/PP-OCRv6_small_rec_onnx revision b8f84f0b80c529de40b4fbb3544b84fa7233a513",
+      "sha256": "5435fd747c9e0efe15a96d0b378d5bd157e9492ed8fd80edf08f30d02fa24634",
+      "bytes": 21159378
+    },
+    "v6_keys": {
+      "sha256": "b5f2bfe2bdd9448429e3e82b51c789775d9b42f2403d082b00662eb77e401c5d",
+      "bytes": 74947
+    }
+  },
+  "keywords": [
+    "PP-OCRv6",
+    "PP-OCRv4",
+    "簡體中文",
+    "掃描",
+    "XFUND",
+    "CC-OCR",
+    "公開範例",
+    "B3-6d",
+    "identification",
+    "Linux"
+  ],
+  "files": {
+    "README.md": "1afe45bc5b34199b4d75e9cbed6825a5a1282190001b4e388562a48b3147b804",
+    "evaluate_zh_hans_scan.py": "6f6a8e821f2d9269bcb4dd122da1b06e80ef4f6f85075e4696a113e6e24b21f5",
+    "results.json": "156475f9f18a65dbaef2838b964772ce8599001cc4cd1af8f05ab377d9129839"
+  },
+  "files_note": "files 只含本目錄內會被雜湊核對的檔案；manifest.json 本身與測試檔不在此列"
+}
