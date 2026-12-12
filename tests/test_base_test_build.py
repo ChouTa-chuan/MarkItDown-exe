@@ -96,6 +96,52 @@ class BaseTestBuildTests(unittest.TestCase):
              mock.patch.object(build, 'PUBLIC_UPLOAD_ENABLED', False), self.assertRaisesRegex(ValueError, 'disabled'):
             build.make_plan(publish=True, api=lambda _:self.fail('Disabled upload must fail before network access'))
 
+    def test_saved_baseline_run_is_refused_with_explanation_before_any_network_call(self):
+        # 反例：舊的 saved_baseline_run（含原試跑 run 與舊 run 44295039865）一律拒絕；
+        # 訊息需說明基準已固定為 X 的保存 provenance，並點名已停用的舊 artifact 名稱。
+        for value in ('48575942719', '44295039865', '1'):
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError) as caught:
+                    build.make_plan(baseline_run=value, api=lambda _:self.fail('Refusal must precede network access'))
+                message = str(caught.exception)
+                self.assertIn('保存基準已停用', message)
+                self.assertIn('X 的保存 provenance', message)
+                self.assertIn('run 48575942719', message)
+                self.assertIn('retained-candidate-provenance', message)
+                self.assertIn('b1b-fixed-baseline-report', message)
+                self.assertIn('請留空', message)
+
+    def test_empty_saved_baseline_run_keeps_the_fixed_provenance_plan(self):
+        # 正例：空字串與 None 仍走原路徑，基準固定為 X 的保存 provenance，不再產生舊 artifact 名稱。
+        fixed = dict(source_commit='c'*40, flags=build.EXPECTED_FLAGS)
+        git_show = b'[project]\nversion = "0.19.1"\n'
+        real_check_output = build.subprocess.check_output
+        def fake_check_output(command, *args, **kwargs):
+            if command[:2] == ['git', 'show']:
+                return git_show
+            return real_check_output(command, *args, **kwargs)
+        for value in ('', None):
+            with self.subTest(value=value), \
+                 mock.patch.object(build, 'policy', return_value=fixed), \
+                 mock.patch.object(build.subprocess, 'check_output', side_effect=fake_check_output):
+                plan = build.make_plan(baseline_run=value, api=self.fake_api())
+                self.assertEqual(plan['baseline_run'], build.equivalence.BASELINE_RUN)
+                self.assertEqual(plan['baseline_run'], 48575942719)
+                self.assertEqual(plan['baseline_artifact'], 'retained-candidate-provenance')
+                self.assertNotIn('b1b-fixed-baseline-report', json.dumps(plan, ensure_ascii=False))
+                self.assertFalse(plan['publish_requested'])
+                self.assertFalse(plan['retained_review'])
+
+    def test_saved_baseline_run_input_description_declares_it_disabled(self):
+        # 工作流程輸入說明必須與腳本行為一致：已停用，填入會被拒絕。只檢查 description，不看其他步驟。
+        workflow = self.load_workflow()
+        inputs = (workflow.get('on') or workflow.get(True))['workflow_dispatch']['inputs']
+        description = inputs['saved_baseline_run']['description']
+        self.assertIn('已停用', description)
+        self.assertIn('會被拒絕', description)
+        self.assertIn('請留空', description)
+        self.assertNotIn('留空（預設', description)
+
     def test_input_artifact_selection_refuses_expired_failed_or_wrong_workflow(self):
         result=build.select_inputs(api=self.fake_api())
         self.assertEqual(result['run_id'],123)

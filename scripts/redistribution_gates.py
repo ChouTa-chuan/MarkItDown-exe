@@ -8,9 +8,11 @@ from pathlib import Path, PurePosixPath
 import re
 
 import candidate_review
+import classify_unresolved_sources as classifier
 import embedded_components
 import microsoft_runtime
 import qt_components
+from prepare_worker_assets import OCR_TARGETS
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT/'packaging/redistribution/obligations.json'
@@ -316,12 +318,44 @@ def collect_catalogs(report, profile, config, root, native, reasons, gap_validat
     return dict(mappings=mappings, embedded=embedded, microsoft=microsoft, qt=qt, unknown=unknown)
 
 
+# CPU OCR 證據列的允許範圍。路徑與類別必須成對出現，不能只因雜湊相同就放行。
+# 固定的 v6 模型、字表與揭露附件位於 worker-assets；v4 wheel 模型位於 RapidOCR 套件的 models 目錄。
+OCR_ROW_STATUS = 'confirmed'
+OCR_WHEEL_MODEL_DIR = '_internal/rapidocr_onnxruntime/models/'
+
+
+def ocr_row_in_scope(category, path):
+    """回傳這個類別是否允許出現在這個路徑；未知類別一律不符。"""
+    model_dir = classifier.CPU_MODEL_PREFIX
+    if category == 'pinned-model':
+        return path == model_dir + OCR_TARGETS['onnx']
+    if category == 'pinned-model-derived-keys':
+        return path == model_dir + OCR_TARGETS['keys']
+    if category == 'repo-blob':
+        return path in {model_dir + OCR_TARGETS['note'], model_dir + OCR_TARGETS['license']}
+    if category == 'rapidocr-wheel-model':
+        # 只允許目錄直下的 .onnx，不允許子目錄或其他副檔名。
+        if not path.startswith(OCR_WHEEL_MODEL_DIR):
+            return False
+        name = path[len(OCR_WHEEL_MODEL_DIR):]
+        return name.endswith('.onnx') and '/' not in name
+    return False
+
+
 def retained_cpu_ocr_paths(report, files):
-    """只採用同一份 CPU 審閱宣告且能逐列對回精簡 inventory 的 OCR 證據。"""
+    """只採用同一份 CPU 審閱宣告且能逐列對回精簡 inventory 的 OCR 證據。
+
+    放行條件（B3-9b3）：每列的 status 必須為 confirmed、category 必須屬於已知類別，且路徑必須在該類別允許的範圍內，
+    並帶有非空的 evidence。舊格式（無 classification_version）不再接受任何非空的 OCR 元資料，因其無法檢查上述欄位。
+    """
     cpu_ocr = report.get('cpu_ocr')
-    if 'classification_version' not in report and (cpu_ocr is None or cpu_ocr == {}):
+    if 'classification_version' not in report:
+        require(cpu_ocr is None or cpu_ocr == {},
+                'Old-format CPU OCR evidence is refused; regenerate it with the current classifier')
         return set()
     require(isinstance(cpu_ocr, dict) and isinstance(cpu_ocr.get('files'), list), 'Invalid CPU OCR review files')
+    require(report['classification_version'] == classifier.CPU_CLASSIFICATION_VERSION,
+            'Unsupported CPU OCR classification version')
     inventory = {row['path']: row for row in files}
     paths = set()
     for item in cpu_ocr['files']:
@@ -336,6 +370,12 @@ def retained_cpu_ocr_paths(report, files):
                 and digest == row.get('sha256') and type(size) is int and size >= 0
                 and type(row.get('bytes')) is int and size == row['bytes'],
                 'CPU OCR file does not match candidate inventory: ' + path)
+        require(item.get('status') == OCR_ROW_STATUS, 'CPU OCR row status is not confirmed: ' + path)
+        require(ocr_row_in_scope(item.get('category'), path),
+                'CPU OCR row category or path is outside the expected scope: ' + path)
+        evidence = item.get('evidence')
+        require(isinstance(evidence, list) and evidence and all(isinstance(x, str) and x for x in evidence),
+                'CPU OCR row lacks evidence: ' + path)
         paths.add(path)
     return paths
 
