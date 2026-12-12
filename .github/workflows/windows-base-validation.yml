@@ -46,9 +46,9 @@ on:
         required: false
         type: string
       saved_baseline_run:
-        # 留空即可：預設使用 X 的保存 provenance（run 48575942719，artifact retained-candidate-provenance）。
-        # 腳本若收到此值會改用 b1b-fixed-baseline-report 名稱，該名稱已不再產生，不建議填寫。
-        description: '留空（預設為 X 保存 provenance 的 run 48575942719）；不建議填寫'
+        # 已停用：基準固定為 X 的保存 provenance（run 48575942719，artifact retained-candidate-provenance）。
+        # 腳本收到非空值會直接拒絕（不再接受舊的 b1b-fixed-baseline-report 試跑副本），填入即失敗，請留空。
+        description: '已停用，填入會被拒絕；請留空（基準固定為 X 的保存 provenance，run 48575942719）'
         required: false
         type: string
       retained_review:
