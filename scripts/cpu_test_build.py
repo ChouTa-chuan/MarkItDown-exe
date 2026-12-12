@@ -67,15 +67,21 @@ def check_commits(candidate, control, github_sha):
     require(github_sha == control, 'Control commit differs from the workflow commit')
 
 
-def check_review_dir(review_dir):
-    """審閱目錄必須恰好包含兩份來源審閱：缺一份或多一份都拒絕。"""
+# observe 允許審閱目錄內的兩個說明檔（b3-9-x-review 目錄實際有這兩個檔）。它們只是說明與清單，observe 不讀取其內容；
+# 其他任何額外檔案仍拒絕。make_plan 不接受這兩個檔，維持原本的嚴格規則。
+OBSERVE_EXTRA_REVIEW_FILES = ('README.md', 'manifest.json')
+
+
+def check_review_dir(review_dir, extra=()):
+    """審閱目錄必須恰好包含兩份來源審閱；缺一份，或多出 extra 以外的檔案都拒絕。extra 只放行列出的名稱。"""
     review_dir = Path(review_dir)
     require(review_dir.is_dir() and not review_dir.is_symlink(), 'Review directory is missing or linked')
     expected = set(REVIEW_FILES.values())
+    allowed = expected | set(extra)
     names = {p.name for p in review_dir.iterdir()}
     require(not expected - names, 'Missing review file: '+', '.join(sorted(expected - names)))
-    require(not names - expected, 'Unexpected review file: '+', '.join(sorted(names - expected)))
-    for name in expected:
+    require(not names - allowed, 'Unexpected review file: '+', '.join(sorted(names - allowed)))
+    for name in expected | (names & set(extra)):
         path = review_dir/name
         require(path.is_file() and not path.is_symlink(), 'Review file is not a regular file: '+name)
 
@@ -195,7 +201,7 @@ def observe(*, candidate, control, review_dir, review_sha256, root=ROOT, registr
     """
     check_commits(candidate, control, control)
     require(isinstance(review_sha256, dict) and set(review_sha256) == set(PROFILES), 'Expected SHA-256 for base and cpu')
-    check_review_dir(review_dir)
+    check_review_dir(review_dir, OBSERVE_EXTRA_REVIEW_FILES)
     reports = {profile: read_review(review_dir, profile, review_sha256[profile], candidate) for profile in PROFILES}
     registry = gates.read_json(registry_path)
     profiles = {}

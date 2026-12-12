@@ -368,6 +368,50 @@ class CpuObserveTests(unittest.TestCase):
         self.assertIsNone(report['profiles']['cpu']['actual_vector'][0])
         self.assertIs(report['profiles']['cpu']['eligible'], False)
 
+    def test_observe_accepts_readme_and_manifest_beside_the_review_files(self):
+        """12f4b：b3-9-x-review 目錄實際含 README.md 與 manifest.json；observe 必須接受它們，不再因此整個拒絕。"""
+        (self.review_dir/'README.md').write_text('說明', encoding='utf-8')
+        (self.review_dir/'manifest.json').write_text('{}', encoding='utf-8')
+        vectors = {profile: build.EXPECTED_FLAGS[profile] for profile in build.PROFILES}
+        report = self.observe(vector_assess(vectors))
+        self.assertTrue(report['eligible'])
+        self.assertIs(report['publish_allowed'], False)
+
+    def test_observe_still_refuses_other_unexpected_files_and_links(self):
+        """允許清單只放行兩個說明檔；其他額外檔案仍拒絕，連結形式的說明檔也拒絕。"""
+        vectors = {profile: build.EXPECTED_FLAGS[profile] for profile in build.PROFILES}
+        (self.review_dir/'extra.json').write_text('{}', encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, 'Unexpected review file: extra.json'):
+            self.observe(vector_assess(vectors))
+        (self.review_dir/'extra.json').unlink()
+        (self.review_dir/'README.md').write_text('說明', encoding='utf-8')
+        target = self.root/'elsewhere.md'
+        target.write_text('x', encoding='utf-8')
+        (self.review_dir/'README.md').unlink()
+        (self.review_dir/'README.md').symlink_to(target)
+        with self.assertRaisesRegex(ValueError, 'not a regular file: README.md'):
+            self.observe(vector_assess(vectors))
+
+    def test_make_plan_keeps_the_strict_review_directory_rule(self):
+        """make_plan 不接受 README.md／manifest.json；只有 observe 放寬這兩個說明檔。"""
+        with self.assertRaisesRegex(ValueError, 'Unexpected review file: README.md'):
+            build.check_review_dir(self.review_dir_with(README='x'))
+
+    def test_real_review_directory_passes_the_observe_directory_rule(self):
+        """回歸：repo 內 b3-9-x-review 目錄（12f4 實跑的輸入）必須通過 observe 的目錄檢查。"""
+        real = ROOT/'docs/development-records/runs/b3-9-x-review-2026-12-10'
+        build.check_review_dir(real, build.OBSERVE_EXTRA_REVIEW_FILES)
+        with self.assertRaisesRegex(ValueError, 'Unexpected review file: README.md, manifest.json'):
+            build.check_review_dir(real)
+
+    def review_dir_with(self, **extra):
+        """建立含兩份審閱與指定額外檔案的目錄（只給目錄檢查用）。"""
+        directory = self.root/'listing'
+        directory.mkdir(exist_ok=True)
+        for name in list(build.REVIEW_FILES.values()) + [key + '.md' for key in extra]:
+            (directory/name).write_text('x', encoding='utf-8')
+        return directory
+
     def test_identity_or_review_hash_problems_still_refuse(self):
         vectors = {profile: build.EXPECTED_FLAGS[profile] for profile in build.PROFILES}
         with self.assertRaises(ValueError):
