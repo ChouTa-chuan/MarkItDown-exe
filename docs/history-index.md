@@ -6,11 +6,14 @@
 出錯或需要追溯時：先用日期、主題或關鍵字在下表找到那一筆，再打開它的路徑。
 「來源」是當次受測的提交；「結果」只列該筆清單檔實際記錄的欄位，空白表示沒有記錄，不代表通過。
 
-共 212 筆。
+共 215 筆。
 
 | 日期 | 類型 | 主題 | 來源 | 結果 | 關鍵字 | 路徑 |
 | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-12 | 證據 | B3-12f4／12c2：以固定候選 X 重建 cpu 與測試通道 base（只報告）並簽署 |  |  | b3-12f4、cpu、candidate X、signing、12c2、report-only | [development-records/runs/b3-12f4-x-cpu-report-2026-12-12/README.md](development-records/runs/b3-12f4-x-cpu-report-2026-12-12/README.md) |
+| 2026-12-12 | 現況存檔 | 現況 |  |  |  | [history/status/2026-12-12-b3-12f-done.md](history/status/2026-12-12-b3-12f-done.md) |
 | 2026-12-11 | 證據 | B3-11d：cpu-redistribution-decision 轉為 user_approved（2026-12-11） |  | 未接受 | B3-11d、U2、cpu-redistribution-decision、user_approved、decision-archive、candidate binding、redistribution gates、candidate X、2026-12-11 | [development-records/runs/b3-11d-cpu-redistribution-2026-12-11/README.md](development-records/runs/b3-11d-cpu-redistribution-2026-12-11/README.md) |
+| 2026-12-11 | 證據 | B3-12f2：以固定候選 X 重建 base 並對照保存的 provenance（只報告） |  |  | b3-12f2、base、candidate X、content equivalence、report-only | [development-records/runs/b3-12f2-base-x-rebuild-2026-12-11/README.md](development-records/runs/b3-12f2-base-x-rebuild-2026-12-11/README.md) |
 | 2026-12-11 | 現況存檔 | 現況 |  |  |  | [history/status/2026-12-11-u2-decisions.md](history/status/2026-12-11-u2-decisions.md) |
 | 2026-12-10 | 證據 | B3-11：cpu-microsoft、cpu-geos、cpu-rapidocr-models 轉為 user_approved（2026-12-10） |  | 未接受 | B3-11、cpu-microsoft、cpu-geos、cpu-rapidocr-models、user_approved、decision-archive、candidate binding、redistribution gates、candidate X | [development-records/runs/b3-11-cpu-approvals-2026-12-10/README.md](development-records/runs/b3-11-cpu-approvals-2026-12-10/README.md) |
 | 2026-12-10 | 證據 | B3-9 K4：PR CI 重建與候選 X 審閱的逐列比對（2026-12-10） |  | 接受 | B3-9、K4、4fccc2a | [development-records/runs/b3-9-k4-2026-12-10/README.md](development-records/runs/b3-9-k4-2026-12-10/README.md) |
