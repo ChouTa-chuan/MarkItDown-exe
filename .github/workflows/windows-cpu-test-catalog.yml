@@ -21,7 +21,7 @@ name: Windows CPU test catalog
 # 證據與邊界見 docs/development-records/runs/b3-12-impl-survey-2026-12/README.md 與 STATUS.md。
 #
 # B3-12f4 固定候選模式（只允許 main 的 workflow_dispatch，輸入 fixed_candidate_report 預設 false）：
-# - build_and_verify 的應用程式來源改為固定候選 X（4807d0c，根目錄），控制腳本與 packaging/cpu-test-channel 改由 control/
+# - build_and_verify 的應用程式來源改為固定候選 X′（69d3a7c，根目錄），控制腳本與 packaging/cpu-test-channel 改由 control/
 #   （本次 main 提交）提供；一般模式（PR、一般 dispatch）的路徑與改動前相同（CONTROL_DIR=.）。
 # - 同一個 build job 因此也產生 X 的 cpu ZIP 與紀錄，sign_catalog 不變，簽署的即是 X 建出的紀錄（需 Environment 核准）。
 # - 額外步驟以 cpu_fixed_candidate_report.py 比對 X 保存的 provenance、重建 cpu bundle、cpu ZIP、測試通道基本包，
@@ -147,7 +147,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           # 固定模式取 X；一般模式與改動前相同（github.sha）。
-          ref: ${{ env.FIXED_CANDIDATE == 'true' && '4807d0c8eb8e2b0fe65698f8d5489b12dafbda38' || github.sha }}
+          ref: ${{ env.FIXED_CANDIDATE == 'true' && '69d3a7c4655ebf5bcea5aa8023ff6e4e118023d8' || github.sha }}
           persist-credentials: false
       - name: Check out current controller into control/ (fixed-candidate mode only)
         if: ${{ env.FIXED_CANDIDATE == 'true' }}
@@ -239,15 +239,15 @@ jobs:
       - name: Write four-language base package report
         run: |
           out/cpu-venv/Scripts/python.exe "$CONTROL_DIR/scripts/make_cpu_test_build_records.py" --mode base-report --template "$CONTROL_DIR/packaging/cpu-test-channel/component-template.json" --build-record out/records/build-record.json --zip out/cpu-package/onnx-cpu-ocr-development.zip --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" --commit "$GITHUB_SHA" --windows-build out/base-ci/reports/windows-build.json --installer-report out/base-ci/reports/installer/installer-lifecycle.json --isolation-report out/base-ci/reports/test-channel-isolation.json --bundle-provenance out/base-ci/reports/bundle-provenance.json --bundle out/base-ci/dist/MarkItDownBase --setup-dir out/base-ci/installer-work/setup --output out/records/base-package-report.json
-      # B3-12f4 固定候選 X 報告（只在固定模式執行）。X 的保存 provenance 來自 retained-candidate-provenance
-      # （run 48575942719，到期 2027-03-10）。下載後只讀取，不寫回任何位置。
+      # B3-12f4 固定候選 X′ 報告（只在固定模式執行）。X′ 的保存 provenance 來自 retained-candidate-provenance
+      # （run 49021511671，到期 2027-03-12）。下載後只讀取，不寫回任何位置。
       - name: Download retained X provenance (fixed-candidate mode only)
         if: ${{ env.FIXED_CANDIDATE == 'true' }}
         uses: actions/download-artifact@v4
         with:
           name: retained-candidate-provenance
           path: out/x-retained
-          run-id: '48575942719'
+          run-id: '49021511671'
           github-token: ${{ github.token }}
       # 重建 provenance 的 source_commit 由 GITHUB_SHA 決定；這裡只對這兩次 check_bundle_provenance 呼叫以 X 覆寫，
       # 因為應用程式來源就是 X。工作流的控制端提交另以 --control 記在報告中，不會被改寫。
@@ -255,14 +255,14 @@ jobs:
         if: ${{ env.FIXED_CANDIDATE == 'true' }}
         run: |
           mkdir -p out/x-report
-          GITHUB_SHA=4807d0c8eb8e2b0fe65698f8d5489b12dafbda38 out/cpu-venv/Scripts/python.exe scripts/check_bundle_provenance.py --profile cpu --bundle out/cpu-dist/MarkItDownOCRWorker --package-directory out/cpu-package --report out/x-report/cpu-bundle-provenance.json
-          GITHUB_SHA=4807d0c8eb8e2b0fe65698f8d5489b12dafbda38 python scripts/check_bundle_provenance.py --profile base --bundle out/base-ci/dist/MarkItDownBase --report out/x-report/base-bundle-provenance.json
+          GITHUB_SHA=69d3a7c4655ebf5bcea5aa8023ff6e4e118023d8 out/cpu-venv/Scripts/python.exe scripts/check_bundle_provenance.py --profile cpu --bundle out/cpu-dist/MarkItDownOCRWorker --package-directory out/cpu-package --report out/x-report/cpu-bundle-provenance.json
+          GITHUB_SHA=69d3a7c4655ebf5bcea5aa8023ff6e4e118023d8 python scripts/check_bundle_provenance.py --profile base --bundle out/base-ci/dist/MarkItDownBase --report out/x-report/base-bundle-provenance.json
       # 比對與觀測的失敗會讓本 job 失敗：後面的紀錄上傳與簽署都不會執行。報告寫入獨立目錄，只含這一個 .txt。
       - name: Compare X provenance with the rebuilt bundles and observe flags (fixed-candidate mode only)
         if: ${{ env.FIXED_CANDIDATE == 'true' }}
         run: |
           mkdir -p out/x-upload
-          python "$CONTROL_DIR/scripts/cpu_fixed_candidate_report.py" --candidate 4807d0c8eb8e2b0fe65698f8d5489b12dafbda38 --control "$GITHUB_SHA" --retained out/x-retained --cpu-bundle out/cpu-dist/MarkItDownOCRWorker --cpu-provenance out/x-report/cpu-bundle-provenance.json --cpu-package out/cpu-package --base-bundle out/base-ci/dist/MarkItDownBase --base-provenance out/x-report/base-bundle-provenance.json --report out/x-upload/fixed-candidate-report.txt
+          python "$CONTROL_DIR/scripts/cpu_fixed_candidate_report.py" --candidate 69d3a7c4655ebf5bcea5aa8023ff6e4e118023d8 --control "$GITHUB_SHA" --retained out/x-retained --cpu-bundle out/cpu-dist/MarkItDownOCRWorker --cpu-provenance out/x-report/cpu-bundle-provenance.json --cpu-package out/cpu-package --base-bundle out/base-ci/dist/MarkItDownBase --base-provenance out/x-report/base-bundle-provenance.json --report out/x-upload/fixed-candidate-report.txt
       - name: Check the fixed-candidate report directory holds only one text file (fixed-candidate mode only)
         if: ${{ always() && env.FIXED_CANDIDATE == 'true' }}
         run: |

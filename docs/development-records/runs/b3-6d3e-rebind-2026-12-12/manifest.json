@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-12",
+  "type": "rebind",
+  "topic": "B3-6d3e 登記表、目錄、證據與綁定清單重綁到 X′（69d3a7c4）",
+  "source_commit": "69d3a7c4655ebf5bcea5aa8023ff6e4e118023d8",
+  "result": "partial",
+  "accepted": false,
+  "keywords": [
+    "B3-6d3e",
+    "rebind",
+    "X prime",
+    "candidate binding",
+    "4 known blockers"
+  ],
+  "note": "綁定稽核 98 通過、4 失敗（已知缺口）、626 跳過；不是發布；僅本地重算，未推送",
+  "run_ids": [
+    49018965626
+  ],
+  "job_ids": [],
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 3360,
+      "sha256": "0ca61aa27cc0885651bfca6208e7c3df457af3b0c2ac590b5d14e01715359661"
+    },
+    {
+      "path": "candidate-binding-manifest.json",
+      "bytes": 294303,
+      "sha256": "124c3a154a738a55f81bad2c37121012f6b3d6865794f0d0467abd35e799a1d5"
+    },
+    {
+      "path": "cpu-archives-evidence-assessment.json",
+      "bytes": 8582,
+      "sha256": "1fb4401e459edaefcbe476dfb9f29b60673a62df94712665af38a526265de8ba"
+    },
+    {
+      "path": "cpu-origin-known-review.json",
+      "bytes": 49907,
+      "sha256": "b58a47aaa544908d912cc48cc1ab6b437d7d2090d9f65f81884557f4f490285e"
+    },
+    {
+      "path": "cpu-origin-known-table.json",
+      "bytes": 9060,
+      "sha256": "45ceffe454227905fee0b5f24d52a0d9aeeac7ff50908afe092a8ce30928dc95"
+    },
+    {
+      "path": "current-models.json",
+      "bytes": 14008,
+      "sha256": "85f307cf311e5f7c539b2dce411a85a40c3cbddc8417f22f8fb548d0925b4d00"
+    },
+    {
+      "path": "evidence-assessment.json",
+      "bytes": 2549,
+      "sha256": "ca52286026b75cfe73f648917463d933a43dc5990765fea0f8b93b31c3f75c62"
+    },
+    {
+      "path": "legacy-evidence-rebind.json",
+      "bytes": 31274,
+      "sha256": "fe1f91157d141a266dea1212a5dd48925f0c9d050dd9c2d05b7d08120ab8d176"
+    },
+    {
+      "path": "origin-known-review.json",
+      "bytes": 52969,
+      "sha256": "89314e81ca89c98da5ced335ae4392a70147c38b331a92c6592e170d61b29e4f"
+    },
+    {
+      "path": "repo-notice-sources.json",
+      "bytes": 25829,
+      "sha256": "7b89c73834090206ace2a49fa67f53fe0a61bb7cdfc1b53668be4d85cb381692"
+    }
+  ]
+}

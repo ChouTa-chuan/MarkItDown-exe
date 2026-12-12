@@ -2,18 +2,18 @@
   "schema_version": 1,
   "profile": "cpu",
   "registry_entry": "cpu-microsoft",
-  "source_commit": "4807d0c8eb8e2b0fe65698f8d5489b12dafbda38",
+  "source_commit": "69d3a7c4655ebf5bcea5aa8023ff6e4e118023d8",
   "basis": {
-    "path": "docs/development-records/runs/b3-9-x-review-2026-12-10/cpu-source-review.json",
-    "sha256": "c6f343096402ce8256699093a81be3347e6fd40599de6e8d822420476acba737"
+    "path": "docs/development-records/runs/b3-6d3-xp-review-2026-12-12/cpu-source-review.json",
+    "sha256": "7358c96d6c2b3c3d8744c8d7a6f0fc887e6b2bb4b304a958427393e5c3380067"
   },
   "redist_probe": {
-    "path": "docs/development-records/runs/b3-9g4-runtime-evidence-2026-12-10/microsoft-probe.json",
-    "sha256": "f5ab71a02e3026a0e6c6e5bb52980e01effcdba6500b0608447a28fff39b14de"
+    "path": "docs/development-records/runs/b3-6d3-xp-observations-2026-12-12/microsoft-probe.json",
+    "sha256": "d019556541d7ab075b1ddc6f4a2f3724728c072acf7931853aaa93eb00d5cd38"
   },
   "observation": {
-    "path": "docs/development-records/runs/b3-9g4-runtime-evidence-2026-12-10/cpu-native-observation.json",
-    "sha256": "db65e109e83c291ed35563595af6983676123d45bc427e40b350e584b4188956"
+    "path": "docs/development-records/runs/b3-6d3-xp-observations-2026-12-12/cpu-native-observation.json",
+    "sha256": "4576777e8acf62d992fca47c735cd1a67c32227cdafccd2df0825cbddded1154"
   },
   "legal_approval": false,
   "files": [

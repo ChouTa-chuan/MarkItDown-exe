@@ -45,7 +45,7 @@ def evidence_commit(path):
 class GateTests(unittest.TestCase):
     def setUp(self):
         self.registry = gates.read_json(gates.REGISTRY)
-        path = ROOT/'docs/development-records/runs/b3-9-x-review-2026-12-10'
+        path = ROOT/'docs/development-records/runs/b3-6d3-xp-review-2026-12-12'
         self.reports = {p:gates.read_json(path/(p+'-source-review.json')) for p in ('base', 'cpu')}
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
@@ -175,7 +175,7 @@ class GateTests(unittest.TestCase):
             self.assertEqual(profile, 'base')
             raw['native_files'][0]['distributions'] = [dict(name='sample', version='1')]
             lock = self.write('packaging/profiles/base-windows-runtime.txt', 'sample==1 --hash=sha256:'+'f'*64+'\n')
-            source = self.write('docs/development-records/runs/b3-9-x-review-2026-12-10/base-source-review.json',
+            source = self.write('docs/development-records/runs/b3-6d3-xp-review-2026-12-12/base-source-review.json',
                                 json.dumps(self.reports[profile]))
             inventory = self.write('src/desktop_app/data/licenses/windows/inventory.json', '{"files":{}}')
             def component(cid, kind, unknown=False):
@@ -684,8 +684,8 @@ class GateTests(unittest.TestCase):
 
     def test_a13c_attribution_and_engineering_pins_match_the_current_candidate(self):
         """已關閉的工程義務也要對到當前候選 X；來源 hash 變動不能只靠舊快照通過。
-        B3-9h：證明改放在 b3-9h-rebind-2026-12-10，與 a13c 的差異只能是明列的 4 條路徑。"""
-        folder = ROOT/'docs/development-records/runs/b3-9h-rebind-2026-12-10'
+        B3-6d3e：證明改放在 b3-6d3e-rebind-2026-12-12（候選 X′），與 a13c 的差異只能是明列的 4 條路徑。"""
+        folder = ROOT/'docs/development-records/runs/b3-6d3e-rebind-2026-12-12'
         old_proof = gates.read_json(ROOT/'docs/development-records/runs/a13c-source-attribution-2026-11-19/origin-known-review.json')
         proof = gates.read_json(folder/'origin-known-review.json')
         report = self.reports['base']
@@ -949,7 +949,7 @@ class GateTests(unittest.TestCase):
             gates.read_json(path)
 
     def test_cli_reads_real_evidence_and_refuses_overwrite_or_partial_output(self):
-        report = ROOT/'docs/development-records/runs/b3-9-x-review-2026-12-10/base-source-review.json'
+        report = ROOT/'docs/development-records/runs/b3-6d3-xp-review-2026-12-12/base-source-review.json'
         output = self.temp/'gates.json'
         command = [sys.executable, str(ROOT/'scripts/redistribution_gates.py'), '--source-review', str(report), '--output', str(output)]
         result = subprocess.run(command, capture_output=True, text=True)

@@ -10,12 +10,14 @@
 
 | 項目 | 狀態 |
 | --- | --- |
-| `main` | 本輪同步 `afd09e1`（PR 118）。B3-12 全部完成並合併（12f1～12f5：PR 112、113、114、116、117、118）；B3-11／11d（PR 111、115）使 cpu 旗標為 (F,T,T,F)。B3-9b2、B3-9（候選 X）等更早項目見歷史索引。 |
-| 本輪分支 | `claude/b3-13-hold`（文件同步，記錄使用者 2026-12-12『先不上傳』）。固定 X 分支 `claude/b3-9-x-4807d0c` 保留，不再推進。 |
-| 下一棒 | B3 工程階段完成；B3-13 暫不上傳（2026-12-12）。接下來（不涉上傳）：B3-14 小修（`saved_baseline_run` 非空明確拒絕、B3-9b3 gates 補強、docs/base-test-build.md 同步）；B3-9b2b-4（base 內嵌觀測改指向 X、cryptography 觀測；hosted 只用 Checks 註解取回）與 B3-9b2c（稽核器改進，只補證據不放寬）；B3-6d 動工前須先問使用者掃描檔來源與驗收方式，之後才進 X′（屬大階段，先請 planner 寫計畫）。B3-8 編號未曾使用，非遺漏。**期限**：保存 provenance 於 2027-03-10T15:05:55Z 到期，之後 cpu／測試通道 base 對 X 的對照無退路，若屆時仍要上傳 X 須在此前完成，否則改走 X′（建議 2027-02 初請使用者決定）。已知限制：review-derived 只驗 X cpu 審閱內嵌 277 檔子集；`BASE_GENERATED` 未含 qt-thirdparty catalog.json（對照基準來自同一棵樹，實際碰不到；失敗即停，偏嚴格）；cpu-geos 替換驗收未以 X 重跑；x-tree-blob 綁定列在 Linux CI 為「未執行」；12d 驗證器須投影真實 GitHub API 回應（上傳授權後才需要）。 |
-| 固定來源 | **X ＝ `4807d0c8eb8e2b0fe65698f8d5489b12dafbda38`**（B3-9 重新固定；base run 48528880299、cpu run 48528884732，審閱存於 [b3-9-x-review](docs/development-records/runs/b3-9-x-review-2026-12-10/README.md)）。舊 A13b `b17d51bc…` 只留作歷史證據。 |
+| `main` | 同步 `7420ae4`（PR 123）。B3-6d-1（PR 121，公開簡中範例比較）、B3-6d-2（PR 122，簡中限制文字）、B3-9b2c（PR 123）、B3-14（PR 120）、B3-12（PR 112～118）皆已合併。 |
+| 本輪分支 | `claude/b3-6d3`（B3-6d-3 單一 PR：X′ 內容提交 69d3a7c、X′ 審閱、S1／S2 觀測基準與 6d-3e 重綁；父分支鏈：`claude/b3-6d3` ← `claude/b3-6d3-s1`）。固定 X′ 分支 `claude/b3-6d3-x-69d3a7c`、固定 X 分支 `claude/b3-9-x-4807d0c` 保留，不再推進。凍結：6d-3 合併前 main 不合併任何改到隨包輸入的 PR。 |
+| 下一棒 | B3-6d-3 合併後做 6d-4（重跑 12f：H5 base `prepare_test_build`、H6 cpu `fixed_candidate_report`，只報告，**不簽署**〔使用者 2026-12-12 決定〕，到簽署核准階段由協調者取消該 run）。B3-13 暫不上傳。其餘可選：B3-9b2b-4 的 cryptography 觀測與 cpu 專用探測需另行在 hosted 產生（H3 未產）、PR 97 清理、X′ 保存 provenance 2027-03-12T20:19:24Z 到期（早於此提醒使用者決定上傳或重新固定）。 |
+| 固定來源 | **X′ ＝ `69d3a7c4655ebf5bcea5aa8023ff6e4e118023d8`**（B3-6d-3；審閱 [b3-6d3-xp-review](docs/development-records/runs/b3-6d3-xp-review-2026-12-12/README.md)：base run 49018963787、cpu run 49018965626；保存 provenance run 49021511671，artifact 16636901959，到期 2027-03-12T20:19:24Z）。X ＝ `4807d0c8…` 與其 provenance（到期 2027-03-10）不再被 main 引用，只留歷史證據。 |
 
 ## B. 這個階段完成了什麼
+
+- **B3-6d 完成（6d-1～6d-3）**：公開簡中範例（XFUND 50 頁為主）比較 v4／v6：合計字元錯誤 v6 1738 對 v4 1886，逐頁嚴格判定未通過（18 頁 v6 較多）；使用者決定限制文字改為「簡中僅以公開範例驗證」、v4 保留（見 D 節）。PR 122 改文字；X′（69d3a7c）只改 MODEL-NOTICE 第 47 行與連動雜湊；hosted 審閱、觀測（run 49021511671，含保存 provenance）、cpu 建置工具稽核（run 49021737119）與重綁（6d-3e）已完成：綁定清單 722 列，稽核 `--git` 通過 722／失敗 4（與 9h 相同，含 cpu 專用探測與 cryptography 新觀測 hosted 未產生）／未執行 2；旗標 base、cpu 皆 (F,T,T,F)。證據：[xp-review](docs/development-records/runs/b3-6d3-xp-review-2026-12-12/README.md)、[xp-observations](docs/development-records/runs/b3-6d3-xp-observations-2026-12-12/README.md)、[6d3e-rebind](docs/development-records/runs/b3-6d3e-rebind-2026-12-12/README.md)、[6d-1](docs/development-records/runs/b3-6d1-public-zh-hans-scan-2026-12-12/README.md)。未上傳、未簽署。
 
 - **B3-12 完成（12f1～12f4b，12c2 簽署）**：固定候選 X 的重建與對照已在 hosted runner 實跑，只報告、不上傳。(1) base（12f2，run 48708646825）：1774 檔路徑集合相同、pure modules 雜湊相同、19 條確切路徑生成檔差異、accepted；[證據](docs/development-records/runs/b3-12f2-base-x-rebuild-2026-12-11/README.md)。(2) cpu＋測試通道 base（12f4，run 48960562452）：13 項全通過；第一次實跑（run 48713328775）有 4 項對照未通過，原始失敗保留在證據 README，修正為 PR 117；[證據](docs/development-records/runs/b3-12f4-x-cpu-report-2026-12-12/README.md)。(3) 12c2：使用者 2026-12-12 在 GitHub 核准 `cpu-test-signing`，簽署 job 成功（簽署 JSON 僅為報告，ZIP 未上傳）。限制：X 的 cpu ZIP 描述檔未保存、測試通道 PYZ 未解析、`MarkItDownOCRWorker.exe` 例外為推論；重建 Setup 與原件位元組不同（預期）。
 

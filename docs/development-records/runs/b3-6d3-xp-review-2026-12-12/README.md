@@ -17,7 +17,7 @@ X′ ＝ `69d3a7c4655ebf5bcea5aa8023ff6e4e118023d8`，是 B3-6d-3a 的內容提�
 | 待審未對照（unresolved） | 264（與 X 相同） | 272（與 X 相同） |
 | 候選檔 | `MarkItDownBase-Setup-0.19.1-windows-x64.exe`，102,480,252 bytes，sha256 `4c4f033a…ddde` | `onnx-cpu-ocr-development.zip`，110,982,589 bytes，sha256 `f21d47a8…90bc` |
 
-與 X 的審閱相比：兩份清單的路徑集合相同，沒有新增或消失的列；base 有 21 列、cpu 有 10 列的雜湊或大小改變（base_library.zip、dist-info RECORD、manifest／catalog 清單、known-gaps.md、test-build-limitations.md、MODEL-NOTICE.md 等，皆為 X′ 內容改動的直接結果）。cpu 的未知元件集合不變：cpu-cpython（libffi）1 項、cpu-wheels 14 項。
+與 X 的審閱相比：兩份清單的路徑集合相同，沒有新增或消失的列；base 約 21 列、cpu 10 列的雜湊或大小改變（列數依本審閱檔逐列比對；b3-6d3e 重綁證據以另一口徑計為 base 23 列，兩者未逐列對齊，未查證）（base_library.zip、dist-info RECORD、manifest／catalog 清單、known-gaps.md、test-build-limitations.md、MODEL-NOTICE.md 等，皆為 X′ 內容改動的直接結果）。cpu 的未知元件集合不變：cpu-cpython（libffi）1 項、cpu-wheels 14 項。
 
 ## 預檢
 

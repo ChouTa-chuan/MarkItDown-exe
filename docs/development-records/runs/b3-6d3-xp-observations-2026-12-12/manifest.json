@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-12",
+  "type": "ci-run",
+  "topic": "B3-6d3 X′ 固定候選的 hosted 觀測（微軟探測、內嵌執行期、cpu 原生與建置工具稽核）",
+  "source_commit": "a4c6361b481c746ac314fabf22ef42570c7849e7",
+  "result": "success",
+  "accepted": true,
+  "keywords": [
+    "B3-6d3",
+    "X prime",
+    "69d3a7c4",
+    "Microsoft",
+    "embedded runtime",
+    "CPU native observation",
+    "build tools audit",
+    "S1",
+    "S2"
+  ],
+  "note": "從 Checks 註解還原；H4 稽核於 d081d53（S2）；保留 job 150784017834 的 artifact 未下載；不是發布",
+  "run_ids": [
+    49021511671,
+    49021737119
+  ],
+  "job_ids": [
+    150784017889,
+    150784017690,
+    150784737774
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 2590,
+      "sha256": "e463d057567c74566d3d0813d58f8638a28d5181f4c1ad871940fa8d7745553b"
+    },
+    {
+      "path": "cpu-build-tools-audit.json",
+      "bytes": 32699,
+      "sha256": "958ffb54dd363f38c7197aff93ec236a5c790fe9a0f243e1d3d6b0dd4d673160"
+    },
+    {
+      "path": "cpu-embedded-runtime-decoded.json",
+      "bytes": 2686,
+      "sha256": "98ba73951d12b9e7c6c29beccf263a03b5c953480d73c01a865653efdc2a1445"
+    },
+    {
+      "path": "cpu-native-observation.json",
+      "bytes": 7097,
+      "sha256": "4576777e8acf62d992fca47c735cd1a67c32227cdafccd2df0825cbddded1154"
+    },
+    {
+      "path": "embedded-runtime-decoded.json",
+      "bytes": 3396,
+      "sha256": "386c0b5783412e1779019e264b83634a146ff8309ef25c43247506496fd9e274"
+    },
+    {
+      "path": "microsoft-probe.json",
+      "bytes": 19547,
+      "sha256": "d019556541d7ab075b1ddc6f4a2f3724728c072acf7931853aaa93eb00d5cd38"
+    }
+  ]
+}
