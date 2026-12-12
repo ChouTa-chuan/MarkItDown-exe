@@ -1,10 +1,10 @@
 {
-  "updated": "2026-12-10",
+  "updated": "2026-12-12",
   "environment": "Linux 混合／獨立模組完整回歸與 hosted Windows 的 GEOS 預載及凍結 worker 驗證。",
   "tests_passed": 1743,
   "headline": "B3-12 已完成：固定候選 X 的 base、cpu 與測試通道 base 已在 hosted runner 重建並對照通過（只報告，未上傳），12c2 簽署完成；cpu 旗標 (F,T,T,F)",
-  "blocker": "cpu runtime_sbom_complete 擋於 cpu-cpython／cpu-wheels，release_ready 擋於乾淨機驗收；B3-13 上傳授權尚未詢問（不上傳維持）；B3-6d 待真實簡中掃描。",
-  "next": "B3-13 上傳授權（需先詢問使用者）、B3-9b2c（選配）、B3-6d。保存 provenance 2027-03-10 到期。",
+  "blocker": "B3-13 暫不上傳（使用者 2026-12-12），B4 與大階段 C 缺正式交付途徑；cpu runtime_sbom_complete 擋於 cpu-cpython／cpu-wheels，release_ready 擋於乾淨機驗收；B3-6d 待真實簡中掃描。",
+  "next": "B3-14 小修；B3-9b2b-4／B3-9b2c（稽核與觀測，只補證據）；B3-6d 待使用者的簡中掃描（動工前須先回答問題）。B3-13 暫不上傳。保存 provenance 2027-03-10 到期。",
   "milestones": [
     {
       "id": "m0",
@@ -255,7 +255,7 @@
   ],
   "limits": [
     "C01／C02／C05–C08／C10 已驗收 7/12；C03 3/4、C04 2/4、C09 3/4、C11 2/5；乾淨機、全 profile、人工與 GPU 待驗。",
-    "三旗標（完整 SBOM、可再散布、可發布）皆 false；門檻未關閉前不交付 Setup、worker 或模型（含 CI artifact），未建立 Release 或 tag。",
+    "base 與 cpu 旗標皆為 (F,T,T,F)：完整 SBOM 與可發布仍 false（cpu-cpython、cpu-wheels 為已接受的未知元件，乾淨機驗收未做）；使用者決定暫不上傳，門檻之外仍不交付 Setup、worker 或模型（含 CI artifact），未建立 Release 或 tag。",
     "hosted Windows（GitHub Actions）基本包建置／安裝／跨版／中斷續修與 CPU 元件每個 PR 皆驗；不能代替乾淨 Windows、全 profile、人工或 GPU。",
     "Tesseract 日韓／四語合成樣本通過，不代表任意混排／直排／低品質文件準確率；選配 CPU OCR 已改用 PP-OCRv6 small；固定繁中、簡中、英文合成樣本通過，真實掃描驗證有限（簡中真實掃描未驗），結果請核對；非受管 ONNX 繁體缺口與日韓未驗保留，GPU 未實機。",
     "版面與表格完成固定樣本驗收，仍不支援任意混排、掃描表格或續表自動合併；圖表及影像資產未完整重建。",
@@ -1321,7 +1321,7 @@
     "clean_machine_accepted": false,
     "release_ready": false,
     "evidence": "development-records/runs/b3-9h-rebind-2026-12-10/README.md",
-    "note": "依 CI 計數慣例（本機缺 v6 模型 3 項跳過）。9h 分支的本機另有缺 chi_tra 與模型目錄的環境性失敗與跳過，以 CI 為準。EXPECTED_TESTS 1591。",
+    "note": "最近一次完整本機回歸快照（2026-12-10，來源提交見 source_commit）；目前測試總數以 tests_run 與 CI 為準。",
     "isolated_process_exit": 1
   },
   "tests_failed": 0,
@@ -2867,7 +2867,7 @@
             "id": "B3",
             "title": "CPU 元件重新定版",
             "status": "active",
-            "note": "已拆成 B3b6、B3-0～B3-13。內容變更全部合併後才一次重新固定候選。"
+            "note": "工程階段完成（B3-1～B3-12）；B3-6d 待使用者的簡中掃描，B3-13 依使用者 2026-12-12 決定暫不上傳。"
           },
           {
             "id": "B3b6",
@@ -2921,44 +2921,63 @@
           {
             "id": "B3-6",
             "title": "換用官方 PP-OCRv6 small＋外部字表",
-            "status": "next",
-            "note": "三題已決定，可進入實作。官方模型卡宣告用於受管 ZIP 授權揭露，LICENSE 連結與逐檔授權仍待確認。同包的 v6 ONNX 及字表各驗 SHA-256。真實簡中掃描驗證 v6 未退步後才排除 v4 rec。"
+            "status": "active",
+            "note": "6a、6b、6c 完成並合併；6d（真實簡中掃描驗證、重新固定 X′）待使用者提供掃描，動工前須先回答掃描來源與驗收方式。"
           },
           {
             "id": "B3-7",
             "title": "CPU 交付通道（測試通道簽章）",
-            "status": "active",
-            "note": "B3-7a 設計已合併（PR 61），金鑰與 secret 已設定。B3-7b1 讀取端與 b2-1 簽署腳本已合併（PR 67、69）。B3-7b2 workflow（簽署端與建置紀錄）已實作於本機分支，並補上 B3-6a 的 v6 模型取得步驟，hosted 未執行；Qt 匯入、受管安裝與應用程式內的拒絕驗收待另案。實機測試仍等 B3-12／13。"
+            "status": "done",
+            "note": "b1、b2、b3 已合併；測試通道簽署於 12c2（run 48960562452，2026-12-12）完成，簽署 JSON 僅為報告。",
+            "pr": 69
           },
           {
             "id": "B3-9",
             "title": "重新固定候選（base 與 cpu）",
-            "status": "active",
-            "note": "候選 X＝4807d0c 已固定，base 與 cpu hosted 驗證成功；9h 重綁完成，K1～K3 與 gates 通過，等 PR CI、K4 與查驗。"
+            "status": "done",
+            "note": "候選 X＝4807d0c 已固定並合併（PR 103）；base 與 cpu hosted 驗證成功，K1～K4 與 gates 通過。",
+            "pr": 103
           },
           {
             "id": "B3-9b",
             "title": "CPU 逐列來源對照",
-            "status": "active",
-            "note": "v6 模型、字表及隨附文件的來源分類已實作，歷史報告可重放。等待 PR 查驗及候選 X 的逐列驗收，cpu-archives 狀態維持。"
+            "status": "done",
+            "note": "cpu 逐列來源對照已完成（B3-9b2 系列 PR 104～109）；cpu-source-attribution 與 cpu-archives 為 evidence_complete。",
+            "pr": 109
           },
           {
             "id": "B3-10",
             "title": "CPU 門檻確認與接線",
-            "status": "user",
-            "note": "cpu-cpython（libffi）與 cpu-wheels（14 項）已於 2026-12-09 決定並由 B3-9 接線；其餘 cpu 條目仍待決定"
+            "status": "done",
+            "note": "cpu 門檻確認已由使用者決定（2026-12-09、2026-12-10、U2 2026-12-11）並由 B3-11、B3-11d 接線。",
+            "pr": 115
+          },
+          {
+            "id": "B3-9b2",
+            "title": "X 的 provenance 保存與 cpu 逐列來源對照",
+            "status": "done",
+            "note": "X 的 provenance 保存為 hosted artifact（run 48575942719，到期 2027-03-10）；cpu 內嵌觀測與 28 列來源對照完成。",
+            "pr": 109
+          },
+          {
+            "id": "B3-11",
+            "title": "cpu 條目接線（含 B3-11d）",
+            "status": "done",
+            "note": "cpu-microsoft、cpu-geos、cpu-rapidocr-models（PR 111）與 cpu-redistribution-decision（PR 115）依使用者決定轉 user_approved；cpu 旗標 (F,T,T,F)，只代表隨包揭露與門檻關閉，不代表允許上傳。",
+            "pr": 115
           },
           {
             "id": "B3-12",
             "title": "測試版產出流程更新（含 CPU 產品）",
-            "status": "active",
-            "note": "12a、12b1、12b2 已合併，四語＋測試通道基本包與 CPU ZIP 已在 hosted 建成。12c1、12e 已合併，12d 待派，12c2 待使用者批准 Environment。X 待 B3-9 固定，公開上傳待使用者另行授權。"
+            "status": "done",
+            "note": "12f1～12f5 已合併：base 與 cpu／測試通道 base 於 hosted runner 以 X 重建並對照通過（只報告、不上傳）；12c2 簽署完成。",
+            "pr": 118
           },
           {
             "id": "B3-13",
             "title": "公開一次並關回開關",
             "status": "pending",
-            "note": "base 與 CPU 測試包"
+            "note": "暫不上傳（使用者 2026-12-12『先不上傳』）：公開開關維持關閉，之後要上傳時再詢問；B4 與大階段 C 需要 B3 之後的安裝包，上傳授權前沒有正式交付途徑。"
           },
           {
             "id": "B4",

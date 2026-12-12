@@ -33,7 +33,7 @@ base 與 cpu 分開判定；CPU 尚未關閉不妨礙基本包依自己的證據
 
 非 open 狀態須有證據引用；引用使用 repo 相對路徑與 SHA-256，決定還須符合上節的出處格式（固定存檔 D 節中完整的一行使用者決定）。已核准卻無出處、引用不存在、hash 不符或 quote 不存在皆拒絕。required_evidence 是審閱清單，語意是否已滿足須由維護者依證據查驗；腳本驗證引用完整性與已記錄的狀態，不判定法律充分性、作者身分或自動產生使用者核准。
 
-登記表綁定該 profile 的來源提交，避免把不同候選的確認直接帶過去。當前基準是 A13b 的固定候選 b17d51b（見下節），候選審閱見 [A13b 證據](development-records/runs/a13b-fixed-review-2026-11-18/README.md)；A12 的 2555687 與 A6 的 8285450 保留為歷史回歸輸入。A12b 已將來源逐列對照、封存與自有 MIT 綁定三項工程義務改為 evidence_complete；CPython、Microsoft、Qt、Tesseract 與其他未決條目仍維持原狀。A12c 只升 schema 及為每項加入空 accepted_gaps；之後 A13b 依使用者決定接線，現況為 base `runtime_sbom_disclosed` 與 `redistribution_approved` true、`runtime_sbom_complete` 與 `release_ready` false，cpu 四旗標 false（2026-11-19 planner 大階段 A 複查實跑）。
+登記表綁定該 profile 的來源提交，避免把不同候選的確認直接帶過去。當前基準是 B3-9 的固定候選 X（`4807d0c`，審閱見 [B3-9 X 審閱](development-records/runs/b3-9-x-review-2026-12-10/README.md)；A13b 的 b17d51b 已為歷史基準，見下節），候選審閱見 [A13b 證據](development-records/runs/a13b-fixed-review-2026-11-18/README.md)；A12 的 2555687 與 A6 的 8285450 保留為歷史回歸輸入。A12b 已將來源逐列對照、封存與自有 MIT 綁定三項工程義務改為 evidence_complete；CPython、Microsoft、Qt、Tesseract 與其他未決條目仍維持原狀。A12c 只升 schema 及為每項加入空 accepted_gaps；之後 A13b 依使用者決定接線，現況為 base `runtime_sbom_disclosed` 與 `redistribution_approved` true、`runtime_sbom_complete` 與 `release_ready` false，cpu 四旗標 false（2026-11-19 planner 大階段 A 複查實跑）。
 
 ## 內含元件目錄（A9）
 
@@ -120,6 +120,6 @@ A12 的基本包出口報告見 [證據目錄](development-records/runs/a12-fixe
 - **探測證據**：`docs/development-records/runs/a13b-fixed-review-2026-11-18/microsoft-probe-7cf098e.json` 為 CI 在 7cf098e 上以 b17d51b 審閱為基準的探測原樣保存；目錄的 `basis` 與 `probe` 引用它。舊的 `windows-probe.json` 是 b17d51b 上以 A6 為基準的探測，保留作歷史。
 - **決定寫入**：`decision_source` 引用 `docs/history/status/2026-11-18-a13-decisions.md` D 節的 A13 逐條列（`quote` 必須是存檔中完整的一行）。base 條目：`base-microsoft`（A13-1）、`base-qt`（A13-2）、`base-cpython`（A13-3）、`base-wheels-cffi`（A13-4）、numpy／pandas／pillow／lxml／cryptography／onnxruntime／pypdfium2（A13-4）、`base-tesseract-models`（A13-5）、`base-redistribution-decision`（A13-7）。`base-clean-machine-manual` 維持 open（A13-6 只確認限制文字，需大階段 C 證據）。
 - **accepted_gaps**：有未知元件的條目，`accepted_gaps` 必須與 `known_gaps.py` 對同一審閱推導的集合完全相等，並引用隨包揭露檔 `src/desktop_app/data/licenses/known-gaps.json`（sha256 與候選中同名列相同）。合計 108 項。含缺口的條目 `requires_user_decision` 為 true。
-- **結果（b17d51b）**：base `runtime_sbom_complete` false、`runtime_sbom_disclosed` true、`redistribution_approved` true、`release_ready` false；cpu 四旗標皆 false。
+- **結果（b17d51b，歷史；現行候選 X 的結果為 base、cpu 皆 (F,T,T,F)，見 STATUS）**：base `runtime_sbom_complete` false、`runtime_sbom_disclosed` true、`redistribution_approved` true、`release_ready` false；當時 cpu 四旗標皆 false。
 - 反例：決定列被改（quote 不在存檔 D 節）、決定存檔 hash 不符、accepted_gaps 少一項或多一項、無揭露檔引用，皆被拒絕。
 
