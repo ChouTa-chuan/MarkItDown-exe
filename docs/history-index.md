@@ -6,7 +6,7 @@
 出錯或需要追溯時：先用日期、主題或關鍵字在下表找到那一筆，再打開它的路徑。
 「來源」是當次受測的提交；「結果」只列該筆清單檔實際記錄的欄位，空白表示沒有記錄，不代表通過。
 
-共 220 筆。
+共 221 筆。
 
 | 日期 | 類型 | 主題 | 來源 | 結果 | 關鍵字 | 路徑 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -15,6 +15,7 @@
 | 2026-12-12 | 證據 | B3-6d3 X′ 固定候選的 hosted 觀測（b3-6d3-xp） |  | 接受 | B3-6d3、X prime、69d3a7c4、Microsoft、embedded runtime、CPU native observation、build tools audit、S1、S2 | [development-records/runs/b3-6d3-xp-observations-2026-12-12/README.md](development-records/runs/b3-6d3-xp-observations-2026-12-12/README.md) |
 | 2026-12-12 | 證據 | B3-6d-3 固定候選 X′ 的來源審閱（2026-12-12） |  | 未接受 | B3-6d-3、6d-3b、X′、69d3a7c | [development-records/runs/b3-6d3-xp-review-2026-12-12/README.md](development-records/runs/b3-6d3-xp-review-2026-12-12/README.md) |
 | 2026-12-12 | 證據 | B3-6d3e 重綁到 X′（69d3a7c4） |  | 未接受 | B3-6d3e、rebind、X prime、candidate binding、4 known blockers | [development-records/runs/b3-6d3e-rebind-2026-12-12/README.md](development-records/runs/b3-6d3e-rebind-2026-12-12/README.md) |
+| 2026-12-12 | 證據 | B3-6d-4：以固定候選 X′ 重跑 12f 報告（2026-12-12，只報告） |  | 未接受 | B3-6d-4、12f、X′、69d3a7c | [development-records/runs/b3-6d4-xp-report-2026-12-12/README.md](development-records/runs/b3-6d4-xp-report-2026-12-12/README.md) |
 | 2026-12-12 | 現況存檔 | 現況 |  |  |  | [history/status/2026-12-12-b3-12f-done.md](history/status/2026-12-12-b3-12f-done.md) |
 | 2026-12-12 | 現況存檔 | 現況 |  |  |  | [history/status/2026-12-12-b3-6d-done.md](history/status/2026-12-12-b3-6d-done.md) |
 | 2026-12-11 | 證據 | B3-11d：cpu-redistribution-decision 轉為 user_approved（2026-12-11） |  | 未接受 | B3-11d、U2、cpu-redistribution-decision、user_approved、decision-archive、candidate binding、redistribution gates、candidate X、2026-12-11 | [development-records/runs/b3-11d-cpu-redistribution-2026-12-11/README.md](development-records/runs/b3-11d-cpu-redistribution-2026-12-11/README.md) |
