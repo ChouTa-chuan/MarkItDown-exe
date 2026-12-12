@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-12",
+  "type": "ci-run",
+  "topic": "B3-6d-4 以 X′ 重跑 12f 報告（base 重建與 cpu 報告，不簽署）",
+  "source_commit": "69d3a7c4655ebf5bcea5aa8023ff6e4e118023d8",
+  "control_commit": "fcd3b467f540e3be9e3717278017697c648ddf27",
+  "result": "success",
+  "accepted": false,
+  "keywords": [
+    "B3-6d-4",
+    "12f",
+    "X′",
+    "69d3a7c"
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 2799,
+      "sha256": "94a4d54773cf3287eae20e6bed14238562beb2375ea1d674d0df3bf0bea8b14a"
+    },
+    {
+      "path": "x-cpu-report.txt",
+      "bytes": 2201,
+      "sha256": "0a1e59b1aca29a72c535d23c6beadbe1d52a7f794a878f0d3f5930f8f0041aba"
+    },
+    {
+      "path": "base-content-equivalence.json",
+      "bytes": 9830,
+      "sha256": "90bcc93017cfd949882e67b54c35ae5280b2b60aa5d5da21c0d58d74ec2fe41c"
+    }
+  ],
+  "note": "只報告；cpu 簽署依使用者決定未執行並取消 run；不是發布，未上傳任何產品",
+  "run_ids": [
+    49026707128,
+    49028474104,
+    49026709696
+  ]
+}
