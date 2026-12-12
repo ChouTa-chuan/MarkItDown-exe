@@ -121,8 +121,12 @@ def run(args):
     rebuilt_cpu = step('rebuilt-cpu-load', lambda: load_json(args.cpu_provenance))
     rebuilt_base = step('rebuilt-base-load', lambda: load_json(args.base_provenance))
     if subsets.get('cpu') and rebuilt_cpu is not None:
-        step('bundle-cpu', lambda: equivalence.compare_cpu_bundle(
+        bundle = step('bundle-cpu', lambda: equivalence.compare_cpu_bundle(
             args.cpu_bundle, rebuilt_cpu, subsets['cpu'], reviews['cpu'], source=CANDIDATE))
+        if bundle is not None:
+            # 只保留路徑與大小，供報告列出允許的生成檔差異；不輸出雜湊以外的內容。
+            info['changed_generated'] = [(row['path'], row['original']['bytes'], row['rebuilt']['bytes'])
+                                         for row in bundle['changed_generated_files']]
         zip_path = args.cpu_package / ZIP_NAME
         descriptor = step('descriptor-load', lambda: load_json(args.cpu_package / DESCRIPTOR_NAME))
         if descriptor is not None:
@@ -179,6 +183,8 @@ def render(args, results, observed, info):
         lines.append(f'- CPU ZIP 成員 {info["zip_members"]} 個，重建 bundle inventory {info["inventory_files"]} 個，'
                      f'差 {extra} 個（NOTICE.txt，比對時已扣除並要求恰好一份）。12b2 紀錄的 741 個即此口徑。')
         lines.append(f'- 本次 ZIP sha256：{info["zip_sha256"]}（X 的 ZIP 與描述檔未保存，無法逐位元組比對）。')
+    for path, original_bytes, rebuilt_bytes in info.get('changed_generated', [])[:20]:
+        lines.append(f'- 允許的生成檔差異：{path}（X {original_bytes} bytes，重建 {rebuilt_bytes} bytes）')
     lines.append('- X 的 cpu ZIP 描述檔未保存，ZIP 只做內部一致性檢查。')
     lines.append('- 測試通道 PYZ 內容未解析；公鑰綁定為間接證明（PYZ 模組指紋與 test_channel.py 相同，'
                  '且其公鑰與簽署端相同）。')

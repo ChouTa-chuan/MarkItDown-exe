@@ -4,6 +4,7 @@
 測試通道的正例使用 repo 內真實的 test_channel.py 與 sign_cpu_test_catalog.py，因為那兩個檔案的公鑰必須一致。
 """
 import hashlib
+import json
 from pathlib import Path
 import shutil
 import sys
@@ -42,6 +43,9 @@ def base_files():
     return {
         'app.dll': b'app',
         'MarkItDownBase.exe': b'exe',
+        'MarkItDownOCRWorker.exe': b'worker exe',
+        'app_helper.exe': b'helper exe',
+        '_internal/MarkItDownOCRWorker.exe': b'nested worker exe',
         DATA+'native/source.json': b'receipt',
         DATA+'native/manifest.json': b'manifest',
         RECORD: b'record',
@@ -129,11 +133,47 @@ class CpuBundleAcceptanceTests(CpuBundleFixture):
         with self.assertRaisesRegex(ValueError, 'member names'):
             self.compare()
 
+    def test_listed_worker_exe_change_is_accepted_and_reported_with_sizes(self):
+        # 12f4b：PyInstaller 入口的確切路徑已列入白名單；大小與雜湊改變時報告列出原大小與重建大小。
+        write_tree(self.bundle, {eq.CARRIER_CPU: b'worker rebuilt, longer'})
+        report = self.compare()
+        rows = {row['path']: row for row in report['changed_generated_files']}
+        self.assertEqual(list(rows), [eq.CARRIER_CPU])
+        self.assertEqual(rows[eq.CARRIER_CPU]['original']['bytes'], len(b'worker exe'))
+        self.assertEqual(rows[eq.CARRIER_CPU]['rebuilt']['bytes'], len(b'worker rebuilt, longer'))
+        self.assertIn('PyInstaller', rows[eq.CARRIER_CPU]['reason'])
+
 
 class CpuBundleRejectionTests(CpuBundleFixture):
     def test_extra_file_is_rejected(self):
         write_tree(self.bundle, {'extra.dll': b'new'})
         with self.assertRaisesRegex(ValueError, 'Bundle paths differ'):
+            self.compare()
+
+    def test_path_difference_message_lists_names(self):
+        # 12f4b：路徑差異的訊息要能看出是哪個檔案，而不是只有數量。
+        write_tree(self.bundle, {'extra.dll': b'new'})
+        (self.bundle/'app.dll').unlink()
+        with self.assertRaises(ValueError) as caught:
+            self.compare()
+        message = str(caught.exception)
+        self.assertIn('多出 1 個：extra.dll', message)
+        self.assertIn('缺少 1 個：app.dll', message)
+
+    def test_unlisted_exe_change_is_rejected(self):
+        # 不在確切白名單內的 exe（包括其他名稱，或同名但位於 _internal 底下）即使只改一個位元組也要拒絕。
+        write_tree(self.bundle, {'app_helper.exe': b'changed'})
+        with self.assertRaisesRegex(ValueError, 'Unexpected changed files.*app_helper.exe'):
+            self.compare()
+        self.reset()
+        write_tree(self.bundle, {'_internal/MarkItDownOCRWorker.exe': b'changed'})
+        with self.assertRaisesRegex(ValueError, 'Unexpected changed files.*_internal/MarkItDownOCRWorker.exe'):
+            self.compare()
+
+    def test_listed_worker_exe_with_other_change_is_still_rejected(self):
+        # 允許 exe 改變，不代表同次其他非生成檔可以一起改變。
+        write_tree(self.bundle, {eq.CARRIER_CPU: b'rebuilt', 'app.dll': b'changed'})
+        with self.assertRaisesRegex(ValueError, 'Unexpected changed files.*app.dll'):
             self.compare()
 
     def test_missing_file_is_rejected(self):
@@ -282,10 +322,49 @@ class CpuArchiveTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'unpacked'):
             self.check()
 
-    def test_descriptor_extra_key_is_rejected(self):
-        self.descriptor['extra'] = 1
-        with self.assertRaisesRegex(ValueError, 'descriptor'):
+    def test_full_component_descriptor_with_extra_fields_is_accepted(self):
+        # 12f4b 修正：真實的 component.json 另含 schema_version、component_id 等欄位（ComponentSpec.to_dict 共 22 個），
+        # 它們不影響成員比對；先前「欄位必須恰好四個」的規則會拒絕所有真實描述檔。
+        self.descriptor.update(schema_version=1, component_id='onnx-cpu', version='0.1.0', kind='engine',
+                               display_name='x', required=False, signature=None)
+        self.assertTrue(self.check()['accepted'])
+
+    def test_descriptor_missing_required_field_is_rejected(self):
+        del self.descriptor['files']
+        with self.assertRaisesRegex(ValueError, 'required field'):
             self.check()
+
+    def test_descriptor_entry_missing_from_zip_is_reported_by_name_and_count(self):
+        self.descriptor['files'].append(dict(path='ghost.dll', size=1, sha256='0'*64))
+        with self.assertRaises(ValueError) as caught:
+            self.check()
+        message = str(caught.exception)
+        self.assertIn('缺少 1 個：ghost.dll', message)
+        self.assertIn('多出 0 個', message)
+
+    def test_zip_member_missing_from_descriptor_is_reported_by_name_and_count(self):
+        self.descriptor['files'] = [row for row in self.descriptor['files'] if row['path'] != 'app.dll']
+        with self.assertRaises(ValueError) as caught:
+            self.check()
+        message = str(caught.exception)
+        self.assertIn('多出 1 個：app.dll', message)
+        self.assertIn('缺少 0 個', message)
+
+    def test_size_difference_is_reported_as_changed_member(self):
+        row = next(item for item in self.descriptor['files'] if item['path'] == 'app.dll')
+        row['size'] += 1
+        with self.assertRaises(ValueError) as caught:
+            self.check()
+        self.assertIn('大小或雜湊不同 1 個：app.dll', str(caught.exception))
+
+    def test_detail_lists_at_most_twenty_names_but_the_full_count(self):
+        self.descriptor['files'].extend(dict(path='g%02d.dll' % i, size=1, sha256='0'*64) for i in range(25))
+        with self.assertRaises(ValueError) as caught:
+            self.check()
+        message = str(caught.exception)
+        self.assertIn('缺少 25 個', message)
+        self.assertIn('g19.dll', message)
+        self.assertNotIn('g20.dll', message)
 
     def test_unsafe_member_path_is_rejected(self):
         self.build(extra={'../evil.txt': b'x'})
@@ -307,14 +386,17 @@ class TestChannelBaseTests(unittest.TestCase):
         self.original = self.root/'official'
         self.bundle = self.root/'test'
         profile = b'{"schema_version": 2, "id": "base", "test_channel": "none"}'
+        self.pure = [dict(name='markitdown', kind='', origin='distribution', source_sha256='c'*64, source_bytes=9)]
         write_tree(self.original, {
             'MarkItDownBase.exe': b'official exe',
             'app.dll': b'app',
             DATA+'build-profile.json': profile,
             DATA+'native/source.json': b'receipt',
+            eq.TEST_MANIFEST: manifest_bytes(self.pure),
+            '_internal/xlsxwriter-3.3.1.dist-info/RECORD': b'official xlsx record',
+            '_internal/xlsxwriter-3.3.1.dist-info/METADATA': b'official xlsx metadata',
         })
         self.test_source = eq.TEST_SOURCE
-        self.pure = [dict(name='markitdown', kind='', origin='distribution', source_sha256='c'*64, source_bytes=9)]
         inventory = dict(files=snapshot(self.original))
         self.subset = dict(check=eq.RETAINED_CHECK, schema_version=1, profile='base', source_commit=SOURCE,
                            provenance_report_sha256=PROVENANCE, inventory_sha256=eq.sha_json(inventory),
@@ -330,7 +412,8 @@ class TestChannelBaseTests(unittest.TestCase):
             shutil.rmtree(self.bundle)
         shutil.copytree(self.original, self.bundle)
         write_tree(self.bundle, {DATA+'build-profile.json': b'{"schema_version": 2, "id": "base", "test_channel": "cpu-test"}',
-                                 'MarkItDownBase.exe': b'test exe'})
+                                 'MarkItDownBase.exe': b'test exe',
+                                 eq.TEST_MANIFEST: manifest_bytes(self.pure + [self.module_row()])})
 
     def module_row(self, source=None):
         return dict(name=eq.TEST_MODULE, kind='', origin='application',
@@ -407,6 +490,8 @@ class TestChannelBaseTests(unittest.TestCase):
         fake.write_text("PUBLIC_KEY_OPENSSH = 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFAKEKEYFAKEKEYFAKEKEYFAKEKEYFAKEKEYFAKEKEYFAKE'\n",
                         encoding='utf-8')
         self.test_source = fake
+        # 假模組的指紋會改變，包內清單也必須同步，才能走到金鑰比對（否則會先被清單核對拒絕）。
+        write_tree(self.bundle, {eq.TEST_MANIFEST: manifest_bytes(self.pure + [self.module_row(fake)])})
         with self.assertRaisesRegex(ValueError, 'public key'):
             self.compare(self.rebuilt(pure=self.pure + [self.module_row(fake)]))
 
@@ -414,8 +499,61 @@ class TestChannelBaseTests(unittest.TestCase):
         fake = self.root/'test_channel.py'
         fake.write_text("X = 1\n", encoding='utf-8')
         self.test_source = fake
+        write_tree(self.bundle, {eq.TEST_MANIFEST: manifest_bytes(self.pure + [self.module_row(fake)])})
         with self.assertRaisesRegex(ValueError, 'public key'):
             self.compare(self.rebuilt(pure=self.pure + [self.module_row(fake)]))
+
+    def test_dist_info_record_change_is_accepted_and_reported(self):
+        # 12f4b：xlsxwriter 等套件的 RECORD 在 pip 安裝時重建，路徑符合 _internal/<名稱>.dist-info/RECORD 即允許。
+        write_tree(self.bundle, {'_internal/xlsxwriter-3.3.1.dist-info/RECORD': b'rebuilt xlsx record'})
+        report = self.compare()
+        rows = {row['path']: row['reason'] for row in report['changed_files']}
+        self.assertIn('_internal/xlsxwriter-3.3.1.dist-info/RECORD', rows)
+        self.assertIn('RECORD', rows['_internal/xlsxwriter-3.3.1.dist-info/RECORD'])
+
+    def test_other_dist_info_file_change_is_rejected(self):
+        # 同一個 dist-info 目錄內的 METADATA 不在允許樣式內，改動時必須拒絕。
+        write_tree(self.bundle, {'_internal/xlsxwriter-3.3.1.dist-info/METADATA': b'changed metadata'})
+        with self.assertRaisesRegex(ValueError, 'changed files outside.*METADATA'):
+            self.compare()
+
+    def test_dist_info_record_pattern_is_exact(self):
+        ok = '_internal/pdfminer_six-20251230.dist-info/RECORD'
+        self.assertTrue(eq._is_dist_info_record(ok))
+        for bad in ('_internal/a/b.dist-info/RECORD', '_internal/x.dist-info/RECORD.bak', '_internal/x y.dist-info/RECORD',
+                    '_internal/x.dist-info/RECORD/extra', 'other/x.dist-info/RECORD', '_internal/x.dist-info/METADATA'):
+            with self.subTest(path=bad):
+                self.assertFalse(eq._is_dist_info_record(bad))
+
+    def test_manifest_with_an_extra_row_is_rejected(self):
+        # python-modules.json 必須與重建的純模組清單逐列相同；多出一列（即使只是測試模組以外的列）就拒絕。
+        extra = dict(name='other.module', kind='', origin='application', source_sha256='d'*64, source_bytes=1)
+        write_tree(self.bundle, {eq.TEST_MANIFEST: manifest_bytes(self.pure + [self.module_row(), extra])})
+        with self.assertRaisesRegex(ValueError, 'python-modules.json'):
+            self.compare()
+
+    def test_manifest_missing_the_test_row_is_rejected(self):
+        write_tree(self.bundle, {eq.TEST_MANIFEST: manifest_bytes(self.pure)})
+        with self.assertRaisesRegex(ValueError, 'python-modules.json'):
+            self.compare()
+
+    def test_manifest_with_wrong_schema_or_keys_is_rejected(self):
+        modules = self.pure + [self.module_row()]
+        for label, value in (('schema', dict(schema_version=2, scope='x', modules=modules)),
+                             ('keys', dict(schema_version=1, scope='x', modules=modules, extra=1))):
+            with self.subTest(case=label):
+                write_tree(self.bundle, {eq.TEST_MANIFEST: json.dumps(value).encode('utf-8')})
+                with self.assertRaisesRegex(ValueError, 'python-modules.json'):
+                    self.compare()
+
+    def test_manifest_matching_rebuilt_list_is_accepted_and_reported(self):
+        report = self.compare()
+        self.assertIn(eq.TEST_MANIFEST, {row['path'] for row in report['changed_files']})
+
+
+def manifest_bytes(modules):
+    """與 python_archive_inventory.write_pure_manifest 相同的頂層形狀（scope 文字只是佔位，不代表真實內容）。"""
+    return json.dumps(dict(schema_version=1, scope='test fixture', modules=modules)).encode('utf-8')
 
 
 if __name__ == '__main__':
