@@ -410,22 +410,22 @@ class CandidateBindingRepositoryTests(unittest.TestCase):
 
     @unittest.skipUnless(sys.platform.startswith('linux'), '固定候選 CI 檢查使用 Linux')
     def test_x_manifest_known_blockers_are_explicit(self):
-        """B3-11d：綁定清單在 B3-11 基礎上加入 cpu-redistribution-decision（U2，2026-12-11）後重生，位於 b3-11d 目錄
-        （候選 X＝4807d0c8；新增 13 列為 1 列決定出處與 12 列證據，皆通過；B3-11 清單保留為歷史，不再作為基準）。
-        跳過的未執行列由 3 列降為 2 列（cpu-redistribution-decision 已有證據、不再是開放條目）。
-        稽核不得通過；下列四列失敗是已知的設計缺口，需要規劃者或使用者決定，不是可以放寬稽核規則的理由。
+        """B3-6d3e：綁定清單重綁到候選 X′（69d3a7c4），位於 b3-6d3e-rebind-2026-12-12 目錄；
+        B3-11d 清單（候選 X＝4807d0c8）保留為歷史，不再作為基準。
+        B3-6d-3a 的隨包檔變更（PP-OCRv6 限制句）與 X′ 的各項證據皆已重綁，故 B3-6d-3a 新增的 8 列已通過。
+        稽核不得通過；下列 4 列失敗是已知缺口，需要規劃者或使用者決定，不是可以放寬稽核規則的理由。
         這裡逐列明列，任何新增或消失的失敗都會被發現。未列入的失敗表示有新的綁定問題，必須回報，不能直接加進這個清單。
         已知缺口：
         1. base-wheels-cryptography：舊觀測 a9b 只記檔名 _rust.pyd，候選鍵是 cryptography/hazmat/bindings/_rust.pyd。
-           B3-9b2c 已改觀測端：新觀測另記 binary_path（完整路徑），稽核以它為鍵；舊證據原地保留，仍失敗，直到以新觀測重新綁定。
-        2. base-qt 與目錄自身（/@catalog）：packaging/qt/.../catalog.json 沒有來源審閱鍵，稽核要求有，但 K2 禁止新增欄位。
-           B3-9b2c 不處理，待後續重綁。
-        3. packaging/microsoft/cpu-windows.json 的 redist_probe：綁定的是 base 14 檔探測（含 PySide／shiboken），cpu 候選沒有這些檔。
-           B3-9b2c 已能另產 cpu 專用六檔探測（microsoft_runtime.py --profile cpu），但目錄仍指向舊 base 探測；改指需要新候選 X′，故此列維持失敗。
-        B3-9b2b-3 已移除原第 3 項（cpu-wheels 的 lxml 內嵌觀測）：內嵌觀測改為 X 基準的 cpu-embedded-runtime-decoded.json，不含 lxml。
+           B3-6d3 的 hosted 觀測未產生 cryptography 觀測，無法以新觀測重綁，此列維持失敗。
+        2. base-qt 與目錄自身（/@catalog）：packaging/qt/.../catalog.json 沒有來源審閱鍵，稽核要求有，但 K2 禁止新增欄位（僅允許 source_commit 例外）。
+           待後續以允許的方式處理，此列維持失敗。
+        3. packaging/microsoft/cpu-windows.json 的 redist_probe：綁定 B3-6d3 的 cpu 探測（microsoft-probe.json），
+           但 hosted 流程只產生 base 14 檔探測（含 PySide／shiboken），cpu 候選沒有這些檔；cpu 專用探測未產生，此列維持失敗。
+        未跳過的條目只有兩種跳過理由：未啟用本地 Git 樹核對，或開放條目尚無證據（只記錄，不要求綁定）。
         """
-        manifest = audit.safe_json(ROOT/'docs/development-records/runs/b3-11d-cpu-redistribution-2026-12-11/candidate-binding-manifest.json')
-        self.assertEqual(manifest['source_commit'], '4807d0c8eb8e2b0fe65698f8d5489b12dafbda38')
+        manifest = audit.safe_json(ROOT/'docs/development-records/runs/b3-6d3e-rebind-2026-12-12/candidate-binding-manifest.json')
+        self.assertEqual(manifest['source_commit'], '69d3a7c4655ebf5bcea5aa8023ff6e4e118023d8')
         r = audit.audit(ROOT, manifest)
         self.assertFalse(r['accepted'])
         self.assertFalse(r['completed'])
@@ -435,7 +435,7 @@ class CandidateBindingRepositoryTests(unittest.TestCase):
             ('base-wheels-cryptography', 'docs/development-records/runs/a9b-openssl-2026-11-18/windows-observation.json', 'native-sha'),
             ('base-qt', 'packaging/qt/6.12.0/thirdparty/catalog.json', 'catalog-source'),
             ('packaging/qt/6.12.0/thirdparty/catalog.json', 'packaging/qt/6.12.0/thirdparty/catalog.json', 'catalog-source'),
-            ('packaging/microsoft/cpu-windows.json', 'docs/development-records/runs/b3-9g4-runtime-evidence-2026-12-10/microsoft-probe.json', 'native-sha'),
+            ('packaging/microsoft/cpu-windows.json', 'docs/development-records/runs/b3-6d3-xp-observations-2026-12-12/microsoft-probe.json', 'native-sha'),
         })
         # 跳過的列只能是兩種：未啟用 Git 樹核對，或開放條目尚無證據（只記錄，不要求綁定）。
         skipped = {row['reason'] for row in r['rows'] if row['status'] == audit.SKIP}
@@ -444,17 +444,17 @@ class CandidateBindingRepositoryTests(unittest.TestCase):
     def test_b3_9b2b_legacy_rebind_pairs_match_x_cpu_review(self):
         """B3-9b2b：舊證據（b3c notice-audit 67 對、libyaml-gap 2 對、b3a worker-originals 2 對）的候選 (path, sha256)
         必須逐一出現在 X cpu 審閱的 packages[].notices 或 native_files 中，不得略過任何一對。"""
-        data = audit.safe_json(ROOT/'docs/development-records/runs/b3-9b2b-cpu-attribution-2026-12-10/legacy-evidence-rebind.json')
-        review = audit.safe_json(ROOT/'docs/development-records/runs/b3-9-x-review-2026-12-10/cpu-source-review.json')
-        self.assertEqual(data['source_commit'], '4807d0c8eb8e2b0fe65698f8d5489b12dafbda38')
+        data = audit.safe_json(ROOT/'docs/development-records/runs/b3-6d3e-rebind-2026-12-12/legacy-evidence-rebind.json')
+        review = audit.safe_json(ROOT/'docs/development-records/runs/b3-6d3-xp-review-2026-12-12/cpu-source-review.json')
+        self.assertEqual(data['source_commit'], '69d3a7c4655ebf5bcea5aa8023ff6e4e118023d8')
         self.assertEqual(data['summary'], {'pairs': 71, 'candidate_notice_pairs': 36, 'native_file_pairs': 35, 'unmatched': 0})
         self.assertEqual(sum(len(legacy['pairs']) for legacy in data['legacy_files']), 71)
         self.assertEqual(rebind_mismatches(data, review), [])
 
     def test_b3_9b2b_rebind_recomputation_catches_tampered_pairs(self):
         """竄改候選對的摘要、路徑或類別，都必須被由 X 審閱重算的比對抓到，不能只看重綁檔自己的欄位。"""
-        data = audit.safe_json(ROOT/'docs/development-records/runs/b3-9b2b-cpu-attribution-2026-12-10/legacy-evidence-rebind.json')
-        review = audit.safe_json(ROOT/'docs/development-records/runs/b3-9-x-review-2026-12-10/cpu-source-review.json')
+        data = audit.safe_json(ROOT/'docs/development-records/runs/b3-6d3e-rebind-2026-12-12/legacy-evidence-rebind.json')
+        review = audit.safe_json(ROOT/'docs/development-records/runs/b3-6d3-xp-review-2026-12-12/cpu-source-review.json')
         pairs = data['legacy_files'][0]['pairs']
         notice = next(p for p in pairs if p['kind'] == 'candidate-notice')
         native = next(p for p in pairs if p['kind'] == 'native-file')

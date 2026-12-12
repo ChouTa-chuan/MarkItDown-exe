@@ -33,7 +33,7 @@ base 與 cpu 分開判定；CPU 尚未關閉不妨礙基本包依自己的證據
 
 非 open 狀態須有證據引用；引用使用 repo 相對路徑與 SHA-256，決定還須符合上節的出處格式（固定存檔 D 節中完整的一行使用者決定）。已核准卻無出處、引用不存在、hash 不符或 quote 不存在皆拒絕。required_evidence 是審閱清單，語意是否已滿足須由維護者依證據查驗；腳本驗證引用完整性與已記錄的狀態，不判定法律充分性、作者身分或自動產生使用者核准。
 
-登記表綁定該 profile 的來源提交，避免把不同候選的確認直接帶過去。當前基準是 B3-9 的固定候選 X（`4807d0c`，審閱見 [B3-9 X 審閱](development-records/runs/b3-9-x-review-2026-12-10/README.md)；A13b 的 b17d51b 已為歷史基準，見下節），候選審閱見 [A13b 證據](development-records/runs/a13b-fixed-review-2026-11-18/README.md)；A12 的 2555687 與 A6 的 8285450 保留為歷史回歸輸入。A12b 已將來源逐列對照、封存與自有 MIT 綁定三項工程義務改為 evidence_complete；CPython、Microsoft、Qt、Tesseract 與其他未決條目仍維持原狀。A12c 只升 schema 及為每項加入空 accepted_gaps；之後 A13b 依使用者決定接線，現況為 base `runtime_sbom_disclosed` 與 `redistribution_approved` true、`runtime_sbom_complete` 與 `release_ready` false，cpu 四旗標 false（2026-11-19 planner 大階段 A 複查實跑）。
+登記表綁定該 profile 的來源提交，避免把不同候選的確認直接帶過去。當前基準是 B3-6d3 的固定候選 X′（`69d3a7c4`，審閱見 [B3-6d3 X′ 審閱](development-records/runs/b3-6d3-xp-review-2026-12-12/README.md)）；B3-9 的 X（`4807d0c`，審閱見 [B3-9 X 審閱](development-records/runs/b3-9-x-review-2026-12-10/README.md)）與 A13b 的 b17d51bc 已為歷史基準，見下節，候選審閱見 [A13b 證據](development-records/runs/a13b-fixed-review-2026-11-18/README.md)；A12 的 2555687 與 A6 的 8285450 保留為歷史回歸輸入。A12b 已將來源逐列對照、封存與自有 MIT 綁定三項工程義務改為 evidence_complete；CPython、Microsoft、Qt、Tesseract 與其他未決條目仍維持原狀。A12c 只升 schema 及為每項加入空 accepted_gaps；之後 A13b 依使用者決定接線，現況為 base `runtime_sbom_disclosed` 與 `redistribution_approved` true、`runtime_sbom_complete` 與 `release_ready` false，cpu 四旗標 false（2026-11-19 planner 大階段 A 複查實跑）。
 
 ## 內含元件目錄（A9）
 

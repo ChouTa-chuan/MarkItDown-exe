@@ -1,10 +1,10 @@
 {
   "updated": "2026-12-12",
   "environment": "Linux 混合／獨立模組完整回歸與 hosted Windows 的 GEOS 預載及凍結 worker 驗證。",
-  "tests_passed": 1765,
-  "headline": "B3-12 已完成：固定候選 X 的 base、cpu 與測試通道 base 已在 hosted runner 重建並對照通過（只報告，未上傳），12c2 簽署完成；cpu 旗標 (F,T,T,F)",
-  "blocker": "B3-13 暫不上傳（使用者 2026-12-12），B4 與大階段 C 缺正式交付途徑；cpu runtime_sbom_complete 擋於 cpu-cpython／cpu-wheels，release_ready 擋於乾淨機驗收；B3-6d-1 已有公開範例數字，待使用者判定是否排除 v4。",
-  "next": "B3-14 小修；B3-9b2b-4／B3-9b2c（稽核與觀測，只補證據）；B3-6d-1 數字待使用者判定（是否排除 v4、新限制文字、揭露文字）。B3-13 暫不上傳。保存 provenance 2027-03-10 到期。",
+  "tests_passed": 1781,
+  "headline": "B3-6d 完成：公開簡中範例比較 v4／v6（合計 v6 較少、逐頁 18 頁較多）、簡中限制文字改為「僅以公開範例驗證」，候選重新固定為 X′（69d3a7c）並完成 hosted 審閱、觀測與重綁；只報告，未上傳、未簽署；cpu 旗標 (F,T,T,F)",
+  "blocker": "B3-13 暫不上傳（使用者 2026-12-12），B4 與大階段 C 缺正式交付途徑；cpu runtime_sbom_complete 擋於 cpu-cpython／cpu-wheels，release_ready 擋於乾淨機驗收；稽核 `--git` 另有 4 列已知失敗（cryptography 觀測、Qt 目錄×2、cpu 專用探測）。",
+  "next": "B3-6d-4：合併後重跑 12f 報告（H5 base、H6 cpu，不簽署）；選做：cryptography 新觀測與 cpu 專用探測（hosted）、PR 97 清理。B3-13 暫不上傳。X′ 保存 provenance 2027-03-12T20:19:24Z 到期，早於此請使用者決定。",
   "milestones": [
     {
       "id": "m0",
@@ -262,7 +262,7 @@
     "RAM 是軟性預算，無法保證瞬間不超量；模型負載尚未校準。",
     "本頁為可離線開啟的資料快照，不會自動連線取得最新狀態。"
   ],
-  "tests_run": 1768,
+  "tests_run": 1784,
   "tests_expected_failures": 0,
   "component_rollout": {
     "version": "0.4",
@@ -2922,7 +2922,8 @@
             "id": "B3-6",
             "title": "換用官方 PP-OCRv6 small＋外部字表",
             "status": "active",
-            "note": "6a、6b、6c 完成並合併；6d-1（公開範例 XFUND／CC-OCR 的 v4／v6 簡中比較，只存數字）已完成並通過查驗：合計 v6 較少（1738 對 1886），但逐頁嚴格判定未通過（18 頁 v6 較多），是否排除 v4 與是否改限制文字待使用者判定；6d-2（內容改動）、6d-3（重新固定 X′）尚未開始。"
+            "note": "6a～6c、6d-1（公開範例比較）、6d-2（簡中限制文字，PR 122）、6d-3（重新固定 X′＝69d3a7c，審閱、觀測與重綁）已完成；v4 保留；6d-4 待合併後只跑 hosted 報告、不簽署。",
+            "pr": 122
           },
           {
             "id": "B3-7",

@@ -44,5 +44,5 @@ ONNX 檔內沒有嵌入字表。字表由 `inference.yml` 的 `PostProcess.chara
 
 ## 4. 限制
 
-- 選配 CPU OCR 已改用 PP-OCRv6 small；固定繁中、簡中、英文合成樣本通過，真實掃描驗證有限（簡中真實掃描未驗），結果請核對。
+- 選配 CPU OCR 已改用 PP-OCRv6 small；固定繁中、簡中、英文合成樣本通過，真實掃描驗證有限（簡中僅以公開範例驗證，不等於您自己的簡中文件），結果請核對。
 - 本說明不改變選配元件的 PUBLIC_UPLOAD_ENABLED（維持 False），也不授權對外上傳任何 Setup、worker 或模型。

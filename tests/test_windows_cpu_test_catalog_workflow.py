@@ -570,8 +570,8 @@ if __name__ == '__main__':
 
 class FixedCandidateStepTest(WorkflowCase):
     """B3-12f4：固定候選 X 模式。只在 main 的 workflow_dispatch 且輸入為 true 時啟用；其餘情況與改動前相同。"""
-    X = '4807d0c8eb8e2b0fe65698f8d5489b12dafbda38'
-    RETAINED_RUN = '48575942719'
+    X = '69d3a7c4655ebf5bcea5aa8023ff6e4e118023d8'
+    RETAINED_RUN = '49021511671'
     FIXED_PREFIX = 'fixed-candidate mode'
 
     def fixed_steps(self):

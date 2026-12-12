@@ -3,7 +3,7 @@
   "description": "A8 義務登記與旗標判定；原生檔精確匹配，review_reason 獨立精確匹配。file_groups 為人工範圍說明，不是通配規則。狀態需審閱證據及使用者決定，不能由檔案數或套件宣告直接核准。",
   "profiles": {
     "base": {
-      "source_commit": "4807d0c8eb8e2b0fe65698f8d5489b12dafbda38",
+      "source_commit": "69d3a7c4655ebf5bcea5aa8023ff6e4e118023d8",
       "entries": [
         {
           "id": "base-source-attribution",
@@ -18,12 +18,12 @@
           ],
           "evidence": [
             {
-              "path": "docs/development-records/runs/b3-9-x-review-2026-12-10/base-source-review.json",
-              "sha256": "14187f3d4ba7244fa1f7ff80ab2cc98e69b00ad12e574204cb6ab886d2dfb327"
+              "path": "docs/development-records/runs/b3-6d3-xp-review-2026-12-12/base-source-review.json",
+              "sha256": "45424dfa09db016af748486e152b733f72e94857d340d81a0751b80b6921a7ee"
             },
             {
-              "path": "docs/development-records/runs/b3-9h-rebind-2026-12-10/origin-known-review.json",
-              "sha256": "639178d032c4e0984be3e8c8136cfba603271e34251e9205ac7118e19b6d7562"
+              "path": "docs/development-records/runs/b3-6d3e-rebind-2026-12-12/origin-known-review.json",
+              "sha256": "89314e81ca89c98da5ced335ae4392a70147c38b331a92c6592e170d61b29e4f"
             }
           ],
           "status": "evidence_complete",
@@ -64,7 +64,7 @@
           "evidence": [
             {
               "path": "packaging/microsoft/base-windows.json",
-              "sha256": "41846c9dee616c027c2c8f5e65939b6ed3d73f0f34f9f6edc8e0eceff4dbcbc6"
+              "sha256": "27ed00df237db6f45ba66384438dbecfde08de04406b8d54e6f1b0cb5747df57"
             },
             {
               "path": "docs/development-records/runs/a12b-evidence-wiring-2026-11-18/community-source.json",
@@ -133,8 +133,8 @@
               "sha256": "19b3233091aef557f418a3ea254327536491c6bbe8801795bf04ad7620d36f6a"
             },
             {
-              "path": "docs/development-records/runs/b3-9-x-review-2026-12-10/base-source-review.json",
-              "sha256": "14187f3d4ba7244fa1f7ff80ab2cc98e69b00ad12e574204cb6ab886d2dfb327"
+              "path": "docs/development-records/runs/b3-6d3-xp-review-2026-12-12/base-source-review.json",
+              "sha256": "45424dfa09db016af748486e152b733f72e94857d340d81a0751b80b6921a7ee"
             },
             {
               "path": "packaging/cpython/windows-3.12.10/original/openssl.txt",
@@ -196,11 +196,11 @@
           "evidence": [
             {
               "path": "packaging/embedded/base-windows.json",
-              "sha256": "8cac9682eea2bee0336c06a592b82e5957495c78ab4de04e66a6236123ac4470"
+              "sha256": "b405f1c071c56ca019bd2b4f8c691607a7c50a46081f33235e70e52433a6aa99"
             },
             {
-              "path": "docs/development-records/runs/b3-9g4-runtime-evidence-2026-12-10/embedded-runtime-decoded.json",
-              "sha256": "506c8b2e65f97f5b197de2bc773a7a82c0ec43af57da9c58ea1a1f10af720405"
+              "path": "docs/development-records/runs/b3-6d3-xp-observations-2026-12-12/embedded-runtime-decoded.json",
+              "sha256": "386c0b5783412e1779019e264b83634a146ff8309ef25c43247506496fd9e274"
             },
             {
               "path": "src/desktop_app/data/licenses/known-gaps.json",
@@ -282,7 +282,7 @@
           "evidence": [
             {
               "path": "packaging/embedded/base-windows.json",
-              "sha256": "8cac9682eea2bee0336c06a592b82e5957495c78ab4de04e66a6236123ac4470"
+              "sha256": "b405f1c071c56ca019bd2b4f8c691607a7c50a46081f33235e70e52433a6aa99"
             },
             {
               "path": "src/desktop_app/data/licenses/known-gaps.json",
@@ -324,11 +324,11 @@
           "evidence": [
             {
               "path": "packaging/embedded/base-windows.json",
-              "sha256": "8cac9682eea2bee0336c06a592b82e5957495c78ab4de04e66a6236123ac4470"
+              "sha256": "b405f1c071c56ca019bd2b4f8c691607a7c50a46081f33235e70e52433a6aa99"
             },
             {
-              "path": "docs/development-records/runs/b3-9g4-runtime-evidence-2026-12-10/embedded-runtime-decoded.json",
-              "sha256": "506c8b2e65f97f5b197de2bc773a7a82c0ec43af57da9c58ea1a1f10af720405"
+              "path": "docs/development-records/runs/b3-6d3-xp-observations-2026-12-12/embedded-runtime-decoded.json",
+              "sha256": "386c0b5783412e1779019e264b83634a146ff8309ef25c43247506496fd9e274"
             },
             {
               "path": "src/desktop_app/data/licenses/known-gaps.json",
@@ -373,11 +373,11 @@
           "evidence": [
             {
               "path": "packaging/embedded/base-windows.json",
-              "sha256": "8cac9682eea2bee0336c06a592b82e5957495c78ab4de04e66a6236123ac4470"
+              "sha256": "b405f1c071c56ca019bd2b4f8c691607a7c50a46081f33235e70e52433a6aa99"
             },
             {
-              "path": "docs/development-records/runs/b3-9g4-runtime-evidence-2026-12-10/embedded-runtime-decoded.json",
-              "sha256": "506c8b2e65f97f5b197de2bc773a7a82c0ec43af57da9c58ea1a1f10af720405"
+              "path": "docs/development-records/runs/b3-6d3-xp-observations-2026-12-12/embedded-runtime-decoded.json",
+              "sha256": "386c0b5783412e1779019e264b83634a146ff8309ef25c43247506496fd9e274"
             },
             {
               "path": "src/desktop_app/data/licenses/known-gaps.json",
@@ -416,7 +416,7 @@
           "evidence": [
             {
               "path": "packaging/embedded/base-windows.json",
-              "sha256": "8cac9682eea2bee0336c06a592b82e5957495c78ab4de04e66a6236123ac4470"
+              "sha256": "b405f1c071c56ca019bd2b4f8c691607a7c50a46081f33235e70e52433a6aa99"
             },
             {
               "path": "docs/development-records/runs/a9b-openssl-2026-11-18/windows-observation.json",
@@ -459,7 +459,7 @@
           "evidence": [
             {
               "path": "packaging/embedded/base-windows.json",
-              "sha256": "8cac9682eea2bee0336c06a592b82e5957495c78ab4de04e66a6236123ac4470"
+              "sha256": "b405f1c071c56ca019bd2b4f8c691607a7c50a46081f33235e70e52433a6aa99"
             },
             {
               "path": "src/desktop_app/data/licenses/known-gaps.json",
@@ -496,7 +496,7 @@
           "evidence": [
             {
               "path": "packaging/embedded/base-windows.json",
-              "sha256": "8cac9682eea2bee0336c06a592b82e5957495c78ab4de04e66a6236123ac4470"
+              "sha256": "b405f1c071c56ca019bd2b4f8c691607a7c50a46081f33235e70e52433a6aa99"
             },
             {
               "path": "src/desktop_app/data/licenses/known-gaps.json",
@@ -542,7 +542,7 @@
           "evidence": [
             {
               "path": "packaging/embedded/base-windows.json",
-              "sha256": "8cac9682eea2bee0336c06a592b82e5957495c78ab4de04e66a6236123ac4470"
+              "sha256": "b405f1c071c56ca019bd2b4f8c691607a7c50a46081f33235e70e52433a6aa99"
             },
             {
               "path": "src/desktop_app/data/licenses/known-gaps.json",
@@ -579,7 +579,7 @@
           "evidence": [
             {
               "path": "packaging/embedded/base-windows.json",
-              "sha256": "8cac9682eea2bee0336c06a592b82e5957495c78ab4de04e66a6236123ac4470"
+              "sha256": "b405f1c071c56ca019bd2b4f8c691607a7c50a46081f33235e70e52433a6aa99"
             }
           ],
           "status": "evidence_complete",
@@ -605,7 +605,7 @@
           "evidence": [
             {
               "path": "packaging/embedded/base-windows.json",
-              "sha256": "8cac9682eea2bee0336c06a592b82e5957495c78ab4de04e66a6236123ac4470"
+              "sha256": "b405f1c071c56ca019bd2b4f8c691607a7c50a46081f33235e70e52433a6aa99"
             }
           ],
           "status": "evidence_complete",
@@ -635,12 +635,12 @@
               "sha256": "d10994fa9b9fc72970beed61a69da779e4b242a5c6db7adf70c58aea64c1024e"
             },
             {
-              "path": "docs/development-records/runs/b3-9-x-review-2026-12-10/base-source-review.json",
-              "sha256": "14187f3d4ba7244fa1f7ff80ab2cc98e69b00ad12e574204cb6ab886d2dfb327"
+              "path": "docs/development-records/runs/b3-6d3-xp-review-2026-12-12/base-source-review.json",
+              "sha256": "45424dfa09db016af748486e152b733f72e94857d340d81a0751b80b6921a7ee"
             },
             {
-              "path": "docs/development-records/runs/b3-9h-rebind-2026-12-10/evidence-assessment.json",
-              "sha256": "0c71702680f6bec511a301caf16f612b64daf0554e5f7a1cd38cf1c874057e81"
+              "path": "docs/development-records/runs/b3-6d3e-rebind-2026-12-12/evidence-assessment.json",
+              "sha256": "ca52286026b75cfe73f648917463d933a43dc5990765fea0f8b93b31c3f75c62"
             }
           ],
           "status": "evidence_complete",
@@ -697,7 +697,7 @@
           "evidence": [
             {
               "path": "packaging/qt/6.12.0/thirdparty/catalog.json",
-              "sha256": "37286f9025e91c24d0d45b37b215519e8f8bc7759e865f4376b5e343c15aa520"
+              "sha256": "c4df6bdfe8ba5558a18e1f6f494c7f1bd18a8bb9161f6c0d8817660cf229e4a8"
             },
             {
               "path": "src/desktop_app/data/licenses/known-gaps.json",
@@ -831,8 +831,8 @@
               "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
             },
             {
-              "path": "docs/development-records/runs/b3-9-x-review-2026-12-10/base-source-review.json",
-              "sha256": "14187f3d4ba7244fa1f7ff80ab2cc98e69b00ad12e574204cb6ab886d2dfb327"
+              "path": "docs/development-records/runs/b3-6d3-xp-review-2026-12-12/base-source-review.json",
+              "sha256": "45424dfa09db016af748486e152b733f72e94857d340d81a0751b80b6921a7ee"
             },
             {
               "path": "packaging/native/minimal-notices/leptonica-LICENSE.txt",
@@ -947,12 +947,12 @@
               "sha256": "93953f882c7d4d5fd708364d5c39525e088ec5da25dbeb8e017dd68a6a03d230"
             },
             {
-              "path": "docs/development-records/runs/b3-9-x-review-2026-12-10/base-source-review.json",
-              "sha256": "14187f3d4ba7244fa1f7ff80ab2cc98e69b00ad12e574204cb6ab886d2dfb327"
+              "path": "docs/development-records/runs/b3-6d3-xp-review-2026-12-12/base-source-review.json",
+              "sha256": "45424dfa09db016af748486e152b733f72e94857d340d81a0751b80b6921a7ee"
             },
             {
-              "path": "docs/development-records/runs/b3-9h-rebind-2026-12-10/evidence-assessment.json",
-              "sha256": "0c71702680f6bec511a301caf16f612b64daf0554e5f7a1cd38cf1c874057e81"
+              "path": "docs/development-records/runs/b3-6d3e-rebind-2026-12-12/evidence-assessment.json",
+              "sha256": "ca52286026b75cfe73f648917463d933a43dc5990765fea0f8b93b31c3f75c62"
             }
           ],
           "status": "evidence_complete",
@@ -1002,8 +1002,8 @@
           ],
           "evidence": [
             {
-              "path": "docs/development-records/runs/b3-9-x-review-2026-12-10/base-source-review.json",
-              "sha256": "14187f3d4ba7244fa1f7ff80ab2cc98e69b00ad12e574204cb6ab886d2dfb327"
+              "path": "docs/development-records/runs/b3-6d3-xp-review-2026-12-12/base-source-review.json",
+              "sha256": "45424dfa09db016af748486e152b733f72e94857d340d81a0751b80b6921a7ee"
             },
             {
               "path": "docs/history/status/2026-11-18-a13-decisions.md",
@@ -1044,7 +1044,7 @@
       ]
     },
     "cpu": {
-      "source_commit": "4807d0c8eb8e2b0fe65698f8d5489b12dafbda38",
+      "source_commit": "69d3a7c4655ebf5bcea5aa8023ff6e4e118023d8",
       "entries": [
         {
           "id": "cpu-source-attribution",
@@ -1059,12 +1059,12 @@
           ],
           "evidence": [
             {
-              "path": "docs/development-records/runs/b3-9-x-review-2026-12-10/cpu-source-review.json",
-              "sha256": "c6f343096402ce8256699093a81be3347e6fd40599de6e8d822420476acba737"
+              "path": "docs/development-records/runs/b3-6d3-xp-review-2026-12-12/cpu-source-review.json",
+              "sha256": "7358c96d6c2b3c3d8744c8d7a6f0fc887e6b2bb4b304a958427393e5c3380067"
             },
             {
-              "path": "docs/development-records/runs/b3-9b2b-cpu-attribution-2026-12-10/origin-known-review.json",
-              "sha256": "2e78d7231f4c4a83207ac60b14a6837ae8210e7c4aa74cda99a2f7226ea5155f"
+              "path": "docs/development-records/runs/b3-6d3e-rebind-2026-12-12/cpu-origin-known-review.json",
+              "sha256": "b58a47aaa544908d912cc48cc1ab6b437d7d2090d9f65f81884557f4f490285e"
             }
           ],
           "status": "evidence_complete",
@@ -1097,11 +1097,11 @@
           "evidence": [
             {
               "path": "packaging/microsoft/cpu-windows.json",
-              "sha256": "e39f81ad041b5cf3366176cd0435d2c320713dddbfbd35a5881031597c0dddff"
+              "sha256": "87041680f0913081b2b6c83ac787c14ff9cea215dd6751b7f327d29b42302e19"
             },
             {
-              "path": "docs/development-records/runs/b3-9g4-runtime-evidence-2026-12-10/cpu-native-observation.json",
-              "sha256": "db65e109e83c291ed35563595af6983676123d45bc427e40b350e584b4188956"
+              "path": "docs/development-records/runs/b3-6d3-xp-observations-2026-12-12/cpu-native-observation.json",
+              "sha256": "4576777e8acf62d992fca47c735cd1a67c32227cdafccd2df0825cbddded1154"
             },
             {
               "path": "docs/development-records/runs/b3-4-cpu-microsoft-redistribution-2026-11-21/cpu-microsoft-basis.json",
@@ -1184,8 +1184,8 @@
               "sha256": "cc65d76f325d884dd49e319acf3764d5513920f34ad18e34347b8dedc6ddd2ec"
             },
             {
-              "path": "docs/development-records/runs/b3-9-x-review-2026-12-10/cpu-source-review.json",
-              "sha256": "c6f343096402ce8256699093a81be3347e6fd40599de6e8d822420476acba737"
+              "path": "docs/development-records/runs/b3-6d3-xp-review-2026-12-12/cpu-source-review.json",
+              "sha256": "7358c96d6c2b3c3d8744c8d7a6f0fc887e6b2bb4b304a958427393e5c3380067"
             },
             {
               "path": "src/desktop_app/data/licenses/known-gaps.json",
@@ -1248,35 +1248,35 @@
           "evidence": [
             {
               "path": "packaging/embedded/cpu-windows.json",
-              "sha256": "eea2fc5a9287fc243b04f78ee305478ecea8cbad40f5e0f1eec909d3940931a5"
+              "sha256": "2b524e2079c30d5d7c65192612fdf215702a8588d60f3ef35f5c16b6a8b5dec2"
             },
             {
               "path": "docs/development-records/runs/b3c-cpu-native-review-2026-11-20/notice-audit.json",
               "sha256": "f1bb99f318ff62827eadf160259763fd40cc920f03afa5fc6da1fa1159b541ac"
             },
             {
-              "path": "docs/development-records/runs/b3-9g4-runtime-evidence-2026-12-10/cpu-native-observation.json",
-              "sha256": "db65e109e83c291ed35563595af6983676123d45bc427e40b350e584b4188956"
+              "path": "docs/development-records/runs/b3-6d3-xp-observations-2026-12-12/cpu-native-observation.json",
+              "sha256": "4576777e8acf62d992fca47c735cd1a67c32227cdafccd2df0825cbddded1154"
             },
             {
-              "path": "docs/development-records/runs/b3-9b2b-cpu-runtime-archives-2026-12-10/cpu-embedded-runtime-decoded.json",
-              "sha256": "2728df78163042dc99d5e8f0d9c6bff0471572e36ac186b4689eb120eb8a5b57"
+              "path": "docs/development-records/runs/b3-6d3-xp-observations-2026-12-12/cpu-embedded-runtime-decoded.json",
+              "sha256": "98ba73951d12b9e7c6c29beccf263a03b5c953480d73c01a865653efdc2a1445"
             },
             {
               "path": "docs/development-records/runs/b3c-libyaml-notice-gap-2026-11-20/libyaml-gap.json",
               "sha256": "2883020ff7609fc2a52380854f0bbf716dbee77d7efbb68cef27ee26d2ff1b34"
             },
             {
-              "path": "docs/development-records/runs/b3-9-x-review-2026-12-10/cpu-source-review.json",
-              "sha256": "c6f343096402ce8256699093a81be3347e6fd40599de6e8d822420476acba737"
+              "path": "docs/development-records/runs/b3-6d3-xp-review-2026-12-12/cpu-source-review.json",
+              "sha256": "7358c96d6c2b3c3d8744c8d7a6f0fc887e6b2bb4b304a958427393e5c3380067"
             },
             {
               "path": "src/desktop_app/data/licenses/known-gaps.json",
               "sha256": "db18f348af78cb4fabe22148abd97e0cd9deb3d040c99aaaeb1978bf26bcb144"
             },
             {
-              "path": "docs/development-records/runs/b3-9b2b-cpu-attribution-2026-12-10/legacy-evidence-rebind.json",
-              "sha256": "4296537ec96822b431fc90b3c7404a601ceef0e64b4ae301db3c71a2d23ab008"
+              "path": "docs/development-records/runs/b3-6d3e-rebind-2026-12-12/legacy-evidence-rebind.json",
+              "sha256": "fe1f91157d141a266dea1212a5dd48925f0c9d050dd9c2d05b7d08120ab8d176"
             }
           ],
           "status": "user_approved",
@@ -1321,20 +1321,20 @@
           ],
           "evidence": [
             {
-              "path": "docs/development-records/runs/b3-9-x-review-2026-12-10/cpu-source-review.json",
-              "sha256": "c6f343096402ce8256699093a81be3347e6fd40599de6e8d822420476acba737"
+              "path": "docs/development-records/runs/b3-6d3-xp-review-2026-12-12/cpu-source-review.json",
+              "sha256": "7358c96d6c2b3c3d8744c8d7a6f0fc887e6b2bb4b304a958427393e5c3380067"
             },
             {
-              "path": "docs/development-records/runs/b3-9b2b-cpu-runtime-archives-2026-12-10/evidence-assessment.json",
-              "sha256": "05a99a1c67a0133b7cbef837534afe0cf800ec400a0f8501b6f9dd421b9936f8"
+              "path": "docs/development-records/runs/b3-6d3e-rebind-2026-12-12/cpu-archives-evidence-assessment.json",
+              "sha256": "1fb4401e459edaefcbe476dfb9f29b60673a62df94712665af38a526265de8ba"
             },
             {
-              "path": "docs/development-records/runs/b3-9b2b-cpu-runtime-archives-2026-12-10/cpu-build-tools-audit.json",
-              "sha256": "e42ce33ba434fd6bfc6df982188703022bae0de5c54b3ce39e50edb707433fe1"
+              "path": "docs/development-records/runs/b3-6d3-xp-observations-2026-12-12/cpu-build-tools-audit.json",
+              "sha256": "958ffb54dd363f38c7197aff93ec236a5c790fe9a0f243e1d3d6b0dd4d673160"
             },
             {
-              "path": "docs/development-records/runs/b3-9b2b-cpu-runtime-archives-2026-12-10/repo-notice-sources.json",
-              "sha256": "49553abe6a018702d8b4919f6f3c7e01d641164e3c0f5a879e882e9678b805aa"
+              "path": "docs/development-records/runs/b3-6d3e-rebind-2026-12-12/repo-notice-sources.json",
+              "sha256": "7b89c73834090206ace2a49fa67f53fe0a61bb7cdfc1b53668be4d85cb381692"
             },
             {
               "path": "scripts/python_archive_inventory.py",
@@ -1368,11 +1368,11 @@
           "evidence": [
             {
               "path": "packaging/embedded/cpu-windows.json",
-              "sha256": "eea2fc5a9287fc243b04f78ee305478ecea8cbad40f5e0f1eec909d3940931a5"
+              "sha256": "2b524e2079c30d5d7c65192612fdf215702a8588d60f3ef35f5c16b6a8b5dec2"
             },
             {
-              "path": "docs/development-records/runs/b3-9g4-runtime-evidence-2026-12-10/cpu-native-observation.json",
-              "sha256": "db65e109e83c291ed35563595af6983676123d45bc427e40b350e584b4188956"
+              "path": "docs/development-records/runs/b3-6d3-xp-observations-2026-12-12/cpu-native-observation.json",
+              "sha256": "4576777e8acf62d992fca47c735cd1a67c32227cdafccd2df0825cbddded1154"
             },
             {
               "path": "src/desktop_app/data/licenses/geos-lgpl-notice.md",
@@ -1419,16 +1419,16 @@
               "sha256": "e3fae7d4a4d7f67ed73fd00a61821b6f17a08764e2322dd21c8a5ae2314fe346"
             },
             {
-              "path": "docs/development-records/runs/b3-9h-rebind-2026-12-10/current-models.json",
-              "sha256": "e11b1f9264ddcdc0f06d2685f22a015dbb124d0a6bee0d22c438171f98070dc2"
+              "path": "docs/development-records/runs/b3-6d3e-rebind-2026-12-12/current-models.json",
+              "sha256": "85f307cf311e5f7c539b2dce411a85a40c3cbddc8417f22f8fb548d0925b4d00"
             },
             {
               "path": "packaging/ocr-models/ppocrv6-small-rec.json",
-              "sha256": "0e42d4a71702350eda3ce916bdb438112c13113a70ea6419f6b1668692d31f48"
+              "sha256": "6932ff5a495508b55ce19145c18cc846e34d0c002e68d4d2e5b8c29cdd8c0eab"
             },
             {
               "path": "packaging/ocr-models/MODEL-NOTICE.md",
-              "sha256": "d1d339037ee2965ad568a95863881d5a48c8d1d98f5c54feab171073fc1d8138"
+              "sha256": "fa5f12aaaf59927420c8212ec9cb3bfc7ef46bee5e366507060521b258be24a0"
             },
             {
               "path": "packaging/ocr-models/PaddleOCR-LICENSE.txt",
@@ -1436,7 +1436,7 @@
             },
             {
               "path": "src/desktop_app/data/licenses/known-gaps.md",
-              "sha256": "545e764d8ec73e5344b7d802c2fe8fe44da01697a967bfcd13f2dc1f7c15ae74"
+              "sha256": "f3fa88d4a934ea482b87a3d960d5f382ae09dd8dc7b51c104681346957df4343"
             },
             {
               "path": "docs/development-records/runs/b3b5-official-onnx-rerun-2026-11-20/official-onnx-check.json",
@@ -1471,8 +1471,8 @@
               "sha256": "e3fae7d4a4d7f67ed73fd00a61821b6f17a08764e2322dd21c8a5ae2314fe346"
             },
             {
-              "path": "docs/development-records/runs/b3-9b2b-cpu-attribution-2026-12-10/legacy-evidence-rebind.json",
-              "sha256": "4296537ec96822b431fc90b3c7404a601ceef0e64b4ae301db3c71a2d23ab008"
+              "path": "docs/development-records/runs/b3-6d3e-rebind-2026-12-12/legacy-evidence-rebind.json",
+              "sha256": "fe1f91157d141a266dea1212a5dd48925f0c9d050dd9c2d05b7d08120ab8d176"
             }
           ],
           "status": "evidence_complete",
@@ -1523,11 +1523,11 @@
             },
             {
               "path": "packaging/ocr-models/ppocrv6-small-rec.json",
-              "sha256": "0e42d4a71702350eda3ce916bdb438112c13113a70ea6419f6b1668692d31f48"
+              "sha256": "6932ff5a495508b55ce19145c18cc846e34d0c002e68d4d2e5b8c29cdd8c0eab"
             },
             {
               "path": "packaging/ocr-models/MODEL-NOTICE.md",
-              "sha256": "d1d339037ee2965ad568a95863881d5a48c8d1d98f5c54feab171073fc1d8138"
+              "sha256": "fa5f12aaaf59927420c8212ec9cb3bfc7ef46bee5e366507060521b258be24a0"
             },
             {
               "path": "packaging/ocr-models/PaddleOCR-LICENSE.txt",
@@ -1535,7 +1535,7 @@
             },
             {
               "path": "src/desktop_app/data/licenses/known-gaps.md",
-              "sha256": "545e764d8ec73e5344b7d802c2fe8fe44da01697a967bfcd13f2dc1f7c15ae74"
+              "sha256": "f3fa88d4a934ea482b87a3d960d5f382ae09dd8dc7b51c104681346957df4343"
             },
             {
               "path": "docs/development-records/runs/b3b5-official-onnx-rerun-2026-11-20/official-onnx-check.json",
