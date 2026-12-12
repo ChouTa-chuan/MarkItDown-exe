@@ -145,8 +145,12 @@ def check_publish_request(publish):
 
 
 def make_plan(input_run=None, *, publish=False, baseline_run=None, retained_review=False, root=ROOT, api=api_get):
+    # 基準已固定為 X 的保存 provenance。舊的 saved_baseline_run 會指向已不再產生的試跑副本
+    # （b1b-fixed-baseline-report），下載步驟才失敗且原因不清；此處直接拒絕並說明現況。
+    require(baseline_run in (None, ''),
+            '保存基準已停用：基準固定為 X 的保存 provenance（run '+str(equivalence.BASELINE_RUN)+'，artifact '
+            +equivalence.BASELINE_ARTIFACT+'），不再接受舊的試跑副本（b1b-fixed-baseline-report）；saved_baseline_run 請留空')
     check_publish_request(publish)
-    require(not baseline_run or re.fullmatch('[1-9][0-9]{0,19}', str(baseline_run)), 'Invalid baseline run')
     require(not retained_review or (not baseline_run and datetime.now(timezone.utc) >= equivalence.DEADLINE),
             'Retained review is only available after the deadline and without a saved baseline')
     if publish:
@@ -160,8 +164,8 @@ def make_plan(input_run=None, *, publish=False, baseline_run=None, retained_revi
     if publish:
         require(inputs['producer_branch'] == 'main' and inputs['producer_head'] == current['source_commit'],
                 'OCR inputs must come from general validation of current main')
-    return dict(baseline_run=int(baseline_run or equivalence.BASELINE_RUN), retained_review=retained_review,
-                baseline_artifact=equivalence.SAVED_ARTIFACT if baseline_run else equivalence.BASELINE_ARTIFACT,
+    return dict(baseline_run=equivalence.BASELINE_RUN, retained_review=retained_review,
+                baseline_artifact=equivalence.BASELINE_ARTIFACT,
                 check='base-test-build-plan', schema_version=1, candidate_source=SOURCE, source_version=version,
                 retention_days=RETENTION_DAYS, publish_requested=publish,
                 public_upload_enabled=PUBLIC_UPLOAD_ENABLED, publish_allowed=publish and PUBLIC_UPLOAD_ENABLED,

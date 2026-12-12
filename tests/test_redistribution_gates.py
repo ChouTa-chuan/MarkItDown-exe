@@ -3,6 +3,7 @@ import copy
 import hashlib
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -406,6 +407,92 @@ class GateTests(unittest.TestCase):
         result = gates.assess(report, self.registry, root=self.temp)
         self.assertTrue(result['accepted'])
         self.assertEqual(set(result['coverage']['review_reasons']), {'synthetic-review'})
+
+    def add_ocr_row(self, report, files, path, category, **overrides):
+        """加入一列同時存在於 inventory 與 cpu_ocr 的合成證據；overrides 用來製造異常欄位。"""
+        data = path.encode('utf-8')
+        row = dict(path=path, sha256=hashlib.sha256(data).hexdigest(), bytes=len(data))
+        files.append(dict(row, review_reasons=[]))
+        ocr = dict(row, category=category, status='confirmed', evidence=['synthetic evidence'])
+        ocr.update(overrides)
+        report['cpu_ocr']['files'].append(ocr)
+
+    def test_real_x_cpu_ocr_rows_are_all_retained_in_their_expected_scope(self):
+        # 反向保證：X 審閱的 7 列必須全數放行，不能因加強範圍檢查而被拒。
+        report = self.reports['cpu']
+        files = report['classification_input']['report']['candidate_inventory']['files']
+        paths = gates.retained_cpu_ocr_paths(report, files)
+        self.assertEqual(len(paths), 7)
+        self.assertEqual(paths, {item['path'] for item in report['cpu_ocr']['files']})
+        self.assertEqual({item['status'] for item in report['cpu_ocr']['files']}, {'confirmed'})
+        self.assertEqual(report['classification_version'], 2)
+
+    def test_cpu_ocr_row_status_must_be_confirmed(self):
+        for status in ('gap', 'origin-known', '', None):
+            with self.subTest(status=status):
+                report, _ = self.ocr_review()
+                report['cpu_ocr']['files'][0]['status'] = status
+                with self.assertRaisesRegex(ValueError, 'CPU OCR row status is not confirmed'):
+                    gates.assess(report, self.registry, root=self.temp)
+
+    def test_cpu_ocr_row_category_must_be_known_and_match_its_path(self):
+        # 同一列的類別與路徑不成對（例如把 v6 模型標成 wheel 模型、或類別未知）都必須拒絕。
+        cases = (
+            ('_internal/worker-assets/models/ppocrv6-small-rec.onnx', 'unknown'),
+            ('_internal/worker-assets/models/ppocrv6-small-rec.onnx', 'rapidocr-wheel-model'),
+            ('_internal/worker-assets/models/ppocrv6-small-rec-keys.txt', 'pinned-model'),
+            ('_internal/rapidocr_onnxruntime/models/ch_PP-OCRv4_det_infer.onnx', 'pinned-model'),
+        )
+        for path, category in cases:
+            with self.subTest(path=path, category=category):
+                report, _ = self.ocr_review()
+                changed = [item for item in report['cpu_ocr']['files'] if item['path'] == path]
+                self.assertEqual(len(changed), 1)
+                changed[0]['category'] = category
+                with self.assertRaisesRegex(ValueError, 'outside the expected scope: ' + re.escape(path)):
+                    gates.assess(report, self.registry, root=self.temp)
+
+    def test_cpu_ocr_rows_outside_the_expected_paths_are_refused_even_when_consistent(self):
+        # 路徑範圍反例：inventory 與 metadata 都一致（雜湊與位元組相同），仍因不在類別允許的路徑而拒絕。
+        outside = (
+            ('_internal/worker-assets/models/extra-rec.onnx', 'pinned-model'),
+            ('_internal/worker-assets/models/extra-notice.md', 'repo-blob'),
+            ('_internal/rapidocr_onnxruntime/models/sub/extra.onnx', 'rapidocr-wheel-model'),
+            ('_internal/rapidocr_onnxruntime/models/extra.txt', 'rapidocr-wheel-model'),
+            ('_internal/desktop_app/data/extra.onnx', 'rapidocr-wheel-model'),
+        )
+        for path, category in outside:
+            with self.subTest(path=path, category=category):
+                report, files = self.ocr_review()
+                self.add_ocr_row(report, files, path, category)
+                with self.assertRaisesRegex(ValueError, 'outside the expected scope: ' + re.escape(path)):
+                    gates.assess(report, self.registry, root=self.temp)
+
+    def test_cpu_ocr_row_needs_nonempty_evidence_list(self):
+        for evidence in ([], [''], [None], 'synthetic evidence', None):
+            with self.subTest(evidence=evidence):
+                report, _ = self.ocr_review()
+                report['cpu_ocr']['files'][0]['evidence'] = evidence
+                with self.assertRaisesRegex(ValueError, 'CPU OCR row lacks evidence'):
+                    gates.assess(report, self.registry, root=self.temp)
+
+    def test_old_format_nonempty_cpu_ocr_is_refused_not_retained(self):
+        # 舊格式（無 classification_version）若帶有非空 OCR 元資料，無法檢查 status／category，原本應被拒。
+        report, _ = self.ocr_review()
+        report.pop('classification_version')
+        with self.assertRaisesRegex(ValueError, 'Old-format CPU OCR evidence is refused'):
+            gates.assess(report, self.registry, root=self.temp)
+        files = report['classification_input']['report']['candidate_inventory']['files']
+        with self.assertRaisesRegex(ValueError, 'Old-format CPU OCR evidence is refused'):
+            gates.retained_cpu_ocr_paths(report, files)
+
+    def test_unsupported_cpu_ocr_classification_version_is_refused(self):
+        for version in (1, 3, '2', None):
+            with self.subTest(version=version):
+                report, _ = self.ocr_review()
+                report['classification_version'] = version
+                with self.assertRaisesRegex(ValueError, 'Unsupported CPU OCR classification version'):
+                    gates.assess(report, self.registry, root=self.temp)
 
     def test_cpu_legacy_reports_allow_empty_ocr_metadata_without_adding_allowlist_paths(self):
         """B3-9h：候選 X 的 cpu 審閱已帶 classification_version 與完整 OCR 列，不能再用它測舊格式。
