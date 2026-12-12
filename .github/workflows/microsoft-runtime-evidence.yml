@@ -112,7 +112,7 @@ jobs:
           EXPECTED_SOURCE: ${{ github.sha }}
         run: |
           New-Item -ItemType Directory -Force out/cpu-evidence-reports | Out-Null
-          & out/cpu-evidence-env/Scripts/python.exe scripts/cpu_native_observation.py --expected-source "$env:EXPECTED_SOURCE" --basis docs/development-records/runs/b3-9-x-review-2026-12-10/cpu-source-review.json --output out/cpu-evidence-reports/cpu-native.json
+          & out/cpu-evidence-env/Scripts/python.exe scripts/cpu_native_observation.py --expected-source "$env:EXPECTED_SOURCE" --basis docs/development-records/runs/b3-6d3-xp-review-2026-12-12/cpu-source-review.json --output out/cpu-evidence-reports/cpu-native.json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       # B3-9b2b：cpu 專用的內嵌執行期觀測（schema 2，不含 lxml）；與上一步同一次 dispatch、同一個 X 的 checkout。
       - name: Observe CPU embedded component version APIs against the fixed candidate
@@ -133,7 +133,7 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
 
-  # 保存固定候選 X 的 provenance 子集：hosted artifact 2026-12-17 到期，這個 job 只在手動指定 run 時執行。
+  # 保存固定候選 X′ 的 provenance 子集（審閱改指 B3-6d-3 的 X′ 審閱）：hosted artifact 2026-12-17 到期，這個 job 只在手動指定 run 時執行。
   # 只讀取兩份已報告的 JSON 並與庫內審閱的雜湊核對；不下載、不上傳 Setup、ZIP 或模型。
   retain-candidate-provenance:
     name: Retain fixed candidate provenance subsets
@@ -146,8 +146,8 @@ jobs:
       actions: read
     env:
       PYTHONUTF8: '1'
-      # 固定候選 X（見 docs/development-records/runs/b3-9-x-review-2026-12-10/README.md）；不由 input 改寫。
-      EXPECTED_SOURCE: 4807d0c8eb8e2b0fe65698f8d5489b12dafbda38
+      # 固定候選 X′（見 docs/development-records/runs/b3-6d3-xp-review-2026-12-12/README.md）；不由 input 改寫。
+      EXPECTED_SOURCE: 69d3a7c4655ebf5bcea5aa8023ff6e4e118023d8
       BASE_RUN_ID: ${{ inputs.base_run_id }}
       CPU_RUN_ID: ${{ inputs.cpu_run_id }}
     steps:
@@ -188,7 +188,7 @@ jobs:
           mkdir -p out/retained/raw out/retained/subsets
           # 下載的報告只當資料讀取；腳本位於已檢出的庫內，輸出目錄不在 sys.path 上。
           for profile in base cpu; do
-            review="docs/development-records/runs/b3-9-x-review-2026-12-10/${profile}-source-review.json"
+            review="docs/development-records/runs/b3-6d3-xp-review-2026-12-12/${profile}-source-review.json"
             provenance="out/source/${profile}/bundle-provenance.json"
             test -f "$provenance"
             cp "$provenance" "out/retained/raw/${profile}-bundle-provenance.json"

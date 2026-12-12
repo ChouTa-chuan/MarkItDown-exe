@@ -3,6 +3,7 @@
 本檔記錄每次專案更新。**程式版本以 pyproject.toml 為準；架構指引版本獨立計算。** 原始碼版本不代表已發布 Windows 安裝包、Git tag 或 GitHub Release。
 
 ## 更新中
+- 2026-12-12：B3-6d-3c（S1 觀測基準，未提交）：`microsoft-runtime-evidence.yml` 的 cpu 觀測 `--basis` 與 retain 保存 job 的 `EXPECTED_SOURCE`、審閱路徑改指 X′（69d3a7c，`b3-6d3-xp-review-2026-12-12`）；`microsoft_runtime.py` 的 BASIS_PATH／CPU_BASIS_PATH 與 `cpu_native_observation.py` 的 BASIS 因會與目錄（登記表仍綁 X）比對，留待 6d-3e 重綁。
 - 2026-12-12：B3-6d-3a（X′ 內容提交，未提交）：MODEL-NOTICE 限制句改為「簡中僅以公開範例驗證，不等於您自己的簡中文件」，同步 pin 的 note 雜湊、obligations 證據雜湊、known-gaps.md 與 classify 的 pin 常數；known-gaps.json 不變。綁定清單仍綁 X，稽核測試逐列明列新增的 8 列失敗（通過 93、失敗 12、未執行 623），待 6d-3e 重綁；測試數不變。
 - 2026-12-12：B3-9b2c（稽核器前置改進，只補證據觀測端、不放寬規則，未提交）：cryptography 觀測新增 `binary_path`（相對 site-packages 的完整候選路徑，稽核以它為鍵，舊觀測原樣保留）；`microsoft_runtime.py --installed-sources --profile cpu` 另產只含六個 cpu 候選檔的探測（新輸出，base 十四檔不變）。候選綁定稽核仍為通過 722、失敗 4（同前版四項，見 CandidateBindingAuditTests）、未執行 2；`EXPECTED_TESTS` 1768 → 1784。
 - 2026-12-12：B3-6d-2（文字改寫）：限制文字「（簡中真實掃描未驗）」改為「（簡中僅以公開範例驗證，不等於您自己的簡中文件）」，同步桌面 UI（desktop.py、devices.py）、使用者指南、測試版限制、托管轉換／驗收／CI 說明、AGENTS.md「保存品質限制」與對應測試；packaging/ocr-models/MODEL-NOTICE.md 因其雜湊被登記表、known-gaps 與下載腳本固定，暫不改，留待 6d-3 重新固定 X′ 時一併處理；v4 識別模型保留，cpu-rapidocr-models 揭露與 v4 規則不動。隨包內容變動，候選 X 失效，待協調者另案重新固定 X′。
