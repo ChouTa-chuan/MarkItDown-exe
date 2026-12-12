@@ -3,6 +3,7 @@
 本檔記錄每次專案更新。**程式版本以 pyproject.toml 為準；架構指引版本獨立計算。** 原始碼版本不代表已發布 Windows 安裝包、Git tag 或 GitHub Release。
 
 ## 更新中
+- 2026-12-12：B3-6d-2（文字改寫）：限制文字「（簡中真實掃描未驗）」改為「（簡中僅以公開範例驗證，不等於您自己的簡中文件）」，同步桌面 UI（desktop.py、devices.py）、使用者指南、測試版限制、托管轉換／驗收／CI 說明、AGENTS.md「保存品質限制」與對應測試；packaging/ocr-models/MODEL-NOTICE.md 因其雜湊被登記表、known-gaps 與下載腳本固定，暫不改，留待 6d-3 重新固定 X′ 時一併處理；v4 識別模型保留，cpu-rapidocr-models 揭露與 v4 規則不動。隨包內容變動，候選 X 失效，待協調者另案重新固定 X′。
 - 2026-12-12：B3-14（Linux 程式與測試，未提交）：(1) `base_test_build.make_plan` 非空 `saved_baseline_run` 直接拒絕並說明基準固定為 X 的保存 provenance（run 48575942719），工作流程輸入改為「已停用」；(2) `redistribution_gates` 放行 cpu_ocr 證據列時檢查 status（須 confirmed）、category 與路徑範圍、非空 evidence，舊格式非空 OCR 元資料與異常 classification_version 拒絕；X 的 7 列仍全數放行。測試 +10（1746→1756）。
 - 2026-12-12：B3-6d1（證據，未合併）：`docs/development-records/runs/b3-6d1-public-zh-hans-scan-2026-12-12` 以公開簡中範例（XFUND zh.val 50 頁為主、CC-OCR 為輔）比較 v4 與固定 v6 small 的識別結果；影像與答案文字不進 repo。新增評估腳本與 `tests/test_b3_6d1_zh_hans_scan.py`（12 項，測試總數 1756→1768）；`scripts/fetch_ppocrv6_models.py` 註解更新為 2026-12-12 已能實際下載。
 - 2026-12-12：B3-13 依使用者『先不上傳』暫不上傳；文件同步：STATUS 現況、docs/progress.json（階段計畫 B3 各項、限制文字、測試快照註記）、redistribution-gates.md 基準改為候選 X。不改程式。
