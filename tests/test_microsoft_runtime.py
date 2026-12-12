@@ -323,5 +323,145 @@ class MicrosoftProbeTests(unittest.TestCase):
             ms.probe(self.bundle,self.review,root=self.root,redist=self.redist)
 
 
+class CpuMicrosoftProbeTests(unittest.TestCase):
+    """B3-9b2c：cpu 專用探測只含登記表 cpu-microsoft 的六個候選檔，另產新檔，不改 base 的十四檔探測。
+
+    以合成來源模擬已安裝的 wheel、Python 執行期與官方 Redist；只驗證流程與拒絕條件，不宣稱 Windows 實機結果。
+    """
+    VERSIONS = {'shapely': '2.2.0', 'numpy': '2.5.4'}
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.site = self.root/'site'
+        self.base_prefix = self.root/'python'
+        self.redist = self.root/'VC/Redist/MSVC/14.44/x64/Microsoft.VC143.CRT'
+        self.redist.mkdir(parents=True)
+        self.base_prefix.mkdir()
+        self.cpu_names = list(ms.CPU_FILES)
+        rows = []
+        for name in self.cpu_names:
+            # 官方參考以小寫檔名放置；系統來源以候選的原始大小寫放置（Windows 不分大小寫，Linux 測試需分開）。
+            reference = self.redist/ms.official_name(name)
+            if not reference.exists():
+                reference.write_bytes(b'synthetic official comparison')
+            source = self._source(name)
+            source.parent.mkdir(parents=True, exist_ok=True)
+            if not source.exists():
+                source.write_bytes(('synthetic cpu runtime '+name).encode())
+            digest = ms.digest(source)
+            rows.append(dict(file=name, origin=self._origin(name), distributions=self._owners(name),
+                             bundled_sha256=digest, source_sha256=digest, source_directory=str(source.parent)))
+        self.basis = self.root/ms.CPU_BASIS_PATH
+        self.basis.parent.mkdir(parents=True)
+        self.basis.write_text(json.dumps(dict(profile='cpu', accepted=True, selection=dict(source_commit='a'*40),
+                                              classification_input=dict(report=dict(native_files=rows)))))
+        registry = self.root/'packaging/redistribution/obligations.json'
+        registry.parent.mkdir(parents=True)
+        registry.write_text(json.dumps(dict(profiles=dict(
+            base=dict(entries=[dict(id='base-microsoft', native_files=['vcruntime140.dll'])]),
+            cpu=dict(entries=[dict(id='cpu-microsoft', native_files=self.cpu_names)])))))
+        self.identities = lambda paths: {p: dict(company='Microsoft Corporation', file_version='14.0.0.0',
+                                                 signature_status='Valid', signer='CN=Microsoft, O=Microsoft Corporation')
+                                         for p in paths}
+
+    def _origin(self, name):
+        if name.startswith(('numpy.libs/', 'Shapely.libs/')):
+            return 'installed-wheel'
+        return 'python-runtime' if name.startswith('vcruntime') else 'system-native'
+
+    def _owners(self, name):
+        if name.startswith('numpy.libs/'):
+            return [dict(name='numpy', version=self.VERSIONS['numpy'])]
+        if name.startswith('Shapely.libs/'):
+            return [dict(name='shapely', version=self.VERSIONS['shapely'])]
+        return []
+
+    def _source(self, name):
+        origin = self._origin(name)
+        if origin == 'installed-wheel':
+            return self.site/name
+        if origin == 'python-runtime':
+            return self.base_prefix/name
+        return self.redist/name
+
+    def probe(self, profile='cpu'):
+        site = self.site
+        versions = self.VERSIONS
+
+        class Dist:
+            def __init__(self, name):
+                self.version = versions[name]
+
+            def locate_file(self, name):
+                return site/name
+        with patch.object(ms.sys, 'platform', 'win32'), \
+                patch.object(ms, 'find_vc_redist', lambda: self.redist), \
+                patch.object(ms.sys, 'base_prefix', str(self.base_prefix)), \
+                patch.object(ms.importlib.metadata, 'distribution', lambda name: Dist(name)), \
+                patch.object(ms, 'describe', self.identities):
+            return ms.probe_sources(dict(source_commit='a'*40), root=self.root, profile=profile)
+
+    def test_cpu_probe_contains_exactly_the_six_candidate_files(self):
+        report = self.probe()
+        ms.validate_probe(report)
+        self.assertEqual(report['profile'], 'cpu')
+        self.assertEqual(report['basis']['path'], ms.CPU_BASIS_PATH)
+        self.assertEqual({r['file'] for r in report['files']}, set(ms.CPU_FILES))
+        self.assertEqual(len(report['files']), 6)
+        self.assertEqual(sum(r['renamed'] for r in report['files']), 2)
+        self.assertTrue(all(report[f] is False for f in ms.FLAGS))
+        self.assertFalse(any('PySide' in r['file'] or 'shiboken' in r['file'] for r in report['files']))
+
+    def test_cpu_probe_rejects_base_shape_and_mixed_pyside_rows(self):
+        base_like = self.probe()
+        base_like['profile'] = 'base'
+        with self.assertRaisesRegex(ValueError, 'Probe basis differs'):
+            ms.validate_probe(base_like)
+        report = self.probe()
+        extra = copy.deepcopy(report['files'][0])
+        extra['file'] = 'PySide6/MSVCP140.dll'
+        extra['official_name'] = 'msvcp140.dll'
+        report['files'].append(extra)
+        with self.assertRaisesRegex(ValueError, 'exactly six'):
+            ms.validate_probe(report)
+        swapped = self.probe()
+        swapped['files'][0]['file'] = 'PySide6/MSVCP140.dll'
+        swapped['files'][0]['official_name'] = 'msvcp140.dll'
+        with self.assertRaisesRegex(ValueError, 'only the CPU candidate'):
+            ms.validate_probe(swapped)
+
+    def test_cpu_probe_rejects_base_basis_and_base_count(self):
+        report = self.probe()
+        report['basis']['path'] = ms.BASIS_PATH
+        with self.assertRaisesRegex(ValueError, 'Probe basis differs'):
+            ms.validate_probe(report)
+        report = self.probe()
+        report['files'] = report['files'][:5]
+        with self.assertRaisesRegex(ValueError, 'exactly six'):
+            ms.validate_probe(report)
+
+    def test_base_profile_constants_are_unchanged(self):
+        self.assertEqual(ms.PROFILE_ENTRIES['base'], dict(entry='base-microsoft', basis=ms.BASIS_PATH, count=14,
+                                                          count_message='Probe must contain exactly fourteen separate files'))
+
+    def test_probe_sources_refuses_unknown_profile_and_non_windows(self):
+        with self.assertRaisesRegex(ValueError, 'Unknown Microsoft probe profile'):
+            self.probe('gpu')
+        with patch.object(ms.sys, 'platform', 'linux'), self.assertRaisesRegex(ValueError, 'requires Windows'):
+            ms.probe_sources(dict(source_commit='a'*40), root=self.root, profile='cpu')
+
+    def test_registry_cpu_entry_matches_the_constant_and_base_stays_fourteen(self):
+        self.assertEqual(sorted(ms.targets(ms.ROOT, 'cpu')), sorted(ms.CPU_FILES))
+        self.assertEqual(len(ms.targets(ms.ROOT, 'cpu')), 6)
+        self.assertEqual(len(ms.targets(ms.ROOT)), 14)
+
+    def test_shapely_renamed_copy_maps_to_official_msvcp140(self):
+        self.assertEqual(ms.official_name('Shapely.libs/msvcp140-0fa7eb792d3fbcf2233e4ea47e9144b9.dll'), 'msvcp140.dll')
+        self.assertEqual(ms.official_name('Shapely.libs/geos_c-6dd9fd915eef8a7928285416bef1e666.dll'),
+                         'geos_c-6dd9fd915eef8a7928285416bef1e666.dll')
+
+
 if __name__ == '__main__':
     unittest.main()

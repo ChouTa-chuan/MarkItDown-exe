@@ -253,7 +253,11 @@ def observed_hashes(data):
     pairs = []
     if check == 'cryptography-openssl':
         row = data['observed']
-        pairs.append((row['binary'], row['binary_sha256']))
+        # 新觀測以相對 site-packages 的完整路徑為鍵（與候選清單相同）。舊觀測只有檔名，
+        # 維持原本的檔名鍵，因此仍無法對上候選列；這是既有證據的限制，不以放寬規則處理。
+        key = row.get('binary_path', row['binary'])
+        require(isinstance(key, str) and key.rsplit('/', 1)[-1] == row['binary'], BAD_NATIVE)
+        pairs.append((key, row['binary_sha256']))
     elif check in ('microsoft-runtime-evidence', 'microsoft-runtime-probe'):
         pairs.extend((row['file'], row['sha256']) for row in data['files'])
     elif check in ('embedded-runtime-observation', 'embedded-runtime-versions', 'cpu-native-observation'):

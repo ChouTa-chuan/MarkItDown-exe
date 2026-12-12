@@ -361,6 +361,38 @@ class CandidateBindingAuditTests(unittest.TestCase):
                 self.assert_blocked(audit.BAD_RULE, owner='base-binding')
 
 
+class CryptographyObservationKeyTests(unittest.TestCase):
+    """B3-9b2c：cryptography 觀測以候選完整路徑為鍵；舊觀測只有檔名，仍不能對上候選列（不放寬）。"""
+
+    def test_new_observation_is_keyed_by_full_candidate_path(self):
+        observed = {'check': 'cryptography-openssl', 'observed': {
+            'binary': '_rust.pyd', 'binary_path': 'cryptography/hazmat/bindings/_rust.pyd', 'binary_sha256': SHA}}
+        self.assertEqual(audit.observed_hashes(observed), {'cryptography/hazmat/bindings/_rust.pyd': SHA})
+
+    def test_legacy_observation_keeps_basename_key_and_does_not_match_candidate_row(self):
+        legacy = audit.safe_json(ROOT/'docs/development-records/runs/a9b-openssl-2026-11-18/windows-observation.json')
+        self.assertNotIn('binary_path', legacy['observed'])
+        self.assertEqual(audit.observed_hashes(legacy), {'_rust.pyd': legacy['observed']['binary_sha256']})
+
+    def test_binary_path_tail_must_match_binary_name(self):
+        for path in ('cryptography/hazmat/bindings/other.pyd', 'cryptography/hazmat/bindings/_rust.pyd.bak'):
+            with self.subTest(path=path), self.assertRaises(audit.AuditError):
+                audit.observed_hashes({'check': 'cryptography-openssl', 'observed': {
+                    'binary': '_rust.pyd', 'binary_path': path, 'binary_sha256': SHA}})
+
+    def test_full_path_observation_is_bound_by_native_sha_and_rejects_wrong_bytes(self):
+        # 沿用同一組合成候選與登記表的建置方式（以另一個測試案例的 setUp 建立）。
+        fixture = CandidateBindingAuditTests('test_synthetic_positive_and_open_entries')
+        fixture.setUp()
+        self.addCleanup(fixture.temp.cleanup)
+        good = {'check': 'cryptography-openssl', 'observed': {'binary': NATIVE, 'binary_path': NATIVE, 'binary_sha256': SHA}}
+        fixture.rebind(fixture.obs, fixture.write(OBS, good))
+        self.assertTrue(audit.audit(fixture.root, fixture.manifest)['accepted'])
+        bad = {'check': 'cryptography-openssl', 'observed': {'binary': NATIVE, 'binary_path': NATIVE, 'binary_sha256': '8' * 64}}
+        fixture.rebind(fixture.obs, fixture.write(OBS, bad))
+        fixture.assert_blocked(audit.BAD_NATIVE)
+
+
 class CandidateBindingRepositoryTests(unittest.TestCase):
     def test_schema_manifest_fields_and_rules_agree_with_script(self):
         schema = audit.safe_json(ROOT / 'scripts/candidate_binding_manifest.schema.json')
@@ -384,9 +416,12 @@ class CandidateBindingRepositoryTests(unittest.TestCase):
         稽核不得通過；下列四列失敗是已知的設計缺口，需要規劃者或使用者決定，不是可以放寬稽核規則的理由。
         這裡逐列明列，任何新增或消失的失敗都會被發現。未列入的失敗表示有新的綁定問題，必須回報，不能直接加進這個清單。
         已知缺口：
-        1. base-wheels-cryptography：觀測檔的原生鍵是 _rust.pyd，候選鍵是 cryptography/hazmat/bindings/_rust.pyd。
+        1. base-wheels-cryptography：舊觀測 a9b 只記檔名 _rust.pyd，候選鍵是 cryptography/hazmat/bindings/_rust.pyd。
+           B3-9b2c 已改觀測端：新觀測另記 binary_path（完整路徑），稽核以它為鍵；舊證據原地保留，仍失敗，直到以新觀測重新綁定。
         2. base-qt 與目錄自身（/@catalog）：packaging/qt/.../catalog.json 沒有來源審閱鍵，稽核要求有，但 K2 禁止新增欄位。
-        3. packaging/microsoft/cpu-windows.json 的 redist_probe：PySide／shiboken DLL 不在 cpu 候選（既有綁定，官方參考用途）。
+           B3-9b2c 不處理，待後續重綁。
+        3. packaging/microsoft/cpu-windows.json 的 redist_probe：綁定的是 base 14 檔探測（含 PySide／shiboken），cpu 候選沒有這些檔。
+           B3-9b2c 已能另產 cpu 專用六檔探測（microsoft_runtime.py --profile cpu），但目錄仍指向舊 base 探測；改指需要新候選 X′，故此列維持失敗。
         B3-9b2b-3 已移除原第 3 項（cpu-wheels 的 lxml 內嵌觀測）：內嵌觀測改為 X 基準的 cpu-embedded-runtime-decoded.json，不含 lxml。
         """
         manifest = audit.safe_json(ROOT/'docs/development-records/runs/b3-11d-cpu-redistribution-2026-12-11/candidate-binding-manifest.json')

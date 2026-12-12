@@ -100,5 +100,61 @@ class CryptographyNoticeTests(unittest.TestCase):
         self.assertEqual(source['sha256'],notice.load()['notice']['sha256'])
 
 
+class CryptographyBinaryPathTests(unittest.TestCase):
+    """B3-9b2c：新觀測以相對 site-packages 的完整路徑為鍵，與候選清單相同；舊觀測與錯誤路徑都被拒絕。"""
+
+    def observed(self, **changes):
+        profile = notice.load()
+        version_number = 0x40000030  # OpenSSL 4.0.3
+        value = dict(platform='win32', distribution_version=profile['distribution_version'],
+                     version=profile['expected_openssl_version'], version_text='OpenSSL 4.0.3 29 Sep 2026',
+                     version_number=version_number, binary='_rust.pyd', binary_path=notice.BINARY_PATH,
+                     binary_sha256='a'*64, api='synthetic test, not a Windows observation')
+        value.update(changes)
+        return value, profile
+
+    def test_candidate_path_is_accepted_and_legacy_observation_without_path_still_validates(self):
+        value, profile = self.observed()
+        notice.validate_observation(value, profile)
+        legacy = dict(value)
+        legacy.pop('binary_path')
+        notice.validate_observation(legacy, profile)
+
+    def test_observe_reports_path_relative_to_site_packages(self):
+        observed = notice.observe()
+        self.assertTrue(observed['binary_path'].startswith('cryptography/'))
+        self.assertEqual(observed['binary_path'].rsplit('/', 1)[-1], observed['binary'])
+        notice.validate_observation(observed, notice.load())
+
+    def test_wrong_name_or_directory_or_escape_is_rejected(self):
+        bad_paths = [
+            'cryptography/hazmat/bindings/other.pyd',
+            'cryptography/hazmat/bindings/_rust.dll',
+            'other/hazmat/bindings/_rust.pyd',
+            'cryptography\\hazmat\\bindings\\_rust.pyd',
+            '/cryptography/hazmat/bindings/_rust.pyd',
+            'cryptography/../_rust.pyd',
+        ]
+        for path in bad_paths:
+            with self.subTest(path=path):
+                value, profile = self.observed(binary_path=path)
+                with self.assertRaises(ValueError):
+                    notice.validate_observation(value, profile)
+
+    def test_binary_name_must_match_the_path_tail(self):
+        value, profile = self.observed(binary='_rust.pyd.bak')
+        with self.assertRaises(ValueError):
+            notice.validate_observation(value, profile)
+
+    def test_windows_candidate_must_be_the_exact_pyd_path_but_linux_keeps_its_own_suffix(self):
+        value, profile = self.observed(platform='linux', binary='_rust.abi3.so',
+                                       binary_path='cryptography/hazmat/bindings/_rust.abi3.so')
+        notice.validate_observation(value, profile)
+        value, profile = self.observed(platform='win32', binary='_rust.abi3.so',
+                                       binary_path='cryptography/hazmat/bindings/_rust.abi3.so')
+        with self.assertRaisesRegex(ValueError, 'not the candidate path'):
+            notice.validate_observation(value, profile)
+
+
 if __name__=='__main__':
     unittest.main()

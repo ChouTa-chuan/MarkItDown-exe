@@ -16,6 +16,9 @@ ROOT = Path(__file__).resolve().parents[1]
 PROFILE = 'packaging/cryptography/openssl.json'
 NOTICE = 'licenses/supplemental/cryptography.txt'
 REPORT = 'licenses/cryptography-openssl.json'
+# 候選綁定稽核以「相對 site-packages 的完整路徑」對應原生檔，與候選清單的鍵相同。
+# 舊觀測只記檔名 _rust.pyd，保留原樣（不改舊證據）；新觀測另記 binary_path。
+BINARY_PATH = 'cryptography/hazmat/bindings/_rust.pyd'
 
 
 def require(value, message):
@@ -52,13 +55,16 @@ def observe():
     from cryptography.hazmat.bindings import _rust
     binary = Path(_rust.__file__).resolve()
     dist = metadata.distribution('cryptography')
-    require(binary.is_relative_to(Path(dist.locate_file('cryptography')).resolve()), 'OpenSSL API loaded outside cryptography distribution')
+    package = Path(dist.locate_file('cryptography')).resolve()
+    require(binary.is_relative_to(package), 'OpenSSL API loaded outside cryptography distribution')
+    # 相對於 site-packages 的路徑，與候選清單的鍵一致；是否為候選檔由 validate_observation 判定。
+    binary_path = binary.relative_to(package.parent).as_posix()
     number = backend.openssl_version_number()
     version = '.'.join(str(v) for v in ((number >> 28) & 15, (number >> 20) & 255, (number >> 4) & 255))
     text = backend.openssl_version_text()
     require(re.match(r'^OpenSSL '+re.escape(version)+r'(?:\s|$)', text), 'OpenSSL text/numeric API disagreement')
     return dict(platform=sys.platform,distribution_version=dist.version,version=version,version_text=text,
-                version_number=number,binary=binary.name,binary_sha256=sha(binary),
+                version_number=number,binary=binary.name,binary_path=binary_path,binary_sha256=sha(binary),
                 api='cryptography.hazmat.backends.openssl.backend: openssl_version_text / openssl_version_number')
 
 
@@ -69,6 +75,13 @@ def validate_observation(observed, profile):
     require(type(number) is int and '.'.join(str(v) for v in ((number >> 28)&15,(number >> 20)&255,(number >> 4)&255)) == observed['version'], 'OpenSSL numeric version differs')
     require(re.match(r'^OpenSSL '+re.escape(observed['version'])+r'(?:\s|$)',observed['version_text']), 'OpenSSL text version differs')
     require(observed['platform'] in ('win32','linux') and re.fullmatch('[0-9a-f]{64}',observed['binary_sha256']), 'Invalid runtime observation')
+    if 'binary_path' in observed:
+        # 新觀測的完整路徑檔名必須與 binary 一致；Windows 候選另須正好是 _rust.pyd 的候選路徑。
+        # 舊觀測沒有此欄，不在此要求（舊證據原地保留）。
+        require(observed['binary_path'].rsplit('/', 1)[-1] == observed['binary'] and '\\' not in observed['binary_path']
+                and not observed['binary_path'].startswith('/'), 'Observed cryptography binary path is malformed')
+        if observed['platform'] == 'win32':
+            require(observed['binary_path'] == BINARY_PATH, 'Observed cryptography binary path is not the candidate path')
 
 
 def verify(assets, packages, *, root=ROOT):
