@@ -19,6 +19,13 @@ name: Windows CPU test catalog
 #
 # 未實作、留給後續階段（B3-12c 之後）：真實簽章目錄的取回與驗收、結案寫回版次、公開上傳（CPU_PUBLIC_UPLOAD_ENABLED 維持 False）。
 # 證據與邊界見 docs/development-records/runs/b3-12-impl-survey-2026-12/README.md 與 STATUS.md。
+#
+# B3-12f4 固定候選模式（只允許 main 的 workflow_dispatch，輸入 fixed_candidate_report 預設 false）：
+# - build_and_verify 的應用程式來源改為固定候選 X（4807d0c，根目錄），控制腳本與 packaging/cpu-test-channel 改由 control/
+#   （本次 main 提交）提供；一般模式（PR、一般 dispatch）的路徑與改動前相同（CONTROL_DIR=.）。
+# - 同一個 build job 因此也產生 X 的 cpu ZIP 與紀錄，sign_catalog 不變，簽署的即是 X 建出的紀錄（需 Environment 核准）。
+# - 額外步驟以 cpu_fixed_candidate_report.py 比對 X 保存的 provenance、重建 cpu bundle、cpu ZIP、測試通道基本包，
+#   並觀測旗標；只上傳單一 .txt 報告（artifact x-cpu-report）。比對失敗即停止，紀錄不上傳、不簽署。
 
 on:
   pull_request:
@@ -31,6 +38,13 @@ on:
       - 'vendor/**'
       - 'pyproject.toml'
   workflow_dispatch:
+    inputs:
+      # B3-12f4：固定候選模式。只允許 main 的 workflow_dispatch；其他情況啟用即失敗。
+      fixed_candidate_report:
+        description: '以固定候選 X 的應用程式來源重建 CPU 與測試通道基本包，與 X 保存的 provenance 對照，只產生文字報告；同一次執行的簽署也由 X 建出的紀錄產生（只限 main）'
+        required: false
+        type: boolean
+        default: false
 
 # 預設只讀；需要讀取同一 run 的 artifact 與 job 狀態的 job 另外宣告 actions: read。
 permissions:
@@ -100,13 +114,47 @@ jobs:
     timeout-minutes: 90
     permissions:
       contents: read
+      # B3-12f4：固定模式下載 X 的保存 provenance（另一個 run 的 artifact）；沒有寫入權限。
+      actions: read
     defaults:
       run:
         # Git Bash 下 set -e 與 pipefail 讓任何失敗的指令都讓步驟失敗。
         shell: bash
     steps:
+      # B3-12f4：模式判斷只寫入 GITHUB_ENV，不改 job 層級 env（測試保證 job 層級沒有設定可外洩）。
+      # 一般模式：應用程式來源與控制腳本都是本次提交（CONTROL_DIR=.），與改動前相同。
+      # 固定模式：應用程式來源為 X（根目錄），控制腳本來自 control/（main）。
+      - name: Decide fixed-candidate mode (no secret)
+        env:
+          FIXED_INPUT: ${{ inputs.fixed_candidate_report }}
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref }}
+        run: |
+          fixed=false
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$REF_NAME" = "refs/heads/main" ] && [ "$FIXED_INPUT" = "true" ]; then
+            fixed=true
+          fi
+          if [ "$FIXED_INPUT" = "true" ] && [ "$fixed" != "true" ]; then
+            echo "fixed_candidate_report 只允許 main 的 workflow_dispatch，拒絕執行"
+            exit 1
+          fi
+          echo "FIXED_CANDIDATE=$fixed" >> "$GITHUB_ENV"
+          if [ "$fixed" = "true" ]; then
+            echo "CONTROL_DIR=control" >> "$GITHUB_ENV"
+          else
+            echo "CONTROL_DIR=." >> "$GITHUB_ENV"
+          fi
       - uses: actions/checkout@v4
         with:
+          # 固定模式取 X；一般模式與改動前相同（github.sha）。
+          ref: ${{ env.FIXED_CANDIDATE == 'true' && '4807d0c8eb8e2b0fe65698f8d5489b12dafbda38' || github.sha }}
+          persist-credentials: false
+      - name: Check out current controller into control/ (fixed-candidate mode only)
+        if: ${{ env.FIXED_CANDIDATE == 'true' }}
+        uses: actions/checkout@v4
+        with:
+          path: control
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -120,7 +168,7 @@ jobs:
       - name: Check the downloaded transfer directory (no secret)
         run: |
           mkdir -p out/records
-          python -I scripts/check_native_transfer.py --dir out/native-transfer --report out/records/native-transfer-report.json
+          python -I "$CONTROL_DIR/scripts/check_native_transfer.py" --dir out/native-transfer --report out/records/native-transfer-report.json
       - name: Create CPU build environment and worker assets
         run: |
           python -m venv out/cpu-venv
@@ -146,18 +194,18 @@ jobs:
           out/cpu-venv/Scripts/python.exe scripts/package_cpu_worker.py --bundle out/cpu-dist/MarkItDownOCRWorker --output out/cpu-package
       - name: Check the CPU worker bundle has no test-channel policy or key
         run: |
-          out/cpu-venv/Scripts/python.exe scripts/make_cpu_test_build_records.py --mode worker-scan --bundle out/cpu-dist/MarkItDownOCRWorker --output out/records/worker-isolation-report.json
+          out/cpu-venv/Scripts/python.exe "$CONTROL_DIR/scripts/make_cpu_test_build_records.py" --mode worker-scan --bundle out/cpu-dist/MarkItDownOCRWorker --output out/records/worker-isolation-report.json
       # build 紀錄來自 packager 的描述，並與 ZIP 實際內容逐項核對。
       - name: Write build record from the packager description
         run: |
-          out/cpu-venv/Scripts/python.exe scripts/make_cpu_test_build_records.py --mode build --template packaging/cpu-test-channel/component-template.json --component out/cpu-package/component.json --zip out/cpu-package/onnx-cpu-ocr-development.zip --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" --commit "$GITHUB_SHA" --output out/records/build-record.json
+          out/cpu-venv/Scripts/python.exe "$CONTROL_DIR/scripts/make_cpu_test_build_records.py" --mode build --template "$CONTROL_DIR/packaging/cpu-test-channel/component-template.json" --component out/cpu-package/component.json --zip out/cpu-package/onnx-cpu-ocr-development.zip --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" --commit "$GITHUB_SHA" --output out/records/build-record.json
       # verify 紀錄只重新開 ZIP 讀取，不讀 packager 描述，兩者必須逐字一致。
       - name: Write independent verify record from the ZIP
         run: |
-          out/cpu-venv/Scripts/python.exe scripts/make_cpu_test_build_records.py --mode verify --template packaging/cpu-test-channel/component-template.json --zip out/cpu-package/onnx-cpu-ocr-development.zip --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" --commit "$GITHUB_SHA" --output out/records/verify-record.json
+          out/cpu-venv/Scripts/python.exe "$CONTROL_DIR/scripts/make_cpu_test_build_records.py" --mode verify --template "$CONTROL_DIR/packaging/cpu-test-channel/component-template.json" --zip out/cpu-package/onnx-cpu-ocr-development.zip --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" --commit "$GITHUB_SHA" --output out/records/verify-record.json
       - name: Compare build and verify records
         run: |
-          out/cpu-venv/Scripts/python.exe scripts/make_cpu_test_build_records.py --mode compare --build-record out/records/build-record.json --verify-record out/records/verify-record.json
+          out/cpu-venv/Scripts/python.exe "$CONTROL_DIR/scripts/make_cpu_test_build_records.py" --mode compare --build-record out/records/build-record.json --verify-record out/records/verify-record.json
       # 四語基本包：控制端在同一台 runner 建出 build-venv、基本包、安裝器與各項驗收報告。
       # 測試通道只在這一步設定 cpu-test；job 與 workflow 層級都沒有這個設定。不加 --previous-source、--recovery。
       - name: Build and validate the four-language test base (MARKITDOWN_BASE_CHANNEL=cpu-test)
@@ -169,7 +217,7 @@ jobs:
       - name: Publish four-language base validation summary
         if: ${{ always() && steps.base-ci.outcome != 'skipped' }}
         run: |
-          python scripts/publish_windows_ci_summary.py --reports out/base-ci/reports --summary "$GITHUB_STEP_SUMMARY"
+          python "$CONTROL_DIR/scripts/publish_windows_ci_summary.py" --reports out/base-ci/reports --summary "$GITHUB_STEP_SUMMARY"
       # 隔離報告由基本包驗收產生；這裡只複製成白名單名稱，不重算。
       - name: Copy test-channel isolation report into the record directory
         run: |
@@ -180,22 +228,55 @@ jobs:
         env:
           RUNNER_TEMP_DIR: ${{ runner.temp }}
         run: |
-          out/base-ci/build-venv/Scripts/python.exe scripts/cpu_test_channel_rehearsal.py --template packaging/cpu-test-channel/component-template.json --build-record out/records/build-record.json --verify-record out/records/verify-record.json --published-revisions packaging/cpu-test-channel/published-revisions.json --zip out/cpu-package/onnx-cpu-ocr-development.zip --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" --commit "$GITHUB_SHA" --work "$RUNNER_TEMP_DIR/cpu-test-rehearsal" --report out/records/rehearsal-report.json
+          out/base-ci/build-venv/Scripts/python.exe "$CONTROL_DIR/scripts/cpu_test_channel_rehearsal.py" --template "$CONTROL_DIR/packaging/cpu-test-channel/component-template.json" --build-record out/records/build-record.json --verify-record out/records/verify-record.json --published-revisions "$CONTROL_DIR/packaging/cpu-test-channel/published-revisions.json" --zip out/cpu-package/onnx-cpu-ocr-development.zip --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" --commit "$GITHUB_SHA" --work "$RUNNER_TEMP_DIR/cpu-test-rehearsal" --report out/records/rehearsal-report.json
       # B3-12b2 應用程式內驗收（PR 與 workflow_dispatch 都執行）：控制端以一次性金鑰簽出目錄，用臨時政策經
       # ComponentManagement 匯入、安裝、健康、移除；另做錯鑰、不配對與一個位元組改動的反例；再以四語基本包 --cli
       # 驗證凍結端拒絕臨時目錄。不讀任何 secret；工作目錄在 out/ 下但不在上傳白名單。真實簽章目錄的驗收留給後續階段。
       - name: In-app acceptance with a one-time key (no secret)
         run: |
-          out/base-ci/build-venv/Scripts/python.exe scripts/cpu_test_channel_acceptance.py --template packaging/cpu-test-channel/component-template.json --build-record out/records/build-record.json --verify-record out/records/verify-record.json --published-revisions packaging/cpu-test-channel/published-revisions.json --zip out/cpu-package/onnx-cpu-ocr-development.zip --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" --commit "$GITHUB_SHA" --work out/cpu-test-acceptance --report out/records/cpu-test-acceptance-report.json --frozen-exe out/base-ci/dist/MarkItDownBase/MarkItDownBase.exe --frozen-expect rejected
+          out/base-ci/build-venv/Scripts/python.exe "$CONTROL_DIR/scripts/cpu_test_channel_acceptance.py" --template "$CONTROL_DIR/packaging/cpu-test-channel/component-template.json" --build-record out/records/build-record.json --verify-record out/records/verify-record.json --published-revisions "$CONTROL_DIR/packaging/cpu-test-channel/published-revisions.json" --zip out/cpu-package/onnx-cpu-ocr-development.zip --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" --commit "$GITHUB_SHA" --work out/cpu-test-acceptance --report out/records/cpu-test-acceptance-report.json --frozen-exe out/base-ci/dist/MarkItDownBase/MarkItDownBase.exe --frozen-expect rejected
       # 四語基本包與 CPU ZIP 的同一次 run 收據（生命週期、隔離、安裝檔、ZIP 重新核對）。旗標固定為未上傳、非發布就緒。
       - name: Write four-language base package report
         run: |
-          out/cpu-venv/Scripts/python.exe scripts/make_cpu_test_build_records.py --mode base-report --template packaging/cpu-test-channel/component-template.json --build-record out/records/build-record.json --zip out/cpu-package/onnx-cpu-ocr-development.zip --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" --commit "$GITHUB_SHA" --windows-build out/base-ci/reports/windows-build.json --installer-report out/base-ci/reports/installer/installer-lifecycle.json --isolation-report out/base-ci/reports/test-channel-isolation.json --bundle-provenance out/base-ci/reports/bundle-provenance.json --bundle out/base-ci/dist/MarkItDownBase --setup-dir out/base-ci/installer-work/setup --output out/records/base-package-report.json
+          out/cpu-venv/Scripts/python.exe "$CONTROL_DIR/scripts/make_cpu_test_build_records.py" --mode base-report --template "$CONTROL_DIR/packaging/cpu-test-channel/component-template.json" --build-record out/records/build-record.json --zip out/cpu-package/onnx-cpu-ocr-development.zip --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" --commit "$GITHUB_SHA" --windows-build out/base-ci/reports/windows-build.json --installer-report out/base-ci/reports/installer/installer-lifecycle.json --isolation-report out/base-ci/reports/test-channel-isolation.json --bundle-provenance out/base-ci/reports/bundle-provenance.json --bundle out/base-ci/dist/MarkItDownBase --setup-dir out/base-ci/installer-work/setup --output out/records/base-package-report.json
+      # B3-12f4 固定候選 X 報告（只在固定模式執行）。X 的保存 provenance 來自 retained-candidate-provenance
+      # （run 48575942719，到期 2027-03-10）。下載後只讀取，不寫回任何位置。
+      - name: Download retained X provenance (fixed-candidate mode only)
+        if: ${{ env.FIXED_CANDIDATE == 'true' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: retained-candidate-provenance
+          path: out/x-retained
+          run-id: '48575942719'
+          github-token: ${{ github.token }}
+      # 重建 provenance 的 source_commit 由 GITHUB_SHA 決定；這裡只對這兩次 check_bundle_provenance 呼叫以 X 覆寫，
+      # 因為應用程式來源就是 X。工作流的控制端提交另以 --control 記在報告中，不會被改寫。
+      - name: Write provenance of the rebuilt CPU and base bundles with source X (fixed-candidate mode only)
+        if: ${{ env.FIXED_CANDIDATE == 'true' }}
+        run: |
+          mkdir -p out/x-report
+          GITHUB_SHA=4807d0c8eb8e2b0fe65698f8d5489b12dafbda38 out/cpu-venv/Scripts/python.exe scripts/check_bundle_provenance.py --profile cpu --bundle out/cpu-dist/MarkItDownOCRWorker --package-directory out/cpu-package --report out/x-report/cpu-bundle-provenance.json
+          GITHUB_SHA=4807d0c8eb8e2b0fe65698f8d5489b12dafbda38 python scripts/check_bundle_provenance.py --profile base --bundle out/base-ci/dist/MarkItDownBase --report out/x-report/base-bundle-provenance.json
+      # 比對與觀測的失敗會讓本 job 失敗：後面的紀錄上傳與簽署都不會執行。報告寫入獨立目錄，只含這一個 .txt。
+      - name: Compare X provenance with the rebuilt bundles and observe flags (fixed-candidate mode only)
+        if: ${{ env.FIXED_CANDIDATE == 'true' }}
+        run: |
+          mkdir -p out/x-upload
+          python "$CONTROL_DIR/scripts/cpu_fixed_candidate_report.py" --candidate 4807d0c8eb8e2b0fe65698f8d5489b12dafbda38 --control "$GITHUB_SHA" --retained out/x-retained --cpu-bundle out/cpu-dist/MarkItDownOCRWorker --cpu-provenance out/x-report/cpu-bundle-provenance.json --cpu-package out/cpu-package --base-bundle out/base-ci/dist/MarkItDownBase --base-provenance out/x-report/base-bundle-provenance.json --report out/x-upload/fixed-candidate-report.txt
+      - name: Check the fixed-candidate report directory holds only one text file (fixed-candidate mode only)
+        if: ${{ always() && env.FIXED_CANDIDATE == 'true' }}
+        run: |
+          test -f out/x-upload/fixed-candidate-report.txt
+          if find out/x-upload -mindepth 1 -maxdepth 1 ! -name fixed-candidate-report.txt | grep -q .; then
+            echo "report directory holds an unexpected entry"
+            exit 1
+          fi
+          out/cpu-venv/Scripts/python.exe "$CONTROL_DIR/scripts/make_cpu_test_build_records.py" --mode scan-text --dir out/x-upload
       # 上傳前確認目錄只含白名單 JSON，且沒有私鑰標記；不符即失敗，不上傳。
       - name: Check build artifact list and scan for key markers
         run: |
-          out/cpu-venv/Scripts/python.exe scripts/make_cpu_test_build_records.py --mode check-artifact --dir out/records --allow build-record.json,verify-record.json,isolation-report.json,worker-isolation-report.json,rehearsal-report.json,cpu-test-acceptance-report.json,native-transfer-report.json,base-package-report.json
-          out/cpu-venv/Scripts/python.exe scripts/make_cpu_test_build_records.py --mode scan-text --dir out/records
+          out/cpu-venv/Scripts/python.exe "$CONTROL_DIR/scripts/make_cpu_test_build_records.py" --mode check-artifact --dir out/records --allow build-record.json,verify-record.json,isolation-report.json,worker-isolation-report.json,rehearsal-report.json,cpu-test-acceptance-report.json,native-transfer-report.json,base-package-report.json
+          out/cpu-venv/Scripts/python.exe "$CONTROL_DIR/scripts/make_cpu_test_build_records.py" --mode scan-text --dir out/records
       - uses: actions/upload-artifact@v4
         if: success()
         with:
@@ -210,6 +291,15 @@ jobs:
             out/records/cpu-test-acceptance-report.json
             out/records/native-transfer-report.json
             out/records/base-package-report.json
+          retention-days: 7
+          if-no-files-found: error
+      # B3-12f4：固定模式的文字報告，獨立 artifact；比對失敗時也上傳，方便查看原因。
+      - name: Upload text report of the fixed candidate (fixed-candidate mode only)
+        if: ${{ always() && env.FIXED_CANDIDATE == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: x-cpu-report
+          path: out/x-upload/fixed-candidate-report.txt
           retention-days: 7
           if-no-files-found: error
 
