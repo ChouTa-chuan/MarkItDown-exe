@@ -1,0 +1,35 @@
+固定候選 X 的 CPU 與測試通道基本包對照報告（只報告，不上傳、不簽署）
+候選來源（X）：4807d0c8eb8e2b0fe65698f8d5489b12dafbda38
+控制端提交（本工作流的 main 提交）：1ed6c7bb9a82d211cdcf79cbf3cc3893b2211ca1
+審閱 SHA-256：base 14187f3d4ba7244fa1f7ff80ab2cc98e69b00ad12e574204cb6ab886d2dfb327；cpu c6f343096402ce8256699093a81be3347e6fd40599de6e8d822420476acba737
+
+檢查結果：
+1. [通過] review-base
+2. [通過] review-cpu
+3. [通過] X 保存的 base provenance 原件與審閱綁定
+4. [通過] X 保存的 base 子集還原與審閱一致
+5. [通過] X 保存的 cpu provenance 原件與審閱綁定
+6. [通過] X 保存的 cpu 子集還原與審閱一致
+7. [通過] rebuilt-cpu-load
+8. [通過] rebuilt-base-load
+9. [通過] cpu bundle 重建與 X 完整 inventory 逐項對照：counts=files:740,identical_files:734,changed_generated:6,archive_members:155
+10. [通過] descriptor-load
+11. [通過] cpu ZIP 內部一致性（與同次重建 bundle 比對）：members=741
+12. [通過] 測試通道基本包與 X 正式基本包的結構對照：added_pure_modules=1；changed_files=22；key_sha256=be8f55ea9d700a8e
+13. [通過] 旗標觀測（cpu_test_build.observe，預期 (F,T,T,F)）
+
+總結：全部檢查通過
+
+旗標觀測（cpu_test_build.observe）：
+- base：實際 [False, True, True, False]，預期 [False, True, True, False]，eligible=True
+  阻擋 redistribution_approved：[]
+  阻擋 release_ready：['base-clean-machine-manual']
+  阻擋 runtime_sbom_complete：['base-cpython', 'base-qt', 'base-wheels-cffi', 'base-wheels-cryptography', 'base-wheels-lxml', 'base-wheels-numpy', 'base-wheels-onnxruntime', 'base-wheels-pandas', 'base-wheels-pillow', 'base-wheels-pypdfium2']
+  阻擋 runtime_sbom_disclosed：[]
+- cpu：實際 [False, True, True, False]，預期 [False, True, True, False]，eligible=True
+  阻擋 redistribution_approved：[]
+  阻擋 release_ready：['cpu-clean-machine-manual']
+  阻擋 runtime_sbom_complete：['cpu-cpython', 'cpu-wheels']
+  阻擋 runtime_sbom_disclosed：[]
+- 整體 eligible：True
+publish_allowed：False（本報告不授權任何上傳；上傳另待使用者授權與 B3-13）

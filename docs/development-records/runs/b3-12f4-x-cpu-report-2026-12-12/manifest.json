@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-12",
+  "source_commit": "1ed6c7bb9a82d211cdcf79cbf3cc3893b2211ca1",
+  "candidate": "4807d0c8eb8e2b0fe65698f8d5489b12dafbda38",
+  "workflow_run": 48960562452,
+  "failed_first_run": 48713328775,
+  "baseline_run": 48575942719,
+  "result": "all checks passed; signing completed; nothing uploaded except text reports and signed catalog JSON",
+  "artifacts": {
+    "x-cpu-report": {
+      "bytes": 2003,
+      "digest": "sha256:24c8cc500934a5a83cdcffcc7429749fe5295d69a7668152f2aa7c990e922c74",
+      "expires": "2026-12-19T10:07:45Z"
+    },
+    "cpu-test-build-records": {
+      "bytes": 76109,
+      "digest": "sha256:57fe1b0adb2a4c33bab12d11c1df39f12cc51b9b706bfa447ecc7b0a8cf2a347",
+      "expires": "2026-12-19T10:07:44Z"
+    },
+    "cpu-test-catalog": {
+      "bytes": 38575,
+      "digest": "sha256:0ee018f259a32fdd155ea504c647db4fe9328d122037dadad351431add85f420",
+      "expires": "2026-12-19T12:27:07Z"
+    }
+  },
+  "files": {
+    "x-cpu-report.txt": {
+      "sha256": "339cdea82c56113b22ada7039bb1bb9221f346ecc13ccbead4df3f2062141a46",
+      "bytes": 2236
+    }
+  },
+  "keywords": [
+    "b3-12f4",
+    "cpu",
+    "candidate X",
+    "signing",
+    "12c2",
+    "report-only"
+  ]
+}
