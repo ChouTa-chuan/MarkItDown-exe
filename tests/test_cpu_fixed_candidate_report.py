@@ -119,7 +119,9 @@ class RefusalTest(unittest.TestCase):
             self.assertIn('[未通過]', report)
             self.assertNotIn('全部檢查通過', report)
             self.assertIn('publish_allowed：False', report)
-            self.assertIn('未取得', report)
+            # observe 只依賴審閱目錄與登記表（兩者都在 repo 內且有效），輸入缺失不影響它；它的結果仍不能代表整體通過。
+            self.assertIn('旗標觀測（cpu_test_build.observe）：', report)
+            self.assertIn('整體 eligible', report)
             self.assertIn('X 的 cpu ZIP 描述檔未保存', report)
 
 
@@ -141,6 +143,14 @@ class RenderTest(unittest.TestCase):
         self.assertIn('差 1 個（NOTICE.txt', text)
         self.assertIn('publish_allowed：False', text)
         self.assertIn('阻擋 runtime_sbom_complete', text)
+
+    def test_render_lists_allowed_generated_file_sizes_for_the_next_run(self):
+        """12f4b：報告列出允許的生成檔差異與大小，讓下次實跑能判讀大小變化（不設沒有證據的門檻）。"""
+        args = type('A', (), {'control': 'b' * 40})()
+        observed = dict(profiles={}, eligible=False)
+        info = dict(changed_generated=[('MarkItDownOCRWorker.exe', 1000, 1042)])
+        text = driver.render(args, [('bundle-cpu', True, '')], observed, info)
+        self.assertIn('允許的生成檔差異：MarkItDownOCRWorker.exe（X 1000 bytes，重建 1042 bytes）', text)
 
 
 if __name__ == '__main__':
