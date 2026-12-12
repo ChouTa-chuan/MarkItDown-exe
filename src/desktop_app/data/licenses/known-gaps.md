@@ -186,7 +186,7 @@ OpenCV Orbbec 已在 hosted Windows 觀測（B3-9d）。建置宣告為 Orbbec: 
 | 字表（隨包名 ppocrv6-small-rec-keys.txt） | 由 inference.yml 推導 | 74947 | b5f2bfe2bdd9448429e3e82b51c789775d9b42f2403d082b00662eb77e401c5d |
 | 設定檔（僅推導字表，不隨包） | inference.yml | 150579 | ab078671bb49f06228eadccd34f1bb501e157f7a047095ffb943ba81512c77d1 |
 | 授權附件 PaddleOCR-LICENSE.txt | PaddleOCR 專案 LICENSE 副本 | 11376 | 3840c5c0c61c294264d2dd77b8777be6ddd90121ef4e0e64abcd22edea581d6e |
-| 模型說明 MODEL-NOTICE.md | 本揭露的來源說明 | 3812 | d1d339037ee2965ad568a95863881d5a48c8d1d98f5c54feab171073fc1d8138 |
+| 模型說明 MODEL-NOTICE.md | 本揭露的來源說明 | 3854 | fa5f12aaaf59927420c8212ec9cb3bfc7ef46bee5e366507060521b258be24a0 |
 
 授權狀態：
 

@@ -1424,11 +1424,11 @@
             },
             {
               "path": "packaging/ocr-models/ppocrv6-small-rec.json",
-              "sha256": "0e42d4a71702350eda3ce916bdb438112c13113a70ea6419f6b1668692d31f48"
+              "sha256": "6932ff5a495508b55ce19145c18cc846e34d0c002e68d4d2e5b8c29cdd8c0eab"
             },
             {
               "path": "packaging/ocr-models/MODEL-NOTICE.md",
-              "sha256": "d1d339037ee2965ad568a95863881d5a48c8d1d98f5c54feab171073fc1d8138"
+              "sha256": "fa5f12aaaf59927420c8212ec9cb3bfc7ef46bee5e366507060521b258be24a0"
             },
             {
               "path": "packaging/ocr-models/PaddleOCR-LICENSE.txt",
@@ -1436,7 +1436,7 @@
             },
             {
               "path": "src/desktop_app/data/licenses/known-gaps.md",
-              "sha256": "545e764d8ec73e5344b7d802c2fe8fe44da01697a967bfcd13f2dc1f7c15ae74"
+              "sha256": "f3fa88d4a934ea482b87a3d960d5f382ae09dd8dc7b51c104681346957df4343"
             },
             {
               "path": "docs/development-records/runs/b3b5-official-onnx-rerun-2026-11-20/official-onnx-check.json",
@@ -1523,11 +1523,11 @@
             },
             {
               "path": "packaging/ocr-models/ppocrv6-small-rec.json",
-              "sha256": "0e42d4a71702350eda3ce916bdb438112c13113a70ea6419f6b1668692d31f48"
+              "sha256": "6932ff5a495508b55ce19145c18cc846e34d0c002e68d4d2e5b8c29cdd8c0eab"
             },
             {
               "path": "packaging/ocr-models/MODEL-NOTICE.md",
-              "sha256": "d1d339037ee2965ad568a95863881d5a48c8d1d98f5c54feab171073fc1d8138"
+              "sha256": "fa5f12aaaf59927420c8212ec9cb3bfc7ef46bee5e366507060521b258be24a0"
             },
             {
               "path": "packaging/ocr-models/PaddleOCR-LICENSE.txt",
@@ -1535,7 +1535,7 @@
             },
             {
               "path": "src/desktop_app/data/licenses/known-gaps.md",
-              "sha256": "545e764d8ec73e5344b7d802c2fe8fe44da01697a967bfcd13f2dc1f7c15ae74"
+              "sha256": "f3fa88d4a934ea482b87a3d960d5f382ae09dd8dc7b51c104681346957df4343"
             },
             {
               "path": "docs/development-records/runs/b3b5-official-onnx-rerun-2026-11-20/official-onnx-check.json",

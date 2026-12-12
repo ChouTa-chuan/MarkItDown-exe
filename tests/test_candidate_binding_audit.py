@@ -413,7 +413,10 @@ class CandidateBindingRepositoryTests(unittest.TestCase):
         """B3-11d：綁定清單在 B3-11 基礎上加入 cpu-redistribution-decision（U2，2026-12-11）後重生，位於 b3-11d 目錄
         （候選 X＝4807d0c8；新增 13 列為 1 列決定出處與 12 列證據，皆通過；B3-11 清單保留為歷史，不再作為基準）。
         跳過的未執行列由 3 列降為 2 列（cpu-redistribution-decision 已有證據、不再是開放條目）。
-        稽核不得通過；下列四列失敗是已知的設計缺口，需要規劃者或使用者決定，不是可以放寬稽核規則的理由。
+        稽核不得通過；下列失敗是已知的設計缺口，需要規劃者或使用者決定，不是可以放寬稽核規則的理由。
+        B3-6d-3a（X′ 內容提交）：為了 PP-OCRv6 限制句改為「簡中僅以公開範例驗證」，MODEL-NOTICE.md、ppocrv6-small-rec.json、
+        known-gaps.md 的位元組改變；本綁定清單仍綁 X（4807d0c8），因此這三個隨包檔的雜湊不符，共 8 列新增失敗（第 4 項）。
+        這些列不是新的綁定問題，重綁屬於 B3-6d-3e，須等 X′ 的 hosted 驗證後才能重生清單；在此之前不改綁定清單，也不放寬規則。
         這裡逐列明列，任何新增或消失的失敗都會被發現。未列入的失敗表示有新的綁定問題，必須回報，不能直接加進這個清單。
         已知缺口：
         1. base-wheels-cryptography：舊觀測 a9b 只記檔名 _rust.pyd，候選鍵是 cryptography/hazmat/bindings/_rust.pyd。
@@ -423,19 +426,30 @@ class CandidateBindingRepositoryTests(unittest.TestCase):
         3. packaging/microsoft/cpu-windows.json 的 redist_probe：綁定的是 base 14 檔探測（含 PySide／shiboken），cpu 候選沒有這些檔。
            B3-9b2c 已能另產 cpu 專用六檔探測（microsoft_runtime.py --profile cpu），但目錄仍指向舊 base 探測；改指需要新候選 X′，故此列維持失敗。
         B3-9b2b-3 已移除原第 3 項（cpu-wheels 的 lxml 內嵌觀測）：內嵌觀測改為 X 基準的 cpu-embedded-runtime-decoded.json，不含 lxml。
+        4. B3-6d-3a 新增（X′ 變更的三個隨包檔，見上文）：cpu-rapidocr-models 與 cpu-redistribution-decision 的 bundled／x-tree-blob 列，
+           以及 ppocrv6-small-rec.json 自身（/pin）與它記錄的 MODEL-NOTICE（/note）、known-gaps.md 的雜湊列；皆為「證據路徑或檔案摘要不符」。
         """
         manifest = audit.safe_json(ROOT/'docs/development-records/runs/b3-11d-cpu-redistribution-2026-12-11/candidate-binding-manifest.json')
         self.assertEqual(manifest['source_commit'], '4807d0c8eb8e2b0fe65698f8d5489b12dafbda38')
         r = audit.audit(ROOT, manifest)
         self.assertFalse(r['accepted'])
         self.assertFalse(r['completed'])
-        self.assertEqual(r['summary'], {'passed': 98, 'failed': 4, 'skipped': 626})
+        self.assertEqual(r['summary'], {'passed': 93, 'failed': 12, 'skipped': 623})
         failed = {(row['owner'], row['path'], row['rule']) for row in r['rows'] if row['status'] == audit.FAIL}
         self.assertEqual(failed, {
             ('base-wheels-cryptography', 'docs/development-records/runs/a9b-openssl-2026-11-18/windows-observation.json', 'native-sha'),
             ('base-qt', 'packaging/qt/6.12.0/thirdparty/catalog.json', 'catalog-source'),
             ('packaging/qt/6.12.0/thirdparty/catalog.json', 'packaging/qt/6.12.0/thirdparty/catalog.json', 'catalog-source'),
             ('packaging/microsoft/cpu-windows.json', 'docs/development-records/runs/b3-9g4-runtime-evidence-2026-12-10/microsoft-probe.json', 'native-sha'),
+            # B3-6d-3a 新增（第 4 項）：X′ 變更的三個隨包檔，綁定清單仍綁 X。
+            ('cpu-rapidocr-models', 'packaging/ocr-models/ppocrv6-small-rec.json', 'x-tree-blob'),
+            ('cpu-rapidocr-models', 'packaging/ocr-models/MODEL-NOTICE.md', 'bundled'),
+            ('cpu-rapidocr-models', 'src/desktop_app/data/licenses/known-gaps.md', 'bundled'),
+            ('cpu-redistribution-decision', 'packaging/ocr-models/ppocrv6-small-rec.json', 'x-tree-blob'),
+            ('cpu-redistribution-decision', 'packaging/ocr-models/MODEL-NOTICE.md', 'bundled'),
+            ('cpu-redistribution-decision', 'src/desktop_app/data/licenses/known-gaps.md', 'bundled'),
+            ('packaging/ocr-models/ppocrv6-small-rec.json', 'packaging/ocr-models/ppocrv6-small-rec.json', 'x-tree-blob'),
+            ('packaging/ocr-models/ppocrv6-small-rec.json', 'packaging/ocr-models/MODEL-NOTICE.md', 'bundled'),
         })
         # 跳過的列只能是兩種：未啟用 Git 樹核對，或開放條目尚無證據（只記錄，不要求綁定）。
         skipped = {row['reason'] for row in r['rows'] if row['status'] == audit.SKIP}

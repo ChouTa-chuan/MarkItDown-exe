@@ -39,7 +39,7 @@ CPU_MODEL_PREFIX = '_internal/worker-assets/'
 V4_REC = '_internal/rapidocr_onnxruntime/models/ch_PP-OCRv4_rec_infer.onnx'
 LEGACY_OCR_EVIDENCE = 'docs/development-records/runs/b3b-ppocr-model-review-2026-11-20/current-models.json'
 # 固定已審閱的來源文件，拒絕候選自行改一份 pin 再用它替換模型或授權附件。
-CPU_OCR_PIN_SHA256 = '0e42d4a71702350eda3ce916bdb438112c13113a70ea6419f6b1668692d31f48'
+CPU_OCR_PIN_SHA256 = '6932ff5a495508b55ce19145c18cc846e34d0c002e68d4d2e5b8c29cdd8c0eab'
 LEGACY_OCR_EVIDENCE_SHA256 = '14c6026dcd2ac9185e68dbb9363f61e1b5fa0ea3e96a539082028b43feeaaaa1'
 CPU_CLASSIFICATION_VERSION = 2
 # 專案建置腳本的固定輸出路徑（去掉 _internal/ 前綴後比對）→ 產生它的腳本。
