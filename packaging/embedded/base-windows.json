@@ -873,7 +873,7 @@
           "kind": "bundled",
           "version": "4.0.3",
           "version_basis": "runtime-observed",
-          "version_source": "docs/development-records/runs/a9b-openssl-2026-11-18/windows-observation.json",
+          "version_source": "docs/development-records/runs/b3-6d5-cryptography-observation-2026-12-13/windows-observation.json",
           "upstream": "https://www.openssl.org/",
           "license": "Apache-2.0",
           "notices": [

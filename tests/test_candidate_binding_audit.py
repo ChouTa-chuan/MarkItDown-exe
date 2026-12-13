@@ -410,29 +410,26 @@ class CandidateBindingRepositoryTests(unittest.TestCase):
 
     @unittest.skipUnless(sys.platform.startswith('linux'), '固定候選 CI 檢查使用 Linux')
     def test_x_manifest_known_blockers_are_explicit(self):
-        """B3-6d3e：綁定清單重綁到候選 X′（69d3a7c4），位於 b3-6d3e-rebind-2026-12-12 目錄；
-        B3-11d 清單（候選 X＝4807d0c8）保留為歷史，不再作為基準。
-        B3-6d-3a 的隨包檔變更（PP-OCRv6 限制句）與 X′ 的各項證據皆已重綁，故 B3-6d-3a 新增的 8 列已通過。
-        稽核不得通過；下列 4 列失敗是已知缺口，需要規劃者或使用者決定，不是可以放寬稽核規則的理由。
+        """B3-6d5：綁定清單位於 b3-6d5-cryptography-observation-2026-12-13 目錄（候選 X′＝69d3a7c4）。
+        B3-6d3e 清單保留為歷史（其 cryptography 列仍指舊觀測 a9b，且會失敗），不再作為基準。
+        hosted 觀測 run 49082503964 產生了 cryptography 觀測（含 binary_path），base-wheels-cryptography 的
+        native-sha 列已通過，不再是已知缺口。稽核不得通過；下列 3 列失敗是已知缺口，需要規劃者或使用者決定，不是可以放寬稽核規則的理由。
         這裡逐列明列，任何新增或消失的失敗都會被發現。未列入的失敗表示有新的綁定問題，必須回報，不能直接加進這個清單。
         已知缺口：
-        1. base-wheels-cryptography：舊觀測 a9b 只記檔名 _rust.pyd，候選鍵是 cryptography/hazmat/bindings/_rust.pyd。
-           B3-6d3 的 hosted 觀測未產生 cryptography 觀測，無法以新觀測重綁，此列維持失敗。
-        2. base-qt 與目錄自身（/@catalog）：packaging/qt/.../catalog.json 沒有來源審閱鍵，稽核要求有，但 K2 禁止新增欄位（僅允許 source_commit 例外）。
-           待後續以允許的方式處理，此列維持失敗。
-        3. packaging/microsoft/cpu-windows.json 的 redist_probe：綁定 B3-6d3 的 cpu 探測（microsoft-probe.json），
+        1. base-qt 與目錄自身（/@catalog）：packaging/qt/.../catalog.json 沒有來源審閱鍵，稽核要求有，但 K2 禁止新增欄位（僅允許 source_commit 例外）。
+           待後續以允許的方式處理，此兩列維持失敗。
+        2. packaging/microsoft/cpu-windows.json 的 redist_probe：綁定 B3-6d3 的 cpu 探測（microsoft-probe.json），
            但 hosted 流程只產生 base 14 檔探測（含 PySide／shiboken），cpu 候選沒有這些檔；cpu 專用探測未產生，此列維持失敗。
         未跳過的條目只有兩種跳過理由：未啟用本地 Git 樹核對，或開放條目尚無證據（只記錄，不要求綁定）。
         """
-        manifest = audit.safe_json(ROOT/'docs/development-records/runs/b3-6d3e-rebind-2026-12-12/candidate-binding-manifest.json')
+        manifest = audit.safe_json(ROOT/'docs/development-records/runs/b3-6d5-cryptography-observation-2026-12-13/candidate-binding-manifest.json')
         self.assertEqual(manifest['source_commit'], '69d3a7c4655ebf5bcea5aa8023ff6e4e118023d8')
         r = audit.audit(ROOT, manifest)
         self.assertFalse(r['accepted'])
         self.assertFalse(r['completed'])
-        self.assertEqual(r['summary'], {'passed': 98, 'failed': 4, 'skipped': 626})
+        self.assertEqual(r['summary'], {'passed': 99, 'failed': 3, 'skipped': 626})
         failed = {(row['owner'], row['path'], row['rule']) for row in r['rows'] if row['status'] == audit.FAIL}
         self.assertEqual(failed, {
-            ('base-wheels-cryptography', 'docs/development-records/runs/a9b-openssl-2026-11-18/windows-observation.json', 'native-sha'),
             ('base-qt', 'packaging/qt/6.12.0/thirdparty/catalog.json', 'catalog-source'),
             ('packaging/qt/6.12.0/thirdparty/catalog.json', 'packaging/qt/6.12.0/thirdparty/catalog.json', 'catalog-source'),
             ('packaging/microsoft/cpu-windows.json', 'docs/development-records/runs/b3-6d3-xp-observations-2026-12-12/microsoft-probe.json', 'native-sha'),
