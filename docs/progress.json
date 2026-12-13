@@ -3,8 +3,8 @@
   "environment": "Linux 混合／獨立模組完整回歸與 hosted Windows 的 GEOS 預載及凍結 worker 驗證。",
   "tests_passed": 1781,
   "headline": "B3-6d 完成：公開簡中範例比較 v4／v6（合計 v6 較少、逐頁 18 頁較多）、簡中限制文字改為「僅以公開範例驗證」，候選重新固定為 X′（69d3a7c）並完成 hosted 審閱、觀測與重綁；只報告，未上傳、未簽署；cpu 旗標 (F,T,T,F)",
-  "blocker": "B3-13 暫不上傳（使用者 2026-12-12），B4 與大階段 C 缺正式交付途徑；cpu runtime_sbom_complete 擋於 cpu-cpython／cpu-wheels，release_ready 擋於乾淨機驗收；稽核 `--git` 另有 4 列已知失敗（cryptography 觀測、Qt 目錄×2、cpu 專用探測）。",
-  "next": "選做：cryptography 新觀測與 cpu 專用探測（hosted）、PR 97 清理。B4 與大階段 C 缺交付途徑，待使用者決定（B3-13 暫不上傳）。X′ 保存 provenance 2027-03-12T20:19:24Z 到期，早於此請使用者決定。",
+  "blocker": "B3-13 暫不上傳（使用者 2026-12-12），B4 與大階段 C 缺正式交付途徑；cpu runtime_sbom_complete 擋於 cpu-cpython／cpu-wheels，release_ready 擋於乾淨機驗收；稽核 `--git` 另有 3 列已知失敗（Qt 目錄×2、cpu 專用探測）。",
+  "next": "選做：cpu 專用探測接進 hosted workflow。B4 與大階段 C 缺交付途徑，待使用者決定（B3-13 暫不上傳）。X′ 保存 provenance 2027-03-12T20:19:24Z 到期，早於此請使用者決定。",
   "milestones": [
     {
       "id": "m0",
