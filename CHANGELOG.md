@@ -3,6 +3,7 @@
 本檔記錄每次專案更新。**程式版本以 pyproject.toml 為準；架構指引版本獨立計算。** 原始碼版本不代表已發布 Windows 安裝包、Git tag 或 GitHub Release。
 
 ## 更新中
+- 2026-12-13：B3-6d5（證據，未提交）：hosted 觀測 run 49082503964（main `256f167`）的 cryptography OpenSSL 4.0.3 觀測存入 `b3-6d5-cryptography-observation-2026-12-13`；登記表 `base-wheels-cryptography` 與內嵌目錄 `openssl.version_source` 改指新觀測（內嵌目錄 sha 變更、登記表 10 處證據雜湊同步）；綁定清單重生為 722 列，`--git` 通過 723／失敗 3（剩 Qt 目錄 2 列、cpu microsoft redist_probe 1 列）／未執行 2；gates 兩個 profile (F,T,T,F)；測試數不變。
 - 2026-12-12：B3-6d-4（證據，文件 PR）：`docs/development-records/runs/b3-6d4-xp-report-2026-12-12` 記錄在 main（`fcd3b46`）以 X′（`69d3a7c`）重跑 12f 報告：base 重建 run 49028474104（`CONTENT-EQUIVALENCE` accepted、full-inventory、純模組指紋 `94f9a152…`、19 條生成檔差異）與 cpu 報告 run 49026709696（13 項通過、旗標 base／cpu 皆 (F,T,T,F)、`publish_allowed` False）；cpu 簽署依使用者決定未做並取消 run；只上傳小型文字報告，未上傳 Setup／worker／模型。B3-6d 全部完成。
 - 2026-12-12：B3-6d3e（綁定重綁到 X′ 69d3a7c4，未提交）：登記表、基本與 cpu 目錄、已知缺口、綁定清單（722 列，98 通過／4 已知失敗／626 跳過）、證據目錄 `b3-6d3-xp-observations-2026-12-12` 與 `b3-6d3e-rebind-2026-12-12` 改指 X′；`base_test_build`、`cpu_fixed_candidate_report`、`known_gaps` 等常數與 `windows-base-validation`、`windows-cpu-test-catalog` 的候選與保存 run（49021511671）改為 X′。隨包位元組只改 Qt 目錄的 source_commit（K2）。base 與 cpu 的純模組指紋由 X 改為 X′，變動列數與 B3-6d3-xp 記載不一致，未查證。
 - 2026-12-12：B3-6d-3c（S1 觀測基準，未提交）：`microsoft-runtime-evidence.yml` 的 cpu 觀測 `--basis` 與 retain 保存 job 的 `EXPECTED_SOURCE`、審閱路徑改指 X′（69d3a7c，`b3-6d3-xp-review-2026-12-12`）；`microsoft_runtime.py` 的 BASIS_PATH／CPU_BASIS_PATH 與 `cpu_native_observation.py` 的 BASIS 因會與目錄（登記表仍綁 X）比對，留待 6d-3e 重綁。
