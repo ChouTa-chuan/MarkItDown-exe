@@ -19,6 +19,19 @@
 
 建議：若你有可用的 Windows 機器，選 A；要快速做，才考慮 B，並由你明確核准。
 
+### 0.1 選 A 的實際情況（2026-12-14 使用者選 A 後查證）
+
+使用者 2026-12-14 選 A（自己建置，仍不上傳）。對照 `.github/workflows/windows-base-validation.yml` 與 `scripts/run_windows_base_ci.py` 後，發現 A 沒有現成的單一指令：
+
+- 候選版（X′ `69d3a7c4655ebf5bcea5aa8023ff6e4e118023d8`）的基本包不是用 `packaging/build-windows.ps1` 建的。那支腳本建的是舊的 Desktop 開發預覽（`desktop.spec`、`windows-installer.iss`），不是 base 候選。
+- base 候選走 `scripts/run_windows_base_ci.py --inputs <輸入> --output <輸出> --installer`。`--inputs` 是原生 OCR 候選與模型，目前由 CI 的 Linux 工作（ubuntu-24.04，`scripts/fetch_windows_ci_inputs.py` 加 `scripts/build_minimal_native.py`，需 cmake、ninja）產生，再以隔日到期的 CI artifact 傳給 Windows 工作。在你的機器上要自行重現這一段，需要 Linux 或 WSL 環境，並能連到固定的官方來源。
+- `run_windows_base_ci.py --installer` 是為可拋棄的 CI 機設計，會真的安裝、修復、移除，並拒絕已有安裝或捷徑的機器。要在你的機器上用，要放在可拋棄的建置機，不能放在日常機器。
+- cpu 另走 `windows-cpu-validation.yml` 的 `scripts/run_windows_cpu_ci.py`，同樣是 CI 導向。
+
+結論：A 可行，但需要先把「在使用者自己的 Windows 加 WSL 上建出 base Setup 與 cpu ZIP」整理成一份可操作的建置手冊並實測。這是下一個小工作；在它完成前，這份清單的第 2、3 節沒有可用的安裝包。
+
+另一個取捨：若你覺得整理建置手冊成本太高，可改選 B（私有短期測試產物），但那需要你另行明確核准。
+
 ## 1. 機器條件
 
 - x64 Windows 10（版本 1809 以上，建置門檻 10.0.17763）或 Windows 11；全新或還原到乾淨快照的實機或 VM。
