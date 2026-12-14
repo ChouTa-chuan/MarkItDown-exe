@@ -6,10 +6,11 @@
 出錯或需要追溯時：先用日期、主題或關鍵字在下表找到那一筆，再打開它的路徑。
 「來源」是當次受測的提交；「結果」只列該筆清單檔實際記錄的欄位，空白表示沒有記錄，不代表通過。
 
-共 222 筆。
+共 223 筆。
 
 | 日期 | 類型 | 主題 | 來源 | 結果 | 關鍵字 | 路徑 |
 | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-14 | 證據 | B3-6d6：cpu 專用 Microsoft 執行期探測（hosted Windows）接進證據與登記表（2026-12-14） | 6ce8493 | 接受、Windows已執行 | B3-6d6、cpu、Microsoft、redist_probe、microsoft-runtime-part、hosted、candidate binding、native-sha、probe | [development-records/runs/b3-6d6-cpu-microsoft-probe-2026-12-14/README.md](development-records/runs/b3-6d6-cpu-microsoft-probe-2026-12-14/README.md) |
 | 2026-12-13 | 證據 | B3-6d5：cryptography OpenSSL 新觀測（hosted Windows）與綁定清單重綁（2026-12-13） | 256f167 | 接受、Windows已執行 | B3-6d5、cryptography、OpenSSL、4.0.3、_rust.pyd、binary_path、hosted、candidate binding、native-sha、observation | [development-records/runs/b3-6d5-cryptography-observation-2026-12-13/README.md](development-records/runs/b3-6d5-cryptography-observation-2026-12-13/README.md) |
 | 2026-12-12 | 證據 | B3-12f4／12c2：以固定候選 X 重建 cpu 與測試通道 base（只報告）並簽署 |  |  | b3-12f4、cpu、candidate X、signing、12c2、report-only | [development-records/runs/b3-12f4-x-cpu-report-2026-12-12/README.md](development-records/runs/b3-12f4-x-cpu-report-2026-12-12/README.md) |
 | 2026-12-12 | 證據 | B3-6d1：公開簡中掃描範例的 OCR 識別比較（PP-OCRv4 開發用 vs PP-OCRv6 small） |  |  | PP-OCRv6、PP-OCRv4、簡體中文、掃描、XFUND、CC-OCR、公開範例、B3-6d、identification、Linux | [development-records/runs/b3-6d1-public-zh-hans-scan-2026-12-12/README.md](development-records/runs/b3-6d1-public-zh-hans-scan-2026-12-12/README.md) |

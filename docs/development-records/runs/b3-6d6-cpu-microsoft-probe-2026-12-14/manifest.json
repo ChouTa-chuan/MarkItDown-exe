@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-14",
+  "type": "observation",
+  "topic": "B3-6d6 cpu 專用 Microsoft 執行期探測（hosted Windows）接入登記表與綁定清單",
+  "tested_source": "6ce8493e809c88d7ec1eb0a7cb2af4c0e2bb85c0",
+  "source_commit": "69d3a7c4655ebf5bcea5aa8023ff6e4e118023d8",
+  "result": "observed",
+  "accepted": true,
+  "accepted_scope": "hosted cpu 探測（六個 cpu 候選 DLL）綁回登記表 cpu-microsoft 的 redist_probe；不是再散布清除，不是實體機驗收",
+  "binding_audit": {
+    "git": {
+      "passed": 724,
+      "failed": 2,
+      "skipped": 2
+    },
+    "accepted": false,
+    "remaining_failures": [
+      "base-qt",
+      "base-qt /@catalog"
+    ]
+  },
+  "gates": {
+    "base": "(F,T,T,F) exit 0",
+    "cpu": "(F,T,T,F) exit 0"
+  },
+  "windows_executed": true,
+  "observation_ci": {
+    "workflow": "microsoft-runtime-evidence.yml",
+    "run": 49193899373,
+    "job": 151335225576,
+    "head": "6ce8493e809c88d7ec1eb0a7cb2af4c0e2bb85c0",
+    "conclusion": "success",
+    "artifact": {
+      "name": "cpu-native-observation-reports",
+      "expires": "約 2026-12-21（7 天，依建立日推算）"
+    },
+    "decoded_part_sha256": "4ed89f8d86a468c74ab073fe31543f9f80071030f484cca002b5334d9b9e0ba5"
+  },
+  "superseded_probe": "docs/development-records/runs/b3-6d3-xp-observations-2026-12-12/microsoft-probe.json",
+  "keywords": [
+    "B3-6d6",
+    "cpu",
+    "Microsoft",
+    "redist_probe",
+    "microsoft-runtime-part",
+    "hosted",
+    "candidate binding",
+    "native-sha",
+    "probe"
+  ],
+  "files": {
+    "cpu-microsoft-probe.json": "ff1d78728638a720aeab755ad02155a39cb7f05a501c2e7874e0d46e07a14456",
+    "candidate-binding-manifest.json": "42f987e2aef3963cb23266445ff2fb247a9c240479151cf1a9328539ad01c1bc",
+    "README.md": "b020c9bf21e5983ce2575de4227f476f3c0bac7a4378b2857e0cb1be4001cb55"
+  },
+  "repo_inputs_after": {
+    "packaging/microsoft/cpu-windows.json": "1813149402eb022717c6d9ca35f7273780f8b4031eff325874b5a0d9439cc18c",
+    "packaging/redistribution/obligations.json": "2b22b6a41149cb1d6e0f953b4171f13b3eb939a2cd806c47693a0e662be9dfca",
+    "scripts/cpu_native_observation.py": "578d5bc1f3d338859fa143f4e3e2f25ab357ae71e84b0a3f856833a3f097bcd8"
+  }
+}

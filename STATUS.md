@@ -10,15 +10,16 @@
 
 | 項目 | 狀態 |
 | --- | --- |
-| `main` | 同步 `256f167`（PR 125）。B3-6d 全部完成；B3-9b2c（PR 123）、B3-14（PR 120）、B3-12（PR 112～118）皆已合併。 |
-| 本輪分支 | `claude/b3-6d5`（cryptography 新觀測接線）。固定 X′ 分支 `claude/b3-6d3-x-69d3a7c`、固定 X 分支 `claude/b3-9-x-4807d0c` 保留，不再推進。 |
-| 下一棒 | B3 工程階段完成；B3-13 暫不上傳（使用者 2026-12-12）。可選、不涉上傳：cpu 專用探測（`microsoft_runtime.py --profile cpu` 尚未接進 hosted workflow，接線後可清掉稽核最後一列 cpu redist_probe）；Qt 兩列依 K2 例外維持已知失敗。**B4 與大階段 C 缺正式交付途徑**，需使用者決定上傳（B3-13）或另定方式；乾淨機驗收（base、cpu）需使用者的 Windows 機器。X′ 保存 provenance 2027-03-12T20:19:24Z 到期，已排 2027-02-03 提醒請使用者決定。 |
+| `main` | 同步 `6ce8493`（PR 127）。B3-6d 全部完成；B3-6d5（PR 126，cryptography 新觀測）、B3-6d6a（PR 127，cpu 專用探測接進 workflow）、B3-9b2c（PR 123）、B3-14（PR 120）皆已合併。 |
+| 本輪分支 | `claude/b3-6d6b`（cpu 專用探測證據接線）。固定 X′ 分支 `claude/b3-6d3-x-69d3a7c`、固定 X 分支 `claude/b3-9-x-4807d0c` 保留，不再推進。 |
+| 下一棒 | B3 工程階段完成；B3-13 暫不上傳（使用者 2026-12-12）。稽核 `--git` 已知失敗只剩 Qt 目錄 2 列（K2 例外，Qt 目錄是隨包位元組，不得加來源審閱鍵）。**B4 與大階段 C 缺正式交付途徑**，需使用者決定上傳（B3-13）或另定方式；乾淨機驗收（base、cpu）需使用者的 Windows 機器。X′ 保存 provenance 2027-03-12T20:19:24Z 到期，已排 2027-02-03 提醒請使用者決定。 |
 | 固定來源 | **X′ ＝ `69d3a7c4655ebf5bcea5aa8023ff6e4e118023d8`**（B3-6d-3；審閱 [b3-6d3-xp-review](docs/development-records/runs/b3-6d3-xp-review-2026-12-12/README.md)：base run 49018963787、cpu run 49018965626；保存 provenance run 49021511671，artifact 16636901959，到期 2027-03-12T20:19:24Z）。X ＝ `4807d0c8…` 與其 provenance（到期 2027-03-10）不再被 main 引用，只留歷史證據。 |
 
 ## B. 這個階段完成了什麼
 
 - **B3-6d 完成（6d-1～6d-4）**：公開簡中範例（XFUND 50 頁為主）比較 v4／v6：合計字元錯誤 v6 1738 對 v4 1886，逐頁嚴格判定未通過（18 頁 v6 較多）；使用者決定限制文字改為「簡中僅以公開範例驗證」、v4 保留（見 D 節）。PR 122 改文字；X′（69d3a7c）只改 MODEL-NOTICE 第 47 行與連動雜湊；hosted 審閱、觀測（run 49021511671，含保存 provenance）、cpu 建置工具稽核（run 49021737119）與重綁（6d-3e）已完成：綁定清單 722 列，稽核 `--git` 通過 722／失敗 4（與 9h 相同，含 cpu 專用探測與 cryptography 新觀測 hosted 未產生）／未執行 2；旗標 base、cpu 皆 (F,T,T,F)。證據：[xp-review](docs/development-records/runs/b3-6d3-xp-review-2026-12-12/README.md)、[xp-observations](docs/development-records/runs/b3-6d3-xp-observations-2026-12-12/README.md)、[6d3e-rebind](docs/development-records/runs/b3-6d3e-rebind-2026-12-12/README.md)、[6d-1](docs/development-records/runs/b3-6d1-public-zh-hans-scan-2026-12-12/README.md)。6d-4（[證據](docs/development-records/runs/b3-6d4-xp-report-2026-12-12/README.md)）：X′ 的 base 重建（run 49028474104）與 cpu 報告（run 49026709696，13 項通過，旗標 base、cpu 皆 (F,T,T,F)）已重跑，只報告；cpu 簽署依使用者決定未做並取消 run。未上傳、未簽署。
 - **B3-6d5 cryptography 新觀測**：hosted run 49082503964（main `256f167`）的觀測含完整路徑 `cryptography/hazmat/bindings/_rust.pyd`，二進位雜湊與舊 a9b 觀測相同；已接進證據（[b3-6d5](docs/development-records/runs/b3-6d5-cryptography-observation-2026-12-13/README.md)）與登記表，稽核 `--git` 通過 723／失敗 3（Qt 目錄 2 列、cpu microsoft redist_probe）／未執行 2。`packaging/embedded` 不進安裝包，不影響 X′；規則未放寬。
+- **B3-6d6 cpu 專用探測**：PR 127 把 `microsoft_runtime.py --profile cpu` 接進 evidence workflow；hosted run 49193899373（main `6ce8493`）產出 6 檔探測，已接進證據（[b3-6d6](docs/development-records/runs/b3-6d6-cpu-microsoft-probe-2026-12-14/README.md)）與 `packaging/microsoft/cpu-windows.json`（不進安裝包）。稽核 `--git` 通過 724／失敗 2（Qt 目錄）／未執行 2；規則未放寬。
 
 - **B3-12 完成（12f1～12f4b，12c2 簽署）**：固定候選 X 的重建與對照已在 hosted runner 實跑，只報告、不上傳。(1) base（12f2，run 48708646825）：1774 檔路徑集合相同、pure modules 雜湊相同、19 條確切路徑生成檔差異、accepted；[證據](docs/development-records/runs/b3-12f2-base-x-rebuild-2026-12-11/README.md)。(2) cpu＋測試通道 base（12f4，run 48960562452）：13 項全通過；第一次實跑（run 48713328775）有 4 項對照未通過，原始失敗保留在證據 README，修正為 PR 117；[證據](docs/development-records/runs/b3-12f4-x-cpu-report-2026-12-12/README.md)。(3) 12c2：使用者 2026-12-12 在 GitHub 核准 `cpu-test-signing`，簽署 job 成功（簽署 JSON 僅為報告，ZIP 未上傳）。限制：X 的 cpu ZIP 描述檔未保存、測試通道 PYZ 未解析、`MarkItDownOCRWorker.exe` 例外為推論；重建 Setup 與原件位元組不同（預期）。
 

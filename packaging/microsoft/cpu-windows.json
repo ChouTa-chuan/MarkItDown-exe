@@ -8,8 +8,8 @@
     "sha256": "7358c96d6c2b3c3d8744c8d7a6f0fc887e6b2bb4b304a958427393e5c3380067"
   },
   "redist_probe": {
-    "path": "docs/development-records/runs/b3-6d3-xp-observations-2026-12-12/microsoft-probe.json",
-    "sha256": "d019556541d7ab075b1ddc6f4a2f3724728c072acf7931853aaa93eb00d5cd38"
+    "path": "docs/development-records/runs/b3-6d6-cpu-microsoft-probe-2026-12-14/cpu-microsoft-probe.json",
+    "sha256": "ff1d78728638a720aeab755ad02155a39cb7f05a501c2e7874e0d46e07a14456"
   },
   "observation": {
     "path": "docs/development-records/runs/b3-6d3-xp-observations-2026-12-12/cpu-native-observation.json",
