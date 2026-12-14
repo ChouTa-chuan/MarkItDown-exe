@@ -125,6 +125,19 @@ jobs:
           }
           & out/cpu-evidence-env/Scripts/python.exe scripts/embedded_runtime.py --profile cpu --expected-source "$env:EXPECTED_SOURCE" --output out/cpu-evidence-reports/embedded-runtime-cpu.json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      # B3-6d6a：cpu 專用的 Microsoft 執行期探測（只含六個 cpu 候選 DLL，basis 為 cpu 審閱）。
+      # 與 base 探測相同走 --installed-sources：只讀鎖定 wheel 與 VS 官方 Redist，不替換或複製 DLL 原檔；
+      # 腳本在 GITHUB_ACTIONS 下自動以 Checks 註解分片輸出；產出 JSON 只進 cpu-native-observation-reports。
+      - name: Observe CPU Microsoft runtime copies against the official Redist
+        shell: pwsh
+        env:
+          EXPECTED_SOURCE: ${{ github.sha }}
+        run: |
+          if (-not ($env:EXPECTED_SOURCE -cmatch '^[0-9a-f]{40}\z') -or $env:EXPECTED_SOURCE.Length -ne 40) {
+            throw "EXPECTED_SOURCE must be a full 40-character hexadecimal commit"
+          }
+          & out/cpu-evidence-env/Scripts/python.exe scripts/microsoft_runtime.py --installed-sources --profile cpu --expected-source "$env:EXPECTED_SOURCE" --output out/cpu-evidence-reports/microsoft-runtime-cpu.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         if: always()
         with:

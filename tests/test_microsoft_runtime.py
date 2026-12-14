@@ -7,6 +7,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'scripts'))
 import microsoft_runtime as ms
@@ -461,6 +463,72 @@ class CpuMicrosoftProbeTests(unittest.TestCase):
         self.assertEqual(ms.official_name('Shapely.libs/msvcp140-0fa7eb792d3fbcf2233e4ea47e9144b9.dll'), 'msvcp140.dll')
         self.assertEqual(ms.official_name('Shapely.libs/geos_c-6dd9fd915eef8a7928285416bef1e666.dll'),
                          'geos_c-6dd9fd915eef8a7928285416bef1e666.dll')
+
+
+class MicrosoftEvidenceWorkflowTests(unittest.TestCase):
+    """B3-6d6a：靜態檢查 microsoft-runtime-evidence.yml 的 cpu job 已接上 cpu 專用探測。
+
+    只做 YAML 解析與規則比對，不執行 workflow（hosted Windows 的實際執行未在本機驗證）。
+    """
+
+    WORKFLOW = ROOT/'.github'/'workflows'/'microsoft-runtime-evidence.yml'
+    STEP_NAME = 'Observe CPU Microsoft runtime copies against the official Redist'
+    COMMAND = 'scripts/microsoft_runtime.py --installed-sources --profile cpu'
+    OUTPUT = 'out/cpu-evidence-reports/microsoft-runtime-cpu.json'
+
+    @classmethod
+    def setUpClass(cls):
+        cls.text = cls.WORKFLOW.read_text(encoding='utf-8')
+        cls.document = yaml.safe_load(cls.text)
+        cls.cpu_steps = cls.document['jobs']['cpu-evidence']['steps']
+
+    def _step(self, name):
+        found = [s for s in self.cpu_steps if s.get('name') == name]
+        self.assertEqual(len(found), 1, 'cpu-evidence must contain exactly one step named '+name)
+        return found[0]
+
+    def test_cpu_probe_step_runs_cpu_profile_with_pinned_source_and_output(self):
+        step = self._step(self.STEP_NAME)
+        self.assertEqual(step.get('shell'), 'pwsh')
+        self.assertEqual(step['env']['EXPECTED_SOURCE'], '${{ github.sha }}')
+        self.assertIn(self.COMMAND, step['run'])
+        self.assertIn('--expected-source "$env:EXPECTED_SOURCE"', step['run'])
+        self.assertIn('--output '+self.OUTPUT, step['run'])
+        self.assertIn('out/cpu-evidence-env/Scripts/python.exe', step['run'])
+        self.assertNotIn('--bundle', step['run'])
+        self.assertNotIn('--source-review', step['run'])
+        self.assertNotIn('--basis', step['run'])
+
+    def test_cpu_probe_step_runs_after_observations_and_before_upload(self):
+        names = [s.get('name') for s in self.cpu_steps]
+        index = names.index(self.STEP_NAME)
+        upload = [i for i, s in enumerate(self.cpu_steps) if str(s.get('uses', '')).startswith('actions/upload-artifact@')]
+        self.assertEqual(len(upload), 1)
+        self.assertLess(index, upload[0])
+        self.assertIn('Observe CPU build declarations and loaded native modules', names[:index])
+
+    def test_cpu_probe_output_is_uploaded_under_the_unchanged_artifact_name(self):
+        upload = self.cpu_steps[-1]
+        self.assertEqual(upload['uses'], 'actions/upload-artifact@v4')
+        self.assertEqual(upload['with']['name'], 'cpu-native-observation-reports')
+        self.assertEqual(upload['with']['path'], 'out/cpu-evidence-reports/')
+        self.assertTrue(self.OUTPUT.startswith(upload['with']['path']))
+        self.assertEqual(upload['with']['retention-days'], 7)
+
+    def test_cpu_probe_does_not_upload_or_copy_runtime_binaries(self):
+        step = self._step(self.STEP_NAME)
+        self.assertNotRegex(step['run'], r'(?i)copy-item|\bcp\b|\.dll')
+        for job in self.document['jobs'].values():
+            for s in job.get('steps', []):
+                if str(s.get('uses', '')).startswith('actions/upload-artifact@'):
+                    self.assertNotRegex(str(s['with'].get('path', '')), r'(?i)\.dll|_internal')
+
+    def test_base_probe_step_still_uses_the_base_profile(self):
+        base = self.document['jobs']['evidence']['steps']
+        probe = [s for s in base if 'microsoft_runtime.py' in str(s.get('run', ''))]
+        self.assertEqual(len(probe), 1)
+        self.assertNotIn('--profile', probe[0]['run'])
+        self.assertIn('out/microsoft-reports/microsoft-runtime.json', probe[0]['run'])
 
 
 if __name__ == '__main__':
