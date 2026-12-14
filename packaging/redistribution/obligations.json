@@ -1097,7 +1097,7 @@
           "evidence": [
             {
               "path": "packaging/microsoft/cpu-windows.json",
-              "sha256": "87041680f0913081b2b6c83ac787c14ff9cea215dd6751b7f327d29b42302e19"
+              "sha256": "1813149402eb022717c6d9ca35f7273780f8b4031eff325874b5a0d9439cc18c"
             },
             {
               "path": "docs/development-records/runs/b3-6d3-xp-observations-2026-12-12/cpu-native-observation.json",
