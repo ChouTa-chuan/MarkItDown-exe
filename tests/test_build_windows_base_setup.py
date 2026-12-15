@@ -22,10 +22,10 @@ import build_windows_base_setup as builder
 SCRIPT = ROOT/'scripts/build_windows_base_setup.py'
 VERSION = '0.16.0'
 EXPECTED_LABELS = [
-    'git-head', 'create-venv', 'locked-dependencies', 'local-projects', 'profile-locks', 'native-assets',
+    'git-head', 'expect-commit', 'worktree-clean', 'locate-iscc', 'create-venv', 'locked-dependencies', 'local-projects', 'profile-locks', 'native-assets',
     'base-assets', 'stage-reports', 'qt-sources-publish', 'cryptography-publish', 'pyinstaller',
     'test-channel-isolation', 'read-version', 'windows-validation', 'qt-replacement', 'seal-bundle',
-    'locate-iscc', 'compile-installer', 'bundle-provenance', 'installer-lifecycle', 'upgrade-lifecycle',
+    'compile-installer', 'bundle-provenance', 'installer-lifecycle', 'upgrade-lifecycle',
     'recovery-lifecycle',
 ]
 
@@ -86,6 +86,7 @@ class BuildSetupTests(unittest.TestCase):
             patch.object(builder, 'seal_bundle', lambda bundle, version, reports, work: dict(
                 rules=rules_path, catalog_files=7, catalog_sha256='c' * 64)),
             patch.object(builder, 'git_head', lambda: 'a' * 40),
+            patch.object(builder, 'git_worktree_clean', lambda: True),
         ]
         for stub in stubs:
             stub.start()
@@ -279,6 +280,50 @@ class BuildSetupTests(unittest.TestCase):
         self.assertTrue((self.output/'reports/pyinstaller.log').is_file())
         self.assertTrue((self.output/'reports/build-error.log').is_file())
         self.assertFalse((self.output/'setup').exists())
+
+    def test_expect_commit_mismatch_fails_before_any_build_step(self):
+        self.patched()
+        runner = FakeRunner()
+        summary = builder.build(self.args('--expect-commit', 'b' * 40), runner=runner, environ={})
+        self.assertFalse(summary['build_complete'])
+        self.assertIn('--expect-commit', summary['error'])
+        self.assertEqual(runner.labels(), [])
+
+    def test_dirty_worktree_is_refused_before_any_build_step(self):
+        self.patched()
+        runner = FakeRunner()
+
+        def dirty():
+            raise RuntimeError('工作樹有未提交的修改')
+
+        with patch.object(builder, 'git_worktree_clean', dirty):
+            summary = builder.build(self.args(), runner=runner, environ={})
+        self.assertFalse(summary['build_complete'])
+        failed = next(s for s in summary['steps'] if s['status'] == 'failed')
+        self.assertEqual(failed['label'], 'worktree-clean')
+        self.assertEqual(runner.labels(), [])
+
+    def test_missing_iscc_fails_before_the_expensive_build(self):
+        self.patched()
+        runner = FakeRunner()
+        self.iscc.unlink()
+        summary = builder.build(self.args(), runner=runner, environ={})
+        self.assertFalse(summary['build_complete'])
+        failed = next(s for s in summary['steps'] if s['status'] == 'failed')
+        self.assertEqual(failed['label'], 'locate-iscc')
+        self.assertEqual(runner.labels(), [])
+
+    def test_worktree_check_allows_only_this_script_as_untracked(self):
+        name = Path(builder.__file__).name
+
+        def fake(lines):
+            return lambda *a, **k: subprocess.CompletedProcess(a, 0, stdout=lines, stderr='')
+
+        with patch.object(builder.subprocess, 'run', fake('?? scripts/' + name + '\n')):
+            self.assertTrue(builder.git_worktree_clean())
+        with patch.object(builder.subprocess, 'run', fake('?? scripts/' + name + '\n M src/x.py\n')):
+            with self.assertRaises(RuntimeError):
+                builder.git_worktree_clean()
 
     def test_main_returns_nonzero_and_does_not_print_success_on_failure(self):
         self.patched()

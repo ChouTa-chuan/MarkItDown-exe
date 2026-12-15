@@ -78,6 +78,28 @@ def git_head():
     return result.stdout.strip()
 
 
+def git_worktree_clean():
+    """工作樹有未提交修改時，建出的 Setup 內容就不等於該 commit；因此拒絕建置，不只是記錄。
+
+    唯一的例外是本腳本自己：X′ 的 commit 不含這支腳本，使用者要把它複製進 X′ 的 checkout 才能執行，
+    所以允許「本腳本是唯一的未追蹤檔」。其他任何變更都拒絕。
+    """
+    result = subprocess.run(['git', '-C', str(ROOT), 'status', '--porcelain', '--untracked-files=all'],
+                            capture_output=True, text=True, check=True, timeout=60)
+    own = '?? scripts/' + Path(__file__).name
+    dirty = [line for line in result.stdout.splitlines() if line.strip() and line.strip() != own]
+    if dirty:
+        raise RuntimeError('工作樹有未提交的修改或其他未追蹤檔案，建出的 Setup 不等於該 commit：' + '；'.join(dirty[:5]))
+    return True
+
+
+def check_expected_commit(actual, expected):
+    """使用者可用 --expect-commit 釘住要驗收的候選 commit；不符就在建置前失敗。"""
+    if expected is not None and actual != expected:
+        raise RuntimeError(f'HEAD 是 {actual}，與 --expect-commit {expected} 不符。')
+    return True
+
+
 def run_logged(label, argv, env, log_path):
     """正式子程序執行器：stdout 與 stderr 原樣寫入日誌；失敗時日誌保留供查看。"""
     with log_path.open('wb') as log:
@@ -180,6 +202,10 @@ def build(args, *, runner, environ=None):
 
     try:
         summary['commit'] = inproc('git-head', git_head)
+        inproc('expect-commit', check_expected_commit, summary['commit'], args.expect_commit)
+        inproc('worktree-clean', git_worktree_clean)
+        # ISCC 不存在要在耗時的建置前就發現，不要等 PyInstaller 跑完。
+        compiler = inproc('locate-iscc', locate_iscc, args.iscc)
         venv = output/'build-venv'
         python = venv/'Scripts/python.exe'
         call('create-venv', [sys.executable, '-m', 'venv', venv])
@@ -219,7 +245,6 @@ def build(args, *, runner, environ=None):
             record('windows-validation', 'skipped', '未加 --run-acceptance；離線驗收不是建置必要條件，預設不啟動 frozen 程式。')
         record('qt-replacement', 'skipped', NOTE_QT_REPLACEMENT)
         seal = inproc('seal-bundle', seal_bundle, bundle, version, reports, output/'installer-work')
-        compiler = inproc('locate-iscc', locate_iscc, args.iscc)
         summary['iscc'] = dict(path=str(compiler), sha256=file_hash(compiler)[0])
         setup_dir = output/'setup'
         call('compile-installer', [compiler, '/DBundleDir=' + str(bundle), '/DOutputDir=' + str(setup_dir),
@@ -250,8 +275,10 @@ def build_parser():
                         help='原生 OCR 輸入目錄，需含 candidate、models 與 build-evidence.json')
     parser.add_argument('--output', type=Path, required=True, help='新的輸出目錄，必須不存在')
     parser.add_argument('--iscc', type=Path, help='ISCC.exe 路徑；預設為 %%ProgramFiles(x86)%%\\Inno Setup 6\\ISCC.exe')
+    parser.add_argument('--expect-commit', help='要求 HEAD 等於此 40 碼 commit，不符即在建置前失敗')
     parser.add_argument('--run-acceptance', action='store_true',
-                        help='另跑離線驗收 check_windows_base.py（會啟動 frozen 程式，預設不跑）')
+                        help='另跑離線驗收 check_windows_base.py（會啟動 frozen 程式，預設不跑）。LOCALAPPDATA 重導不保證隔離，Qt 走 Windows 已知資料夾 API，'
+                             '可能在 %%LOCALAPPDATA%%\\MarkItDownDesktop 留下資料；請只在能接受的帳戶使用，並於前後自行檢查該資料夾。')
     return parser
 
 

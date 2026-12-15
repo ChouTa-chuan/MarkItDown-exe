@@ -41,21 +41,26 @@ cp out/build-evidence.json out/transfer/build-evidence.json
 
 需要 Python 3.12：Ubuntu 24.04 預設是 3.12。WSL 需安裝 `python3.12-venv` 與基本編譯工具；缺什麼套件以腳本錯誤為準，回報給我。
 
-## 步驟 2：在 Windows 建 base 並產生 Setup（來源：run_windows_base_ci.py 與 check_windows_base_installer.py）
+## 步驟 2：在 Windows 只建置 Setup，不安裝（2026-12-14 更正）
 
-在可拋棄建置機的 PowerShell，X′ 根目錄、系統 `python` 為 3.12：
+**不要用 `scripts/run_windows_base_ci.py --installer`。** 它內含的安裝測試與 Qt 替換驗收只肯在 GitHub 的可拋棄 CI 帳戶執行（會真的安裝再移除程式），在你的電腦上會被拒絕，也不可偽造環境變數繞過。改用只建置、不安裝的 `scripts/build_windows_base_setup.py`。
+
+此腳本不在 X′ 的 commit 內，所以要複製進 X′ 的 checkout。它是工作樹裡唯一允許的未追蹤檔；其他任何修改都會讓它拒絕建置。
+
+前置：已裝 Python 3.12 x64、Git、Inno Setup 6.3+；`D:\TOOL\TEST\inputs` 已放好步驟 1 的輸出；X′ checkout 在 `D:\TOOL\TEST\src`。把腳本從 repo 的 `claude/local-setup-build` 分支（或合併後的 main）取得，放到 `D:\TOOL\TEST\src\scripts\build_windows_base_setup.py`。
 
 ```powershell
-$env:PYTHONUTF8 = '1'
-python scripts/candidate_review.py --check-source --expected-source 69d3a7c4655ebf5bcea5aa8023ff6e4e118023d8
-python scripts/run_windows_base_ci.py --inputs C:\build\inputs --output C:\build\out-base --installer
+cd D:\TOOL\TEST\src
+git checkout 69d3a7c4655ebf5bcea5aa8023ff6e4e118023d8
+python scripts\build_windows_base_setup.py --inputs D:\TOOL\TEST\inputs --output D:\TOOL\TEST\out-base --expect-commit 69d3a7c4655ebf5bcea5aa8023ff6e4e118023d8
 ```
 
-- `--output` 目錄必須不存在。
-- 這條會：建 venv、鎖雜湊安裝依賴、PyInstaller 建 `dist\MarkItDownBase`、跑原生驗收、Qt 替換驗收，然後用 Inno 編譯 Setup 並在**這台機器**真的安裝、修復、移除。
-- 不加 `--previous-source` 與 `--recovery`，那兩項需要固定的舊版 checkout，與乾淨機驗收無關。
-- Setup 檔名格式 `MarkItDownBase-Setup-<版本>-windows-x64.exe`，編譯輸出在 `C:\build\out-base\installer-work\setup\`。**這個檔案在驗收結束後是否仍保留，我沒有確認過**；如果找不到，請回報，我會再查是否需要另外的只編譯步驟。
-- 結束後看 `C:\build\out-base\reports` 的 `installer\installer-lifecycle.json` 與整體摘要；任何一步失敗就不要拿去驗收，並把日誌回報給我。
+- `--output` 要放在 `src` 之外，而且必須不存在。
+- 腳本先檢查 commit、工作樹乾淨與 ISCC 是否存在，才開始耗時的建置。
+- 它做：建 venv、鎖雜湊安裝、PyInstaller、catalog 與規則、Inno 編譯。**不安裝、不碰登錄檔與開始功能表、不上傳、不簽署。**
+- 產物：`D:\TOOL\TEST\out-base\setup\MarkItDownBase-Setup-<版本>-windows-x64.exe` 與 `reports\build-only-summary.json`（commit、Setup 雜湊、略過了哪些步驟）。
+- **略過的步驟**：Qt 替換驗收、安裝／修復／移除、升級與回復測試，這些只有 CI 做。摘要會標「略過」，不算通過。離線驗收 `check_windows_base.py` 預設也略過；`--run-acceptance` 可開啟，但它會啟動程式視窗，Qt 的資料夾可能寫到你真正的 `%LOCALAPPDATA%\MarkItDownDesktop`，環境變數重導擋不住，開啟前請自行評估。
+- `reports\bundle-provenance.json` 的 `source_commit` 會是 null（本機沒有 `GITHUB_SHA`），真正的來源 commit 看 `build-only-summary.json`。
 - 記下 Setup 的 SHA-256：`Get-FileHash <Setup> -Algorithm SHA256`。
 
 ## 步驟 3：cpu ZIP
@@ -71,6 +76,6 @@ python scripts/run_windows_base_ci.py --inputs C:\build\inputs --output C:\build
 ## 已知未確認事項
 
 1. 本手冊未在 Windows 實測。WSL 與 Windows 兩段的路徑轉換、`python` 指令名稱、權限提示都可能需要調整。
-2. Setup 在驗收完成後是否保留（步驟 2）。
+2. 步驟 2 的建置腳本是 Linux 上只用假 runner 測過，PyInstaller、Inno 編譯與雜湊都還沒在 Windows 實測。
 3. 建置機若已有 Python 3.13 等多版本，需確保 `python` 是 3.12。
 4. 這份手冊沒有改任何腳本或隨包檔，也沒有觸發任何 workflow。
