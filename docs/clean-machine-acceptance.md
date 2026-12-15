@@ -34,7 +34,7 @@
 
 ## 1. 機器條件
 
-- x64 Windows 10（版本 1809 以上，建置門檻 10.0.17763）或 Windows 11；全新或還原到乾淨快照的實機或 VM。
+- x64 Windows 10（版本 1903 以上，base 安裝程式門檻 10.0.18362）或 Windows 11；全新或還原到乾淨快照的實機或 VM。
 - 標準使用者帳戶（不要用系統管理員安裝）。
 - **沒有** Python、Visual Studio、Inno Setup 或任何開發工具；`python`、`py` 命令不存在，也沒有 Microsoft Store 的 Python 別名。
 - 驗收離線項目時中斷網路；首次啟動前先中斷。
@@ -42,19 +42,39 @@
 
 ## 2. base 驗收步驟
 
-1. 核對 Setup 的 SHA-256 與 `SHA256SUMS` 一致（記錄檔名、大小、雜湊）。
-2. 以標準帳戶執行 Setup，預設安裝到 `%LOCALAPPDATA%\Programs\MarkItDownDesktop`，不要求系統管理員。記錄安裝是否成功與用時。
-3. 在 PowerShell 執行 `packaging\verify-windows-install.ps1 -ReportDirectory <報告資料夾> -RequireNoPython`（只驗收、不解除安裝），保存報告 JSON。
-4. 執行內建自我檢查：`MarkItDownDesktop.exe --self-test --report <報告 JSON>`，要求全部通過、離線。
-5. **離線首次啟動**：斷網啟動桌面程式，確認能開啟、介面為繁體中文。
-6. 離線轉換（每項記錄通過與否、結果是否合理）：
+2026-12-15 對照 `packaging/base-installer.iss` 與 `src/desktop_app/diagnostics.py` 更正：base 的名稱、路徑與自我檢查指令和舊的 Desktop 預覽不同，**不要用 `packaging\verify-windows-install.ps1`**（它啟動的是舊的 `MarkItDownDesktop.exe`，路徑也是舊的）。
+
+| 項目 | base 的實際值 |
+| --- | --- |
+| Setup 檔名 | `MarkItDownBase-Setup-0.19.1-windows-x64.exe` |
+| 安裝位置（預設，每使用者） | `%LOCALAPPDATA%\Programs\MarkItDownBasePreview` |
+| 主程式 | `MarkItDownBase.exe` |
+| 開始功能表 | `MarkItDown Base Preview` |
+| 最低 Windows | 10.0.18362（Windows 10 1903）；先前寫的 1809 是舊 Desktop 預覽的門檻 |
+| 解除安裝程式 | 安裝目錄內的 `unins000.exe`，或「設定 → 應用程式」 |
+| 安裝介面語言 | 英文（程式介面為繁體中文） |
+
+1. 核對 Setup 的 SHA-256 與建置者提供的一致（記錄檔名、大小、雜湊）。
+2. 以標準帳戶執行 Setup，用預設路徑，不要求系統管理員。記錄安裝是否成功與用時。
+3. 內建自我檢查，輸出到**新**檔案（檔案已存在會被拒絕）。在 PowerShell：
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\MarkItDownBasePreview\MarkItDownBase.exe" --self-test --report "$env:USERPROFILE\Desktop\base-selftest-01.json"
+echo $LASTEXITCODE
+```
+
+   `0` 表示四語健康與內含掃描 PDF 檢查通過，`1` 表示有檢查失敗，`3` 表示安裝未完成、需重跑 Setup。報告裡的 `complete` 要是 `true`。
+4. **離線首次啟動**：斷網後從開始功能表開 `MarkItDown Base Preview`，確認能開啟、介面為繁體中文。
+5. 離線轉換（每項記錄通過與否、結果是否合理）：
    - 原生 PDF。
    - 掃描 PDF 或圖片的 OCR：繁中、英文、日文、韓文各一份（用你自己的測試檔，內容不要放進 repo）。
-   - 中文資料夾與中文檔名的輸入與輸出路徑。
-7. RAM 設定：確認 RAM 設定可調整並生效（RAM 為軟性預算，不是硬上限）。
-8. **修復**：重新執行同版 Setup，確認修復成功、設定與資料保留。
-9. **移除**：解除安裝，確認安裝目錄移除、使用者設定與輸出文件保留。
-10. 重開機後再啟動一次並完成一次轉換。
+   - 路徑和檔名含中文的輸入與輸出。
+6. RAM 設定：確認可調整並生效（RAM 為軟性預算，不是硬上限）。
+7. **修復**：重新執行同版 Setup，確認修復成功、設定與資料保留。
+8. **移除**：解除安裝，確認安裝目錄受管檔案移除、開始功能表消失、使用者設定與輸出保留。
+9. 重開機後再啟動一次並完成一次轉換。
+
+注意：此 Setup 是自行建置的，**未簽章**，Windows SmartScreen 可能顯示「未知的發行者」警告，這是預期現象，請記錄但不要當成失敗；不要為了通過警告而關閉系統防護。
 
 ## 3. cpu 驗收步驟（選配 CPU OCR）
 
