@@ -1,0 +1,50 @@
+{
+  "method": "字元編輯距離 ÷ 答案字元數；兩邊先 NFKC、去掉 HTML 註解與引用警告行、去掉空白；日韓行另外忽略冒號與中點「・」。粗略指標，每份只有 1 頁合成樣本，不是統計結論。",
+  "samples": "GPT 產生的合成樣本（無隱私）；300 DPI 純影像 PDF，無文字層；樣本與輸出不存入 repo，只存 SHA-256。",
+  "rows": [
+    {
+      "file": "01_native",
+      "reference_chars": 88,
+      "default_langs_percent": 0.0,
+      "single_language_percent": null,
+      "mixed_four_percent": 0.0,
+      "key_value_ok": true
+    },
+    {
+      "file": "02_繁中掃描",
+      "reference_chars": 59,
+      "default_langs_percent": 10.0,
+      "single_language_percent": null,
+      "mixed_four_percent": 6.8,
+      "key_value_ok": true,
+      "note": "「臺灣圖書館」→「靈灣圖」＋雜訊；混合解碼另多一行韓文雜訊"
+    },
+    {
+      "file": "03_english_scan",
+      "reference_chars": 106,
+      "default_langs_percent": 0.0,
+      "single_language_percent": null,
+      "mixed_four_percent": 0.0,
+      "key_value_ok": true
+    },
+    {
+      "file": "04_japanese_scan",
+      "reference_chars": 51,
+      "default_langs_percent": 71.2,
+      "single_language_percent": 0.0,
+      "mixed_four_percent": 0.0,
+      "key_value_ok": true,
+      "note": "預設語言未含日文，輸出為亂碼；改選 jpn 後內容全對，僅標點與空格差異"
+    },
+    {
+      "file": "05_korean_scan",
+      "reference_chars": 52,
+      "default_langs_percent": 111.3,
+      "single_language_percent": 11.5,
+      "mixed_four_percent": 19.2,
+      "key_value_ok": true,
+      "note": "單選 kor：「아홉」→「아롭」且後半句被切碎；混合解碼更差"
+    }
+  ],
+  "reading": "預設語言（繁中＋英）對日韓文件不可用；選對語言後日文良好、韓文有明顯瑕疵；混合解碼可作泛用備案，但不優於選對單一語言。"
+}

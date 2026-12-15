@@ -3,6 +3,8 @@
 本檔記錄每次專案更新。**程式版本以 pyproject.toml 為準；架構指引版本獨立計算。** 原始碼版本不代表已發布 Windows 安裝包、Git tag 或 GitHub Release。
 
 ## 更新中
+
+- 新增 base 冒煙測試證據（日常機新標準帳戶，非乾淨機；`docs/development-records/runs/b3-win-smoke-2026-12-15`）與使用者回饋整理 `docs/user-feedback-b3-win-smoke-2026-12-15.md`；未改程式、未關閉乾淨機驗收、未上傳或簽署。
 - 2026-12-14：B3-6d6（證據，未提交）：hosted cpu 探測 run 49193899373（main `6ce8493`）還原為 `b3-6d6-cpu-microsoft-probe-2026-12-14/cpu-microsoft-probe.json`；`cpu-windows.json` 的 `redist_probe` 改指新探測（六檔與 `files` 逐項相同）；登記表證據 sha 與綁定清單（722 列，`--git` 通過 724／失敗 2 Qt 目錄列／未執行 2）同步；`cpu_native_observation.py` 的 `MS_REFERENCE` 跟改指新探測（超出清單的一行，見該目錄 README）；gates 兩個 profile (F,T,T,F) exit 0；known-gaps 不變；測試數不變。
 - 2026-12-14：B3-6d6a（workflow 接線，未提交）：`microsoft-runtime-evidence.yml` 的 cpu job 新增 `microsoft_runtime.py --installed-sources --profile cpu` 步驟，輸出 `out/cpu-evidence-reports/microsoft-runtime-cpu.json` 並隨 `cpu-native-observation-reports` 上傳（artifact 名稱不變）；註解分片沿用腳本既有的 GITHUB_ACTIONS 輸出；不改探測規則與 base 步驟。新增 5 項靜態 workflow 測試，`EXPECTED_TESTS` 1784 → 1789（discovery 實數，main 基底 1784）。未觸發 hosted workflow。
 - 2026-12-13：B3-6d5（證據，未提交）：hosted 觀測 run 49082503964（main `256f167`）的 cryptography OpenSSL 4.0.3 觀測存入 `b3-6d5-cryptography-observation-2026-12-13`；登記表 `base-wheels-cryptography` 與內嵌目錄 `openssl.version_source` 改指新觀測（內嵌目錄 sha 變更、登記表 10 處證據雜湊同步）；綁定清單重生為 722 列，`--git` 通過 723／失敗 3（剩 Qt 目錄 2 列、cpu microsoft redist_probe 1 列）／未執行 2；gates 兩個 profile (F,T,T,F)；測試數不變。
