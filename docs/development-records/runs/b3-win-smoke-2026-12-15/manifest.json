@@ -1,0 +1,82 @@
+{
+  "date": "2026-12-15",
+  "type": "manual-smoke",
+  "topic": "base Setup 在使用者日常機的新標準帳戶做冒煙測試（非乾淨機驗收）",
+  "source_commit": "69d3a7c4655ebf5bcea5aa8023ff6e4e118023d8",
+  "result": "smoke-partial-pass",
+  "accepted": false,
+  "accepted_scope": "只證明：此自建 Setup 能在日常機的新標準帳戶安裝、自我檢查為 0、離線啟動、轉檔、修復、移除；不是乾淨機（機器有 Python、Git、VS Build Tools、WSL），不關閉 base-clean-machine-manual",
+  "clean_machine_accepted": false,
+  "release_ready": false,
+  "windows_executed": true,
+  "uploaded": false,
+  "signed": false,
+  "build": {
+    "tool": "scripts/build_windows_base_setup.py（PR 131，只建置、不安裝；Windows 實測即此次）",
+    "built_on": "使用者日常 Windows 11（組建 10.0.26300），Python 3.12.10，Inno Setup 6.7.3，Visual Studio Build Tools（VC Redist 14.44.35112）",
+    "setup_name": "MarkItDownBase-Setup-0.19.1-windows-x64.exe",
+    "setup_sha256": "545a82e10e779c15d68ea6bbc624a5da28ad1614cd838dc6492a093c453e2338",
+    "setup_bytes": 102476166,
+    "catalog_files": 1773,
+    "catalog_sha256": "a51f06c64cc2ed93a6e47bcc41b2baf4e689ee4c04008e096092d19c302df316",
+    "iscc_sha256": "0a8757031b33777e4c9cbffee40f11a5062b36d25cbe144c1db73b6102b80ad7",
+    "msvcp140_vcruntime140_file_version": "14.44.35211.0",
+    "skipped_steps": [
+      "qt-sources-publish",
+      "cryptography-publish",
+      "windows-validation",
+      "qt-replacement",
+      "installer-lifecycle",
+      "upgrade-lifecycle",
+      "recovery-lifecycle"
+    ],
+    "note": "自行建置，位元組與 CI 不同（建置不可重現，預期如此）；原始建置摘要留在使用者機器，不存 repo"
+  },
+  "environment": {
+    "machine": "日常機的新本機標準帳戶 TEST",
+    "ram": "16 GB",
+    "network_during_conversion": "已斷網"
+  },
+  "results": {
+    "sha256_match": "相符",
+    "smartscreen_warning": "未出現",
+    "admin_prompt": "無",
+    "install": "成功，約 2 分鐘，開始功能表出現",
+    "self_test_exit_code": 0,
+    "self_test_complete": true,
+    "offline_start_zh_hant_ui": "通過",
+    "native_pdf": "完成，內容全對",
+    "scanned_ocr": "見 quality-comparison.json",
+    "chinese_path_and_filename": "通過（輸入與輸出皆在含中文的資料夾）",
+    "ram_auto_plan": "可設定；日常機記憶體偏滿時，可用 RAM 低於保留量會等待 30 秒後逾時失敗（見 README）",
+    "repair": "成功，設定與輸出保留",
+    "uninstall": "受管檔案、開始功能表已移除，使用者輸出與設定保留；留下空的根資料夾 MarkItDownBasePreview（無檔案、無子資料夾）",
+    "reboot_then_convert": "未測"
+  },
+  "user_acknowledged_limitations": "2026-12-15 使用者回覆『四項都已知悉』（ONNX v4 繁中未達標、RAM 軟性預算、GPU 未驗、簡中僅以公開範例驗證）",
+  "files": {
+    "README.md": "43e294c1c4a4650e3a4bcf2e78ee4b0723d34ed6e93e4cbccfabc1e9a2d35f5e",
+    "base-selftest-01.json": "441539dfa9f0aa3932e3056fe2abe2bddd83b6eca874bd5e7b40fec75cb50ac9",
+    "quality-comparison.json": "27f9c786fd0ee384f9192f3050e4a69f19969efb56e3d527be88737a54f0936f"
+  },
+  "external_sample_hashes": {
+    "PDF測試樣本.zip": "85496403f098889c7d41587b2fbed0c578354ffa7ef2ecb683e8ad3b886f7973",
+    "01_native.pdf": "ca29f36cad9856042c924b92c8f0bb87754ef4ebb4a00e830eb3691ee1fbcdf5",
+    "02_繁中掃描.pdf": "25721a0ac741abf444445dc350b93849b1f3d0d184bb989aacac8789d90f9a43",
+    "03_english_scan.pdf": "be0da008e94e962b9adea2b9d7be14da6d80e1292aab0e02321352e0de9ede9f",
+    "04_japanese_scan.pdf": "594457ed543cdc24826304213fc27f345436cb4e1b6344b13d6bcd8fd3a4ee45",
+    "05_korean_scan.pdf": "df38114858599b0cfd15ec878db63821a22092fc5c9e89f70d2e2b2e022653ee"
+  },
+  "keywords": [
+    "冒煙測試",
+    "smoke",
+    "標準帳戶",
+    "base 安裝",
+    "自我檢查",
+    "OCR 語言",
+    "混合解碼",
+    "RAM 逾時",
+    "本機建置",
+    "build_windows_base_setup"
+  ]
+}

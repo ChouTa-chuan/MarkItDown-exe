@@ -1,6 +1,6 @@
 # 現況
 
-更新：2026-12-12（台北）｜程式 0.19.1／架構 0.4
+更新：2026-12-15（台北）｜程式 0.19.1／架構 0.4
 
 開工只需要讀 [AGENTS.md](AGENTS.md) 和這份檔案。測試數、里程碑等數字只記在 [docs/progress.json](docs/progress.json)（[進度頁](docs/progress.html)），這裡不重抄。要追溯過去的做法或失敗，查 [歷史索引](docs/history-index.md)。
 
@@ -10,13 +10,14 @@
 
 | 項目 | 狀態 |
 | --- | --- |
-| `main` | 同步 `6ce8493`（PR 127）。B3-6d 全部完成；B3-6d5（PR 126，cryptography 新觀測）、B3-6d6a（PR 127，cpu 專用探測接進 workflow）、B3-9b2c（PR 123）、B3-14（PR 120）皆已合併。 |
-| 本輪分支 | `claude/b3-6d6b`（cpu 專用探測證據接線）。固定 X′ 分支 `claude/b3-6d3-x-69d3a7c`、固定 X 分支 `claude/b3-9-x-4807d0c` 保留，不再推進。 |
+| `main` | 同步 `1956c44`（PR 129 乾淨機驗收清單、PR 130 建置手冊已合併）；前一狀態 `6ce8493`（PR 127）。B3-6d 全部完成；B3-6d5（PR 126，cryptography 新觀測）、B3-6d6a（PR 127，cpu 專用探測接進 workflow）、B3-9b2c（PR 123）、B3-14（PR 120）皆已合併。 |
+| 本輪分支 | `claude/b3-win-smoke-evidence`（日常機新帳戶冒煙測試證據，非編號、純文件，不合併直到使用者說）。PR 131（建置腳本）已於 2026-12-16 合併；另有開啟中的非編號 PR：132（`claude/acceptance-steps-fix`，修正驗收文件 base 步驟）；GPT 的 PR 83 未動。固定 X′ 分支 `claude/b3-6d3-x-69d3a7c`、固定 X 分支 `claude/b3-9-x-4807d0c` 保留，不再推進。 |
 | 下一棒 | B3 工程階段完成；B3-13 暫不上傳（使用者 2026-12-12）。稽核 `--git` 已知失敗只剩 Qt 目錄 2 列（K2 例外，Qt 目錄是隨包位元組，不得加來源審閱鍵）。**B4 與大階段 C 缺正式交付途徑**，需使用者決定上傳（B3-13）或另定方式；乾淨機驗收（base、cpu）需使用者的 Windows 機器。X′ 保存 provenance 2027-03-12T20:19:24Z 到期，已排 2027-02-03 提醒請使用者決定。 |
 | 固定來源 | **X′ ＝ `69d3a7c4655ebf5bcea5aa8023ff6e4e118023d8`**（B3-6d-3；審閱 [b3-6d3-xp-review](docs/development-records/runs/b3-6d3-xp-review-2026-12-12/README.md)：base run 49018963787、cpu run 49018965626；保存 provenance run 49021511671，artifact 16636901959，到期 2027-03-12T20:19:24Z）。X ＝ `4807d0c8…` 與其 provenance（到期 2027-03-10）不再被 main 引用，只留歷史證據。 |
 
 ## B. 這個階段完成了什麼
 
+- **base 冒煙測試（2026-12-15，非乾淨機）**：使用者自建 Setup（X′ 內容，SHA-256 `545a82e1…2338`），在日常機新建標準帳戶安裝：雜湊相符、無 SmartScreen、無管理員提示、自我檢查 complete、離線啟動、原生 PDF 與中文路徑、修復、解除安裝（留空根資料夾）皆通過；OCR 繁中／英通過、日文需手動選語言、韓文有誤字；RAM 低於保留量時逾時失敗。重開機後轉檔未測。**不等於乾淨機驗收**（機器有 Python、Git、VS Build Tools、WSL），`base-clean-machine-manual` 維持未關閉。證據：[b3-win-smoke-2026-12-15](docs/development-records/runs/b3-win-smoke-2026-12-15/README.md)；使用者回饋整理：[user-feedback](docs/user-feedback-b3-win-smoke-2026-12-15.md)（未排程）。
 - **B3-6d 完成（6d-1～6d-4）**：公開簡中範例（XFUND 50 頁為主）比較 v4／v6：合計字元錯誤 v6 1738 對 v4 1886，逐頁嚴格判定未通過（18 頁 v6 較多）；使用者決定限制文字改為「簡中僅以公開範例驗證」、v4 保留（見 D 節）。PR 122 改文字；X′（69d3a7c）只改 MODEL-NOTICE 第 47 行與連動雜湊；hosted 審閱、觀測（run 49021511671，含保存 provenance）、cpu 建置工具稽核（run 49021737119）與重綁（6d-3e）已完成：綁定清單 722 列，稽核 `--git` 通過 722／失敗 4（與 9h 相同，含 cpu 專用探測與 cryptography 新觀測 hosted 未產生）／未執行 2；旗標 base、cpu 皆 (F,T,T,F)。證據：[xp-review](docs/development-records/runs/b3-6d3-xp-review-2026-12-12/README.md)、[xp-observations](docs/development-records/runs/b3-6d3-xp-observations-2026-12-12/README.md)、[6d3e-rebind](docs/development-records/runs/b3-6d3e-rebind-2026-12-12/README.md)、[6d-1](docs/development-records/runs/b3-6d1-public-zh-hans-scan-2026-12-12/README.md)。6d-4（[證據](docs/development-records/runs/b3-6d4-xp-report-2026-12-12/README.md)）：X′ 的 base 重建（run 49028474104）與 cpu 報告（run 49026709696，13 項通過，旗標 base、cpu 皆 (F,T,T,F)）已重跑，只報告；cpu 簽署依使用者決定未做並取消 run。未上傳、未簽署。
 - **B3-6d5 cryptography 新觀測**：hosted run 49082503964（main `256f167`）的觀測含完整路徑 `cryptography/hazmat/bindings/_rust.pyd`，二進位雜湊與舊 a9b 觀測相同；已接進證據（[b3-6d5](docs/development-records/runs/b3-6d5-cryptography-observation-2026-12-13/README.md)）與登記表，稽核 `--git` 通過 723／失敗 3（Qt 目錄 2 列、cpu microsoft redist_probe）／未執行 2。`packaging/embedded` 不進安裝包，不影響 X′；規則未放寬。
 - **B3-6d6 cpu 專用探測**：PR 127 把 `microsoft_runtime.py --profile cpu` 接進 evidence workflow；hosted run 49193899373（main `6ce8493`）產出 6 檔探測，已接進證據（[b3-6d6](docs/development-records/runs/b3-6d6-cpu-microsoft-probe-2026-12-14/README.md)）與 `packaging/microsoft/cpu-windows.json`（不進安裝包）。稽核 `--git` 通過 724／失敗 2（Qt 目錄）／未執行 2；規則未放寬。
@@ -113,7 +114,7 @@
 | | B3-12 測試版產出流程更新：來源改為 X，對照基準換成 X 的 provenance；新增 CPU 產品（zip、簽章目錄、BUILD-INFO、SHA256SUMS、中文 README，含離線匯入步驟與已知限制）與 `CPU_PUBLIC_UPLOAD_ENABLED=False`；只從 main、四旗標等於預期、逐檔對照通過才可公開；分支 dispatch 只產出報告；B3-13 才公開一次並關回開關 | 完成：12f1～12f5 已合併，base 與 cpu／測試通道 base 於 hosted runner 以 X 重建並對照通過，只報告不上傳；12c2 簽署完成。證據見 B 節 |
 | | B3-13 從 main 公開一次（base 與 CPU 測試包）並另開 PR 關回開關；在此之前由使用者決定 B3-D6 公開意向、A13 決定是否沿用，以及是否放寬 AGENTS.md 對測試包上傳的限制。取得與目錄成對的 ZIP 後才開始實機 CPU 驗收 | **暫不上傳**（使用者 2026-12-12『先不上傳』）：不上傳任何測試包，公開開關維持關閉；之後要上傳時再詢問。連帶：B4 與大階段 C 需要使用者取得 B3 之後安裝包，上傳授權前沒有正式交付途徑 |
 | | B4 使用者確認測試版結果（綁定所測安裝包的 SHA，並在其 artifact 30 天期限內完成，否則重新產出） | 需使用者實機測試 |
-| C 乾淨機與人工驗收 | C1 乾淨 Windows 10／11 安裝與離線首次啟動；C2 四語、中文路徑、修復移除；C3 人工操作 | 需使用者或實體 Windows |
+| C 乾淨機與人工驗收 | C1 乾淨 Windows 10／11 安裝與離線首次啟動；C2 四語、中文路徑、修復移除；C3 人工操作 | 需使用者或實體 Windows；2026-12-15 已做日常機新帳戶冒煙測試（非乾淨機，不算關閉），仍需 VM 或另一台乾淨機 |
 | D 功能擴充 | D1 圖片檔走本機 OCR；D2 影音獨立選配元件 | 等使用者決定 |
 | | **D3 Tesseract 官方語言包（選配下載）**：簡體中文 chi_sim、法 fra、俄 rus、西 spa、德 deu，取自與四語相同的 tessdata_fast 固定提交（Apache-2.0），固定來源與雜湊、可個別下載與移除；不放進基本包（避免改打包內容與重新審閱）。需調整：`languages.py`／`bundled_ocr.py` 的四語寫死與最多 4 種的限制改為「內建、官方語言包、使用者加裝」三層；Tesseract 單一 tessdata 目錄的組合方式；各語合成測試圖與反例。CPU（PP-OCR）多語模型暫不擴充 | 已排入（使用者 2026-11-20 同意）；開工前交 planner 寫計畫 |
 | | **D4 使用者自行加裝模型**：第一版只接受 Tesseract `.traineddata`（ONNX 需字典與架構相容、風險較高，暫不開放）；放在獨立的使用者目錄、不覆蓋內建或受管模型、標示「未經驗證、授權由使用者負責」、格式檢查與載入失敗提示、只移除使用者加入的檔案 | 已排入（使用者 2026-11-20 同意）；開工前交 planner 寫計畫 |
@@ -260,6 +261,8 @@
 | 2026-12-12 | 使用者在對話中回覆『改成「簡中僅以公開範例驗證」，v4 先保留』（針對 6d-1 結果：合計 v6 較少、逐頁嚴格判定未通過；使用者在看過「簡中限制文字」現行原文與擬改寫法後核准） | 限制文字中的「（簡中真實掃描未驗）」改為「簡中僅以公開範例驗證」，並同步使用者指南、限制文件、MODEL-NOTICE、已知缺口、測試與 AGENTS.md「保存品質限制」；**v4 識別模型保留，不排除**，cpu-rapidocr-models 揭露文字與 package_cpu_worker 的 v4 規則都不改；因會動到隨包程式位元組，後續須重新固定 X′（6d-3，簽署須使用者重新核准）。不宣稱已驗證使用者自己的簡中文件 |
 | 2026-12-12 | 使用者在對話中選擇『維持只登記，與基本包一致（推薦）』（AskUserQuestion，針對 B3-6d-3 重新固定 X′ 前，cpu 包 Microsoft 執行庫〔DLL〕是否加入隨包揭露文字；原 2026-12-10 決定延到 B3-6d 重新固定時再處理） | cpu Microsoft DLL 維持只在登記表登記、不新增隨包揭露文字，與基本包一致；X′ 不因此改任何檔案，旗標仍 (F,T,T,F) |
 | 2026-12-12 | 使用者在對話中選擇『先不簽署（推薦）』（AskUserQuestion，針對 X′ 完成後測試通道簽署 12c2 是否再做） | 6d-4 只跑 hosted 報告，不簽署；到簽署核准階段由協調者取消該 run，不請使用者操作；之後要簽署須使用者另行核准 |
+| 2026-12-14 | 使用者在對話中（跨工作階段訊息，原文引用） | 乾淨機驗收取得安裝包選「1 自己建置」，並要求「先寫建置手冊」；不上傳 Setup。後續於日常機新建標準帳戶做冒煙測試（非乾淨機） |
+| 2026-12-15 | 使用者在對話中 | 「兩個 PR 都合併」（PR 129、130，已合併）；「PR 83 先不動」；冒煙測試後說「沒有要補測的，開始整理證據」（重開機後轉檔、降低 RAM 保留量實驗皆未測）；對四項已知限制回答「四項都已知悉」 |
 | 2026-12-10 | 協調者選擇（非使用者決定） | B3-9 的候選綁定稽核（`--git`）有 5 列失敗（cryptography 觀測鍵不含路徑、qt 目錄無來源審閱鍵 2 列、cpu 微軟 redist probe 含 cpu 候選沒有的 PySide／shiboken DLL、cpu-wheels 內嵌執行期含 lxml）：A13b 基準已有前四類，判定為稽核規則的既有限制，不放寬規則、不改隨包檔，改在測試中逐列明列並在 C 節記錄，不當作通過；規則改進留待後續。同時接受 base 的 10 個條目只改 `known-gaps.json` 那筆 evidence sha（登記表要求同步）。X 之後只改登記表、目錄、證據、腳本常數與測試（K1），隨包位元組只有 Qt 目錄的 `source_commit` 不同（K2）|
 | 2026-12-06 | 協調者選擇（非使用者決定） | 合併 PR 75 時：等待 CI 以 gh api 輪詢而不用 `needs`；測試通道「不配對 ZIP」採「同一提交再建置一次」；PR 80 修正 `test_managed_session_on_offline_channel_issues_no_request` 用真實時鐘驗證固定目錄視窗（2026-12-05 到期）造成的 CI 紅燈，使用者於同日同意合併。受管 CPU 限制短標籤「受管 CPU OCR（選配、PP-OCRv6 small，結果請核對）」為協調者措辭，完整句放提示與使用說明 |
 
