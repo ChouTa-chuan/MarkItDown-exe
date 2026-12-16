@@ -78,5 +78,8 @@ pyz = PYZ(analysis.pure)
 name = 'MarkItDownBase' if profile['native_ocr_integrated'] else 'MarkItDownBaseCore'
 # frozen 會隔離外部 Python 環境；直接固定 UTF-8 mode，讓四語 CLI／子程序診斷不依賴系統 locale。
 # console=False：基本包不開黑色 cmd 視窗；外部 console 子程序由 desktop_app.process_flags 加 CREATE_NO_WINDOW。選配 ocr-worker 另檔維持 console=True。
-exe = EXE(pyz, analysis.scripts, [('X utf8', None, 'OPTION')], exclude_binaries=True, name=name, console=False, upx=False)
+# disable_windowed_traceback=True：視窗模式下未處理的例外（含 DLL 載入失敗）預設會彈出模態錯誤對話框，無人按確定就卡住；
+# 關閉後改為直接以非 0 結束，不彈窗。PyInstaller 6.22.3 的 EXE 支援此參數（寫入 bootloader 的 pyi-disable-windowed-traceback 選項）。
+exe = EXE(pyz, analysis.scripts, [('X utf8', None, 'OPTION')], exclude_binaries=True, name=name, console=False,
+          disable_windowed_traceback=True, upx=False)
 bundle = COLLECT(exe, analysis.binaries, analysis.datas, name=name, upx=False)

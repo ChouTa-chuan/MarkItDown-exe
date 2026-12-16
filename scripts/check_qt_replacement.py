@@ -37,11 +37,18 @@ def validate_success(value, expected_path, expected_hash):
         raise ValueError('Frozen GUI did not load the expected Qt6Core')
 
 
-def validate_missing(returncode, log):
-    """其他不相干錯誤不能冒充缺 Core 的反例通過。"""
-    if (returncode == 0 or not re.search(r'Qt(?:6)?Core', log, re.I)
-            or not re.search(r'DLL load failed|ImportError|module could not be found', log, re.I)):
-        raise ValueError('Missing Qt6Core did not produce the expected loader failure')
+def validate_missing(returncode, log, *, core_absent_before, core_absent_after):
+    """缺 Core 控制組：判定依據是「啟動前後 Core 都確實不存在」且「程序非 0 結束」（逾時由呼叫端判為失敗）。
+
+    回傳 loader_message_observed：log 是否含 Qt6Core／QtCore 字樣，只供記錄，不是通過條件。
+    原因：基本包已改為視窗模式（console=False），未處理的載入錯誤可能完全不寫輸出；
+    若要求 log 字樣，驗收會因無輸出而誤判失敗（PR 137 的 hosted 驗證即因此逾時）。
+    """
+    if core_absent_before is not True or core_absent_after is not True:
+        raise ValueError('Qt6Core.dll was present during the missing-Core control')
+    if type(returncode) is not int or returncode == 0:
+        raise ValueError('Missing Qt6Core control did not exit with a failure code')
+    return bool(re.search(r'Qt(?:6)?Core', log, re.I))
 
 
 def validate_report(report, record, original_hash, input_hash):
@@ -69,9 +76,12 @@ def validate_report(report, record, original_hash, input_hash):
             raise ValueError('Qt replacement successful phase differs')
         paths.add(path)
     missing = phases['missing']
+    # 較新的欄位為選配：舊報告（視窗模式前保存的證據）沒有這些欄位，仍須能重驗；出現時必須符合。
     if (len(paths) != 1 or type(missing.get('returncode')) is not int or missing['returncode'] == 0
             or missing.get('expected_loader_failure') is not True
-            or not re.fullmatch('[0-9a-f]{64}', missing.get('log_sha256', ''))):
+            or not re.fullmatch('[0-9a-f]{64}', missing.get('log_sha256', ''))
+            or any(missing[key] is not True for key in ('core_absent_before', 'core_absent_after') if key in missing)
+            or ('loader_message_observed' in missing and type(missing['loader_message_observed']) is not bool)):
         raise ValueError('Qt replacement missing-Core control differs')
 
 
@@ -117,6 +127,8 @@ def check(bundle, work, reports, *, root=ROOT):
             if label == 'restored':
                 report['active_phase'] = 'missing'
                 core.unlink()
+                # 啟動前後都要確認 Core 確實缺席，避免控制組其實仍載入了 DLL。
+                core_absent_before = not core.exists()
                 import ctypes
                 kernel = ctypes.windll.kernel32
                 old_mode = kernel.SetErrorMode(0x0001 | 0x8000)
@@ -124,13 +136,20 @@ def check(bundle, work, reports, *, root=ROOT):
                     failed = subprocess.run([str(app.resolve())], cwd=work, env={**environment,
                         'LOCALAPPDATA':str(work/'missing-settings')}, capture_output=True,
                         text=True, encoding='utf-8', errors='replace', timeout=45)
+                except subprocess.TimeoutExpired as exc:
+                    # 逾時一律是失敗，不能當作通過；run() 已在逾時時終止子程序。
+                    raise ValueError('Missing Qt6Core control did not exit within 45 seconds') from exc
                 finally:
                     kernel.SetErrorMode(old_mode)
+                core_absent_after = not core.exists()
                 text = failed.stdout+failed.stderr
                 (reports/'missing.log').write_text(text, encoding='utf-8')
-                report['phases']['missing'] = dict(returncode=failed.returncode, log_sha256=sha256(reports/'missing.log'))
-                validate_missing(failed.returncode, text)
-                report['phases']['missing']['expected_loader_failure'] = True
+                loader_observed = validate_missing(failed.returncode, text, core_absent_before=core_absent_before,
+                                                   core_absent_after=core_absent_after)
+                # expected_loader_failure 的意思是「控制組的預期：Core 缺席且程序非 0 結束」；loader 字樣另記於 loader_message_observed。
+                report['phases']['missing'] = dict(returncode=failed.returncode, log_sha256=sha256(reports/'missing.log'),
+                    expected_loader_failure=True, core_absent_before=core_absent_before,
+                    core_absent_after=core_absent_after, loader_message_observed=loader_observed)
                 shutil.copyfile(original, core)
                 report['active_phase'] = label
             phase = reports/label

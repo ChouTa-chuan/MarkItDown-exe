@@ -55,15 +55,25 @@ def _uses_flag_helper(call):
 
 class SpecTests(unittest.TestCase):
     def _exe_line(self, name):
-        text = (ROOT / 'packaging' / name).read_text(encoding='utf-8')
-        lines = [line for line in text.splitlines() if line.lstrip().startswith('exe') and 'EXE(' in line]
-        self.assertEqual(len(lines), 1, name)
-        return lines[0]
+        """回傳 EXE(...) 陳述式全文（可能跨行）；以「結尾為 )」的行作為結束。"""
+        lines = (ROOT / 'packaging' / name).read_text(encoding='utf-8').splitlines()
+        starts = [i for i, line in enumerate(lines) if line.lstrip().startswith('exe') and 'EXE(' in line]
+        self.assertEqual(len(starts), 1, name)
+        statement = []
+        for line in lines[starts[0]:]:
+            statement.append(line)
+            if line.rstrip().endswith(')'):
+                break
+        return ' '.join(statement)
 
     def test_base_spec_builds_a_windowless_gui_executable(self):
         line = self._exe_line('base.spec')
         self.assertIn('console=False', line)
         self.assertNotIn('console=True', line)
+
+    def test_base_spec_suppresses_the_windowed_traceback_dialog(self):
+        # 視窗模式的未處理例外會彈出模態對話框；此參數讓它改為直接非 0 結束（PyInstaller 6.22.3 支援）。
+        self.assertIn('disable_windowed_traceback=True', self._exe_line('base.spec'))
 
     def test_ocr_worker_spec_keeps_its_console_for_stdio_pipes(self):
         line = self._exe_line('ocr-worker.spec')
