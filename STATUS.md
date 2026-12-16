@@ -11,7 +11,7 @@
 | 項目 | 狀態 |
 | --- | --- |
 | `main` | 同步 `1956c44`（PR 129 乾淨機驗收清單、PR 130 建置手冊已合併）；前一狀態 `6ce8493`（PR 127）。B3-6d 全部完成；B3-6d5（PR 126，cryptography 新觀測）、B3-6d6a（PR 127，cpu 專用探測接進 workflow）、B3-9b2c（PR 123）、B3-14（PR 120）皆已合併。 |
-| 本輪分支 | `claude/b3-win-smoke-evidence`（日常機新帳戶冒煙測試證據，非編號、純文件，不合併直到使用者說）。另有開啟中的非編號 PR：131（`claude/local-setup-build`，建置腳本，建議先於手冊使用前合併）、132（`claude/acceptance-steps-fix`，修正驗收文件 base 步驟）；GPT 的 PR 83 未動。固定 X′ 分支 `claude/b3-6d3-x-69d3a7c`、固定 X 分支 `claude/b3-9-x-4807d0c` 保留，不再推進。 |
+| 本輪分支 | `claude/b3-win-smoke-evidence`（日常機新帳戶冒煙測試證據，非編號、純文件，不合併直到使用者說）。PR 131（建置腳本）已於 2026-12-16 合併；另有開啟中的非編號 PR：132（`claude/acceptance-steps-fix`，修正驗收文件 base 步驟）；GPT 的 PR 83 未動。固定 X′ 分支 `claude/b3-6d3-x-69d3a7c`、固定 X 分支 `claude/b3-9-x-4807d0c` 保留，不再推進。 |
 | 下一棒 | B3 工程階段完成；B3-13 暫不上傳（使用者 2026-12-12）。稽核 `--git` 已知失敗只剩 Qt 目錄 2 列（K2 例外，Qt 目錄是隨包位元組，不得加來源審閱鍵）。**B4 與大階段 C 缺正式交付途徑**，需使用者決定上傳（B3-13）或另定方式；乾淨機驗收（base、cpu）需使用者的 Windows 機器。X′ 保存 provenance 2027-03-12T20:19:24Z 到期，已排 2027-02-03 提醒請使用者決定。 |
 | 固定來源 | **X′ ＝ `69d3a7c4655ebf5bcea5aa8023ff6e4e118023d8`**（B3-6d-3；審閱 [b3-6d3-xp-review](docs/development-records/runs/b3-6d3-xp-review-2026-12-12/README.md)：base run 49018963787、cpu run 49018965626；保存 provenance run 49021511671，artifact 16636901959，到期 2027-03-12T20:19:24Z）。X ＝ `4807d0c8…` 與其 provenance（到期 2027-03-10）不再被 main 引用，只留歷史證據。 |
 
