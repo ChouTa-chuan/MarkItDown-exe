@@ -3066,8 +3066,8 @@
           {
             "id": "F1",
             "title": "啟動不再出現 cmd 視窗",
-            "status": "decide",
-            "note": "改打包方式須使用者同意，並選做法"
+            "status": "pending",
+            "note": "使用者 2026-12-16 同意做法 A（console=False 加 CREATE_NO_WINDOW）；待排入實作"
           },
           {
             "id": "F2",
