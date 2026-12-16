@@ -4,6 +4,10 @@
 
 ## 更新中
 
+- STATUS.md 記錄圖片獨立儲存的使用者決定與 planner 分階段（尚未實作）。
+
+- STATUS.md C 節排入「cmd 視窗」項（使用者 2026-12-16 指示，尚未實作）。
+
 - 新增 base 冒煙測試證據（日常機新標準帳戶，非乾淨機；`docs/development-records/runs/b3-win-smoke-2026-12-15`）與使用者回饋整理 `docs/user-feedback-b3-win-smoke-2026-12-15.md`；未改程式、未關閉乾淨機驗收、未上傳或簽署。
 - 2026-12-15：B3-win-local（工具，非編號）：新增 `scripts/build_windows_base_setup.py`，只建置、不安裝 base Setup，供使用者在日常電腦建出乾淨機驗收用的包；不繞過 CI 護欄、略過的步驟在摘要標 skipped、拒絕非乾淨工作樹，Windows 實測未做。測試 +23（1789→1812），`EXPECTED_TESTS` 同步；手冊步驟 2 更正。
 - 2026-12-14：B3-6d6（證據，未提交）：hosted cpu 探測 run 49193899373（main `6ce8493`）還原為 `b3-6d6-cpu-microsoft-probe-2026-12-14/cpu-microsoft-probe.json`；`cpu-windows.json` 的 `redist_probe` 改指新探測（六檔與 `files` 逐項相同）；登記表證據 sha 與綁定清單（722 列，`--git` 通過 724／失敗 2 Qt 目錄列／未執行 2）同步；`cpu_native_observation.py` 的 `MS_REFERENCE` 跟改指新探測（超出清單的一行，見該目錄 README）；gates 兩個 profile (F,T,T,F) exit 0；known-gaps 不變；測試數不變。
