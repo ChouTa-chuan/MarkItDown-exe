@@ -2,6 +2,7 @@
 import multiprocessing
 import os
 import sys
+import traceback
 
 # 錯誤對話框的 Windows 常數：MB_ICONERROR、MB_SETFOREGROUND。
 MB_ICONERROR = 0x10
@@ -38,6 +39,32 @@ def show_error(message, platform=sys.platform):
         except Exception:
             pass
     print(message, file=sys.stderr)
+
+
+STARTUP_FAILURE_TEXT = 'MarkItDown 無法啟動，可能缺少元件；請重新執行安裝程式修復。'
+
+
+def startup_failure_message(exc):
+    """給使用者看的簡短訊息：固定開頭、例外型別，以及單行截斷的細節。完整 traceback 只寫 stderr。"""
+    detail = ' '.join(str(exc).split())[:200]
+    lines = [STARTUP_FAILURE_TEXT, '', '錯誤類型：' + type(exc).__name__]
+    if detail:
+        lines.append(detail)
+    return '\n'.join(lines)
+
+
+def report_startup_failure(exc):
+    """GUI 啟動階段的未預期例外：完整 traceback 寫 stderr，再以友善訊息通知，回傳固定結束碼 1。
+
+    原因：視窗模式的 PyInstaller bootloader 會對未處理例外彈出模態對話框（無人按確定就卡住），
+    disable_windowed_traceback 只去掉文字，無法阻止它；因此由入口攔截，改為自行處理後直接結束。
+    """
+    try:
+        traceback.print_exception(type(exc), exc, exc.__traceback__, file=sys.stderr)
+    except Exception:
+        pass  # stderr 寫入失敗也不能阻止後面的通知與結束。
+    show_error(startup_failure_message(exc))
+    return 1
 
 
 ensure_standard_streams()
@@ -90,8 +117,14 @@ if __name__ == "__main__":
         verify_models()
         raise SystemExit(0)
     if "--cli" in sys.argv:
+        # CLI 沒有 GUI，不走啟動失敗對話框；維持原本的結束碼與錯誤路徑。
         sys.argv.remove("--cli")
         from desktop_app.cli import main
-    else:
+        raise SystemExit(main())
+    # 只包住 GUI 啟動（匯入 desktop 與執行 main）。SystemExit、KeyboardInterrupt 不是 Exception，原樣傳出。
+    try:
         from desktop_app.desktop import main
-    raise SystemExit(main())
+        exit_code = main()
+    except Exception as exc:
+        raise SystemExit(report_startup_failure(exc))
+    raise SystemExit(exit_code)

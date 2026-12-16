@@ -71,8 +71,8 @@ class SpecTests(unittest.TestCase):
         self.assertIn('console=False', line)
         self.assertNotIn('console=True', line)
 
-    def test_base_spec_suppresses_the_windowed_traceback_dialog(self):
-        # 視窗模式的未處理例外會彈出模態對話框；此參數讓它改為直接非 0 結束（PyInstaller 6.22.3 支援）。
+    def test_base_spec_keeps_the_windowed_traceback_option_as_a_harmless_extra(self):
+        # 此參數無法阻止未處理例外的對話框（hosted 已證實）；實際處理在入口 desktop_entry.py 的 report_startup_failure。
         self.assertIn('disable_windowed_traceback=True', self._exe_line('base.spec'))
 
     def test_ocr_worker_spec_keeps_its_console_for_stdio_pipes(self):
