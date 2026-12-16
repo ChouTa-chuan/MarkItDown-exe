@@ -176,12 +176,35 @@ class QtReplacementTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'wheel fingerprint'):
                 replacement.extract_replacement(wheel, target, record)
 
-    def test_missing_core_must_fail_for_the_expected_loader_reason(self):
-        replacement.validate_missing(1, 'ImportError: DLL load failed while importing QtCore')
-        for code, log in [(0, 'ImportError: QtCore'), (1, 'Unrelated converter failure'),
-                          (1, 'QtCore window did not close'), (1, 'ImportError: another_module')]:
-            with self.assertRaisesRegex(ValueError, 'expected loader'):
-                replacement.validate_missing(code, log)
+    def test_missing_core_control_needs_absent_dll_and_a_failure_exit_not_a_log_string(self):
+        # 視窗模式（console=False）下可能完全無輸出：無 loader 字樣也通過，但必須誠實記錄為 False。
+        self.assertTrue(replacement.validate_missing(1, 'ImportError: DLL load failed while importing QtCore',
+            core_absent_before=True, core_absent_after=True))
+        self.assertFalse(replacement.validate_missing(1, '', core_absent_before=True, core_absent_after=True))
+        for code, before, after in [(0, True, True), (None, True, True), (1, False, True), (1, True, False)]:
+            with self.subTest(code=code, before=before, after=after), self.assertRaises(ValueError):
+                replacement.validate_missing(code, '', core_absent_before=before, core_absent_after=after)
+
+    def test_saved_missing_phase_accepts_legacy_and_checks_new_fields_when_present(self):
+        def phase(digest):
+            return dict(opened=True, normal_exit=True, returncode=0,
+                qt_core=dict(path='C:/temp/bundle/_internal/PySide6/Qt6Core.dll', sha256=digest))
+        record = dict(member_sha256='2'*64)
+        def report(missing):
+            return dict(schema_version=1, check='qt-replacement', platform='win32', hosted_ci=True,
+                accepted=True, original_bundle_unchanged=True, original_sha256='1'*64,
+                replacement_sha256='2'*64, input_sha256='3'*64, clean_machine_accepted=False,
+                physical_machine_accepted=False, gpu_executed=False, redistribution_approved=False, release_ready=False,
+                phases=dict(baseline=phase('1'*64), replaced=phase('2'*64), restored=phase('1'*64), missing=missing))
+        base = dict(returncode=1, expected_loader_failure=True, log_sha256='4'*64)
+        replacement.validate_report(report(base), record, '1'*64, '3'*64)
+        new = dict(base, core_absent_before=True, core_absent_after=True, loader_message_observed=False)
+        replacement.validate_report(report(new), record, '1'*64, '3'*64)
+        replacement.validate_report(report(dict(new, loader_message_observed=True)), record, '1'*64, '3'*64)
+        for changed in [dict(new, core_absent_before=False), dict(new, core_absent_after=False),
+                        dict(new, loader_message_observed='no')]:
+            with self.subTest(changed=changed), self.assertRaisesRegex(ValueError, 'missing-Core control'):
+                replacement.validate_report(report(changed), record, '1'*64, '3'*64)
 
     def test_success_requires_actual_replacement_path_and_hash(self):
         path = Path('/tmp/synthetic/Qt6Core.dll')

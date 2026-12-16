@@ -5,6 +5,8 @@ import io
 import shutil
 import subprocess
 
+from .process_flags import no_window_flags
+
 
 @dataclass(frozen=True)
 class GPU:
@@ -46,7 +48,7 @@ def probe_devices():
             result = subprocess.run([executable,
                 "--query-gpu=uuid,name,memory.total,memory.free,driver_version",
                 "--format=csv,noheader,nounits"], capture_output=True, text=True, timeout=5,
-                check=True)
+                check=True, creationflags=no_window_flags())
             gpus = parse_nvidia_csv(result.stdout)
         except (OSError, ValueError, subprocess.SubprocessError):
             notes.append("NVIDIA 查詢失敗；不能據此判定 GPU 可用。")

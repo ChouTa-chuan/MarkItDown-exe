@@ -10,6 +10,7 @@ import subprocess
 import tempfile
 from threading import Event, Thread
 import time
+
 import uuid
 
 import psutil
@@ -20,6 +21,7 @@ from ..resources import MIB, snapshot
 from ..conversion import _write_chunks
 from . import protocol as wire
 from .geos_replacement import ERROR, FAILURE, LABEL, markdown_record, record_detail
+from ..process_flags import no_window_flags
 
 
 class WorkerError(RuntimeError):
@@ -44,8 +46,11 @@ def stop_tree(process):
             try:child.terminate()
             except psutil.NoSuchProcess:pass
         process.terminate()
-        try:process.wait(timeout=1)
-        except subprocess.TimeoutExpired:process.kill();process.wait(timeout=2)
+        try:
+            process.wait(timeout=1)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait(timeout=2)
         _,alive=psutil.wait_procs(children,timeout=1)
         for child in alive:
             try:child.kill()
@@ -72,19 +77,33 @@ class WorkerRunner:
         if type(require_frozen) is not bool:raise ValueError('獨立 runtime 選項須為布林值。')
         # 由可信binding傳入租約描述的精確版號；hello和結果皆不得換成另一個受支援版。
         self.component_version=wire.component_version(component_version)
-        self.command=command;self.guard=Path(guard).absolute();self.policy=policy
-        self.estimate_mib=estimate_mib;self.cpu_threads=cpu_threads
-        self.timeout=timeout;self.handshake_timeout=handshake_timeout;self.resource_wait=resource_wait
-        self.cancel_grace=cancel_grace;self.read_snapshot=read_snapshot;self.require_frozen=require_frozen
+        self.command=command
+        self.guard=Path(guard).absolute()
+        self.policy=policy
+        self.estimate_mib=estimate_mib
+        self.cpu_threads=cpu_threads
+        self.timeout=timeout
+        self.handshake_timeout=handshake_timeout
+        self.resource_wait=resource_wait
+        self.cancel_grace=cancel_grace
+        self.read_snapshot=read_snapshot
+        self.require_frozen=require_frozen
         self.permit=permit
         self.geos_notice = geos_notice
 
     def run(self, source=None, destination=None, *, operation='ocr', cancel=None,
             notify=lambda state,message:None):
         cancel=cancel if cancel is not None else Event()
-        process=None;workspace=None;threads=[];transport_error=Event();messages=Queue(maxsize=32)
-        controls=Queue(maxsize=8);writer_stop=Event()
-        job_id=uuid.uuid4().hex;started=time.monotonic();deadline=started+self.timeout
+        process=None
+        workspace=None
+        threads=[]
+        transport_error=Event()
+        messages=Queue(maxsize=32)
+        controls=Queue(maxsize=8)
+        writer_stop=Event()
+        job_id=uuid.uuid4().hex
+        started=time.monotonic()
+        deadline=started+self.timeout
         def check():
             if cancel.is_set():raise Cancelled('選配工作已取消。')
             if time.monotonic()>=deadline:raise WorkerError('選配工作逾時，已停止該程序。')
@@ -111,7 +130,8 @@ class WorkerRunner:
                     if not line:return
                     count+=1
                     wire.require(count<=64,'工作程序訊息數量超限。')
-                    value=wire.event(wire.decode(line),expected_version=self.component_version);messages.put_nowait(value)
+                    value=wire.event(wire.decode(line),expected_version=self.component_version)
+                    messages.put_nowait(value)
             except Exception:transport_error.set()
         def stderr_reader():
             # 只排空，不把可能含有使用者內容的原生診斷記錄或返回主程序。
@@ -119,14 +139,17 @@ class WorkerRunner:
                 total=0
                 while block:=process.stderr.read(65536):
                     total+=len(block)
-                    if total>256*1024:transport_error.set();return
+                    if total>256*1024:
+                        transport_error.set()
+                        return
             except (OSError,ValueError):pass
         def stdin_writer():
             try:
                 while not writer_stop.is_set():
                     try:raw=controls.get(timeout=0.05)
                     except Empty:continue
-                    process.stdin.write(raw);process.stdin.flush()
+                    process.stdin.write(raw)
+                    process.stdin.flush()
             except (OSError,ValueError):
                 if not writer_stop.is_set():transport_error.set()
         def next_event(until):
@@ -142,7 +165,8 @@ class WorkerRunner:
         try:
             wire.require(operation in ('ocr','health'))
             if operation=='ocr':
-                source=Path(source).absolute();_chain(source)
+                source=Path(source).absolute()
+                _chain(source)
                 info=_plain(source)
                 wire.require(source.is_file() and 0<info.st_size<=wire.MAX_INPUT,'輸入影像檔案無效或超限。')
             if destination is not None and (Path(destination).exists() or Path(destination).is_symlink()):
@@ -150,18 +174,23 @@ class WorkerRunner:
             admission((self.estimate_mib+64)*MIB)
             workspace=tempfile.TemporaryDirectory(prefix='markitdown-component-job-')
             directory=Path(workspace.name)
-            input_hash=None;input_bytes=0
+            input_hash=None
+            input_bytes=0
             if operation=='ocr':
                 hasher=hashlib.sha256()
                 with source.open('rb') as input_file,(directory/'input.png').open('xb') as output:
                     while block:=input_file.read(65536):
-                        check();input_bytes+=len(block)
+                        check()
+                        input_bytes+=len(block)
                         wire.require(input_bytes<=wire.MAX_INPUT,'輸入影像讀取期間超限。')
-                        hasher.update(block);output.write(block)
+                        hasher.update(block)
+                        output.write(block)
                 input_hash=hasher.hexdigest()
             environment={**os.environ,'PYTHONDONTWRITEBYTECODE':'1','PYTHONNOUSERSITE':'1'}
             for key,leaf in (('XDG_CACHE_HOME','cache'),('XDG_CONFIG_HOME','config'),('TMPDIR','temp'),('TEMP','temp'),('TMP','temp')):
-                path=directory/leaf;path.mkdir(exist_ok=True);environment[key]=str(path)
+                path=directory/leaf
+                path.mkdir(exist_ok=True)
+                environment[key]=str(path)
             for key in ('PYTHONPATH','PYTHONHOME','LD_PRELOAD'):environment.pop(key,None)
             # frozen 主程式的 loader 路徑不能滲入選配 runtime；proxy／CA 繼續沿用。
             if os.name!='nt':environment['LD_LIBRARY_PATH']=str(Path(self.command[0]).parent/'_internal')
@@ -169,7 +198,8 @@ class WorkerRunner:
                 environment[key]=str(self.cpu_threads)
             process=subprocess.Popen([*self.command,'--job-directory',str(directory),'--guard',str(self.guard)],
                 stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,cwd=directory,
-                env=environment,shell=False,close_fds=True,start_new_session=(os.name!='nt'))
+                env=environment,shell=False,close_fds=True,start_new_session=(os.name!='nt'),
+                creationflags=no_window_flags())
             threads=[Thread(target=stdout_reader,daemon=True),Thread(target=stderr_reader,daemon=True),Thread(target=stdin_writer,daemon=True)]
             for thread in threads:thread.start()
             hello=next_event(min(deadline,time.monotonic()+self.handshake_timeout))
@@ -182,7 +212,10 @@ class WorkerRunner:
                 input='input.png' if operation=='ocr' else None,input_bytes=input_bytes,input_sha256=input_hash,
                 output='result.json',limits=dict(cpu_threads=self.cpu_threads,max_pixels=wire.MAX_PIXELS,max_output_bytes=wire.MAX_RESULT)))
             notify(State.RUNNING,'選配 CPU 工作程序已啟動。')
-            phase=0;paused=None;cancel_since=None;terminal=None
+            phase=0
+            paused=None
+            cancel_since=None
+            terminal=None
             expected=[('progress','loading'),('ready',None),('progress','inference'),('progress','export'),('completed',None)]
             while terminal is None:
                 if cancel.is_set():
@@ -197,10 +230,14 @@ class WorkerRunner:
                     if self.permit is not None and not self.permit.is_set(): allowed,reason=False,'等待上層 RAM 調度。'
                     if not allowed:
                         if paused is None:
-                            paused=time.monotonic();signal('pause');notify(State.PAUSED,reason)
+                            paused=time.monotonic()
+                            signal('pause')
+                            notify(State.PAUSED,reason)
                         if time.monotonic()-paused>=self.resource_wait:raise WorkerError(reason+' 資源等待逾時。')
                     elif paused is not None:
-                        signal('resume');paused=None;notify(State.RUNNING,'資源恢復，繼續選配工作。')
+                        signal('resume')
+                        paused=None
+                        notify(State.RUNNING,'資源恢復，繼續選配工作。')
                 if transport_error.is_set():
                     if cancel.is_set():raise Cancelled('選配工作已取消。')
                     raise WorkerError('工作程序協定無效或訊息超量。')

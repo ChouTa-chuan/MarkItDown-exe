@@ -3066,8 +3066,8 @@
           {
             "id": "F1",
             "title": "啟動不再出現 cmd 視窗",
-            "status": "pending",
-            "note": "使用者 2026-12-16 同意做法 A（console=False 加 CREATE_NO_WINDOW）；待排入實作"
+            "status": "active",
+            "note": "做法 A 已實作並查驗通過，PR 待 hosted Windows 驗證；視窗程式在管線下的 stdout 行為與不彈窗需實機確認"
           },
           {
             "id": "F2",
