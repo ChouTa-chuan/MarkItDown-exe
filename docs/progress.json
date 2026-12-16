@@ -4,7 +4,7 @@
   "tests_passed": 1786,
   "headline": "B3-6d 完成：公開簡中範例比較 v4／v6（合計 v6 較少、逐頁 18 頁較多）、簡中限制文字改為「僅以公開範例驗證」，候選重新固定為 X′（69d3a7c）並完成 hosted 審閱、觀測與重綁；只報告，未上傳、未簽署；cpu 旗標 (F,T,T,F)",
   "blocker": "B3-13 暫不上傳（使用者 2026-12-12），B4 與大階段 C 缺正式交付途徑；cpu runtime_sbom_complete 擋於 cpu-cpython／cpu-wheels，release_ready 擋於乾淨機驗收；稽核 `--git` 另有 2 列已知失敗（Qt 目錄×2，K2 例外）。",
-  "next": "選做事項已完成。B4 與大階段 C 缺交付途徑，待使用者決定（B3-13 暫不上傳）。X′ 保存 provenance 2027-03-12T20:19:24Z 到期，早於此請使用者決定。",
+  "next": "選做事項已完成。B4 與大階段 C 缺交付途徑，待使用者決定（B3-13 暫不上傳）。X′ 保存 provenance 2027-03-12T20:19:24Z 到期，早於此請使用者決定。 另規劃大階段 F（cmd 視窗修正與圖片獨立儲存，排在 X′ 交付之後）：F1 待使用者同意；F2 起依計畫；F7 等 X′ 交付確認。",
   "milestones": [
     {
       "id": "m0",
@@ -3055,6 +3055,73 @@
             "title": "GPU 實卡驗收",
             "status": "deferred",
             "note": "延後"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "title": "F · 冒煙回饋修正與圖片獨立儲存",
+        "goal": "修正 base 啟動多出 cmd 視窗；新增可選的圖片獨立儲存（預設關閉）；合成新候選 Y 交使用者實機確認。排在 X′ 交付之後。",
+        "items": [
+          {
+            "id": "F1",
+            "title": "啟動不再出現 cmd 視窗",
+            "status": "decide",
+            "note": "改打包方式須使用者同意，並選做法"
+          },
+          {
+            "id": "F2",
+            "title": "輸出交易：圖片資料夾與 .md 一起提交、衝突自動編號",
+            "status": "pending",
+            "note": "是否去掉原副檔名待使用者決定"
+          },
+          {
+            "id": "F3",
+            "title": "Word／PowerPoint／Excel 圖片另存",
+            "status": "pending"
+          },
+          {
+            "id": "F4",
+            "title": "PDF 內嵌圖片另存（精準與快速模式）",
+            "status": "pending"
+          },
+          {
+            "id": "F5",
+            "title": "PDF 圖表裁切（含向量圖表）",
+            "status": "pending",
+            "note": "工作量最大，可拆兩個 PR"
+          },
+          {
+            "id": "F6",
+            "title": "圖片另存開關（預設關）與設定",
+            "status": "pending"
+          },
+          {
+            "id": "F7a",
+            "title": "固定新候選 Y 與 hosted 審閱",
+            "status": "pending",
+            "note": "排在 X′ 交付之後"
+          },
+          {
+            "id": "F7b",
+            "title": "觀測與 provenance 保存",
+            "status": "pending"
+          },
+          {
+            "id": "F7c",
+            "title": "重綁登記表與稽核",
+            "status": "pending"
+          },
+          {
+            "id": "F7d",
+            "title": "base 重建與 cpu 報告（不簽署、不上傳）",
+            "status": "pending"
+          },
+          {
+            "id": "F7e",
+            "title": "實體 Windows 冒煙確認",
+            "status": "test",
+            "note": "需使用者實機"
           }
         ]
       }
