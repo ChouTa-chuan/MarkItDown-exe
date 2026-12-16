@@ -68,12 +68,24 @@ class BaseRecoveryTests(unittest.TestCase):
 
     def test_entry_stops_before_diagnostics_or_report_creation(self):
         (self.bundle/catalog.PENDING).write_bytes(b'pending');report=self.root/'must-not-exist.json'
+        # hosted CI 會設 GITHUB_ACTIONS=true（此時不彈對話框）；本測試要驗證一般機器的對話框分支，先清掉並於結束時還原。
+        environment=patch.dict(os.environ);environment.start();self.addCleanup(environment.stop)
+        os.environ.pop('GITHUB_ACTIONS',None)
         with patch.object(sys,'frozen',True,create=True),patch.object(sys,'executable',str(self.bundle/catalog.ENTRY)), \
              patch.object(sys,'argv',['app','--self-test','--report',str(report)]),patch('multiprocessing.freeze_support'), \
-             patch('desktop_app.diagnostics.main') as diagnostic,patch('sys.stderr',new_callable=io.StringIO) as output:
+             patch('desktop_app.diagnostics.main') as diagnostic,patch('sys.stderr',new_callable=io.StringIO) as output, \
+             patch('ctypes.windll',create=True) as windll:
             with self.assertRaises(SystemExit) as caught:runpy.run_path(str(ROOT/'packaging/desktop_entry.py'),run_name='__main__')
-        self.assertEqual(caught.exception.code,3);diagnostic.assert_not_called()
-        self.assertFalse(report.exists());self.assertIn('安裝尚未完成',output.getvalue())
+        self.assertEqual(caught.exception.code,3)
+        diagnostic.assert_not_called()
+        self.assertFalse(report.exists())
+        # Windows 以原生對話框顯示（測試中攔截，不得真的彈出）；其他平台退回 stderr。
+        if sys.platform=='win32':
+            windll.user32.MessageBoxW.assert_called_once()
+            self.assertIn('安裝尚未完成',windll.user32.MessageBoxW.call_args.args[1])
+            self.assertNotIn('安裝尚未完成',output.getvalue())
+        else:
+            self.assertIn('安裝尚未完成',output.getvalue())
 
     @unittest.skipIf(sys.platform=='win32','Linux platform refusal')
     def test_wrong_platform_never_starts_installer_or_queries_registry(self):

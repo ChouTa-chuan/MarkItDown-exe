@@ -77,5 +77,10 @@ analysis.datas += [('desktop_app/data/'+p.relative_to(assets).as_posix(),str(p),
 pyz = PYZ(analysis.pure)
 name = 'MarkItDownBase' if profile['native_ocr_integrated'] else 'MarkItDownBaseCore'
 # frozen 會隔離外部 Python 環境；直接固定 UTF-8 mode，讓四語 CLI／子程序診斷不依賴系統 locale。
-exe = EXE(pyz, analysis.scripts, [('X utf8', None, 'OPTION')], exclude_binaries=True, name=name, console=True, upx=False)
+# console=False：基本包不開黑色 cmd 視窗；外部 console 子程序由 desktop_app.process_flags 加 CREATE_NO_WINDOW。選配 ocr-worker 另檔維持 console=True。
+# disable_windowed_traceback=True 保留但無法阻止對話框：它只去掉 bootloader 的 traceback 文字，視窗模式的未處理例外仍會彈出
+# 「Unhandled exception」模態對話框（hosted 第三輪診斷已證實）。實際處理在 packaging/desktop_entry.py：GUI 啟動的例外由入口攔截，
+# 寫 stderr 後以結束碼 1 自行退出；這個參數只是無害的額外保險。
+exe = EXE(pyz, analysis.scripts, [('X utf8', None, 'OPTION')], exclude_binaries=True, name=name, console=False,
+          disable_windowed_traceback=True, upx=False)
 bundle = COLLECT(exe, analysis.binaries, analysis.datas, name=name, upx=False)
