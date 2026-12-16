@@ -77,5 +77,6 @@ analysis.datas += [('desktop_app/data/'+p.relative_to(assets).as_posix(),str(p),
 pyz = PYZ(analysis.pure)
 name = 'MarkItDownBase' if profile['native_ocr_integrated'] else 'MarkItDownBaseCore'
 # frozen 會隔離外部 Python 環境；直接固定 UTF-8 mode，讓四語 CLI／子程序診斷不依賴系統 locale。
-exe = EXE(pyz, analysis.scripts, [('X utf8', None, 'OPTION')], exclude_binaries=True, name=name, console=True, upx=False)
+# console=False：基本包不開黑色 cmd 視窗；外部 console 子程序由 desktop_app.process_flags 加 CREATE_NO_WINDOW。選配 ocr-worker 另檔維持 console=True。
+exe = EXE(pyz, analysis.scripts, [('X utf8', None, 'OPTION')], exclude_binaries=True, name=name, console=False, upx=False)
 bundle = COLLECT(exe, analysis.binaries, analysis.datas, name=name, upx=False)

@@ -14,6 +14,7 @@ import time
 
 from ..core import Cancelled
 from .. import models
+from ..process_flags import no_window_flags
 from ..resources import MIB, snapshot
 from ..settings import Settings, _read, load_settings, save_settings
 
@@ -60,7 +61,7 @@ def native_command(command, cancel, *, timeout=12):
     with tempfile.TemporaryFile() as output, tempfile.TemporaryFile() as errors:
         child = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=output, stderr=errors,
             shell=False, env={**os.environ,'OMP_THREAD_LIMIT':'1','OMP_NUM_THREADS':'1'},
-            creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+            creationflags=no_window_flags())
         started = time.monotonic()
         try:
             while child.poll() is None:
@@ -70,14 +71,17 @@ def native_command(command, cancel, *, timeout=12):
                     raise RuntimeError('基本引擎診斷輸出超過限制。')
             if cancel.is_set(): raise Cancelled('首次檢查已取消。')
             if child.returncode != 0: raise RuntimeError(f'基本引擎執行失敗，exitcode={child.returncode}。')
-            output.seek(0); raw=output.read(65537)
+            output.seek(0)
+            raw=output.read(65537)
             if len(raw)>65536 or os.fstat(errors.fileno()).st_size>65536: raise RuntimeError('基本引擎輸出超過限制。')
             return raw.decode('utf-8',errors='replace')
         finally:
             if child.poll() is None:
                 child.terminate()
                 try: child.wait(timeout=1)
-                except subprocess.TimeoutExpired: child.kill(); child.wait(timeout=2)
+                except subprocess.TimeoutExpired:
+                    child.kill()
+                    child.wait(timeout=2)
 
 
 def probe_engine(settings, directory, cancel, check=lambda:None, *, which=shutil.which):
@@ -85,7 +89,9 @@ def probe_engine(settings, directory, cancel, check=lambda:None, *, which=shutil
     executable=settings.ocr_executable
     origin='使用者既有設定' if executable is not None else '本機 PATH'
     data=settings.ocr_data_dir
-    version=''; languages=(); samples=[]
+    version=''
+    languages=()
+    samples=[]
     try:
         check()
         from ..bundled_ocr import bindings, ORIGIN, LANGUAGES
@@ -104,7 +110,8 @@ def probe_engine(settings, directory, cancel, check=lambda:None, *, which=shutil
             for candidate in (Path(directory)/'models/tesseract-four-language-managed',
                               Path(directory)/'models/tesseract-managed',Path(directory)/'models/tesseract'):
                 if candidate.is_dir() and all(value=='valid' for value in models.inspect(candidate).values()):
-                    data=str(candidate.absolute()); break
+                    data=str(candidate.absolute())
+                    break
             if data is None and os.environ.get('TESSDATA_PREFIX'):
                 data=os.environ['TESSDATA_PREFIX']
         data_args=['--tessdata-dir',data] if data is not None else []
@@ -123,7 +130,8 @@ def probe_engine(settings, directory, cancel, check=lambda:None, *, which=shutil
             if language not in required:continue
             name,manifest_name=stem+'.png',stem+'.json'
             check()
-            reference=json.loads((asset_root/manifest_name).read_bytes()); path=asset_root/name
+            reference=json.loads((asset_root/manifest_name).read_bytes())
+            path=asset_root/name
             if hashlib.sha256(path.read_bytes()).hexdigest()!=reference['sha256']: raise RuntimeError('合成健康樣本完整性異常。')
             expected=reference.get('expected',reference.get('reference'))
             with tempfile.TemporaryDirectory(prefix='markitdown-setup-health-') as temporary:
@@ -165,16 +173,22 @@ class SetupSession:
         cancel=cancel if cancel is not None else Event()
         def check():
             if cancel.is_set(): raise Cancelled('首次檢查已取消。')
-        check(); observation=read_snapshot(); advice=recommend_ram(observation)
+        check()
+        observation=read_snapshot()
+        advice=recommend_ram(observation)
         effective=self.settings if self.existing else replace(self.settings,reserve_mib=advice.reserve_mib)
         def admitted():
-            check(); allowed,reason=effective.policy().admit(read_snapshot(),256*MIB)
+            check()
+            allowed,reason=effective.policy().admit(read_snapshot(),256*MIB)
             if not allowed: raise RuntimeError(reason+' 基本引擎檢查尚未完成，可稍後重試。')
         # RAM 不足也能返回建議與未就緒原因，不阻擋文字功能或儲存完成標記。
-        try: admitted(); engine=probe(effective,self.path.parent,cancel,admitted)
+        try:
+            admitted()
+            engine=probe(effective,self.path.parent,cancel,admitted)
         except Cancelled: raise
         except Exception as exc: engine=EngineObservation(False,None,None,'未啟動','',(),(),str(exc))
-        check(); return SetupReport(advice,engine,self.existing)
+        check()
+        return SetupReport(advice,engine,self.existing)
 
     def complete(self,report,*,apply_ram=False,apply_engine=False):
         if not isinstance(report,SetupReport): raise ValueError('請先完成本機檢查。')
@@ -186,5 +200,6 @@ class SetupSession:
             result=replace(result,ocr_executable=result.ocr_executable if result.ocr_executable is not None else report.engine.executable,
                            ocr_data_dir=result.ocr_data_dir if result.ocr_data_dir is not None else report.engine.data_dir)
         save_settings(result,self.path,expected_raw=self.raw)
-        self.raw=_read(self.path); self.settings=result
+        self.raw=_read(self.path)
+        self.settings=result
         return result

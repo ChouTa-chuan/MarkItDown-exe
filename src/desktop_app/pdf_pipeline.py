@@ -9,6 +9,8 @@ import subprocess
 import tempfile
 import time
 
+from .process_flags import no_window_flags
+
 
 @dataclass(frozen=True)
 class PageDecision:
@@ -43,7 +45,8 @@ def _run_ocr(image, checkpoint, progress, dpi, executable=None, data_dir=None, *
     # Windows frozen 的預設診斷編碼可能是 CP1252；模型清單標頭含中文路徑，須明確解碼。
     # 容錯只限診斷標頭／錯誤，真正 OCR 本文仍以 UTF-8 嚴格讀取。
     available = subprocess.run([executable, "--list-langs", *data_args], capture_output=True,
-                               text=True, encoding='utf-8', errors='replace', timeout=10, check=True).stdout.splitlines()[1:]
+                               text=True, encoding='utf-8', errors='replace', timeout=10, check=True,
+                               creationflags=no_window_flags()).stdout.splitlines()[1:]
     available = {name.strip() for name in available}
     if languages is not None and not set(languages)<=available:
         raise RuntimeError('缺少所選 OCR 語言模型：'+'、'.join(name for name in languages if name not in available)+'；未改用其他語言。')
@@ -65,7 +68,8 @@ def _run_ocr(image, checkpoint, progress, dpi, executable=None, data_dir=None, *
         # 原生錯誤輸出導向暫存檔，避免 PIPE 滿載卡住取消；日誌不記錄辨識全文。
         with (Path(directory) / "stderr.txt").open("w+b") as errors:
             child = subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=errors,
-                                     env={**os.environ, "OMP_THREAD_LIMIT": os.environ.get("OMP_THREAD_LIMIT", "1")})
+                                     env={**os.environ, "OMP_THREAD_LIMIT": os.environ.get("OMP_THREAD_LIMIT", "1")},
+                                     creationflags=no_window_flags())
             started = time.monotonic()
             try:
                 while child.poll() is None:
@@ -166,7 +170,9 @@ def _native_columns(page, text, words=None, checkpoint=lambda:None):
         return page.filter(lambda obj: obj.get('object_type')!='char' or
                            (top<=(obj['top']+obj['bottom'])/2<bottom and
                             left<=(obj['x0']+obj['x1'])/2<right)).extract_text() or ''
-    parts=[];reordered=False;start=0
+    parts=[]
+    reordered=False
+    start=0
     for top,bottom in [*separators,(page.height,page.height)]:
         checkpoint()
         band=[w for w in words if start<=(w['top']+w['bottom'])/2<top]
@@ -185,7 +191,8 @@ def _native_columns(page, text, words=None, checkpoint=lambda:None):
     if reordered:
         output=[]
         for part in parts:
-            checkpoint();output.append(extract(*part))
+            checkpoint()
+            output.append(extract(*part))
         return '\n\n'.join(part for part in output if part), "偵測到中央留白，分區按左欄再右欄排列；跨欄標題與頁尾保留，請核對閱讀順序。"
     return text, None
 
@@ -275,7 +282,8 @@ def pdf_chunks(source, checkpoint, progress, reports, executable=None, data_dir=
                         from .borderless import infer_tables
                         from .table_continuation import TableFragment, boundary_text, possible_continuation
                         tables = page.find_tables()
-                        entries=[];filtered=page
+                        entries=[]
+                        filtered=page
                         for number,table in enumerate(sorted(tables,key=lambda table:(table.bbox[1],table.bbox[0])),1):
                             rendered=render_table(page,table,checkpoint)
                             filtered=filtered.filter(lambda obj,claimed=rendered.claimed_char_ids:id(obj) not in claimed)

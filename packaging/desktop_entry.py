@@ -1,6 +1,46 @@
 """打包程式入口：先處理子程序啟動，再載入自我檢查、CLI 或 Qt。"""
 import multiprocessing
+import os
 import sys
+
+# 錯誤對話框的 Windows 常數：MB_ICONERROR、MB_SETFOREGROUND。
+MB_ICONERROR = 0x10
+MB_SETFOREGROUND = 0x10000
+
+
+def ensure_standard_streams():
+    """基本包為 GUI 子系統，無主控台時 sys.stdin／stdout／stderr 會是 None。
+
+    標準函式庫的 print 與 argparse 對 None 串流有容忍，但並非所有第三方程式庫都容忍（例如直接呼叫
+    write、flush 或 fileno 的套件）。因此在入口統一把缺少的串流改接 devnull 作為防禦；
+    有主控台時三者都存在，本函式不做任何事，行為與原來相同。
+    每個程序（包括 spawn 的多程序子程序）啟動時都會先執行本檔頂層，所以放在頂層而非 __main__ 區塊內。
+    """
+    for name, mode in (('stdin', 'r'), ('stdout', 'w'), ('stderr', 'w')):
+        if getattr(sys, name) is None:
+            try:
+                setattr(sys, name, open(os.devnull, mode, encoding='utf-8'))
+            except OSError:
+                pass
+
+
+def show_error(message, platform=sys.platform):
+    """Windows 無主控台時唯一看得到的錯誤通道是原生對話框；對話框失敗或非 Windows 退回 stderr。
+
+    hosted CI（GITHUB_ACTIONS=true，與 repo 其他 CI 判斷一致）沒有人會按確定，模態對話框會讓
+    無人值守的執行卡到逾時，因此 CI 只寫 stderr，不顯示對話框。
+    """
+    if platform == 'win32' and os.environ.get('GITHUB_ACTIONS') != 'true':
+        try:
+            import ctypes
+            ctypes.windll.user32.MessageBoxW(None, message, 'MarkItDown', MB_ICONERROR | MB_SETFOREGROUND)
+            return
+        except Exception:
+            pass
+    print(message, file=sys.stderr)
+
+
+ensure_standard_streams()
 
 
 def installation_incomplete(executable, frozen):
@@ -15,7 +55,7 @@ if __name__ == "__main__":
     multiprocessing.freeze_support()
     # 尚未修復的安裝不能進入診斷／轉換；只檢查本程式目錄，不讀取使用者文件。
     if installation_incomplete(sys.executable,getattr(sys,'frozen',False)):
-        print('安裝尚未完成，請重新執行原安裝程式完成修復。',file=sys.stderr)
+        show_error('安裝尚未完成，請重新執行原安裝程式完成修復。')
         raise SystemExit(3)
     if '--self-test' in sys.argv:
         sys.argv.remove('--self-test')

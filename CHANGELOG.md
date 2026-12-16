@@ -4,6 +4,8 @@
 
 ## 更新中
 
+- F1：base 改為視窗程式（`console=False`），子程序補 `CREATE_NO_WINDOW`，安裝未完成提示改對話框（hosted CI 改寫 stderr）；新增 21 測試，`EXPECTED_TESTS` 1833。與 X′ 脫鉤，待 hosted Windows 驗證；從 cmd 執行 `--cli` 不再顯示輸出。
+
 - 進度頁新增大階段 F（cmd 視窗修正、圖片獨立儲存、新候選 Y）；STATUS.md C 節改用 F 編號並記 planner 計畫要點（尚未實作）。
 
 - STATUS.md 記錄圖片獨立儲存的使用者決定與 planner 分階段（尚未實作）。
