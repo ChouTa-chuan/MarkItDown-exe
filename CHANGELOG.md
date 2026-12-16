@@ -4,6 +4,7 @@
 
 ## 更新中
 
+- 進度頁校正：更新日期、環境說明、測試總數（1789→1812，依 CI 預期數；略過數沿用 3，未重新核對）與標題。
 - F1：base 改為視窗程式（`console=False`），子程序補 `CREATE_NO_WINDOW`，安裝未完成提示改對話框（hosted CI 改寫 stderr）；新增 40 測試，`EXPECTED_TESTS` 1853；入口自行攔截 GUI 啟動例外（結束碼 1，非 CI 的 Windows 顯示友善對話框）；缺 Qt 控制組輸出改導向檔案並於逾時蒐集診斷；Qt 替換驗收缺 Qt6Core 的判定改為結束碼加檔案狀態（不再要求輸出文字）、`base.spec` 加 `disable_windowed_traceback`。與 X′ 脫鉤，待 hosted Windows 驗證；從 cmd 執行 `--cli` 不再顯示輸出。
 
 - 進度頁新增大階段 F（cmd 視窗修正、圖片獨立儲存、新候選 Y）；STATUS.md C 節改用 F 編號並記 planner 計畫要點（尚未實作）。
