@@ -4,6 +4,8 @@
 
 ## 更新中
 
+- STATUS.md 記錄圖片獨立儲存的使用者決定與 planner 分階段（尚未實作）。
+
 - STATUS.md C 節排入「cmd 視窗」項（使用者 2026-12-16 指示，尚未實作）。
 
 - 新增 base 冒煙測試證據（日常機新標準帳戶，非乾淨機；`docs/development-records/runs/b3-win-smoke-2026-12-15`）與使用者回饋整理 `docs/user-feedback-b3-win-smoke-2026-12-15.md`；未改程式、未關閉乾淨機驗收、未上傳或簽署。
