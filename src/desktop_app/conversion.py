@@ -85,6 +85,10 @@ def _convert_document(request, checkpoint, progress, collector, *, component_con
     progress("載入本機轉換器")
     from markitdown import MarkItDown
     converter = MarkItDown(enable_plugins=False)
+    # 只有圖片收集器啟用（save_images 為真）時才註冊 Office 圖片子類別；關閉時不註冊，輸出維持原行為。
+    if collector is not None:
+        from . import office_images
+        office_images.register(converter)
     checkpoint()
     progress("解析文件（原生套件可能無法立即暫停）")
     result = converter.convert_local(str(request.source.resolve()))
@@ -173,6 +177,11 @@ def _write_chunks(request, chunks, checkpoint, progress, assets=None, sink=None,
         if collector is not None:
             staged = collector.staged_dir
             placeholder = collector.placeholder if staged is not None else None
+            # 收集到圖片但最終文字沒有任何佔位（例如掛鉤失敗、整張退回原生表示）：不提交孤兒資產資料夾。
+            if staged is not None and not image_assets.file_contains(temporary, placeholder):
+                collector.warnings.append("圖片未被文字引用，未建立圖片資料夾。")
+                collector.discard()
+                staged, placeholder = None, None
         else:
             staged, placeholder = assets, None
         if collector is not None and collector.warnings:
