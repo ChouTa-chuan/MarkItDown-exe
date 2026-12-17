@@ -263,7 +263,7 @@
     "2026-12-15 已在日常機新建標準帳戶做 base 冒煙測試（非乾淨機，不關閉乾淨機項目）；RAM 偏低時轉檔逾時失敗，見 b3-win-smoke-2026-12-15。",
     "本頁為可離線開啟的資料快照，不會自動連線取得最新狀態。"
   ],
-  "tests_run": 1909,
+  "tests_run": 1957,
   "tests_expected_failures": 0,
   "component_rollout": {
     "version": "0.4",
@@ -3072,24 +3072,29 @@
           {
             "id": "F2",
             "title": "輸出交易：圖片資料夾與 .md 一起提交、衝突自動編號",
-            "status": "active",
-            "note": "實作並查驗通過，PR 待 hosted 驗證；去副檔名＋一律自動編號（使用者 2026-12-17）"
+            "status": "done",
+            "note": "已合併（PR 139）；去副檔名＋一律自動編號（使用者 2026-12-17）",
+            "pr": 139
           },
           {
             "id": "F3",
             "title": "Word／PowerPoint／Excel 圖片另存",
-            "status": "pending"
+            "status": "done",
+            "pr": 141,
+            "note": "已合併（PR 141）；掛鉤失敗退回原生並警告；docx／xlsx alt 無法取得；開關於 F6 才接上"
           },
           {
             "id": "F3a",
             "title": "圖片資產共用基礎（收集器與提交時佔位改寫）",
-            "status": "active",
-            "note": "實作並查驗通過，PR 待 hosted 驗證；F3、F4 依賴它"
+            "status": "done",
+            "note": "已合併（PR 140）；F3、F4 共用",
+            "pr": 140
           },
           {
             "id": "F4",
             "title": "PDF 內嵌圖片另存（精準與快速模式）",
-            "status": "pending"
+            "status": "active",
+            "note": "PR 142：精準與快速模式；已查驗兩輪，待 hosted 驗證；向量圖表待 F5"
           },
           {
             "id": "F5",

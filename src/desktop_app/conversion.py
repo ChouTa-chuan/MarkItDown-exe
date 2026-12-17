@@ -87,8 +87,10 @@ def _convert_document(request, checkpoint, progress, collector, *, component_con
     converter = MarkItDown(enable_plugins=False)
     pdf_images_converter = None
     if collector is not None:
-        # 只在要求保存圖片時註冊 PDF 包裝器（F4）；收集器為 None 時這段不執行，其他格式路徑不變。
+        # 只在要求保存圖片時註冊圖片轉換器（F3 Office、F4 PDF 快速模式）；收集器為 None 時不執行，輸出維持原行為。
+        from . import office_images
         from .pdf_images import register_fast_pdf_images
+        office_images.register(converter)
         pdf_images_converter = register_fast_pdf_images(converter, collector, checkpoint)
     checkpoint()
     progress("解析文件（原生套件可能無法立即暫停）")
@@ -181,6 +183,11 @@ def _write_chunks(request, chunks, checkpoint, progress, assets=None, sink=None,
         if collector is not None:
             staged = collector.staged_dir
             placeholder = collector.placeholder if staged is not None else None
+            # 收集到圖片但最終文字沒有任何佔位（例如掛鉤失敗、整張退回原生表示）：不提交孤兒資產資料夾。
+            if staged is not None and not image_assets.file_contains(temporary, placeholder):
+                collector.warnings.append("圖片未被文字引用，未建立圖片資料夾。")
+                collector.discard()
+                staged, placeholder = None, None
         else:
             staged, placeholder = assets, None
         if collector is not None and collector.warnings:

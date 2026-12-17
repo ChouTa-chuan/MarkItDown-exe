@@ -4,6 +4,8 @@
 
 ## 更新中
 
+- F3／F4：Office 與 PDF 內嵌圖片另存（`office_images.py`、`pdf_images.py`）；開關尚未接上（F6），關閉時輸出不變；新增測試後 `EXPECTED_TESTS` 1957；向量圖表待 F5。
+
 - F3a：新增圖片資產共用基礎（`image_assets.py`、提交層佔位改寫）；預設關閉、沒有任何格式接上，輸出不變；新增 35 測試，`EXPECTED_TESTS` 1909；併入新候選 Y。
 
 - 新增 `docs/clean-machine-test-manual.md`：另一台電腦當乾淨機的 base 測試手冊（步驟、觀察點、結果記錄表）；只整理步驟，不代表已驗收。

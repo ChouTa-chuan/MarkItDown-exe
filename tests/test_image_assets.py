@@ -12,7 +12,14 @@ from unittest.mock import patch
 
 from markdownify import markdownify
 
-from desktop_app import conversion, image_assets
+# 收集器啟用時 convert_document 會註冊 Office 圖片子類別（見 office_images）；此處的假 markitdown 需要
+# 真實的 markitdown 套件來定義子類別，因此與 test_office_images 相同，必要時把 vendor 路徑加入 sys.path。
+import importlib.util
+import pathlib
+if importlib.util.find_spec("markitdown") is None:
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "vendor" / "markitdown" / "src"))
+
+from desktop_app import conversion, image_assets, office_images  # noqa: E402,F401
 from desktop_app.conversion import _write_chunks, convert_text
 from desktop_app.core import Cancelled, Request
 from desktop_app.image_assets import ImageCollector, collecting, current, folder_link_prefix, normalize_extension
@@ -361,9 +368,9 @@ class CommitTests(unittest.TestCase):
         with collecting(self.root, enabled=True) as collector:
             collector.add(PNG, "png")
             published = convert_text(request, self.noop, collector=collector)
-            # convert_text 只寫正文；這裡確認收集器仍能讓同組資產提交（正文沒有引用圖片時仍會建立資料夾）。
+            # convert_text 只寫正文、沒有引用圖片；提交層只在文字含佔位時才提交資產，因此不建立資料夾。
         self.assertEqual(Path(published).name, "來源.md")
-        self.assertTrue((self.root / "來源_images" / "img-0001.png").exists())
+        self.assertFalse((self.root / "來源_images").exists())
 
 
 class ConvertDocumentIntegrationTests(unittest.TestCase):
@@ -384,7 +391,7 @@ class ConvertDocumentIntegrationTests(unittest.TestCase):
                 pass
 
             def register_converter(self, *_args, **_kwargs):
-                # 與真正的 MarkItDown 介面相同（F4 的 PDF 包裝器在收集器啟用時註冊）；替身不實際使用它。
+                # 收集器啟用時 office_images／pdf_images 會呼叫此方法；替身不需要真的登錄。
                 pass
 
             def convert_local(self, _path):
