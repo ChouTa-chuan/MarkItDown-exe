@@ -198,6 +198,25 @@ def collecting(directory, *, enabled: bool, **limits):
         collector.discard()
 
 
+def file_contains(path, needle: str) -> bool:
+    """串流檢查檔案文字是否含有 needle；跨區塊的部分以尾端重疊保留，不把整份檔讀進記憶體。
+
+    提交層用它確認圖片佔位真的出現在最終 .md 中：掛鉤失敗或被跳過時，文字可能完全沒有連結，
+    此時不應提交圖片資料夾（否則會變成無人引用的孤兒資料夾）。
+    """
+    keep = len(needle) - 1
+    carry = ""
+    with open(path, encoding="utf-8", newline="") as reader:
+        while True:
+            block = reader.read(_CHUNK)
+            if not block:
+                return False
+            buffer = carry + block
+            if needle in buffer:
+                return True
+            carry = buffer[-keep:] if keep > 0 else ""
+
+
 def rewrite_placeholder(source, target, placeholder: str, replacement: str):
     """把 source 串流複製到新建立的 target，並把每個佔位換成 replacement。
 
