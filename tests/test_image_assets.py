@@ -391,7 +391,7 @@ class ConvertDocumentIntegrationTests(unittest.TestCase):
                 pass
 
             def register_converter(self, *_args, **_kwargs):
-                # 收集器啟用時 office_images.register 會呼叫此方法；假轉換器不需要真的登錄。
+                # 收集器啟用時 office_images／pdf_images 會呼叫此方法；替身不需要真的登錄。
                 pass
 
             def convert_local(self, _path):

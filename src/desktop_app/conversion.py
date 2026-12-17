@@ -85,13 +85,19 @@ def _convert_document(request, checkpoint, progress, collector, *, component_con
     progress("載入本機轉換器")
     from markitdown import MarkItDown
     converter = MarkItDown(enable_plugins=False)
-    # 只有圖片收集器啟用（save_images 為真）時才註冊 Office 圖片子類別；關閉時不註冊，輸出維持原行為。
+    pdf_images_converter = None
     if collector is not None:
+        # 只在要求保存圖片時註冊圖片轉換器（F3 Office、F4 PDF 快速模式）；收集器為 None 時不執行，輸出維持原行為。
         from . import office_images
+        from .pdf_images import register_fast_pdf_images
         office_images.register(converter)
+        pdf_images_converter = register_fast_pdf_images(converter, collector, checkpoint)
     checkpoint()
     progress("解析文件（原生套件可能無法立即暫停）")
     result = converter.convert_local(str(request.source.resolve()))
+    if pdf_images_converter is not None:
+        # MarkItDown 會吞掉轉換器內的例外，取消在包裝器內被記下，這裡重新拋出（見 FastPdfImageConverter）。
+        pdf_images_converter.raise_if_cancelled()
     checkpoint()
     markdown = result.text_content
     _write_chunks(request, (markdown[i:i+64*1024] for i in range(0, len(markdown), 64*1024)),
