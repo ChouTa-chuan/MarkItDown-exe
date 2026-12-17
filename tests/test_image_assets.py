@@ -383,6 +383,10 @@ class ConvertDocumentIntegrationTests(unittest.TestCase):
             def __init__(self, **_):
                 pass
 
+            def register_converter(self, *_args, **_kwargs):
+                # 與真正的 MarkItDown 介面相同（F4 的 PDF 包裝器在收集器啟用時註冊）；替身不實際使用它。
+                pass
+
             def convert_local(self, _path):
                 result = FakeResult()
                 result.text_content = produce()

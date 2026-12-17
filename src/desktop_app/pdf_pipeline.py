@@ -9,6 +9,7 @@ import subprocess
 import tempfile
 import time
 
+from . import image_assets
 from .process_flags import no_window_flags
 
 
@@ -208,6 +209,8 @@ def pdf_chunks(source, checkpoint, progress, reports, executable=None, data_dir=
     onnx = None
     previous_tail = None
     geos_record_written = False
+    # 圖片收集器由 conversion.convert_document 在請求期間設定；沒有（save_images 關閉）時為 None。
+    collector = image_assets.current()
     try:
         with pdfplumber.open(source) as document:
             for index, page in enumerate(document.pages):
@@ -319,6 +322,23 @@ def pdf_chunks(source, checkpoint, progress, reports, executable=None, data_dir=
                         elif analysis.words is not None:
                             text,column_warning=_native_columns(page,text,analysis.words,checkpoint)
                             if column_warning:warnings.append(column_warning)
+                    # 內嵌圖片（F4）：只在原生文字頁取出並附在該頁文字之後；OCR 頁不另存整頁影像。
+                    # collector 為 None（save_images 關閉）時完全不進入這段，輸出與原行為相同。
+                    # 圖片說明以「註」輸出、不加入 warnings，因此不計入品質提醒數。
+                    image_links = []
+                    image_notes = []
+                    if route == "native" and collector is not None:
+                        from .pdf_images import image_failure_note, safe_page_links
+                        from .core import Cancelled
+                        try:
+                            if renderer is None:
+                                renderer = pypdfium2.PdfDocument(str(source))
+                            image_links, image_notes = safe_page_links(renderer, index, page.images,
+                                                                       collector, checkpoint)
+                        except Cancelled:
+                            raise
+                        except Exception as error:  # 本頁圖片階段出錯只影響圖片，文字照常輸出。
+                            image_links, image_notes = [], [image_failure_note(error)]
                     reports.append({"page": index+1, "route": route, "warnings": warnings})
                     component=managed.provenance if route=='ocr' and managed is not None else None
                     if component: reports[-1]['component']=component
@@ -335,7 +355,12 @@ def pdf_chunks(source, checkpoint, progress, reports, executable=None, data_dir=
                             geos_record_written = True
                     for warning in warnings:
                         yield f"> ⚠ 第 {index+1} 頁：{warning}\n\n"
+                    for note in image_notes:
+                        yield f"> 註：第 {index+1} 頁：{note}\n\n"
                     yield text.strip() + "\n\n"
+                    if image_links:
+                        # 依頁面上的位置（由上到下）排列，已在 page_image_links 排序；這裡只整段輸出。
+                        yield "\n\n".join(image_links) + "\n\n"
                 finally:
                     previous_tail=next_tail
                     page.close()
