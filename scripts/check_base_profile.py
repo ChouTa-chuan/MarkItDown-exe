@@ -103,7 +103,7 @@ def accept(fixtures, output):
         assert window.job is not None and not window.job.isRunning()
         assert len(window.job.outcomes) == 3 and all(item.state == State.COMPLETED for item in window.job.outcomes)
         for name in ['文件.docx', '原生.pdf', '中文.txt']:
-            assert (gui/(name+'.md')).read_bytes() == (output/(name+'.md')).read_bytes()
+            assert (gui/(Path(name).stem+'.md')).read_bytes() == (output/(name+'.md')).read_bytes()
         assert window.grab().save(str(output/'desktop-base-profile.png'))
     finally:
         if window.job and window.job.isRunning():

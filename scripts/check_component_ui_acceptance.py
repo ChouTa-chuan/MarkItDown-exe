@@ -108,7 +108,7 @@ def acceptance(package, output):
             window.start(); deadline=time.monotonic()+30
             while window.job.isRunning() and time.monotonic()<deadline: app.processEvents(); time.sleep(0.01)
             require(not window.job.isRunning(),'Basic conversion timed out'); app.processEvents()
-            require((root/'output/來源.txt.md').read_bytes()==source.read_bytes(),'Basic conversion changed')
+            require((root/'output/來源.md').read_bytes()==source.read_bytes(),'Basic conversion changed')
             dialog.close(); app.processEvents(); window.grab().save(str(output/'desktop-with-component-entry.png'))
         finally:
             if dialog.busy(): dialog.cancel(); dialog.job.wait(15000)

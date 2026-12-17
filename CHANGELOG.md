@@ -6,6 +6,8 @@
 
 - 新增 `docs/clean-machine-test-manual.md`：另一台電腦當乾淨機的 base 測試手冊（步驟、觀察點、結果記錄表）；只整理步驟，不代表已驗收。
 
+- F2 輸出命名與交易（分支 `claude/f2-output-naming`，未提交）：桌面輸出名去掉原副檔名（`報告.pdf` → `報告.md`）；同名既有輸出自動編號為 `名稱(1).md`…（上限 9999）；CLI 明確指定的目的地維持既有檔即拒絕。提交層以排他建立搶號並支援圖片資產資料夾整組提交（預設關）；路徑超過 259 字元於轉換前失敗；outcome 回傳實際輸出路徑。
+
 - 進度頁校正：更新日期、環境說明、測試總數（1789→1812，依 CI 預期數；略過數沿用 3，未重新核對）與標題。
 - F1：base 改為視窗程式（`console=False`），子程序補 `CREATE_NO_WINDOW`，安裝未完成提示改對話框（hosted CI 改寫 stderr）；新增 40 測試，`EXPECTED_TESTS` 1853；入口自行攔截 GUI 啟動例外（結束碼 1，非 CI 的 Windows 顯示友善對話框）；缺 Qt 控制組輸出改導向檔案並於逾時蒐集診斷；Qt 替換驗收缺 Qt6Core 的判定改為結束碼加檔案狀態（不再要求輸出文字）、`base.spec` 加 `disable_windowed_traceback`。與 X′ 脫鉤，待 hosted Windows 驗證；從 cmd 執行 `--cli` 不再顯示輸出。
 

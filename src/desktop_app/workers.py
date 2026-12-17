@@ -31,7 +31,9 @@ def worker(request, cancel, permit, messages, component_context=None,policy=None
             component_context=component_context,policy=policy,cancel=cancel,permit=permit,
             owner_pid=owner_pid,resource_wait=resource_wait,
             record_component=lambda evidence:messages.put(('component',evidence)),
-            resource_event=lambda state,message:messages.put(('worker_state',(state.value,message))))
+            resource_event=lambda state,message:messages.put(('worker_state',(state.value,message))),
+            # 實際輸出路徑（可能因自動編號與 request.destination 不同）先於終態送回父程序。
+            sink=lambda path:messages.put(("output", os.fspath(path))))
         messages.put(("completed", summary or ""))
     except Cancelled as exc:
         messages.put(("cancelled", str(exc)))
