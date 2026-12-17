@@ -38,6 +38,9 @@ class Request:
     auto_number: bool = False
     # 是否同時發布圖片資產資料夾 `<主檔名>_images`。目前沒有任何產生圖片的程式，預設關。
     save_images: bool = False
+    # 是否把 PDF 精準模式偵測到的向量圖表區域裁切成 PNG 另存（F5a）。
+    # 只有 save_images 也為真時才生效；save_images 為假時本欄位被忽略，輸出與原行為相同。預設關閉。
+    crop_figures: bool = False
 
 
 @dataclass(frozen=True)

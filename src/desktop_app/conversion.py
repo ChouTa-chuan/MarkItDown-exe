@@ -77,7 +77,8 @@ def _convert_document(request, checkpoint, progress, collector, *, component_con
                                              request.ocr_executable, request.ocr_data_dir,
                                              request.ocr_backend, request.device, request.cpu_threads,
                                              request.vram_budget_mib,managed=managed,
-                                             languages=request.ocr_languages), checkpoint, output_progress, sink=sink,
+                                             languages=request.ocr_languages,
+                                             crop_figures=request.crop_figures), checkpoint, output_progress, sink=sink,
                           collector=collector)
         warnings = sum(len(report["warnings"]) for report in reports)
         return f"逐頁分析 {len(reports)} 頁，OCR {sum(r['route'] == 'ocr' for r in reports)} 頁，品質提醒 {warnings} 項。"

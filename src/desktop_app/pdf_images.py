@@ -3,7 +3,7 @@
 責任與界線：
 - 只做「取出影像位元組並寫入收集器」。輸出資料夾與檔名由提交層決定（見 image_assets、conversion）。
 - 只處理 PDF 內嵌的影像物件（pdfium 的 image page object）。向量圖表、以路徑繪製的圖形抓不到，
-  這是已知限制（版面裁切與向量圖表偵測屬 F5）。有保存圖片的頁面會以「註」說明，這類說明不計入品質提醒數。
+  這是已知限制；啟用「裁切向量圖表」時由 pdf_figures（F5a）偵測並裁切，未啟用時維持這段說明。有保存圖片的頁面會以「註」說明，這類說明不計入品質提醒數。
 - 精準模式（pdf_pipeline.py）與快速模式（MarkItDown 的 pdfminer 路徑，見 FastPdfImageConverter）共用同一套取出規則。
 
 使用的套件：pypdfium2（取影像與解碼）、pdfplumber（只讀影像字典的 SMask／Decode 等旗標）、Pillow（PNG 編碼）。
@@ -41,7 +41,7 @@ SLIVER_WARN_COUNT = 8
 
 # 說明文字前綴：圖片相關的「註」不計入品質提醒數，與文字的「⚠ 提醒」區分。
 NOTE_PREFIX = "註"
-# 已知限制：向量圖表不是影像物件，抓不到；只在有保存圖片的頁面註明，不做偵測（F5）。
+# 已知限制：向量圖表不是影像物件，抓不到；只在有保存圖片的頁面註明。啟用裁切（F5a）時改由 pdf_figures 說明。
 VECTOR_NOTE = "內嵌圖片已另存；向量圖表（非影像物件）不會被擷取，請對照原頁。"
 _JPEG_SOF_MARKERS = {0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF}
 
@@ -171,10 +171,13 @@ def _visual_top(page_box, rotation, left, bottom, right, top):
     return min(values)
 
 
-def page_image_links(pdfium_doc, index, plumber_images, collector, checkpoint):
-    """取出第 index 頁（從 0 起算）的內嵌圖片，回傳（依視覺頂端排序的圖片語法列表, 說明列表）。
+def page_image_entries(pdfium_doc, index, plumber_images, collector, checkpoint, covered=None):
+    """取出第 index 頁（從 0 起算）的內嵌圖片，回傳（依視覺頂端排序的 (頂端, 圖片語法) 列表, 說明列表, 是否有圖）。
 
-    說明列表只放「註」性質的文字，不含品質提醒。呼叫端負責在 pdfium 與 pdfplumber 物件上的外層錯誤處理。
+    covered：可選判斷函式，輸入 pdfium 用戶空間的邊界 (left, bottom, right, top)；回傳真者本張不存，
+    留給版面裁切（F5a，見 pdf_figures）。必須在寫入收集器之前判斷，否則會留下無人引用的孤兒圖。
+    說明列表只放「註」性質的文字，不含 VECTOR_NOTE，由呼叫端決定是否加入。
+    呼叫端負責在 pdfium 與 pdfplumber 物件上的外層錯誤處理。
     """
     from pypdfium2 import PdfiumError
     from pypdfium2 import raw as pdfium_c
@@ -199,6 +202,8 @@ def page_image_links(pdfium_doc, index, plumber_images, collector, checkpoint):
                 px_w, px_h = obj.get_px_size()
                 if px_w < MIN_PIXELS or px_h < MIN_PIXELS:
                     continue
+                if covered is not None and covered(left, bottom, right, top):
+                    continue
                 if width and height and (width / height >= SLIVER_RATIO or height / width >= SLIVER_RATIO):
                     slivers += 1
                 try:
@@ -218,10 +223,19 @@ def page_image_links(pdfium_doc, index, plumber_images, collector, checkpoint):
         page.close()
     if slivers >= SLIVER_WARN_COUNT:
         notes.append(f"同頁有 {slivers} 張細長圖，疑似掃描被切成多條拼接；已逐張保存，未拼接，請對照原頁。")
+    found.sort(key=lambda item: item[0])
+    return found, notes, bool(found)
+
+
+def page_image_links(pdfium_doc, index, plumber_images, collector, checkpoint):
+    """原有介面：回傳（依視覺頂端排序的圖片語法列表, 說明列表）；有圖時加上 VECTOR_NOTE。
+
+    快速模式與未啟用版面裁切的精準模式使用；行為與 F4 完全相同。
+    """
+    entries, notes, found = page_image_entries(pdfium_doc, index, plumber_images, collector, checkpoint)
     if found:
         notes.append(VECTOR_NOTE)
-    found.sort(key=lambda item: item[0])
-    return [link for _, link in found], notes
+    return [link for _, link in entries], notes
 
 
 def safe_page_links(pdfium_doc, index, plumber_images, collector, checkpoint):
