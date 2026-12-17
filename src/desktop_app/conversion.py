@@ -7,6 +7,8 @@
   刻意不採「先檢查不存在、再建立」，那個順序有競態。
 - 有圖片資產時，.md 與 `<主檔名>_images` 視為同一組：先建立資料夾並搬入資產，最後才建立 .md；
   .md 失敗就把資產搬回暫存、移除新資料夾，再試下一號。使用者不會看到缺圖的正式 .md。
+- 圖片連結的佔位在每個候選號都改寫成該號的資料夾名稱（串流改寫到另一個暫存檔再連結），
+  所以 `名稱(1).md` 內的連結指向 `名稱(1)_images/`。
 - 取消或失敗時，暫存 .md 與暫存資產一律清除，不留下正式結果。
 """
 import os
@@ -14,6 +16,7 @@ from pathlib import Path
 import shutil
 import tempfile
 
+from . import image_assets
 from .core import Request, Quality, OutputPathTooLong
 
 # Windows 一般路徑上限為 260 字元（含結尾 NUL），因此完整路徑最多 259 個 UTF-16 字元。
@@ -23,7 +26,7 @@ MAX_NUMBERED_OUTPUTS = 9999
 ASSET_FOLDER_SUFFIX = "_images"
 
 
-def convert_text(request: Request, checkpoint, progress=lambda stage: None, sink=None):
+def convert_text(request: Request, checkpoint, progress=lambda stage: None, sink=None, collector=None):
     """在固定大小的文字處理邊界接受暫停或取消；回傳實際輸出路徑。"""
     with request.source.open(encoding="utf-8-sig", newline="") as source:
         def chunks():
@@ -32,16 +35,27 @@ def convert_text(request: Request, checkpoint, progress=lambda stage: None, sink
                 if not block:
                     break
                 yield block
-        return _write_chunks(request, chunks(), checkpoint, progress, sink=sink)
+        return _write_chunks(request, chunks(), checkpoint, progress, sink=sink, collector=collector)
 
 
 def convert_document(request: Request, checkpoint, progress=lambda stage: None, *, component_context=None,
                      policy=None,cancel=None,permit=None,owner_pid=None,resource_wait=30,record_component=lambda evidence:None,
                      resource_event=None, sink=None):
+    # 圖片收集器只在 save_images 為真時存在；整個請求期間由 contextvar 提供給格式轉換器
+    # （F3 的 Office 子類別、F4 的 PDF 流程），結束時不論成敗都會清除暫存（見 image_assets.collecting）。
+    with image_assets.collecting(request.destination.absolute().parent, enabled=request.save_images) as collector:
+        return _convert_document(request, checkpoint, progress, collector, component_context=component_context,
+                                 policy=policy, cancel=cancel, permit=permit, owner_pid=owner_pid,
+                                 resource_wait=resource_wait, record_component=record_component,
+                                 resource_event=resource_event, sink=sink)
+
+
+def _convert_document(request, checkpoint, progress, collector, *, component_context, policy, cancel, permit,
+                      owner_pid, resource_wait, record_component, resource_event, sink):
     # sink 會在提交成功後收到實際輸出路徑；自動編號時它可能不是 request.destination。
     if request.source.suffix.lower() in {".txt", ".md"}:
         # 文字路徑不回傳摘要（與原行為相同）；convert_text 回傳的是輸出路徑，不能當成訊息傳出。
-        convert_text(request, checkpoint, progress, sink=sink)
+        convert_text(request, checkpoint, progress, sink=sink, collector=collector)
         return None
     if request.source.suffix.lower() == ".pdf" and request.quality == Quality.PRECISE:
         from .devices import ocr_backend
@@ -63,7 +77,8 @@ def convert_document(request: Request, checkpoint, progress=lambda stage: None, 
                                              request.ocr_executable, request.ocr_data_dir,
                                              request.ocr_backend, request.device, request.cpu_threads,
                                              request.vram_budget_mib,managed=managed,
-                                             languages=request.ocr_languages), checkpoint, output_progress, sink=sink)
+                                             languages=request.ocr_languages), checkpoint, output_progress, sink=sink,
+                          collector=collector)
         warnings = sum(len(report["warnings"]) for report in reports)
         return f"逐頁分析 {len(reports)} 頁，OCR {sum(r['route'] == 'ocr' for r in reports)} 頁，品質提醒 {warnings} 項。"
     checkpoint()
@@ -76,7 +91,7 @@ def convert_document(request: Request, checkpoint, progress=lambda stage: None, 
     checkpoint()
     markdown = result.text_content
     _write_chunks(request, (markdown[i:i+64*1024] for i in range(0, len(markdown), 64*1024)),
-                  checkpoint, progress, sink=sink)
+                  checkpoint, progress, sink=sink, collector=collector)
 
 
 def default_destination(directory: Path, source: Path) -> Path:
@@ -124,17 +139,22 @@ def _candidates(destination: Path, auto_number: bool):
             yield destination.with_name(f"{destination.stem}({number}){destination.suffix}")
 
 
-def _write_chunks(request, chunks, checkpoint, progress, assets=None, sink=None):
+def _write_chunks(request, chunks, checkpoint, progress, assets=None, sink=None, collector=None):
     """把文字區塊寫入暫存並交易式提交，回傳實際輸出的 .md 路徑。
 
-    assets 是呼叫端已寫好的資產暫存目錄（必須與輸出同一磁碟）。只有 request.save_images 為真時
-    才會發布成 `<主檔名>_images`；沒有資產時不建立資料夾。成功或失敗，暫存目錄都由本函式清除。
+    兩種資產來源擇一：
+    - collector：圖片收集器（正式路徑）。提交時才讀取它的暫存資料夾與佔位；沒有圖片就不建立資料夾，
+      文字也不會含佔位，輸出與無圖片時逐位元組相同。
+    - assets：呼叫端已寫好的資產暫存目錄（既有測試與舊呼叫的介面），不做佔位改寫。
+    只有 request.save_images 為真時才會發布成 `<主檔名>_images`。成功或失敗，暫存目錄都由本函式清除。
     sink 若提供，會在提交成功後以實際路徑呼叫。
     """
+    if collector is not None and assets is not None:
+        raise ValueError("collector 與 assets 只能擇一。")
     destination = request.destination.absolute()
     temporary = None
     try:
-        if assets is not None and not request.save_images:
+        if (assets is not None or collector is not None) and not request.save_images:
             raise ValueError("資產目錄只能在 save_images 為真時提交。")
         checkpoint()
         destination.parent.mkdir(parents=True, exist_ok=True)
@@ -149,7 +169,15 @@ def _write_chunks(request, chunks, checkpoint, progress, assets=None, sink=None)
             os.fsync(output.fileno())
         checkpoint()
         progress("提交輸出")
-        published = _publish(request, temporary, assets)
+        # 沒有圖片時 staged 為 None，佔位也不會出現在文字中，因此不傳佔位，輸出與原本逐位元組相同。
+        if collector is not None:
+            staged = collector.staged_dir
+            placeholder = collector.placeholder if staged is not None else None
+        else:
+            staged, placeholder = assets, None
+        if collector is not None and collector.warnings:
+            progress("圖片提醒：" + "；".join(collector.warnings[:3]))
+        published = _publish(request, temporary, staged, placeholder)
     finally:
         if hasattr(chunks, "close"):
             chunks.close()
@@ -157,20 +185,28 @@ def _write_chunks(request, chunks, checkpoint, progress, assets=None, sink=None)
             temporary.unlink(missing_ok=True)
         if assets is not None:
             shutil.rmtree(assets, ignore_errors=True)
+        if collector is not None:
+            collector.discard()
     if sink is not None:
         sink(published)
     return published
 
 
-def _publish(request, temporary, assets):
+def _publish(request, temporary, assets, placeholder=None):
     """依候選名稱交易式提交一組輸出；每一號都先搶佔，遇到既有項目就回滾並換下一號。
 
     既有連結（含懸空連結）也視為既有項目：mkdir 與 link 都不會跟隨連結，因此不會覆寫連結目標。
+    有佔位（placeholder）時，每一號都把佔位串流改寫成該號的資料夾名稱，寫到同目錄的新暫存檔再連結；
+    改寫檔用完即刪，原暫存 .md 保留給下一號使用。
     """
     destination = request.destination.absolute()
     for candidate in _candidates(destination, request.auto_number):
         ensure_output_path_length(candidate)
         folder = asset_folder_for(candidate) if assets is not None else None
+        # 只是加速：明顯已存在的號碼先略過，避免為它搬移整組資產再回滾。
+        # 正確性仍由下方 os.mkdir／os.link 的排他判定負責（檢查與建立之間仍可能被他人搶先）。
+        if os.path.lexists(candidate) or (folder is not None and os.path.lexists(folder)):
+            continue
         if folder is not None:
             ensure_output_path_length(folder)
             try:
@@ -178,11 +214,20 @@ def _publish(request, temporary, assets):
             except FileExistsError:
                 continue
         moved = []
+        linked = None
         try:
             if assets is not None:
                 _move_assets(assets, folder, moved)
+            source = temporary
+            if placeholder is not None:
+                if folder is None:
+                    raise RuntimeError("有圖片佔位但沒有資產資料夾，這是內部錯誤。")
+                linked = temporary.with_name(temporary.stem + "-linked.tmp")
+                image_assets.rewrite_placeholder(temporary, linked, placeholder,
+                                                 image_assets.folder_link_prefix(folder.name))
+                source = linked
             # 同磁碟硬連結以排他方式提交；目的地已存在或不支援時直接失敗，避免覆寫既有輸出。
-            os.link(temporary, candidate)
+            os.link(source, candidate)
             return candidate
         except FileExistsError:
             # 這號被他人搶走，只是換號；若回滾也失敗，必須明確報錯，不能默默留下半套資料夾。
@@ -197,6 +242,9 @@ def _publish(request, temporary, assets):
             except OSError as rollback_error:
                 original.add_note(f"圖片資料夾回滾也失敗，請手動檢查：{folder}（{rollback_error}）")
             raise
+        finally:
+            if linked is not None:
+                linked.unlink(missing_ok=True)
     if not request.auto_number:
         raise FileExistsError(f"輸出檔或圖片資料夾已存在，未覆寫：{destination}")
     raise FileExistsError(
