@@ -223,7 +223,9 @@ class OutputCommitTests(unittest.TestCase):
             return real_rmdir(path, *args, **kwargs)
 
         request = self.request("out.md", auto_number=True, save_images=True)
-        with patch.object(conversion.os, "rmdir", side_effect=failing_rmdir):
+        # 模擬競態：預先檢查時看不到 out.md（os.path.lexists 為假），衝突只在 os.link 才發生。
+        with patch.object(conversion.os, "rmdir", side_effect=failing_rmdir), \
+                patch.object(conversion.os.path, "lexists", return_value=False):
             with self.assertRaises(OSError) as caught:
                 _write_chunks(request, iter([self.body]), self.noop, progress, assets=assets)
         # 換號時回滾失敗不可默默留下半套資料夾：明確報錯，並保留衝突與回滾兩段原因。
@@ -239,7 +241,9 @@ class OutputCommitTests(unittest.TestCase):
                 (self.root / "out.md").write_text("other", encoding="utf-8")
 
         request = self.request("out.md", auto_number=True, save_images=True)
-        published = _write_chunks(request, iter([self.body]), self.noop, progress, assets=assets)
+        # 同上：預先檢查看不到衝突，才能走到 os.link 失敗後的回滾與換號路徑。
+        with patch.object(conversion.os.path, "lexists", return_value=False):
+            published = _write_chunks(request, iter([self.body]), self.noop, progress, assets=assets)
         self.assertEqual(published.name, "out(1).md")
         self.assertEqual((self.root / "out.md").read_text(encoding="utf-8"), "other")
         self.assertFalse((self.root / "out_images").exists())
