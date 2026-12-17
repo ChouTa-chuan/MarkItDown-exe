@@ -56,7 +56,8 @@ class DesktopTests(unittest.TestCase):
             self.fail("Desktop worker timed out")
         self.app.processEvents()
         self.assertEqual(self.window.files.topLevelItem(0).text(1), "完成")
-        target = self.root / "output" / "來源.txt.md"
+        # 桌面預設輸出名去掉原副檔名：來源.txt → 來源.md（無法在本機執行 Qt 測試，需 CI 驗證）。
+        target = self.root / "output" / "來源.md"
         self.assertEqual(target.read_text(encoding="utf-8"), source.read_text(encoding="utf-8"))
         self.assertIn("繁體中文測試", self.window.preview.toPlainText())
         self.assertTrue(self.window.start_button.isEnabled())
@@ -143,12 +144,15 @@ class DesktopTests(unittest.TestCase):
 
     def test_external_model_dialog_is_read_only_and_does_not_start_download(self):
         from desktop_app.model_dialog import ModelDialog
-        directory = self.root / '自備模型';directory.mkdir()
-        target = directory / 'eng.traineddata';target.write_bytes(b'user data')
+        directory = self.root / '自備模型'
+        directory.mkdir()
+        target = directory / 'eng.traineddata'
+        target.write_bytes(b'user data')
         dialog = ModelDialog(directory, managed_directory=self.root / 'managed')
         self.assertFalse(dialog.download.isEnabled())
         self.assertFalse(dialog.remove_button.isEnabled())
-        dialog.start();dialog.remove()
+        dialog.start()
+        dialog.remove()
         self.assertIsNone(dialog.job)
         self.assertEqual(target.read_bytes(), b'user data')
         self.assertIn('只讀', dialog.status.text())
@@ -157,7 +161,8 @@ class DesktopTests(unittest.TestCase):
     def test_unreadable_future_settings_are_not_overwritten_by_save_button(self):
         raw = b'{"schema_version":99}'
         self.window.settings_path.write_bytes(raw)
-        self.window.load_preferences();self.window.save_preferences()
+        self.window.load_preferences()
+        self.window.save_preferences()
         self.assertEqual(self.window.settings_path.read_bytes(), raw)
         self.assertIn('儲存失敗', self.window.status.text())
 
@@ -167,7 +172,9 @@ class DesktopTests(unittest.TestCase):
         raw = dict(schema_version=5, ocr_executable=' C:/自備引擎/tesseract.exe ',
                    ocr_data_dir='relative/中文模型', ocr_backend='onnx_verify', cpu_threads=3)
         self.window.settings_path.write_text(json.dumps(raw), encoding='utf-8')
-        self.window.load_preferences();self.window.reserve.setValue(768);self.window.save_preferences()
+        self.window.load_preferences()
+        self.window.reserve.setValue(768)
+        self.window.save_preferences()
         actual = load_settings(self.window.settings_path)
         self.assertEqual(actual.ocr_executable, raw['ocr_executable'])
         self.assertEqual(actual.ocr_data_dir, raw['ocr_data_dir'])

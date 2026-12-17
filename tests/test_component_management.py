@@ -308,7 +308,7 @@ class ManagementDialogTests(ManagementFixture, unittest.TestCase):
         deadline=time.monotonic()+15
         while window.job.isRunning() and time.monotonic()<deadline: self.app.processEvents(); time.sleep(0.01)
         self.assertFalse(window.job.isRunning()); self.app.processEvents()
-        self.assertEqual((self.root/'output/中文.txt.md').read_text(),source.read_text())
+        self.assertEqual((self.root/'output/中文.md').read_text(),source.read_text())
         self.assertTrue(window.components_button.isEnabled())
 
     def test_desktop_opens_dialog_with_current_resource_preferences(self):

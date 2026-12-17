@@ -64,13 +64,16 @@ class SettingsMigrationTests(MigrationDirectoryTests):
                     b'{"schema_version":99,"schema_version":5}',
                     b'{"schema_version":6,"component_preferences":[{"capability":"ocr.text","component_id":"a","ready":true}]}'):
             with self.subTest(raw=raw):
-                path = self.root / 'bad.json';path.write_bytes(raw)
+                path = self.root / 'bad.json'
+                path.write_bytes(raw)
                 with self.assertRaises(ValueError):save_settings(Settings(), path)
                 self.assertEqual(path.read_bytes(), raw)
                 self.assertEqual(list(self.root.glob('*.bak')), [])
 
     def test_failed_upgrade_replace_preserves_old_and_backup(self):
-        path = self.root / '設定.json';raw = b'{"schema_version":5,"cpu_threads":2}';path.write_bytes(raw)
+        path = self.root / '設定.json'
+        raw = b'{"schema_version":5,"cpu_threads":2}'
+        path.write_bytes(raw)
         with patch('desktop_app.settings.os.replace', side_effect=OSError('disk failure')):
             with self.assertRaises(OSError):save_settings(load_settings(path), path)
         self.assertEqual(path.read_bytes(), raw)
@@ -78,21 +81,28 @@ class SettingsMigrationTests(MigrationDirectoryTests):
         self.assertEqual(list(self.root.glob('.settings-*')), [])
 
     def test_backup_failure_preserves_old_and_leaves_no_temporary(self):
-        path = self.root / '設定.json';raw = b'{"schema_version":3}';path.write_bytes(raw)
+        path = self.root / '設定.json'
+        raw = b'{"schema_version":3}'
+        path.write_bytes(raw)
         with patch('desktop_app.settings.os.link', side_effect=OSError('no space')):
             with self.assertRaises(OSError):save_settings(load_settings(path), path)
         self.assertEqual(path.read_bytes(), raw)
         self.assertEqual(list(self.root.glob('.settings-*')), [])
 
     def test_backup_collision_is_preserved_and_not_trusted(self):
-        path = self.root / '設定.json';raw = b'{"schema_version":5}';path.write_bytes(raw)
+        path = self.root / '設定.json'
+        raw = b'{"schema_version":5}'
+        path.write_bytes(raw)
         backup = path.with_name(path.name + '.pre-v5-' + hashlib.sha256(raw).hexdigest()[:16] + '.bak')
         backup.write_bytes(b'user data')
         with self.assertRaises(ValueError):save_settings(load_settings(path), path)
-        self.assertEqual(path.read_bytes(), raw);self.assertEqual(backup.read_bytes(), b'user data')
+        self.assertEqual(path.read_bytes(), raw)
+        self.assertEqual(backup.read_bytes(), b'user data')
 
     def test_existing_matching_backup_can_be_reused(self):
-        path = self.root / '設定.json';raw = b'{"schema_version":5}';path.write_bytes(raw)
+        path = self.root / '設定.json'
+        raw = b'{"schema_version":5}'
+        path.write_bytes(raw)
         save_settings(load_settings(path), path)
         backup = next(self.root.glob('*.bak'))
         path.write_bytes(raw)
@@ -118,12 +128,15 @@ class SettingsMigrationTests(MigrationDirectoryTests):
         self.assertEqual(set(self.root.iterdir()), {path})
 
     def test_oversize_save_is_rejected_without_changing_old_file(self):
-        path = self.root / '設定.json';save_settings(Settings(), path);old = path.read_bytes()
+        path = self.root / '設定.json'
+        save_settings(Settings(), path)
+        old = path.read_bytes()
         with self.assertRaises(ValueError):save_settings(Settings(ocr_data_dir='a'*65536), path)
         self.assertEqual(path.read_bytes(), old)
 
     def test_save_does_not_overwrite_concurrent_future_schema(self):
-        path = self.root / 'settings.json';save_settings(Settings(), path)
+        path = self.root / 'settings.json'
+        save_settings(Settings(), path)
         original_fsync = os.fsync
         future = b'{"schema_version":99}'
         def concurrent_update(descriptor):
@@ -144,7 +157,8 @@ class LegacyAdapterTests(MigrationDirectoryTests):
         self.spec = dict(source='test', commit='test', license='test',
                          files={name:hashlib.sha256(data).hexdigest() for name,data in self.files.items()})
         mocked = patch('desktop_app.models.manifest', return_value=self.spec)
-        mocked.start();self.addCleanup(mocked.stop)
+        mocked.start()
+        self.addCleanup(mocked.stop)
         self.registry = ComponentRegistry(self.root / '登錄')
         self.directory = self.root / '模型'
 
@@ -157,20 +171,26 @@ class LegacyAdapterTests(MigrationDirectoryTests):
         (self.directory / '自備筆記.txt').write_text('保留')
 
     def test_external_verified_models_are_referenced_without_ownership_or_copy(self):
-        self.seed();before={p.name:p.read_bytes() for p in self.directory.iterdir()}
+        self.seed()
+        before={p.name:p.read_bytes() for p in self.directory.iterdir()}
         adapter=LegacyModelsAdapter(self.directory,self.registry)
         result=adapter.observe()
-        self.assertTrue(result.models_available);self.assertFalse(result.engine_ready);self.assertFalse(result.owned)
+        self.assertTrue(result.models_available)
+        self.assertFalse(result.engine_ready)
+        self.assertFalse(result.owned)
         record=self.registry.get_model_reference(result.reference_id)
-        self.assertEqual(record.origin,'external');self.assertEqual(record.directory,str(self.directory))
+        self.assertEqual(record.origin,'external')
+        self.assertEqual(record.directory,str(self.directory))
         for action in (adapter.install,adapter.remove):
             with self.assertRaises(PermissionError):action()
         self.assertEqual({p.name:p.read_bytes() for p in self.directory.iterdir()},before)
         self.assertFalse(self.registry.payloads.exists())
 
     def test_preexisting_default_location_is_not_implicitly_owned(self):
-        self.seed();adapter=LegacyModelsAdapter(self.directory,self.registry,managed=True)
-        self.assertTrue(adapter.observe().models_available);self.assertFalse(adapter.can_install())
+        self.seed()
+        adapter=LegacyModelsAdapter(self.directory,self.registry,managed=True)
+        self.assertTrue(adapter.observe().models_available)
+        self.assertFalse(adapter.can_install())
         with self.assertRaises(PermissionError):adapter.install(opener=self.opener)
         self.assertFalse((self.directory / OWNER_FILE).exists())
 
@@ -179,15 +199,20 @@ class LegacyAdapterTests(MigrationDirectoryTests):
         self.assertTrue(adapter.install(opener=self.opener).models_available)
         self.assertTrue(adapter.owns_directory())
         adapter.install(opener=lambda *a,**k:self.fail('cached models must not download'))
-        unknown=self.directory / '自備筆記.txt';unknown.write_text('保留')
+        unknown=self.directory / '自備筆記.txt'
+        unknown.write_text('保留')
         result=adapter.remove()
-        self.assertFalse(result.models_available);self.assertTrue(unknown.exists())
+        self.assertFalse(result.models_available)
+        self.assertTrue(unknown.exists())
         self.assertTrue((self.directory / OWNER_FILE).exists())
 
     def test_cancelled_managed_download_can_resume_without_partial_files(self):
-        adapter=LegacyModelsAdapter(self.directory,self.registry,managed=True);cancel=Event();cancel.set()
+        adapter=LegacyModelsAdapter(self.directory,self.registry,managed=True)
+        cancel=Event()
+        cancel.set()
         with self.assertRaises(Cancelled):adapter.install(cancel,opener=self.opener)
-        self.assertTrue(adapter.owns_directory());self.assertEqual(len(list(self.directory.iterdir())),1)
+        self.assertTrue(adapter.owns_directory())
+        self.assertEqual(len(list(self.directory.iterdir())),1)
         self.assertTrue(adapter.install(opener=self.opener).models_available)
 
     def test_bad_download_is_not_adopted_or_marked_valid(self):
@@ -197,25 +222,31 @@ class LegacyAdapterTests(MigrationDirectoryTests):
         self.assertEqual(list(self.directory.glob('.model-*')),[])
 
     def test_tampered_owned_payload_is_never_overwritten_or_removed(self):
-        adapter=LegacyModelsAdapter(self.directory,self.registry,managed=True);adapter.install(opener=self.opener)
-        target=self.directory / 'eng.traineddata';target.write_bytes(b'modified')
+        adapter=LegacyModelsAdapter(self.directory,self.registry,managed=True)
+        adapter.install(opener=self.opener)
+        target=self.directory / 'eng.traineddata'
+        target.write_bytes(b'modified')
         self.assertFalse(adapter.observe().models_available)
         with self.assertRaises(ValueError):adapter.install(opener=self.opener)
         with self.assertRaises(ValueError):adapter.remove()
         self.assertEqual(target.read_bytes(),b'modified')
 
     def test_receipt_is_bound_to_path_and_manifest_not_directory_name(self):
-        adapter=LegacyModelsAdapter(self.directory,self.registry,managed=True);adapter.install(opener=self.opener)
-        other=self.root / 'copy';shutil.copytree(self.directory,other)
+        adapter=LegacyModelsAdapter(self.directory,self.registry,managed=True)
+        adapter.install(opener=self.opener)
+        other=self.root / 'copy'
+        shutil.copytree(self.directory,other)
         copied=LegacyModelsAdapter(other,self.registry,managed=True)
         self.assertFalse(copied.owns_directory())
         with self.assertRaises(PermissionError):copied.remove()
-        receipt=self.directory / OWNER_FILE;receipt.write_text('{}')
+        receipt=self.directory / OWNER_FILE
+        receipt.write_text('{}')
         self.assertFalse(adapter.owns_directory())
         with self.assertRaises(PermissionError):adapter.remove()
 
     def test_forged_registry_origin_does_not_grant_ownership(self):
-        self.seed();adapter=LegacyModelsAdapter(self.directory,self.registry,managed=True)
+        self.seed()
+        adapter=LegacyModelsAdapter(self.directory,self.registry,managed=True)
         result=adapter.observe()
         with sqlite3.connect(self.registry.database) as db:
             db.execute("UPDATE model_references SET origin='managed' WHERE reference_id=?",(result.reference_id,))
@@ -223,7 +254,9 @@ class LegacyAdapterTests(MigrationDirectoryTests):
         with self.assertRaises(PermissionError):adapter.remove()
 
     def test_modified_external_reference_revokes_data_availability_after_reopen(self):
-        self.seed();adapter=LegacyModelsAdapter(self.directory,self.registry);adapter.observe()
+        self.seed()
+        adapter=LegacyModelsAdapter(self.directory,self.registry)
+        adapter.observe()
         (self.directory / 'eng.traineddata').unlink()
         reopened=LegacyModelsAdapter(self.directory,ComponentRegistry(self.registry.directory)).observe()
         self.assertFalse(reopened.models_available)
@@ -231,23 +264,28 @@ class LegacyAdapterTests(MigrationDirectoryTests):
 
     def test_missing_external_directory_is_not_created(self):
         result=LegacyModelsAdapter(self.directory,self.registry).observe()
-        self.assertFalse(result.models_available);self.assertFalse(self.directory.exists())
+        self.assertFalse(result.models_available)
+        self.assertFalse(self.directory.exists())
 
     def test_linked_external_directory_is_not_followed_or_modified(self):
-        self.seed();link=self.root / '連結'
+        self.seed()
+        link=self.root / '連結'
         try:link.symlink_to(self.directory,target_is_directory=True)
         except OSError as exc:self.skipTest(str(exc))
         adapter=LegacyModelsAdapter(link,self.registry,managed=True)
-        self.assertFalse(adapter.observe().models_available);self.assertFalse(adapter.can_install())
+        self.assertFalse(adapter.observe().models_available)
+        self.assertFalse(adapter.can_install())
         with self.assertRaises(PermissionError):adapter.install(opener=self.opener)
         self.assertEqual((self.directory / 'eng.traineddata').read_bytes(),self.payload)
 
     def test_registry_v1_migration_preserves_original_component_rows(self):
         from test_components import descriptor
-        spec=descriptor();self.registry.register(spec)
+        spec=descriptor()
+        self.registry.register(spec)
         with sqlite3.connect(self.registry.database) as db:
             before=db.execute('SELECT * FROM components').fetchall()
-            db.execute('DROP TABLE model_references');db.execute('PRAGMA user_version=1')
+            db.execute('DROP TABLE model_references')
+            db.execute('PRAGMA user_version=1')
         reopened=ComponentRegistry(self.registry.directory)
         self.assertEqual(reopened.get(*spec.key).spec,spec)
         with sqlite3.connect(reopened.database) as db:
@@ -263,7 +301,8 @@ class LegacyAdapterTests(MigrationDirectoryTests):
         self.registry.register(descriptor())
         with sqlite3.connect(self.registry.database) as db:
             before=db.execute('SELECT * FROM components').fetchall()
-            db.execute('DROP TABLE model_references');db.execute('PRAGMA user_version=1')
+            db.execute('DROP TABLE model_references')
+            db.execute('PRAGMA user_version=1')
         original_connect=sqlite3.connect
         class FaultyConnection(sqlite3.Connection):
             def execute(self, sql, *args, **kwargs):
@@ -299,7 +338,7 @@ class OCRPathRegressionTests(MigrationDirectoryTests):
                 before = path.read_bytes()
                 with patch('sys.argv', ['cli', 'input.txt', 'output.md', '--settings', str(path), *options]), \
                         patch('desktop_app.cli.Runner') as runner, patch('sys.stdout', new_callable=io.StringIO):
-                    runner.return_value.run.return_value = SimpleNamespace(state=State.COMPLETED, message='test')
+                    runner.return_value.run.return_value = SimpleNamespace(state=State.COMPLETED, message='test', output_path=None)
                     self.assertEqual(main(), 0)
                 self.assertIs(runner.call_args.kwargs['component_context'].geos_replacement_enabled, enabled)
                 self.assertEqual(path.read_bytes(), before)
@@ -313,7 +352,7 @@ class OCRPathRegressionTests(MigrationDirectoryTests):
         for options, quality in (([], Quality.FAST), (['--quality', 'precise'], Quality.PRECISE)):
             with patch('sys.argv', ['cli', 'input.txt', 'output.md', '--settings', str(path), *options]), \
                  patch('desktop_app.cli.Runner') as runner, patch('sys.stdout', new_callable=io.StringIO):
-                runner.return_value.run.return_value = SimpleNamespace(state=State.COMPLETED, message='test')
+                runner.return_value.run.return_value = SimpleNamespace(state=State.COMPLETED, message='test', output_path=None)
                 self.assertEqual(main(), 0)
                 request = runner.return_value.run.call_args.args[0]
                 self.assertEqual(request.quality, quality)
@@ -339,5 +378,7 @@ class OCRPathRegressionTests(MigrationDirectoryTests):
         directory=Path(os.environ['TESSDATA_PREFIX'])
         registry=ComponentRegistry(self.root / '登錄')
         result=LegacyModelsAdapter(directory,registry).observe()
-        self.assertTrue(result.models_available);self.assertFalse(result.owned);self.assertFalse(result.engine_ready)
+        self.assertTrue(result.models_available)
+        self.assertFalse(result.owned)
+        self.assertFalse(result.engine_ready)
         self.assertEqual(len(result.states),3)

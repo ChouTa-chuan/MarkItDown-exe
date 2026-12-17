@@ -1,6 +1,7 @@
 """批次應用服務：以 spawn 隔離工作，依 RAM 狀況協作暫停與恢復。"""
 import multiprocessing as mp
 import os
+from pathlib import Path
 from queue import Empty
 import time
 import math
@@ -19,6 +20,9 @@ class Outcome:
     state: State
     message: str = ""
     components: tuple[dict, ...] = ()
+    # 實際寫出的 .md 路徑（自動編號時可能是 `名稱(1).md`）；未寫出時為 None。
+    # 放在最後並給預設值，既有以位置參數建立的呼叫端不受影響。
+    output_path: Path | None = None
 
 
 class Runner:
@@ -67,6 +71,8 @@ class Runner:
             paused_since = None
             nested_paused = False
             terminal = None
+            # 工作程序在提交成功後先送出 output（實際路徑），再送出終態；佇列保序，終態帶上此路徑。
+            produced = None
             while True:
                 if cancel.is_set():
                     stop.set()
@@ -95,12 +101,15 @@ class Runner:
                     if kind == "progress":
                         notify(State.PAUSED if paused_since is not None or nested_paused else State.RUNNING, message)
                     elif kind=='worker_state':
-                        state,detail=message;nested_paused=state==State.PAUSED.value
+                        state,detail=message
+                        nested_paused=state==State.PAUSED.value
                         notify(State.PAUSED if paused_since is not None or nested_paused else State.RUNNING,detail)
                     elif kind=='component':
                         if len(components)<8: components.append(message)
+                    elif kind=='output':
+                        produced = Path(message)
                     else:
-                        terminal = Outcome(request, State(kind), message,tuple(components))
+                        terminal = Outcome(request, State(kind), message,tuple(components),produced)
                         break
                 except Empty:
                     if not process.is_alive():
@@ -113,10 +122,13 @@ class Runner:
                         if kind=='component':
                             if len(components)<8: components.append(message)
                         elif kind=='worker_state':
-                            state,detail=message;nested_paused=state==State.PAUSED.value
+                            state,detail=message
+                            nested_paused=state==State.PAUSED.value
                             notify(State.PAUSED if paused_since is not None or nested_paused else State.RUNNING,detail)
+                        elif kind=='output':
+                            produced = Path(message)
                         elif kind != "progress":
-                            terminal = Outcome(request, State(kind), message,tuple(components))
+                            terminal = Outcome(request, State(kind), message,tuple(components),produced)
                             break
             return terminal
         except Exception as exc:

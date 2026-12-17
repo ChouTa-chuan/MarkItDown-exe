@@ -1,7 +1,7 @@
 {
   "updated": "2026-12-16",
-  "environment": "Linux 完整回歸（CI，預期 1853 項，PR 137 的 Linux 完整回歸通過）與 hosted Windows base／cpu 驗證；2026-12-15 日常機新標準帳戶冒煙測試（非乾淨機，見 b3-win-smoke-2026-12-15）。",
-  "tests_passed": 1850,
+  "environment": "Linux 完整回歸（CI，預期 1874 項，PR 137 的 Linux 完整回歸通過）與 hosted Windows base／cpu 驗證；2026-12-15 日常機新標準帳戶冒煙測試（非乾淨機，見 b3-win-smoke-2026-12-15）。",
+  "tests_passed": 1871,
   "headline": "B3 工程階段完成（固定候選 X′＝69d3a7c，只報告、未上傳、未簽署，cpu 旗標 (F,T,T,F)）；2026-12-15 已做日常機新帳戶冒煙測試（非乾淨機）；已規劃大階段 F（cmd 視窗修正與圖片獨立儲存，排在 X′ 交付之後），F1 做法已同意、待實作",
   "blocker": "B3-13 暫不上傳（使用者 2026-12-12），B4 與大階段 C 缺正式交付途徑；cpu runtime_sbom_complete 擋於 cpu-cpython／cpu-wheels，release_ready 擋於乾淨機驗收；稽核 `--git` 另有 2 列已知失敗（Qt 目錄×2，K2 例外）。",
   "next": "選做事項已完成。B4 與大階段 C 缺交付途徑，待使用者決定（B3-13 暫不上傳）。X′ 保存 provenance 2027-03-12T20:19:24Z 到期，早於此請使用者決定。 另規劃大階段 F（cmd 視窗修正與圖片獨立儲存，排在 X′ 交付之後）：F1 待使用者同意；F2 起依計畫；F7 等 X′ 交付確認。",
@@ -263,7 +263,7 @@
     "2026-12-15 已在日常機新建標準帳戶做 base 冒煙測試（非乾淨機，不關閉乾淨機項目）；RAM 偏低時轉檔逾時失敗，見 b3-win-smoke-2026-12-15。",
     "本頁為可離線開啟的資料快照，不會自動連線取得最新狀態。"
   ],
-  "tests_run": 1853,
+  "tests_run": 1874,
   "tests_expected_failures": 0,
   "component_rollout": {
     "version": "0.4",
@@ -3067,13 +3067,13 @@
             "id": "F1",
             "title": "啟動不再出現 cmd 視窗",
             "status": "active",
-            "note": "做法 A 已實作並合併（PR 137，hosted 全過）；不彈窗實效待 F7e 實機確認，並將併入新候選 Y"
+            "note": "做法 A 已合併（PR 137，hosted 全過）；不彈窗實效待 F7e 實機確認"
           },
           {
             "id": "F2",
             "title": "輸出交易：圖片資料夾與 .md 一起提交、衝突自動編號",
-            "status": "pending",
-            "note": "是否去掉原副檔名待使用者決定"
+            "status": "active",
+            "note": "實作並查驗通過，PR 待 hosted 驗證；去副檔名＋一律自動編號（使用者 2026-12-17）"
           },
           {
             "id": "F3",

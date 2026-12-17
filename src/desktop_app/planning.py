@@ -1,4 +1,5 @@
 """轉換前驗證：檢查格式與裝置需求，建立保守 RAM 估算及處理計畫。"""
+from .conversion import asset_folder_for, ensure_output_directory, ensure_output_path_length
 from .core import Plan, Request, UnsupportedFormat, Quality
 from .resources import MIB
 
@@ -20,10 +21,18 @@ def analyze(request: Request) -> Plan:
     suffix = request.source.suffix.lower()
     if suffix not in {".txt", ".md", ".docx", ".pptx", ".xlsx", ".pdf", ".html", ".htm"}:
         raise UnsupportedFormat(f"尚未整合 {suffix or '無副檔名'} 格式。")
-    if request.source.resolve() == request.destination.resolve():
-        raise ValueError("輸出不得覆蓋來源。")
-    if request.destination.exists() or request.destination.is_symlink():
-        raise FileExistsError(request.destination)
+    # 明確指定的目的地（CLI）才在此拒絕既有檔與覆蓋來源；由程式決定檔名時交給提交層自動編號，
+    # 提交層用排他建立，同名既有檔（含來源本身）會自動換號，因此不需要在這裡預先檢查。
+    if not request.auto_number:
+        if request.source.resolve() == request.destination.resolve():
+            raise ValueError("輸出不得覆蓋來源。")
+        if request.destination.exists() or request.destination.is_symlink():
+            raise FileExistsError(request.destination)
+    # 路徑長度先於資料夾檢查，避免過長路徑在檔案系統呼叫時出現另一種錯誤。
+    ensure_output_path_length(request.destination)
+    if request.save_images:
+        ensure_output_path_length(asset_folder_for(request.destination))
+    ensure_output_directory(request.destination)
     if suffix in {".txt", ".md"}:
         return Plan(("stream_utf8", "atomic_export"), 8*MIB,
                     "純文字使用原生解析，不需 OCR 或 GPU；以固定區塊處理。")

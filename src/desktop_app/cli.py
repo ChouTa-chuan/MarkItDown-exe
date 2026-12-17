@@ -57,12 +57,15 @@ def main():
         component_id=args.component_id or (choice.component_id if choice and settings.ocr_backend=='managed_cpu' else None)
         version=args.component_version or (choice.version if choice and settings.ocr_backend=='managed_cpu' else None)
         runner = Runner(settings.policy(), max_resource_wait=settings.resource_wait_seconds,component_context=context)
+        # 目的地由使用者明確給定，維持「既有檔即拒絕」、不自動編號（Request.auto_number 預設為假）。
         result = runner.run(Request(args.source, args.destination, Quality(settings.quality),
                                     settings.ocr_executable, settings.ocr_data_dir,
                                     settings.device, settings.cpu_threads, settings.ocr_backend,
                                     settings.vram_budget_mib,component_id,version,ocr_languages=settings.ocr_languages), cancel,
                             lambda state, message: print(f"{state.value}: {message}"))
         print(f"{result.state.value}: {result.message}")
+        if result.output_path is not None:
+            print(f"output: {result.output_path}")
         return 0 if result.state == State.COMPLETED else 1
     except (ValueError, OSError) as exc:
         parser.error(str(exc))

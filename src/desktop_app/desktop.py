@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFileDialog, 
     QSpinBox, QTextBrowser, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
 from .application import Runner
+from .conversion import default_destination
 from .core import Request, State, Quality
 from .settings import Settings, ComponentPreference, load_settings, save_settings
 
@@ -35,19 +36,25 @@ class BatchThread(QThread):
         try:
             for index, source in enumerate(self.sources):
                 choice=next((item for item in self.settings.component_preferences if item.capability=='ocr.onnx.cpu'),None)
-                request = Request(source, self.directory / (source.name + ".md"), self.quality,
+                # 桌面由程式決定檔名：去掉原副檔名，既有同名輸出由提交層自動編號。
+                request = Request(source, default_destination(self.directory, source), self.quality,
                                   self.settings.ocr_executable, self.settings.ocr_data_dir,
                                   self.settings.device, self.settings.cpu_threads,
                                   self.settings.ocr_backend, self.settings.vram_budget_mib,
                                   choice.component_id if choice and self.settings.ocr_backend=='managed_cpu' else None,
                                   choice.version if choice and self.settings.ocr_backend=='managed_cpu' else None,
-                                  ocr_languages=self.settings.ocr_languages)
+                                  ocr_languages=self.settings.ocr_languages,
+                                  auto_number=True)
                 outcome = runner.run(request, self.cancel,
                     lambda state, message, i=index: self.event.emit(i, state.value, message))
                 self.outcomes.append(outcome)
-                self.event.emit(index, outcome.state.value, outcome.message)
-                if outcome.state == State.COMPLETED:
-                    self.converted.emit(str(request.destination))
+                # 狀態列與預覽都使用實際寫出的路徑（可能是 名稱(1).md），不是原本請求的名稱。
+                message = outcome.message
+                if outcome.output_path is not None:
+                    message = (message + "；" if message else "") + f"輸出：{outcome.output_path}"
+                self.event.emit(index, outcome.state.value, message)
+                if outcome.state == State.COMPLETED and outcome.output_path is not None:
+                    self.converted.emit(str(outcome.output_path))
                 if self.cancel.is_set():
                     for rest in range(index + 1, len(self.sources)):
                         self.event.emit(rest, "cancelled", "批次已取消")
@@ -99,7 +106,7 @@ class Window(QMainWindow):
         layout.addWidget(self.files)
         output_row = QHBoxLayout()
         self.output = QLineEdit()
-        self.output.setPlaceholderText("選擇輸出資料夾（既有檔案不會覆寫）")
+        self.output.setPlaceholderText("選擇輸出資料夾（同名既有檔案不覆寫，自動加上 (1)、(2)…）")
         choose_output = QPushButton("輸出資料夾")
         choose_output.clicked.connect(self.choose_directory)
         output_row.addWidget(self.output)
@@ -145,7 +152,8 @@ class Window(QMainWindow):
         self.managed_id.setToolTip('預設 ONNX CPU 元件識別名稱；通常不用修改。')
         self.managed_version=QLineEdit()
         self.managed_version.setPlaceholderText('留空用啟用版本；指定版本須先啟用')
-        managed_row.addWidget(self.managed_id); managed_row.addWidget(self.managed_version)
+        managed_row.addWidget(self.managed_id)
+        managed_row.addWidget(self.managed_version)
         form.addRow('受管元件／版本',managed_row)
         self.backend.currentIndexChanged.connect(self.update_managed_fields)
         self.update_managed_fields()
@@ -259,7 +267,8 @@ class Window(QMainWindow):
 
     def update_managed_fields(self):
         enabled=self.backend.currentData()=='managed_cpu' and self.backend.isEnabled() and not (self.job and self.job.isRunning())
-        self.managed_id.setEnabled(bool(enabled)); self.managed_version.setEnabled(bool(enabled))
+        self.managed_id.setEnabled(bool(enabled))
+        self.managed_version.setEnabled(bool(enabled))
         self.languages.setEnabled(self.backend.isEnabled() and self.backend.currentData()=='tesseract'
                                   and not (self.job and self.job.isRunning()))
 
@@ -327,7 +336,8 @@ class Window(QMainWindow):
     def offer_setup(self,force=False):
         if self.job is not None and self.job.isRunning(): return
         if self.setup_dialog is not None and self.setup_dialog.isVisible():
-            self.setup_dialog.raise_(); return
+            self.setup_dialog.raise_()
+            return
         from .onboarding.service import SetupSession
         from .onboarding.dialog import SetupDialog
         try:
@@ -401,7 +411,8 @@ class Window(QMainWindow):
             self.job = BatchThread(list(self.sources), Path(self.output.text().strip()), settings,
                                    Quality(self.quality.currentData()), self,component_context=component_context)
         except (OSError,ValueError,RuntimeError) as exc:
-            self.status.setText(f'轉換未開始：{exc}'); return
+            self.status.setText(f'轉換未開始：{exc}')
+            return
         self.job.event.connect(self.on_event)
         self.job.converted.connect(self.show_preview)
         self.job.finished.connect(self.on_finished)
@@ -447,7 +458,8 @@ class Window(QMainWindow):
 
     def closeEvent(self, event: QCloseEvent):
         if self.setup_dialog is not None and self.setup_dialog.busy():
-            self.setup_dialog.reject(); event.ignore()
+            self.setup_dialog.reject()
+            event.ignore()
         elif self.component_dialog is not None and self.component_dialog.busy():
             self.component_dialog.cancel()
             self.status.setText('請等待元件操作收尾後再關閉。')

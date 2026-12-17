@@ -33,6 +33,11 @@ class Request:
     component_id: str | None = None
     component_version: str | None = None
     ocr_languages: tuple[str, ...] | None = None
+    # 預設為明確指定的目的地（例如 CLI）：既有檔案即失敗，不自動編號，維持原語意。
+    # 只有由程式決定檔名（桌面預設 `名稱.md`）時才設為真，既有同名輸出改用 `名稱(1).md` 等。
+    auto_number: bool = False
+    # 是否同時發布圖片資產資料夾 `<主檔名>_images`。目前沒有任何產生圖片的程式，預設關。
+    save_images: bool = False
 
 
 @dataclass(frozen=True)
@@ -52,4 +57,9 @@ class Cancelled(RuntimeError):
 
 
 class ResourceDeferred(RuntimeError):
+    pass
+
+
+class OutputPathTooLong(ValueError):
+    """輸出路徑（含 .md 或圖片資料夾）超過 Windows 一般上限，轉換前即拒絕，不截斷路徑。"""
     pass

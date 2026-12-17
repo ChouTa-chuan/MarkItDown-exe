@@ -100,7 +100,7 @@ def accept(source_models,executable,output):
         app.processEvents();assert window.job and not window.job.isRunning()
         assert window.job.outcomes[0].state==State.COMPLETED
         assert window.job.outcomes[0].request.ocr_languages==('jpn','eng')
-        assert ''.join(references['jpn'].split()) in ''.join((output/'gui/jpn.pdf.md').read_text().split())
+        assert ''.join(references['jpn'].split()) in ''.join((output/'gui/jpn.md').read_text().split())
         assert window.grab().save(str(output/'desktop-japanese.png'))
         dialog=ModelDialog(target,window,managed_directory=target,four_languages=True);dialog.show();app.processEvents()
         try:

@@ -1,13 +1,30 @@
-"""格式轉換與輸出保護：串流寫入暫存，完成後以排他方式提交結果。"""
+"""格式轉換與輸出保護：串流寫入暫存，完成後以排他方式提交結果。
+
+輸出交易規則（見 _publish）：
+- 候選名稱依序為 `名稱.md`；自動編號時再試 `名稱(1).md` 至 `名稱(9999).md`。
+- 每個候選都以排他操作搶佔：`os.mkdir` 建立圖片資料夾、`os.link` 建立 .md。
+  兩個程序或執行緒同時提交時，同一名稱只會有一方成功，另一方自動換下一號。
+  刻意不採「先檢查不存在、再建立」，那個順序有競態。
+- 有圖片資產時，.md 與 `<主檔名>_images` 視為同一組：先建立資料夾並搬入資產，最後才建立 .md；
+  .md 失敗就把資產搬回暫存、移除新資料夾，再試下一號。使用者不會看到缺圖的正式 .md。
+- 取消或失敗時，暫存 .md 與暫存資產一律清除，不留下正式結果。
+"""
 import os
 from pathlib import Path
+import shutil
 import tempfile
 
-from .core import Request, Quality
+from .core import Request, Quality, OutputPathTooLong
+
+# Windows 一般路徑上限為 260 字元（含結尾 NUL），因此完整路徑最多 259 個 UTF-16 字元。
+MAX_OUTPUT_PATH_UNITS = 259
+# 自動編號的最大號碼；超過時清楚失敗，而不是無止境地嘗試。
+MAX_NUMBERED_OUTPUTS = 9999
+ASSET_FOLDER_SUFFIX = "_images"
 
 
-def convert_text(request: Request, checkpoint, progress=lambda stage: None):
-    """在固定大小的文字處理邊界接受暫停或取消。"""
+def convert_text(request: Request, checkpoint, progress=lambda stage: None, sink=None):
+    """在固定大小的文字處理邊界接受暫停或取消；回傳實際輸出路徑。"""
     with request.source.open(encoding="utf-8-sig", newline="") as source:
         def chunks():
             while True:
@@ -15,14 +32,17 @@ def convert_text(request: Request, checkpoint, progress=lambda stage: None):
                 if not block:
                     break
                 yield block
-        _write_chunks(request, chunks(), checkpoint, progress)
+        return _write_chunks(request, chunks(), checkpoint, progress, sink=sink)
 
 
 def convert_document(request: Request, checkpoint, progress=lambda stage: None, *, component_context=None,
                      policy=None,cancel=None,permit=None,owner_pid=None,resource_wait=30,record_component=lambda evidence:None,
-                     resource_event=None):
+                     resource_event=None, sink=None):
+    # sink 會在提交成功後收到實際輸出路徑；自動編號時它可能不是 request.destination。
     if request.source.suffix.lower() in {".txt", ".md"}:
-        return convert_text(request, checkpoint, progress)
+        # 文字路徑不回傳摘要（與原行為相同）；convert_text 回傳的是輸出路徑，不能當成訊息傳出。
+        convert_text(request, checkpoint, progress, sink=sink)
+        return None
     if request.source.suffix.lower() == ".pdf" and request.quality == Quality.PRECISE:
         from .devices import ocr_backend
         progress("運算裝置：" + ocr_backend(request.device, request.ocr_backend))
@@ -43,7 +63,7 @@ def convert_document(request: Request, checkpoint, progress=lambda stage: None, 
                                              request.ocr_executable, request.ocr_data_dir,
                                              request.ocr_backend, request.device, request.cpu_threads,
                                              request.vram_budget_mib,managed=managed,
-                                             languages=request.ocr_languages), checkpoint, output_progress)
+                                             languages=request.ocr_languages), checkpoint, output_progress, sink=sink)
         warnings = sum(len(report["warnings"]) for report in reports)
         return f"逐頁分析 {len(reports)} 頁，OCR {sum(r['route'] == 'ocr' for r in reports)} 頁，品質提醒 {warnings} 項。"
     checkpoint()
@@ -56,17 +76,68 @@ def convert_document(request: Request, checkpoint, progress=lambda stage: None, 
     checkpoint()
     markdown = result.text_content
     _write_chunks(request, (markdown[i:i+64*1024] for i in range(0, len(markdown), 64*1024)),
-                  checkpoint, progress)
+                  checkpoint, progress, sink=sink)
 
 
-def _write_chunks(request, chunks, checkpoint, progress):
-    # 保留最後檔名，不 resolve 懸空連結到其他路徑；既有連結也是既有輸出。
+def default_destination(directory: Path, source: Path) -> Path:
+    """桌面預設輸出名：去掉原副檔名再加 .md（報告.pdf → 報告.md；a.b.pdf → a.b.md）。"""
+    return Path(directory) / (source.stem + ".md")
+
+
+def asset_folder_for(markdown: Path) -> Path:
+    """圖片資產資料夾與 .md 同名主檔（`<主檔名>_images`），兩者組成一組提交。"""
+    markdown = Path(markdown)
+    return markdown.with_name(markdown.stem + ASSET_FOLDER_SUFFIX)
+
+
+def path_units(path) -> int:
+    """以 UTF-16 字元數計算路徑長度；與 Windows 路徑上限的計算單位一致（非 BMP 字元計 2）。"""
+    return len(os.fspath(path).encode("utf-16-le")) // 2
+
+
+def ensure_output_path_length(path):
+    """完整路徑超過上限時明確失敗；不截斷、不改名，由使用者縮短輸出位置或檔名。"""
+    absolute = Path(path).absolute()
+    units = path_units(absolute)
+    if units > MAX_OUTPUT_PATH_UNITS:
+        raise OutputPathTooLong(
+            f"輸出路徑共 {units} 字元，超過 {MAX_OUTPUT_PATH_UNITS} 字元的上限；"
+            f"請改用較短的輸出資料夾或檔名。路徑：{absolute}")
+
+
+def ensure_output_directory(destination):
+    """轉換前確認輸出位置可用：最近的既有上層必須是資料夾，且可寫入（缺少的層級由它建立）。"""
+    probe = Path(destination).absolute().parent
+    while not probe.exists() and probe != probe.parent:
+        probe = probe.parent
+    if not probe.is_dir():
+        raise NotADirectoryError(f"輸出位置不是資料夾：{probe}")
+    if not os.access(probe, os.W_OK):
+        raise PermissionError(f"輸出資料夾不可寫入：{probe}")
+
+
+def _candidates(destination: Path, auto_number: bool):
+    """依序產生候選 .md 路徑；明確指定的目的地只有原名稱一個候選。"""
+    yield destination
+    if auto_number:
+        for number in range(1, MAX_NUMBERED_OUTPUTS + 1):
+            yield destination.with_name(f"{destination.stem}({number}){destination.suffix}")
+
+
+def _write_chunks(request, chunks, checkpoint, progress, assets=None, sink=None):
+    """把文字區塊寫入暫存並交易式提交，回傳實際輸出的 .md 路徑。
+
+    assets 是呼叫端已寫好的資產暫存目錄（必須與輸出同一磁碟）。只有 request.save_images 為真時
+    才會發布成 `<主檔名>_images`；沒有資產時不建立資料夾。成功或失敗，暫存目錄都由本函式清除。
+    sink 若提供，會在提交成功後以實際路徑呼叫。
+    """
     destination = request.destination.absolute()
-    if destination.exists() or destination.is_symlink(): raise FileExistsError(destination)
-    checkpoint()
-    destination.parent.mkdir(parents=True, exist_ok=True)
     temporary = None
     try:
+        if assets is not None and not request.save_images:
+            raise ValueError("資產目錄只能在 save_images 為真時提交。")
+        checkpoint()
+        destination.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", newline="",
                 dir=destination.parent, prefix=".conversion-", suffix=".tmp", delete=False) as output:
             temporary = Path(output.name)
@@ -78,10 +149,75 @@ def _write_chunks(request, chunks, checkpoint, progress):
             os.fsync(output.fileno())
         checkpoint()
         progress("提交輸出")
-        # 同磁碟硬連結以排他方式提交；目的地已存在或不支援時直接失敗，避免覆寫既有輸出。
-        os.link(temporary, destination)
+        published = _publish(request, temporary, assets)
     finally:
         if hasattr(chunks, "close"):
             chunks.close()
         if temporary is not None:
             temporary.unlink(missing_ok=True)
+        if assets is not None:
+            shutil.rmtree(assets, ignore_errors=True)
+    if sink is not None:
+        sink(published)
+    return published
+
+
+def _publish(request, temporary, assets):
+    """依候選名稱交易式提交一組輸出；每一號都先搶佔，遇到既有項目就回滾並換下一號。
+
+    既有連結（含懸空連結）也視為既有項目：mkdir 與 link 都不會跟隨連結，因此不會覆寫連結目標。
+    """
+    destination = request.destination.absolute()
+    for candidate in _candidates(destination, request.auto_number):
+        ensure_output_path_length(candidate)
+        folder = asset_folder_for(candidate) if assets is not None else None
+        if folder is not None:
+            ensure_output_path_length(folder)
+            try:
+                os.mkdir(folder)
+            except FileExistsError:
+                continue
+        moved = []
+        try:
+            if assets is not None:
+                _move_assets(assets, folder, moved)
+            # 同磁碟硬連結以排他方式提交；目的地已存在或不支援時直接失敗，避免覆寫既有輸出。
+            os.link(temporary, candidate)
+            return candidate
+        except FileExistsError:
+            # 這號被他人搶走，只是換號；若回滾也失敗，必須明確報錯，不能默默留下半套資料夾。
+            try:
+                _rollback_assets(assets, folder, moved)
+            except OSError as rollback_error:
+                raise OSError(f"輸出名稱衝突後回滾失敗，請手動檢查圖片資料夾：{folder}") from rollback_error
+        except BaseException as original:
+            # 原例外是真正的失敗原因，回滾失敗時保留原例外，只附加說明，不能被回滾錯誤蓋掉。
+            try:
+                _rollback_assets(assets, folder, moved)
+            except OSError as rollback_error:
+                original.add_note(f"圖片資料夾回滾也失敗，請手動檢查：{folder}（{rollback_error}）")
+            raise
+    if not request.auto_number:
+        raise FileExistsError(f"輸出檔或圖片資料夾已存在，未覆寫：{destination}")
+    raise FileExistsError(
+        f"輸出名稱 {destination.name} 及 1 至 {MAX_NUMBERED_OUTPUTS} 號都已存在，自動編號已用盡；"
+        "請清理輸出資料夾或更換輸出位置。")
+
+
+def _move_assets(assets, folder, moved):
+    """把暫存資產搬進剛建立的資料夾；每搬成功一個就記下，失敗時才能完整回滾。"""
+    for entry in sorted(assets.iterdir(), key=lambda item: item.name):
+        target = folder / entry.name
+        ensure_output_path_length(target)
+        os.replace(entry, target)
+        moved.append(entry.name)
+
+
+def _rollback_assets(assets, folder, moved):
+    """撤回本號搬入的資產、移除自己建立的資料夾；資產回到暫存，之後仍可換號重試。"""
+    if folder is None:
+        return
+    for name in reversed(moved):
+        os.replace(folder / name, assets / name)
+    moved.clear()
+    os.rmdir(folder)

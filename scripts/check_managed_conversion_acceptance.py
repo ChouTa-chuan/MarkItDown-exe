@@ -146,7 +146,7 @@ def acceptance(package,output):
                 require(window.job.outcomes[0].components[0]['frozen'],'GUI did not use actual frozen component')
                 outcomes.extend(window.job.outcomes)
                 window.grab().save(str(output/'desktop-managed-success.png'))
-                shutil.copyfile(root/'gui/混合文件.pdf.md',output/'gui-mixed-output.md')
+                shutil.copyfile(root/'gui/混合文件.md',output/'gui-mixed-output.md')
             require('onnxruntime' not in sys.modules and 'rapidocr_onnxruntime' not in sys.modules,'Controller imported optional OCR runtime')
             require(service.run('remove',spec.key).state=='completed','Completed document did not release lease')
             import psutil

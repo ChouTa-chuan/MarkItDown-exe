@@ -43,7 +43,7 @@ def acceptance(models, output):
         window.clear_sources(); window.add_sources([source]); window.output.setText(str(directory)); window.start()
         pump(lambda:window.job.isRunning(),60)
         require(window.files.topLevelItem(0).text(1)=='完成',window.status.text())
-        return (directory/(source.name+'.md')).read_text(encoding='utf-8')
+        return (directory/(source.stem+'.md')).read_text(encoding='utf-8')
     with tempfile.TemporaryDirectory(prefix='markitdown-c09-') as temporary:
         root=Path(temporary)/'中文首次設定'; root.mkdir()
         try:
