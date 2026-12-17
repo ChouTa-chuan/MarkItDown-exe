@@ -199,7 +199,8 @@ def _native_columns(page, text, words=None, checkpoint=lambda:None):
 
 
 def pdf_chunks(source, checkpoint, progress, reports, executable=None, data_dir=None,
-               backend="tesseract", device="auto", threads=1, vram_budget_mib=768, *, managed=None,languages=None):
+               backend="tesseract", device="auto", threads=1, vram_budget_mib=768, *, managed=None,languages=None,
+               crop_figures=False):
     """逐頁產出內容與核對提醒；頁面、渲染器及引擎在取消或例外時仍需釋放。"""
     import pdfplumber
     import pypdfium2
@@ -211,11 +212,17 @@ def pdf_chunks(source, checkpoint, progress, reports, executable=None, data_dir=
     geos_record_written = False
     # 圖片收集器由 conversion.convert_document 在請求期間設定；沒有（save_images 關閉）時為 None。
     collector = image_assets.current()
+    # 向量圖表裁切（F5a）：只有 collector 存在（save_images 為真）且 crop_figures 為真時才啟用；每份文件一個預算。
+    figure_budget = None
+    if crop_figures and collector is not None:
+        from .pdf_figures import FigureBudget
+        figure_budget = FigureBudget()
     try:
         with pdfplumber.open(source) as document:
             for index, page in enumerate(document.pages):
                 checkpoint()
                 next_tail = None
+                table_boxes = None
                 try:
                     text = page.extract_text() or ""
                     area = max(page.width*page.height, 1)
@@ -295,6 +302,8 @@ def pdf_chunks(source, checkpoint, progress, reports, executable=None, data_dir=
                                 entries.append((f'p{index+1}-t{number}','source-table',table.bbox,rendered))
                         analysis=infer_tables(filtered,checkpoint)
                         warnings.extend(analysis.warnings)
+                        # 表格區域供向量圖表偵測排除（F5a）：有框與無框線表格都要排除。
+                        table_boxes=[table.bbox for table in tables]+[table.bbox for table in analysis.tables]
                         for number,table in enumerate(analysis.tables,1):
                             entries.append((f'p{index+1}-b{number}','inferred-borderless-table',table.bbox,table))
                             filtered=filtered.filter(lambda obj,claimed=table.claimed_char_ids:id(obj) not in claimed)
@@ -333,8 +342,14 @@ def pdf_chunks(source, checkpoint, progress, reports, executable=None, data_dir=
                         try:
                             if renderer is None:
                                 renderer = pypdfium2.PdfDocument(str(source))
-                            image_links, image_notes = safe_page_links(renderer, index, page.images,
-                                                                       collector, checkpoint)
+                            if figure_budget is not None:
+                                # 裁切開啟：內嵌圖與向量圖表區域一起處理（F5a），錯誤規則在 pdf_figures 內。
+                                from .pdf_figures import figure_page_links
+                                image_links, image_notes = figure_page_links(renderer, index, page, table_boxes or [],
+                                                                             collector, checkpoint, figure_budget)
+                            else:
+                                image_links, image_notes = safe_page_links(renderer, index, page.images,
+                                                                           collector, checkpoint)
                         except Cancelled:
                             raise
                         except Exception as error:  # 本頁圖片階段出錯只影響圖片，文字照常輸出。
