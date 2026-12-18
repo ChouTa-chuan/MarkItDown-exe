@@ -37,7 +37,7 @@ class SettingsMigrationTests(MigrationDirectoryTests):
                 raw = (json.dumps(dict(schema_version=version, **values), ensure_ascii=False, indent=3) + '\n').encode()
                 path.write_bytes(raw)
                 loaded = load_settings(path)
-                self.assertEqual(loaded.schema_version, 7)
+                self.assertEqual(loaded.schema_version, 8)
                 for key, value in values.items():self.assertEqual(getattr(loaded, key), value)
                 self.assertEqual(path.read_bytes(), raw)
                 self.assertEqual(list(self.root.glob(path.name + '*.bak')), [])

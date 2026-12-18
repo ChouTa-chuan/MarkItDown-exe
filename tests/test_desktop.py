@@ -181,3 +181,63 @@ class DesktopTests(unittest.TestCase):
         self.assertEqual(actual.ocr_backend, raw['ocr_backend'])
         self.assertEqual(actual.cpu_threads, 3)
         self.assertEqual(len(list(self.root.glob('settings.json*.bak'))), 1)
+
+
+@unittest.skipUnless(importlib.util.find_spec("PySide6"), "Install desktop dependencies")
+class FigureControlTests(unittest.TestCase):
+    """F6：圖片另存與裁切核取方塊的灰掉規則、持久化與轉換中鎖定。"""
+
+    @classmethod
+    def setUpClass(cls):
+        from PySide6.QtWidgets import QApplication
+        cls.app = QApplication.instance() or QApplication([])
+        from qt_support import release_test_widgets
+        cls.addClassCleanup(release_test_widgets, cls.app)
+
+    def setUp(self):
+        from desktop_app.desktop import Window
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+        self.window = Window(settings_path=self.root / "settings.json")
+        self.addCleanup(self.window.close)
+
+    def test_crop_is_disabled_until_save_images_is_checked(self):
+        self.assertFalse(self.window.save_images_box.isChecked())
+        self.assertFalse(self.window.crop_box.isEnabled())
+        self.window.save_images_box.setChecked(True)
+        self.assertTrue(self.window.crop_box.isEnabled())
+        self.window.crop_box.setChecked(True)
+        self.window.save_images_box.setChecked(False)
+        self.assertFalse(self.window.crop_box.isEnabled())
+
+    def test_figure_options_are_saved_and_restored_after_restart(self):
+        from desktop_app.settings import load_settings
+        self.window.save_images_box.setChecked(True)
+        self.window.crop_box.setChecked(True)
+        self.window.save_preferences()
+        saved = load_settings(self.root / "settings.json")
+        self.assertTrue(saved.save_images_separately)
+        self.assertTrue(saved.crop_figures)
+        from desktop_app.desktop import Window
+        restarted = Window(settings_path=self.root / "settings.json")
+        self.addCleanup(restarted.close)
+        self.assertTrue(restarted.save_images_box.isChecked())
+        self.assertTrue(restarted.crop_box.isChecked())
+        self.assertTrue(restarted.crop_box.isEnabled())
+
+    def test_figure_controls_lock_while_running(self):
+        self.window.save_images_box.setChecked(True)
+        self.window.set_running(True)
+        self.assertFalse(self.window.save_images_box.isEnabled())
+        self.assertFalse(self.window.crop_box.isEnabled())
+        self.window.set_running(False)
+        self.assertTrue(self.window.save_images_box.isEnabled())
+        self.assertTrue(self.window.crop_box.isEnabled())
+
+    def test_preferences_carry_figure_flags(self):
+        self.window.save_images_box.setChecked(True)
+        self.window.crop_box.setChecked(False)
+        settings = self.window.preferences()
+        self.assertTrue(settings.save_images_separately)
+        self.assertFalse(settings.crop_figures)

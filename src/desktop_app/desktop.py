@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFileDialog, 
 from .application import Runner
 from .conversion import default_destination
 from .core import Request, State, Quality
+from .figure_options import crop_checkbox_enabled, save_checkbox_enabled
 from .settings import Settings, ComponentPreference, load_settings, save_settings
 
 
@@ -44,7 +45,10 @@ class BatchThread(QThread):
                                   choice.component_id if choice and self.settings.ocr_backend=='managed_cpu' else None,
                                   choice.version if choice and self.settings.ocr_backend=='managed_cpu' else None,
                                   ocr_languages=self.settings.ocr_languages,
-                                  auto_number=True)
+                                  auto_number=True,
+                                  # 圖片選項來自按下開始時畫面上的勾選值；裁切在另存關閉時由 Request 忽略。
+                                  save_images=self.settings.save_images_separately,
+                                  crop_figures=self.settings.crop_figures)
                 outcome = runner.run(request, self.cancel,
                     lambda state, message, i=index: self.event.emit(i, state.value, message))
                 self.outcomes.append(outcome)
@@ -192,6 +196,18 @@ class Window(QMainWindow):
         self.models_button = QPushButton("模型管理")
         self.models_button.clicked.connect(self.manage_models)
         model_row.addWidget(self.models_button)
+        # F6：圖片另存與版面裁切；裁切只在另存勾選時可用（規則見 figure_options）。
+        self.save_images_box = QCheckBox("另存圖片到獨立資料夾")
+        self.save_images_box.setToolTip("輸出會多一個 <檔名>_images 資料夾，與 .md 一起提交。")
+        self.crop_box = QCheckBox("同時裁切 PDF 版面圖表（含向量圖表）")
+        self.crop_box.setToolTip("需先勾選「另存圖片」；裁切結果可能把非圖表的線條或色塊誤判為圖片。")
+        self.figure_hint = QLabel("輸出會多一個 <檔名>_images 資料夾；裁切可能誤判圖片；掃描（OCR）頁不存整頁圖片。")
+        self.figure_hint.setWordWrap(True)
+        self.save_images_box.toggled.connect(lambda _checked: self.update_figure_controls())
+        form.addRow(self.save_images_box)
+        form.addRow(self.crop_box)
+        form.addRow(self.figure_hint)
+        self.update_figure_controls()
         form.addRow(self.auto_budget)
         form.addRow("手動 RAM 預算", self.budget)
         form.addRow("系統保留 RAM", self.reserve)
@@ -245,12 +261,15 @@ class Window(QMainWindow):
             self.managed_version.setText(choice.version or '' if choice else '')
             self.vram_budget.setValue(saved.vram_budget_mib)
             self.quality.setCurrentIndex(self.quality.findData(saved.quality))
+            self.save_images_box.setChecked(saved.save_images_separately)
+            self.crop_box.setChecked(saved.crop_figures)
+            self.update_figure_controls()
         except (OSError, ValueError) as exc:
             self.status.setText(f"設定未載入：{exc}；原檔未變更。")
 
     def preferences(self):
         from .languages import parse_languages
-        # 未顯示的元件偏好仍須保留；v7 只新增語言，不重設舊引擎與其他設定。
+        # 未顯示的元件偏好仍須保留；新欄位只增加對應控制項，不重設舊引擎與其他設定。
         choices=self.loaded_settings.component_preferences
         if self.backend.currentData()=='managed_cpu':
             selected=ComponentPreference('ocr.onnx.cpu',self.managed_id.text().strip(),self.managed_version.text().strip() or None)
@@ -263,7 +282,16 @@ class Window(QMainWindow):
                         device=self.device.currentData(), cpu_threads=self.cpu_threads.value(),
                         ocr_backend=self.backend.currentData(), vram_budget_mib=self.vram_budget.value(),
                         quality=self.quality.currentData(),component_preferences=choices,
-                        ocr_languages=parse_languages(self.languages.currentData()))
+                        ocr_languages=parse_languages(self.languages.currentData()),
+                        save_images_separately=self.save_images_box.isChecked(),
+                        crop_figures=self.crop_box.isChecked())
+
+    def update_figure_controls(self, busy=None):
+        # busy 由呼叫端明確給定：start() 在 job.start() 前就切換為執行中，不能只看 job.isRunning()。
+        if busy is None:
+            busy = self.job is not None and self.job.isRunning()
+        self.save_images_box.setEnabled(save_checkbox_enabled(busy=busy))
+        self.crop_box.setEnabled(crop_checkbox_enabled(save_checked=self.save_images_box.isChecked(), busy=busy))
 
     def update_managed_fields(self):
         enabled=self.backend.currentData()=='managed_cpu' and self.backend.isEnabled() and not (self.job and self.job.isRunning())
@@ -429,6 +457,7 @@ class Window(QMainWindow):
                        self.backend, self.vram_budget, self.components_button, self.setup_button]:
             widget.setEnabled(not running)
         self.budget.setEnabled(not running and not self.auto_budget.isChecked())
+        self.update_figure_controls(busy=running)
         self.cancel_button.setEnabled(running)
         self.update_managed_fields()
 
