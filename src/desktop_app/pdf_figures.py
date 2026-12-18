@@ -1,8 +1,8 @@
 """PDF 向量圖表偵測與裁切另存（F5a）：找出以路徑繪製的圖表區域，渲染成 PNG 另存，並以圖片連結附在該頁文字之後。
 
 責任與界線：
-- 只在 PDF 精準模式、原生文字頁、且 save_images 與 crop_figures 皆為真時執行（conversion.py、pdf_pipeline.py 接線）。
-  OCR 頁與整頁掃描影像不在這裡處理（F5 不做）；快速模式不經過本模組（F5b）。
+- 只在 save_images 與 crop_figures 皆為真時執行：精準模式的原生文字頁（pdf_pipeline.py 接線），以及快速模式
+  （pdf_images.FastPdfImageConverter，F5b）。OCR 頁與整頁掃描影像不在這裡處理（F5 不做）。
 - 區域內的圖表文字保留在正文，不從正文移除。因此裁切圖與正文會重複出現文字，說明文字提醒對照原頁。
 - 偵測是保守規則：寧可漏抓，也不把表格、底線、頁首頁尾線、文字底色、有框文字方塊當成圖表。
 - 純函式（detect_regions、resolve_embedded 等）只吃 dict 與 tuple，不依賴 PDF；PDF 讀取集中在 visual_page_data
@@ -493,7 +493,7 @@ def _render_crop(renderer, index, frame, region, checkpoint):
         page.close()
 
 
-def figure_page_links(renderer, index, plumber_page, table_boxes, collector, checkpoint, budget):
+def figure_page_links(renderer, index, plumber_page, table_boxes, collector, checkpoint, budget, *, strict=False):
     """一頁的圖片連結（F4 內嵌圖與本頁裁切區域合併，依視覺頂端排序）與說明列表。
 
     錯誤規則：
@@ -501,6 +501,9 @@ def figure_page_links(renderer, index, plumber_page, table_boxes, collector, che
     - 偵測整體出錯：本頁不裁切、加註，F4 內嵌圖照常保存（排除判斷退回 None）。
     - 單一區域渲染失敗：略過該區域、加註，其他區域照常。
     - F4 內嵌圖失敗：沿用 F4 的外殼行為（本頁圖片略過、加註，文字照常輸出）。
+    - strict=True（快速模式，F5b）：偵測與內嵌圖的任何非取消錯誤原樣外拋，由呼叫端（包裝器）整份丟棄圖片、
+      保留原文字並加註；快速模式沒有逐頁降級，以免「部分頁面已寫入圖片、連結卻未附上」。
+      單一區域渲染失敗仍只略過該區域（與精準模式一致）。
     說明中的「註」不計入品質提醒，與 F4 相同。
     """
     from .core import Cancelled
@@ -525,7 +528,9 @@ def figure_page_links(renderer, index, plumber_page, table_boxes, collector, che
             regions = resolve_embedded(regions, data["images"])
     except Cancelled:
         raise
-    except Exception as error:  # 故意寬鬆：偵測錯誤只影響本頁裁切，內嵌圖照常保存。
+    except Exception as error:  # 故意寬鬆：偵測錯誤只影響本頁裁切，內嵌圖照常保存（strict 時交給呼叫端整體處理）。
+        if strict:
+            raise
         regions = []
         notes.append(f"向量圖表偵測失敗（{type(error).__name__}），本頁未裁切，內嵌圖片照常保存。")
     # 先渲染裁切、後存內嵌圖：只有真的裁切成功的區域，才讓其中的內嵌圖由裁切涵蓋；裁切失敗時內嵌圖照常保存。
@@ -560,7 +565,9 @@ def figure_page_links(renderer, index, plumber_page, table_boxes, collector, che
                                                          checkpoint, covered=covered_user)
     except Cancelled:
         raise
-    except Exception as error:  # 與 F4 外殼相同：本頁內嵌圖略過、加註，文字照常。
+    except Exception as error:  # 與 F4 外殼相同：本頁內嵌圖略過、加註，文字照常（strict 時交給呼叫端整體處理）。
+        if strict:
+            raise
         entries, image_notes, found = [], [image_failure_note(error)], False
     notes.extend(image_notes)
     if crops:

@@ -4,6 +4,8 @@
 
 ## 更新中
 
+- F5b：PDF 快速模式向量圖表裁切（沿用 F5a 偵測，`crop_figures` 預設關）；關閉時輸出不變；新增 21 測試，`EXPECTED_TESTS` 2041；開關接線待 F6。
+
 - F5a：PDF 精準模式向量圖表偵測與裁切（`pdf_figures.py`、`Request.crop_figures`，預設關）；關閉時輸出不變；新增 63 測試，`EXPECTED_TESTS` 2020；快速模式待 F5b，開關接線待 F6。
 
 - F3／F4：Office 與 PDF 內嵌圖片另存（`office_images.py`、`pdf_images.py`）；開關尚未接上（F6），關閉時輸出不變；新增測試後 `EXPECTED_TESTS` 1957；向量圖表待 F5。
