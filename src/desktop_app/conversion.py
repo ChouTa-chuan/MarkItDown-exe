@@ -92,7 +92,8 @@ def _convert_document(request, checkpoint, progress, collector, *, component_con
         from . import office_images
         from .pdf_images import register_fast_pdf_images
         office_images.register(converter)
-        pdf_images_converter = register_fast_pdf_images(converter, collector, checkpoint)
+        pdf_images_converter = register_fast_pdf_images(converter, collector, checkpoint,
+                                                                 crop_figures=request.crop_figures)
     checkpoint()
     progress("解析文件（原生套件可能無法立即暫停）")
     result = converter.convert_local(str(request.source.resolve()))

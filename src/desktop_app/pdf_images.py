@@ -3,7 +3,7 @@
 責任與界線：
 - 只做「取出影像位元組並寫入收集器」。輸出資料夾與檔名由提交層決定（見 image_assets、conversion）。
 - 只處理 PDF 內嵌的影像物件（pdfium 的 image page object）。向量圖表、以路徑繪製的圖形抓不到，
-  這是已知限制；啟用「裁切向量圖表」時由 pdf_figures（F5a）偵測並裁切，未啟用時維持這段說明。有保存圖片的頁面會以「註」說明，這類說明不計入品質提醒數。
+  這是已知限制；啟用「裁切向量圖表」時由 pdf_figures（F5a 精準、F5b 快速）偵測並裁切，未啟用時維持這段說明。有保存圖片的頁面會以「註」說明，這類說明不計入品質提醒數。
 - 精準模式（pdf_pipeline.py）與快速模式（MarkItDown 的 pdfminer 路徑，見 FastPdfImageConverter）共用同一套取出規則。
 
 使用的套件：pypdfium2（取影像與解碼）、pdfplumber（只讀影像字典的 SMask／Decode 等旗標）、Pillow（PNG 編碼）。
@@ -265,11 +265,13 @@ class FastPdfImageConverter:
     此時退而求其次把所有圖片連結附在文末，並在文中註明。
     """
 
-    def __init__(self, collector, checkpoint, inner=None):
+    def __init__(self, collector, checkpoint, inner=None, crop_figures=False):
         # inner 預設為 MarkItDown 的 PdfConverter；測試可注入替身。
         self._inner = inner
         self._collector = collector
         self._checkpoint = checkpoint
+        # 向量圖表裁切（F5b）：只有 crop_figures 為真時每份文件建立一個 FigureBudget，並改走 pdf_figures。
+        self._crop_figures = crop_figures
         self.cancelled = False
 
     def raise_if_cancelled(self):
@@ -293,8 +295,13 @@ class FastPdfImageConverter:
         from .core import Cancelled
         data = file_stream.read()
         result = self._pdf_converter().convert(io.BytesIO(data), stream_info, **kwargs)
+        budget = None
+        if self._crop_figures:
+            from .pdf_figures import FigureBudget
+            # 每次轉換（每份文件）一個預算，與精準模式相同。
+            budget = FigureBudget()
         try:
-            page_blocks = _fast_page_blocks(data, self._collector, self._checkpoint)
+            page_blocks = _fast_page_blocks(data, self._collector, self._checkpoint, budget)
         except Cancelled:
             self.cancelled = True
             return result
@@ -328,9 +335,27 @@ class FastPdfImageConverter:
         return DocumentConverterResult(markdown=markdown)
 
 
-def _fast_page_blocks(data, collector, checkpoint):
+def _fast_page_links(doc, index, plumber_page, collector, checkpoint, budget):
+    """快速模式單頁的圖片連結與說明。budget 為 None 時走 F4 原有路徑（輸出與 F4 逐位元組相同）。
+
+    budget 有值（F5b）時改走 pdf_figures.figure_page_links：先以 find_tables 取得表格區域供排除
+    （精準模式的同一個函式，取得表格 bbox 的成本較高，因此前後各設一個取消檢查點），
+    並以 strict=True 讓偵測或內嵌圖的錯誤交給包裝器整份處理（丟棄圖片、保留文字、加註）。
+    取消的延遲上限：find_tables 本身無法中斷，取消最多延後到本頁 find_tables 結束（實測 80×60 格線約 0.4 秒）。
+    """
+    if budget is None:
+        return page_image_links(doc, index, plumber_page.images, collector, checkpoint)
+    from .pdf_figures import figure_page_links
+    checkpoint()
+    table_boxes = [table.bbox for table in plumber_page.find_tables()]
+    checkpoint()
+    return figure_page_links(doc, index, plumber_page, table_boxes, collector, checkpoint, budget, strict=True)
+
+
+def _fast_page_blocks(data, collector, checkpoint, budget=None):
     """逐頁取出圖片；pdfium 與 pdfplumber 各開一次，無論成敗都關閉。回傳每頁（連結列表, 說明列表）。
 
+    budget 為 None 時只附內嵌圖（F4）；有值時同時裁切向量圖表（F5b，見 _fast_page_links）。
     這裡的任何例外（包含讀取 pdfplumber 的影像清單）都交給呼叫端的外層處理，不在此吞掉。
     """
     import pdfplumber
@@ -344,7 +369,7 @@ def _fast_page_blocks(data, collector, checkpoint):
                 try:
                     # 這裡不做逐頁吞錯：快速模式任一頁出錯都由包裝器整體處理（丟棄已收集圖片），
                     # 避免「某頁圖片已寫入、連結卻沒寫進 Markdown」的孤兒資料夾。
-                    results.append(page_image_links(doc, index, plumber_page.images, collector, checkpoint))
+                    results.append(_fast_page_links(doc, index, plumber_page, collector, checkpoint, budget))
                 finally:
                     plumber_page.close()
     finally:
@@ -352,12 +377,12 @@ def _fast_page_blocks(data, collector, checkpoint):
     return results
 
 
-def register_fast_pdf_images(markitdown, collector, checkpoint):
+def register_fast_pdf_images(markitdown, collector, checkpoint, crop_figures=False):
     """在該次 MarkItDown 實例註冊 PDF 包裝器並回傳它（conversion.py 需要它的 raise_if_cancelled）。
 
     優先於 PdfConverter：priority 數值越小越先嘗試，PdfConverter 為 0.0。
-    只由 conversion.py 在收集器啟用時呼叫；其他格式不受影響。
+    只由 conversion.py 在收集器啟用時呼叫；其他格式不受影響。crop_figures 為真時同時裁切向量圖表（F5b）。
     """
-    converter = FastPdfImageConverter(collector, checkpoint)
+    converter = FastPdfImageConverter(collector, checkpoint, crop_figures=crop_figures)
     markitdown.register_converter(converter, priority=-1.0)
     return converter
