@@ -4,6 +4,8 @@
 
 ## 更新中
 
+- F6：圖片另存與 PDF 版面裁切接上設定（schema 8）、主視窗核取方塊與 CLI 旗標，預設關；新增 22 測試，`EXPECTED_TESTS` 2063；使用手冊新增「圖片另存與版面裁切」。
+
 - F5b：PDF 快速模式向量圖表裁切（沿用 F5a 偵測，`crop_figures` 預設關）；關閉時輸出不變；新增 21 測試，`EXPECTED_TESTS` 2041；開關接線待 F6。
 
 - F5a：PDF 精準模式向量圖表偵測與裁切（`pdf_figures.py`、`Request.crop_figures`，預設關）；關閉時輸出不變；新增 63 測試，`EXPECTED_TESTS` 2020；快速模式待 F5b，開關接線待 F6。
