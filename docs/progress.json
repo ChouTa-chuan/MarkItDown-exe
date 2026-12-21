@@ -3122,7 +3122,8 @@
             "id": "F7a",
             "title": "固定新候選 Y 與 hosted 審閱",
             "status": "done",
-            "note": "Y＝f411afa；base run 50716601512、cpu run 50716603500 皆 success；審閱已存證據目錄，known-gaps 預檢一致；reviewer 已查驗。下一步 F7b＋F7c 同一個 PR"
+            "note": "Y＝f411afa；base run 50716601512、cpu run 50716603500 皆 success；審閱已存證據目錄，known-gaps 預檢一致；reviewer 已查驗。下一步 F7b＋F7c 同一個 PR",
+            "pr": 147
           },
           {
             "id": "F7b",
