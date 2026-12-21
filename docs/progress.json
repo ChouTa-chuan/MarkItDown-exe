@@ -3067,7 +3067,7 @@
             "id": "F1",
             "title": "啟動不再出現 cmd 視窗",
             "status": "active",
-            "note": "做法 A 已合併（PR 137，hosted 全過）；不彈窗實效待 F7e 實機確認"
+            "note": "做法 A 已合併（PR 137）；不彈窗實效待 F7e 在 Y 上實機確認"
           },
           {
             "id": "F2",
@@ -3114,14 +3114,15 @@
           {
             "id": "F6",
             "title": "圖片另存開關（預設關）與設定",
-            "status": "active",
-            "note": "設定 schema 8、介面核取方塊、CLI 旗標；實作並查驗通過，PR 待 hosted 驗證（Qt 測試本機未能實跑）"
+            "status": "done",
+            "note": "已合併（PR 145）；設定 schema 8、核取方塊、CLI 旗標",
+            "pr": 145
           },
           {
             "id": "F7a",
             "title": "固定新候選 Y 與 hosted 審閱",
             "status": "pending",
-            "note": "排在 X′ 交付之後"
+            "note": "版號維持 0.19.1；cpu 也要重審；證據 PR"
           },
           {
             "id": "F7b",
