@@ -2868,13 +2868,13 @@
             "id": "B3",
             "title": "CPU 元件重新定版",
             "status": "active",
-            "note": "工程階段完成（B3-1～B3-12）；B3-6d-1 已完成待使用者判定，B3-13 依使用者 2026-12-12 決定暫不上傳。"
+            "note": "工程階段完成（B3-1～B3-12、B3-6d 全部）；維持 active 只因 B3-13 依使用者 2026-12-12 決定暫不上傳（pending）。"
           },
           {
             "id": "B3b6",
             "title": "真實掃描複驗（v4 對 v6）",
-            "status": "active",
-            "note": "第一步完成：列印 PDF 與使用者說明已交給使用者，使用者另交一份真實繁中掃描，初測 v6 較佳（召回 58.5% 對 51.3%）；使用者 2026-11-24 決定直接採用 v6",
+            "status": "done",
+            "note": "已由 B3-6d（公開簡中範例，2026-12-12 使用者決定）取代等待使用者掃描檔的條件，v4 保留。早期紀錄：第一步完成：列印 PDF 與使用者說明已交給使用者，使用者另交一份真實繁中掃描，初測 v6 較佳（召回 58.5% 對 51.3%）；使用者 2026-11-24 決定直接採用 v6",
             "pr": 54
           },
           {
@@ -2894,8 +2894,8 @@
           {
             "id": "B3-2",
             "title": "原文補件 II：Pillow、OpenCV、pyclipper",
-            "status": "active",
-            "note": "B3-2a（Pillow、pyclipper）已合併：libaom、dav1d、Raqm、Clipper、BSL-1.0 原文補入，libyuv PATENTS 不補，FriBiDi 未編入。B3-2b 完成（reviewer 無必須修正）：OpenCV zlib、libpng 原文補入；NumPy 無缺口。B3-2c 完成：OpenCV 靜態 ITT（ittnotify 3.25.4）依 2026-12-03 使用者決定補 BSD-3-Clause 原文；版本仍為建置宣告，未執行期觀測。待處理：Orbbec、onnxruntime 逐成員比對、IPP 原文版本，待另案或 Windows 觀測；B3-9 重新核對",
+            "status": "done",
+            "note": "B3-2a（Pillow、pyclipper）已合併：libaom、dav1d、Raqm、Clipper、BSL-1.0 原文補入，libyuv PATENTS 不補，FriBiDi 未編入。B3-2b 完成（reviewer 無必須修正）：OpenCV zlib、libpng 原文補入；NumPy 無缺口。B3-2c 完成：OpenCV 靜態 ITT（ittnotify 3.25.4）依 2026-12-03 使用者決定補 BSD-3-Clause 原文；版本仍為建置宣告，未執行期觀測。原列待處理（Orbbec、onnxruntime 逐成員比對、IPP 原文版本）依使用者 2026-12-21 指示標 done，這幾項是否已由 B3-9 與後續觀測逐項關閉未再逐項核實",
             "pr": 59
           },
           {
@@ -2922,7 +2922,7 @@
           {
             "id": "B3-6",
             "title": "換用官方 PP-OCRv6 small＋外部字表",
-            "status": "active",
+            "status": "done",
             "note": "6a～6c、6d-1（公開範例比較）、6d-2（簡中限制文字，PR 122）、6d-3（重新固定 X′＝69d3a7c，PR 124）、6d-4（重跑 12f 報告，不簽署）已完成；v4 保留。",
             "pr": 122
           },
