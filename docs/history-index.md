@@ -6,10 +6,11 @@
 出錯或需要追溯時：先用日期、主題或關鍵字在下表找到那一筆，再打開它的路徑。
 「來源」是當次受測的提交；「結果」只列該筆清單檔實際記錄的欄位，空白表示沒有記錄，不代表通過。
 
-共 225 筆。
+共 226 筆。
 
 | 日期 | 類型 | 主題 | 來源 | 結果 | 關鍵字 | 路徑 |
 | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-21 | 現況存檔 | 現況 |  |  |  | [history/status/2026-12-21-f1-f6-merged.md](history/status/2026-12-21-f1-f6-merged.md) |
 | 2026-12-15 | 證據 | base 冒煙測試：日常機的新標準帳戶（2026-12-15） |  | 未接受、Windows已執行 | 冒煙測試、smoke、標準帳戶、base 安裝、自我檢查、OCR 語言、混合解碼、RAM 逾時、本機建置、build_windows_base_setup | [development-records/runs/b3-win-smoke-2026-12-15/README.md](development-records/runs/b3-win-smoke-2026-12-15/README.md) |
 | 2026-12-15 | 現況存檔 | 現況 |  |  |  | [history/status/2026-12-15-b3-win-smoke-start.md](history/status/2026-12-15-b3-win-smoke-start.md) |
 | 2026-12-14 | 證據 | B3-6d6：cpu 專用 Microsoft 執行期探測（hosted Windows）接進證據與登記表（2026-12-14） | 6ce8493 | 接受、Windows已執行 | B3-6d6、cpu、Microsoft、redist_probe、microsoft-runtime-part、hosted、candidate binding、native-sha、probe | [development-records/runs/b3-6d6-cpu-microsoft-probe-2026-12-14/README.md](development-records/runs/b3-6d6-cpu-microsoft-probe-2026-12-14/README.md) |
