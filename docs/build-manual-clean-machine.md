@@ -1,13 +1,15 @@
 # 自行建置 base Setup 與 cpu ZIP（供乾淨機驗收）
 
+**2026-12-21 起乾淨機驗收改用新候選 Y（`f411afaa50c3d5358b28c6ff6e5017cbd524e118`）**，下文的 X′ 一律以 Y 取代（使用者 2026-12-21 決定，見 STATUS D 節）。建置腳本 `scripts/build_windows_base_setup.py` 已在 Y 的 commit 內，不必另外複製。X′ 的舊指令保留在歷史版本。
+
 2026-12-14 整理，依使用者選擇「A. 自己建置，仍不上傳」。這份手冊**只依現有腳本與 workflow 整理，沒有在 Windows 實測過**；每一步標明來源，實際跑的時候遇到與手冊不符的地方請回報，不要硬改腳本。搭配 [clean-machine-acceptance.md](clean-machine-acceptance.md) 使用。
 
 ## 先決限制
 
-- 建置結果是 X′（`69d3a7c4655ebf5bcea5aa8023ff6e4e118023d8`）的**重新建置**。專案不承諾安裝包逐位元可重現，你建出的 Setup 雜湊不會等於 CI 的雜湊。驗收結論只代表「你這次建出的、記下雜湊的那一份」。
+- 建置結果是 Y（`f411afaa50c3d5358b28c6ff6e5017cbd524e118`）的**重新建置**。專案不承諾安裝包逐位元可重現，你建出的 Setup 雜湊不會等於 CI 的雜湊。驗收結論只代表「你這次建出的、記下雜湊的那一份」。
 - 建置與驗收分開：**建置機**（要裝 Python、WSL、Inno Setup，且會被自動測試真的安裝／移除一次）與**乾淨機**（只拿到 Setup，不裝任何開發工具）是兩台。
 - 不上傳：Setup、ZIP、模型都只留在你自己的機器。不要放進 repo、不要當 CI artifact、不要貼到公開位置。
-- 取得來源：`git clone` 後 `git checkout 69d3a7c4655ebf5bcea5aa8023ff6e4e118023d8`，核對 `git rev-parse HEAD` 是這 40 碼。
+- 取得來源：`git clone` 後 `git checkout f411afaa50c3d5358b28c6ff6e5017cbd524e118`，核對 `git rev-parse HEAD` 是這 40 碼。
 
 ## 建置機需求
 
@@ -20,7 +22,7 @@
 
 ## 步驟 1：在 WSL 建原生 OCR 輸入（來源：windows-base-validation.yml 的 native-inputs 工作）
 
-在 WSL 內、同一個 checkout（X′）的根目錄：
+在 WSL 內、同一個 checkout（Y）的根目錄：
 
 ```bash
 mkdir -p out/ci-logs
@@ -37,7 +39,7 @@ cp -R out/native-inputs/models out/transfer/models
 cp out/build-evidence.json out/transfer/build-evidence.json
 ```
 
-`out/transfer` 就是下一步的 `--inputs`。把它複製到 Windows 的建置路徑（例如 `C:\build\inputs`）。注意：如果 checkout 放在 `\\wsl$` 網路路徑，Windows 端不要直接在那裡建置，請在 Windows 本機磁碟另做一份 X′ checkout。
+`out/transfer` 就是下一步的 `--inputs`。把它複製到 Windows 的建置路徑（例如 `C:\build\inputs`）。注意：如果 checkout 放在 `\\wsl$` 網路路徑，Windows 端不要直接在那裡建置，請在 Windows 本機磁碟另做一份 Y checkout。
 
 需要 Python 3.12：Ubuntu 24.04 預設是 3.12。WSL 需安裝 `python3.12-venv` 與基本編譯工具；缺什麼套件以腳本錯誤為準，回報給我。
 
@@ -45,14 +47,15 @@ cp out/build-evidence.json out/transfer/build-evidence.json
 
 **不要用 `scripts/run_windows_base_ci.py --installer`。** 它內含的安裝測試與 Qt 替換驗收只肯在 GitHub 的可拋棄 CI 帳戶執行（會真的安裝再移除程式），在你的電腦上會被拒絕，也不可偽造環境變數繞過。改用只建置、不安裝的 `scripts/build_windows_base_setup.py`。
 
-此腳本不在 X′ 的 commit 內，所以要複製進 X′ 的 checkout。它是工作樹裡唯一允許的未追蹤檔；其他任何修改都會讓它拒絕建置。
+此腳本已在 Y 的 commit 內，直接使用；工作樹不得有任何修改或未追蹤檔，否則腳本拒絕建置。
 
-前置：已裝 Python 3.12 x64、Git、Inno Setup 6.3+；`D:\TOOL\TEST\inputs` 已放好步驟 1 的輸出；X′ checkout 在 `D:\TOOL\TEST\src`。把腳本從 repo 的 `claude/local-setup-build` 分支（或合併後的 main）取得，放到 `D:\TOOL\TEST\src\scripts\build_windows_base_setup.py`。
+前置：已裝 Python 3.12 x64、Git、Inno Setup 6.3+；`D:\TOOL\TEST\inputs` 已放好步驟 1 的輸出；Y checkout 在 `D:\TOOL\TEST\src`。
 
 ```powershell
 cd D:\TOOL\TEST\src
-git checkout 69d3a7c4655ebf5bcea5aa8023ff6e4e118023d8
-python scripts\build_windows_base_setup.py --inputs D:\TOOL\TEST\inputs --output D:\TOOL\TEST\out-base --expect-commit 69d3a7c4655ebf5bcea5aa8023ff6e4e118023d8
+git fetch origin
+git checkout f411afaa50c3d5358b28c6ff6e5017cbd524e118
+python scripts\build_windows_base_setup.py --inputs D:\TOOL\TEST\inputs --output D:\TOOL\TEST\out-y --expect-commit f411afaa50c3d5358b28c6ff6e5017cbd524e118
 ```
 
 - `--output` 要放在 `src` 之外，而且必須不存在。
