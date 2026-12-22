@@ -1,0 +1,124 @@
+{
+  "note": "由協調者依使用者貼回的 build-only-summary.json 節錄整理，不是原檔：省略含使用者資料夾的路徑與因主控台編碼而亂碼的 reason 欄位；原檔留在使用者建置機。",
+  "check": "windows-base-build-only",
+  "recorded_at": "2026-12-22T09:06:07Z",
+  "commit": "f411afaa50c3d5358b28c6ff6e5017cbd524e118",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10",
+  "channel": "none",
+  "version": "0.19.1",
+  "steps": [
+    {
+      "label": "git-head",
+      "status": "pass"
+    },
+    {
+      "label": "expect-commit",
+      "status": "pass"
+    },
+    {
+      "label": "worktree-clean",
+      "status": "pass"
+    },
+    {
+      "label": "locate-iscc",
+      "status": "pass"
+    },
+    {
+      "label": "create-venv",
+      "status": "pass"
+    },
+    {
+      "label": "locked-dependencies",
+      "status": "pass"
+    },
+    {
+      "label": "local-projects",
+      "status": "pass"
+    },
+    {
+      "label": "profile-locks",
+      "status": "pass"
+    },
+    {
+      "label": "native-assets",
+      "status": "pass"
+    },
+    {
+      "label": "base-assets",
+      "status": "pass"
+    },
+    {
+      "label": "stage-reports",
+      "status": "pass"
+    },
+    {
+      "label": "qt-sources-publish",
+      "status": "skipped"
+    },
+    {
+      "label": "cryptography-publish",
+      "status": "skipped"
+    },
+    {
+      "label": "pyinstaller",
+      "status": "pass"
+    },
+    {
+      "label": "test-channel-isolation",
+      "status": "pass"
+    },
+    {
+      "label": "read-version",
+      "status": "pass"
+    },
+    {
+      "label": "windows-validation",
+      "status": "skipped"
+    },
+    {
+      "label": "qt-replacement",
+      "status": "skipped"
+    },
+    {
+      "label": "seal-bundle",
+      "status": "pass"
+    },
+    {
+      "label": "compile-installer",
+      "status": "pass"
+    },
+    {
+      "label": "bundle-provenance",
+      "status": "pass"
+    },
+    {
+      "label": "installer-lifecycle",
+      "status": "skipped"
+    },
+    {
+      "label": "upgrade-lifecycle",
+      "status": "skipped"
+    },
+    {
+      "label": "recovery-lifecycle",
+      "status": "skipped"
+    }
+  ],
+  "setup": {
+    "name": "MarkItDownBase-Setup-0.19.1-windows-x64.exe",
+    "sha256": "38ed9e091bb08fe95c3b26714fd5c9a9b8cee4132135990546330c4872fed87d",
+    "bytes": 102542240,
+    "catalog_files": 1773,
+    "catalog_sha256": "ebb700b48260a2fb3b9c2018a9914412f4fdaafc9a11571fe42e9e53c4e6eef5"
+  },
+  "iscc_sha256": "0a8757031b33777e4c9cbffee40f11a5062b36d25cbe144c1db73b6102b80ad7",
+  "validation_accepted": null,
+  "build_complete": true,
+  "installed": false,
+  "clean_machine_accepted": false,
+  "release_ready": false,
+  "uploaded": false,
+  "signed": false,
+  "error": null
+}

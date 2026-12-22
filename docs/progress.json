@@ -2998,19 +2998,19 @@
             "id": "C1",
             "title": "乾淨 Windows 10／11 安裝與離線首次啟動",
             "status": "test",
-            "note": "需使用者在實體 Windows 安裝測試"
+            "note": "證據已收集（stage-c-base-clean-machine-2026-12-22，附帶限制）；待使用者看過證據後確認才可關閉 base-clean-machine-manual；cpu 未測"
           },
           {
             "id": "C2",
             "title": "四語 OCR、中文路徑、修復與移除",
             "status": "test",
-            "note": "需使用者在實體 Windows 安裝測試"
+            "note": "證據已收集（stage-c-base-clean-machine-2026-12-22，附帶限制）；待使用者看過證據後確認才可關閉 base-clean-machine-manual；cpu 未測"
           },
           {
             "id": "C3",
             "title": "人工操作：拖放、批次、預覽、RAM 設定",
             "status": "test",
-            "note": "需使用者在實體 Windows 安裝測試"
+            "note": "證據已收集（stage-c-base-clean-machine-2026-12-22，附帶限制）；待使用者看過證據後確認才可關閉 base-clean-machine-manual；cpu 未測"
           }
         ]
       },
@@ -3150,7 +3150,7 @@
             "id": "F7e",
             "title": "實體 Windows 冒煙確認",
             "status": "test",
-            "note": "需使用者實機"
+            "note": "已在另一台實機以 Y 自建 Setup 完成（與乾淨機驗收合併，證據 stage-c-base-clean-machine-2026-12-22）；待使用者確認"
           }
         ]
       }
