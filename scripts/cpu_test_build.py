@@ -34,8 +34,9 @@ PROFILES = ('base', 'cpu')
 REVIEW_FILES = {'base': 'base-source-review.json', 'cpu': 'cpu-source-review.json'}
 # 固定順序：比對時依此順序逐一檢查，避免只比集合而漏掉型別或順序錯誤。
 FLAG_ORDER = ('runtime_sbom_complete', 'runtime_sbom_disclosed', 'redistribution_approved', 'release_ready')
-# 目前的測試版門檻預期為 (false, true, true, false)；cpu 是否採用同一向量待 B3-10／B3-11 決定後釘住。
-EXPECTED_FLAGS = {'base': (False, True, True, False), 'cpu': (False, True, True, False)}
+# 預期旗標依 profile 分開釘住：base 於 2026-12-22 依使用者決定關閉 base-clean-machine-manual，release_ready 為 True；
+# cpu 的 cpu-clean-machine-manual 仍為 open，release_ready 維持 False。兩者皆不代表可上傳或已簽署。
+EXPECTED_FLAGS = {'base': (False, True, True, True), 'cpu': (False, True, True, False)}
 # 授權紀錄的最小形狀；正式格式在 B3-13 定稿。目前這個檔不存在，所以任何情況下都拒絕公開。
 AUTHORIZATION_PATH = 'packaging/cpu-test-channel/upload-authorization.json'
 AUTHORIZATION_KEYS = {'check', 'schema_version', 'candidate', 'control', 'decision_source'}

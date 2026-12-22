@@ -32,7 +32,8 @@ DECISION_KEYS = EVIDENCE_KEYS | {'quote'}
 DECISION_PATH = re.compile(r'docs/history/status/\d{4}-\d{2}-\d{2}-[a-z0-9][a-z0-9-]*\.md')
 # D 節中使用者親自做的決定列：來源欄須以「使用者」開頭。
 DECISION_LINE = re.compile(r'\| \d{4}-\d{2}-\d{2} \| 使用者[^|]*\| .+ \|')
-# 大階段 C（乾淨機與人工驗收）的證據目錄前綴；目前不存在，故 release_ready 在大階段 C 之前不可能為 true。
+# 大階段 C（乾淨機與人工驗收）的證據目錄前綴。clean-machine-manual 關閉時必須有此前綴的證據（見 validate_registry）。
+# base 的 base-clean-machine-manual 已於 2026-12-22 依使用者決定以 stage-c-base-clean-machine-2026-12-22 關閉；cpu 仍為 open。
 STAGE_C_PREFIX = 'docs/development-records/runs/stage-c-'
 
 

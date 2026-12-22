@@ -129,8 +129,8 @@ class RenderTest(unittest.TestCase):
     def test_render_lists_every_result_and_the_fixed_limits(self):
         args = type('A', (), {'control': 'b' * 40})()
         results = [('review-base', True, ''), ('bundle-cpu', False, 'E_PATHS 測試')]
-        observed = dict(profiles={'base': dict(actual_vector=[False, True, True, False],
-                                              expected_vector=[False, True, True, False], eligible=True,
+        observed = dict(profiles={'base': dict(actual_vector=[False, True, True, True],
+                                              expected_vector=[False, True, True, True], eligible=True,
                                               blocked_by_gate={'runtime_sbom_complete': ['x']}),
                                  'cpu': dict(actual_vector=[False, True, True, False],
                                              expected_vector=[False, True, True, False], eligible=True,

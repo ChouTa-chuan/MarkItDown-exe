@@ -40,7 +40,9 @@ NATIVE_SOURCE = '_internal/desktop_app/data/native/source.json'
 REPORT_NAMES = {'CONTENT-EQUIVALENCE.json', 'BUILD-INFO.json', 'LICENSE-FILES.json', 'package-audit.json', 'plan.json', 'SHA256SUMS.txt',
                 'README.md', *DISCLOSURES}
 FLAGS = ('runtime_sbom_complete', 'runtime_sbom_disclosed', 'redistribution_approved', 'release_ready')
-EXPECTED_FLAGS = dict(zip(FLAGS, (False, True, True, False)))
+# base 於 2026-12-22 依使用者「現在就關」決定關閉 base-clean-machine-manual（以 Y 的 stage-c 證據），release_ready 因此為 True。
+# 旗標與 gates 的實際輸出須一致；若日後改動條目狀態，這裡與 redistribution_gates 要一併更新。
+EXPECTED_FLAGS = dict(zip(FLAGS, (False, True, True, True)))
 
 
 def require(condition, message):

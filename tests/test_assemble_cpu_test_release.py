@@ -232,7 +232,10 @@ class AssemblyTests(unittest.TestCase):
     def test_wrong_flags_or_wrong_boolean_type_for_either_profile(self):
         original = self.plan.read_bytes()
         for profile in plan_rules.PROFILES:
-            for value in (True, 0):
+            # 每個 profile 寫入「與該 profile 期望相反的 bool」，以及 0。base 的 release_ready 期望為 True，
+            # 不能固定寫 True，否則 base 會少測到一種拒絕情況。
+            expected_release = plan_rules.EXPECTED_FLAGS[profile][plan_rules.FLAG_ORDER.index('release_ready')]
+            for value in (not expected_release, 0):
                 with self.subTest(profile=profile, value=value):
                     self.change(self.plan, lambda data: data['profiles'][profile]['flags'].update(release_ready=value))
                     self.rejected('測試版四旗標與預期不符。')

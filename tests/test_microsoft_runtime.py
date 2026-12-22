@@ -307,7 +307,8 @@ class MicrosoftProbeTests(unittest.TestCase):
         self.assertFalse(result['runtime_sbom_complete'])
         self.assertTrue(result['runtime_sbom_disclosed'])
         self.assertTrue(result['redistribution_approved'])
-        self.assertFalse(result['release_ready'])
+        # 2026-12-22 base-clean-machine-manual 已依使用者決定關閉，base 的 release_ready 為 True。
+        self.assertTrue(result['release_ready'])
         entry = next(e for e in registry['profiles']['base']['entries'] if e['id']=='base-microsoft')
         self.assertTrue(entry['requires_user_decision'])
         # A13-1 決定寫入：條目為 user_approved，決定列引用固定存檔 D 節的原文一行。

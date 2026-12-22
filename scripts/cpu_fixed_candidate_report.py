@@ -51,7 +51,7 @@ CHECK_LABELS = {
     'bundle-cpu': 'cpu bundle 重建與 X 完整 inventory 逐項對照',
     'archive-cpu': 'cpu ZIP 內部一致性（與同次重建 bundle 比對）',
     'structure-base': '測試通道基本包與 X 正式基本包的結構對照',
-    'observe': '旗標觀測（cpu_test_build.observe，預期 (F,T,T,F)）',
+    'observe': '旗標觀測（cpu_test_build.observe，預期 base (F,T,T,T)、cpu (F,T,T,F)）',
 }
 
 

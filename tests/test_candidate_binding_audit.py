@@ -410,7 +410,11 @@ class CandidateBindingRepositoryTests(unittest.TestCase):
 
     @unittest.skipUnless(sys.platform.startswith('linux'), '固定候選 CI 檢查使用 Linux')
     def test_x_manifest_known_blockers_are_explicit(self):
-        """F7c：綁定清單位於 f7c-rebind-2026-12-22 目錄（候選 Y＝f411afa）。
+        """C-close：綁定清單位於 c-close-base-rebind-2026-12-22 目錄（候選 Y＝f411afa），在 F7c 清單 722 列之上新增 6 列。
+        新增列為 base-clean-machine-manual 的 5 個 stage-c 證據檔（x-tree-blob）與 1 個 decision archive（decision-archive）。
+        `--git` 下 stage-c 5 列為 BAD_GIT，是因為這些提交晚於 Y（已知時間順序缺口），Z-c 重綁後消失，不當作通過；
+        不加 --git 時這 5 列為「未執行」。測試只驗預設（不加 --git）的結果，未新增失敗。
+        F7c 原說明如下（清單與規則不變）：
         沿用 B3-6d6 的判定：hosted 觀測 run 49082503964 產生了 cryptography 觀測（含 binary_path），base-wheels-cryptography 的
         native-sha 列已通過；cpu 專用 Microsoft 探測（F7b 的 cpu-microsoft-probe.json）使 cpu redist_probe 列已通過。
         稽核不得通過；下列 2 列失敗是已知缺口，需要規劃者或使用者決定，不是可以放寬稽核規則的理由。
@@ -420,12 +424,12 @@ class CandidateBindingRepositoryTests(unittest.TestCase):
            待後續以允許的方式處理，此兩列維持失敗。
         未跳過的條目只有兩種跳過理由：未啟用本地 Git 樹核對，或開放條目尚無證據（只記錄，不要求綁定）。
         """
-        manifest = audit.safe_json(ROOT/'docs/development-records/runs/f7c-rebind-2026-12-22/candidate-binding-manifest.json')
+        manifest = audit.safe_json(ROOT/'docs/development-records/runs/c-close-base-rebind-2026-12-22/candidate-binding-manifest.json')
         self.assertEqual(manifest['source_commit'], 'f411afaa50c3d5358b28c6ff6e5017cbd524e118')
         r = audit.audit(ROOT, manifest)
         self.assertFalse(r['accepted'])
         self.assertFalse(r['completed'])
-        self.assertEqual(r['summary'], {'passed': 100, 'failed': 2, 'skipped': 626})
+        self.assertEqual(r['summary'], {'passed': 101, 'failed': 2, 'skipped': 630})
         failed = {(row['owner'], row['path'], row['rule']) for row in r['rows'] if row['status'] == audit.FAIL}
         self.assertEqual(failed, {
             ('base-qt', 'packaging/qt/6.12.0/thirdparty/catalog.json', 'catalog-source'),
