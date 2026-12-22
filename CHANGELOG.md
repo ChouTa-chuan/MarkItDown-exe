@@ -4,6 +4,8 @@
 
 ## 更新中
 
+- 2026-12-22：F7b S1＋S2（觀測基準改指 Y，未提交）：`microsoft_runtime.py` 的 BASIS_PATH／CPU_BASIS_PATH、`cpu_native_observation.py` 與 `embedded_components.py` 的審閱路徑、`cpu_build_tools_audit.py` 的預設基準改指 F7a 的 Y 審閱（`f7a-y-review-2026-12-21`）；`microsoft-runtime-evidence.yml` 的 cpu 觀測、retain 保存 job 的 `EXPECTED_SOURCE`（f411afa）與審閱路徑、cpu-archive-audit 的來源與審閱改指 Y，保存 run 編號留待 hosted 產生後填入（`PENDING-Y-RETAIN-RUN`，未填前該 job 失敗）。登記表、隨包 JSON 與 known-gaps 仍綁 X′，重綁留待 F7c，故目錄一致性測試會明列失敗。
+
 - 文件：乾淨機測試手冊改對照候選 Y（f411afa，使用者 2026-12-21 決定改用 Y 並與 F7e 合併）：第 0、3 節（`Start-Process -Wait -PassThru` 讀結束碼）、4.1／4.2／4.7 改 Y 行為、新增 4.9 圖片另存與 4.10 版面裁切、第 7 節記錄表；建置手冊與 clean-machine-acceptance 同步。尚未在 Windows 實測。
 
 - 進度頁：依使用者 2026-12-21 指示，B3b6、B3-2、B3-6 標 done，B3 總項維持 active（B3-13 pending）；只改 docs/progress.json 與重建 progress.html。
