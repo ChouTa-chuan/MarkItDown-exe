@@ -74,11 +74,28 @@
   },
   "user_acknowledged_limitations": "2026-12-22 使用者回覆『有』（ONNX v4 繁中未達標、RAM 軟性預算、GPU 未驗、簡中僅以公開範例驗證）",
   "files": {
-    "README.md": "629a06175693850c26061d999384e3bfd52e1cabf344909fbdbab2cebdf8a5ea",
+    "README.md": "774d9c85cc44389f18af52cad40ee905d184ef73bfe1ab4e50ce74ebde053321",
     "base-selftest-clean-01.json": "038463ddcfefd245749630d6d6bbf9b7bb7a6be71a4f8b17ca679896eae9766f",
     "base-selftest-clean-02.json": "b48ea9485497812657f55aae5602bd230c7a3ce3db0c9e5c045409259ee9e1dd",
     "build-only-summary-excerpt.json": "43e42f7f566d18b4880d7f13ef1a82633eeb63ef181abed2ca3314ed84730402",
     "quality-comparison.json": "07065ef9d3100971faa2080b38319de547f56b5e3e660029820023d733a21e32",
     "sample-and-output-hashes.json": "1521cac902288589f9b701135fe1ecefbbafe5d729881c506d9fe51d567cc057"
+  },
+  "defects_observed": [
+    {
+      "id": "fast-mode-empty-output",
+      "summary": "快速模式轉掃描 PDF 輸出 0 位元組 .md 但狀態為完成且無警告",
+      "severity": "使用者誤判風險",
+      "status": "已記錄；專案總管建議列 F8 必修，待使用者決定"
+    }
+  ],
+  "f_items_on_y": {
+    "F1": "pass",
+    "F2": "pass",
+    "F3": "not-tested",
+    "F4": "pass",
+    "F5a_precise": "no-positive-case",
+    "F5b_fast": "pass-cropped-region-truncated",
+    "F6": "pass-persistence-not-verified"
   }
 }
