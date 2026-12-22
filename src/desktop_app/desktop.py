@@ -6,13 +6,13 @@ from threading import Event
 
 from PySide6.QtCore import QThread, Signal, QStandardPaths, QTimer, Qt
 from PySide6.QtGui import QAction, QCloseEvent, QDragEnterEvent, QDropEvent
-from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFileDialog, QFormLayout,
-    QHBoxLayout, QLabel, QLineEdit, QMainWindow, QMessageBox, QPushButton,
+from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComboBox, QFileDialog, QFormLayout,
+    QHBoxLayout, QLabel, QLineEdit, QMainWindow, QMenu, QMessageBox, QPushButton,
     QSpinBox, QTextBrowser, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
 from .application import Runner
-from .conversion import default_destination
 from .core import Request, State, Quality
+from .file_list import destination_for, remaining_rows
 from .figure_options import crop_checkbox_enabled, save_checkbox_enabled
 from .settings import Settings, ComponentPreference, load_settings, save_settings
 
@@ -24,6 +24,7 @@ class BatchThread(QThread):
     def __init__(self, sources, directory, settings, quality=Quality.PRECISE, parent=None, *, component_context=None):
         super().__init__(parent)
         self.sources = sources
+        # directory 為 None 時（輸出欄留空）每個檔案存回自己的來源資料夾（F8c）。
         self.directory = directory
         self.settings = settings
         self.quality = quality
@@ -38,7 +39,7 @@ class BatchThread(QThread):
             for index, source in enumerate(self.sources):
                 choice=next((item for item in self.settings.component_preferences if item.capability=='ocr.onnx.cpu'),None)
                 # 桌面由程式決定檔名：去掉原副檔名，既有同名輸出由提交層自動編號。
-                request = Request(source, default_destination(self.directory, source), self.quality,
+                request = Request(source, destination_for(self.directory, source), self.quality,
                                   self.settings.ocr_executable, self.settings.ocr_data_dir,
                                   self.settings.device, self.settings.cpu_threads,
                                   self.settings.ocr_backend, self.settings.vram_budget_mib,
@@ -67,6 +68,22 @@ class BatchThread(QThread):
             self.event.emit(-1, "failed", str(exc))
 
 
+class SourceTree(QTreeWidget):
+    """檔案清單：Delete 鍵交給視窗移除選取列（F8c）。
+
+    用 keyPressEvent 而不用 QShortcut：只有清單有焦點時才會收到按鍵，不會搶走其他控制項的 Delete，
+    而且在無顯示環境的測試中可以直接以按鍵事件驗證。
+    """
+    delete_pressed = Signal()
+
+    def keyPressEvent(self, event):
+        if event.key() == Qt.Key.Key_Delete:
+            self.delete_pressed.emit()
+            event.accept()
+            return
+        super().keyPressEvent(event)
+
+
 class Window(QMainWindow):
     def __init__(self, settings_path=None, *, component_service_factory=None):
         super().__init__()
@@ -80,6 +97,8 @@ class Window(QMainWindow):
         self.setAcceptDrops(True)
         self.sources = []
         self.job = None
+        # 由 set_running 維護：轉換進行中為真，清單的移除與清空都要鎖定（F8c）。
+        self.running = False
         self.component_dialog = None
         self.setup_dialog = None
         self.component_service_factory = component_service_factory
@@ -104,13 +123,19 @@ class Window(QMainWindow):
         self.setup_button.clicked.connect(lambda:self.offer_setup(force=True))
         toolbar.addWidget(self.setup_button)
         layout.addLayout(toolbar)
-        self.files = QTreeWidget()
+        self.files = SourceTree()
         self.files.setHeaderLabels(["文件", "狀態", "說明"])
         self.files.setColumnWidth(0, 340)
+        # 多選才能一次移除多個檔案；以整列為單位選取，避免只選到某一欄造成誤會。
+        self.files.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
+        self.files.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self.files.delete_pressed.connect(self.remove_selected)
+        self.files.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.files.customContextMenuRequested.connect(self.show_file_menu)
         layout.addWidget(self.files)
         output_row = QHBoxLayout()
         self.output = QLineEdit()
-        self.output.setPlaceholderText("選擇輸出資料夾（同名既有檔案不覆寫，自動加上 (1)、(2)…）")
+        self.output.setPlaceholderText("留空＝存回各檔案的來源資料夾（同名既有檔案不覆寫，自動加上 (1)、(2)…）")
         choose_output = QPushButton("輸出資料夾")
         choose_output.clicked.connect(self.choose_directory)
         output_row.addWidget(self.output)
@@ -228,7 +253,14 @@ class Window(QMainWindow):
         self.preview = QTextBrowser()
         self.preview.setOpenExternalLinks(False)
         self.preview.setOpenLinks(False)
-        layout.addWidget(QLabel("最後完成文件的 Markdown 預覽（最多 256 Ki 字元）"))
+        # 清除預覽只清空畫面上的內容，不影響轉換與輸出檔；紀錄留存不在本階段範圍。
+        preview_header = QHBoxLayout()
+        preview_header.addWidget(QLabel("最後完成文件的 Markdown 預覽（最多 256 Ki 字元）"))
+        preview_header.addStretch(1)
+        self.clear_preview_button = QPushButton("清除預覽")
+        self.clear_preview_button.clicked.connect(self.clear_preview)
+        preview_header.addWidget(self.clear_preview_button)
+        layout.addLayout(preview_header)
         layout.addWidget(self.preview)
         self.status = QLabel("就緒；可拖放多份文件。")
         self.status.setWordWrap(True)
@@ -411,8 +443,50 @@ class Window(QMainWindow):
                 self.files.addTopLevelItem(QTreeWidgetItem([str(path), "待處理", ""]))
 
     def clear_sources(self):
+        # 轉換進行中不可清空（按鈕已停用，這裡再擋一次，供右鍵選單與測試共用）。
+        if self.running:
+            return
         self.sources.clear()
         self.files.clear()
+
+    def remove_selected(self):
+        """移除清單中選取的列（Delete 鍵與右鍵選單共用）。轉換進行中不動作。"""
+        if self.running:
+            return
+        rows = [self.files.indexOfTopLevelItem(item) for item in self.files.selectedItems()]
+        self.remove_rows(rows)
+
+    def remove_rows(self, rows):
+        # 清單列與 self.sources 一一對應（add_sources 同步加入），因此兩邊用同一組保留索引同步更新。
+        if self.running:
+            return
+        keep = remaining_rows(len(self.sources), rows)
+        if len(keep) == len(self.sources):
+            return
+        removed = sorted(set(range(len(self.sources))) - set(keep), reverse=True)
+        for row in removed:
+            self.files.takeTopLevelItem(row)
+        self.sources = [self.sources[row] for row in keep]
+
+    def build_file_menu(self):
+        """建立檔案清單的右鍵選單；只建立不執行，方便測試檢查各項是否可用。"""
+        menu = QMenu(self)
+        remove = menu.addAction("移除所選")
+        remove.setEnabled(not self.running and bool(self.files.selectedItems()))
+        remove.triggered.connect(self.remove_selected)
+        clear = menu.addAction("清空清單")
+        clear.setEnabled(not self.running and bool(self.sources))
+        clear.triggered.connect(self.clear_sources)
+        return menu
+
+    def show_file_menu(self, position):
+        menu = self.build_file_menu()
+        menu.exec(self.files.viewport().mapToGlobal(position))
+        menu.deleteLater()
+
+    def clear_preview(self):
+        # 只清空預覽區；不改 job、不改狀態列，轉換中按下也不影響進行中的工作。
+        self.preview.clear()
 
     def dragEnterEvent(self, event: QDragEnterEvent):
         if event.mimeData().hasUrls() and not (self.job and self.job.isRunning()):
@@ -425,9 +499,12 @@ class Window(QMainWindow):
     def start(self):
         if self.job is not None and self.job.isRunning():
             return
-        if not self.sources or not self.output.text().strip():
-            self.status.setText("請加入文件並選擇輸出資料夾。")
+        # 輸出欄留空不再阻擋：每個檔案存回自己的來源資料夾（F8c）；只有完全沒有文件才不開始。
+        if not self.sources:
+            self.status.setText("請加入文件；輸出資料夾留空時，結果存回各檔案的來源資料夾。")
             return
+        output_text = self.output.text().strip()
+        directory = Path(output_text) if output_text else None
         try:
             settings=self.preferences()
             component_context=None
@@ -436,7 +513,7 @@ class Window(QMainWindow):
                 factory=self.component_service_factory or management_service
                 component_context=factory(self.settings_path.parent,settings=settings).conversion_context()
             self.preview.clear()
-            self.job = BatchThread(list(self.sources), Path(self.output.text().strip()), settings,
+            self.job = BatchThread(list(self.sources), directory, settings,
                                    Quality(self.quality.currentData()), self,component_context=component_context)
         except (OSError,ValueError,RuntimeError) as exc:
             self.status.setText(f'轉換未開始：{exc}')
@@ -450,6 +527,7 @@ class Window(QMainWindow):
         self.job.start()
 
     def set_running(self, running):
+        self.running = bool(running)
         for widget in [self.add_button, self.clear_button, self.start_button, self.directory_button,
                        self.output, self.auto_budget, self.reserve, self.save_button, self.quality,
                        self.ocr_engine, self.engine_button, self.model_path, self.models_button,

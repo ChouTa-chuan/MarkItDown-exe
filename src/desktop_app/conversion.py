@@ -41,6 +41,25 @@ class NoTextExtracted(RuntimeError):
     """
 
 
+# 精準模式另存圖片且文件含 OCR 頁時，摘要末尾附上的提示（F8c）。
+# 用字與快速模式的掃描檔警告（F8a）一致；OCR 頁本來就不另存整頁圖片，這裡只是讓使用者在介面看到原因。
+OCR_IMAGE_NOTE = "掃描（OCR）頁不另存整頁圖片；若為掃描檔請另行保存原頁影像。"
+
+
+def precise_summary(reports, save_images: bool) -> str:
+    """精準模式的完成摘要（狀態列與預覽顯示的文字）。
+
+    只改摘要字串、不改轉換行為：另存圖片且有 OCR 頁時，才在摘要後附上 OCR_IMAGE_NOTE。
+    純函式，供測試直接驗證，不需要真的跑 OCR。
+    """
+    ocr_pages = sum(report["route"] == "ocr" for report in reports)
+    warnings = sum(len(report["warnings"]) for report in reports)
+    summary = f"逐頁分析 {len(reports)} 頁，OCR {ocr_pages} 頁，品質提醒 {warnings} 項。"
+    if save_images and ocr_pages:
+        summary += OCR_IMAGE_NOTE
+    return summary
+
+
 def _markdown_has_text(markdown: str) -> bool:
     """除了空白、換頁字元、圖片連結列與說明列之外，還有沒有任何文字。"""
     for line in markdown.splitlines():
@@ -108,8 +127,7 @@ def _convert_document(request, checkpoint, progress, collector, *, component_con
                                              languages=request.ocr_languages,
                                              crop_figures=request.crop_figures), checkpoint, output_progress, sink=sink,
                           collector=collector)
-        warnings = sum(len(report["warnings"]) for report in reports)
-        return f"逐頁分析 {len(reports)} 頁，OCR {sum(r['route'] == 'ocr' for r in reports)} 頁，品質提醒 {warnings} 項。"
+        return precise_summary(reports, request.save_images)
     checkpoint()
     progress("載入本機轉換器")
     from markitdown import MarkItDown
