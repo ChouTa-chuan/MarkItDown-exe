@@ -233,7 +233,7 @@ jobs:
       # 保存 run 尚未存在：待協調者在 hosted 產生 Y 的 provenance 保存 run 後填入；未填時下載步驟失敗（fail-closed），不沿用 X′ 的 49021511671。
       # 保存 run 填入前，此 job 不得執行。
       EXPECTED_SOURCE: f411afaa50c3d5358b28c6ff6e5017cbd524e118
-      RETAINED_RUN_ID: 'PENDING-Y-RETAIN-RUN'
+      RETAINED_RUN_ID: '50987319350'
     steps:
       - uses: actions/checkout@v4
         with:
