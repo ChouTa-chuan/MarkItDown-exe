@@ -99,6 +99,45 @@ class FragmentAbsorptionTests(unittest.TestCase):
         self.assertEqual(regions[0]["members"], len(ring))
         self.assertEqual(regions[0]["box"], self.ring_box())
 
+    def test_arrow_thirty_points_away_is_left_out(self):
+        # 40.04pt 的測試無法攔住「ABSORB_REACH 改成 40」的突變，這裡用明確的 30pt（> 24pt、< 40pt）。
+        ring = _ring(170, 360, 60)
+        ring_right = max(edge["x1"] for edge in ring)
+        arrow = _arrow(ring_right + 30, ring_right + 75, 360)   # 與環核心右緣的間距正好 30pt
+        regions, _ = pdf_figures.detect_regions(_page(ring + arrow))
+        self.assertEqual(len(regions), 1)
+        self.assertEqual(regions[0]["members"], len(ring))
+        self.assertEqual(regions[0]["box"], self.ring_box())
+
+    def test_text_paragraph_twenty_points_away_is_not_absorbed(self):
+        # 純文字區：兩條相連的線（10pt 間距，外擴後相交成同一群）穿過的無框文字，字元覆蓋率高、
+        # 大小在 1.5 倍限制內，距環約 20pt。文字區永遠不吸收；若讓它可吸收，正文段落會被帶進圖的裁切框。
+        # 注意：兩條線若相距超過 12pt 會各自成群、面積為零，就不走覆蓋率判斷，測試失去意義。
+        ring = _ring(170, 360, 60)
+        ring_right = max(edge["x1"] for edge in ring)
+        left = ring_right + 20
+        text_rules = [{"x0": left, "x1": left + 58, "top": 350, "bottom": 350, "kind": "line", "fill": False},
+                      {"x0": left, "x1": left + 58, "top": 360, "bottom": 360, "kind": "line", "fill": False}]
+        chars = _glyphs(left, left + 58, 352, 362, pitch=8, glyph_width=7)
+        regions, _ = pdf_figures.detect_regions(_page(ring + text_rules, chars))
+        self.assertEqual(len(regions), 1)
+        self.assertEqual(regions[0]["members"], len(ring))
+        self.assertEqual(regions[0]["box"], self.ring_box())
+
+    def test_absorption_that_would_exceed_the_area_limit_is_refused(self):
+        # 直接驗證 _absorb_fragments：已接受區域約 0.39 頁面，小群併入後框會超過 90%，必須放棄吸收。
+        # 小群與區域核心相距 20pt（< 24pt）、最長邊 750 ≤ 1.5 × 660，只有面積上限會擋下它。
+        width, height = 600, 800
+        page_area = width * height
+        core = (40, 40, 300, 700)
+        accepted_box = pdf_figures._figure_box(core, width, height, [])
+        accepted = [{"core": core, "members": [], "region": pdf_figures._region_dict(accepted_box, [])}]
+        fragment = ((320, 40, 600, 790), [])
+        pdf_figures._absorb_fragments(accepted, [fragment], width, height, [], page_area, lambda: None)
+        self.assertEqual(accepted[0]["core"], core)
+        self.assertEqual(accepted[0]["region"]["box"], accepted_box)
+        self.assertEqual(accepted[0]["region"]["members"], 0)
+
     def test_long_rule_near_a_figure_is_not_absorbed(self):
         # 長線的最長邊超過區域核心最長邊的 1.5 倍，不吸收，避免把區域撐開。
         ring = _ring(170, 360, 60)
@@ -316,6 +355,7 @@ class SpecLabelTests(unittest.TestCase):
         self.assertEqual(pdf_figures.OUTER_MARGIN, 8)
         self.assertEqual(pdf_figures.ABSORB_REACH, 24)
         self.assertEqual(pdf_figures.LINE_GAP_RATIO, 1.5)
+        self.assertEqual(pdf_figures.ABSORB_SIZE_RATIO, 1.5)
 
 
 if __name__ == "__main__":
