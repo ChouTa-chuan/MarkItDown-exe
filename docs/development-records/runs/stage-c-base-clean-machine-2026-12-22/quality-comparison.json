@@ -1,0 +1,68 @@
+{
+ "method": "字元編輯距離 ÷ 答案字元數；兩邊先 NFKC、去掉 HTML 註解與引用警告行、去掉空白；日韓行另外忽略冒號與中點「・」。與 2026-12-15 日常機冒煙（X′）相同的粗略指標，由協調者重算；答案字元數與先前差 1～2 是答案檔 BOM／換行處理差異。每份只有 1 頁合成樣本，不是統計結論。",
+ "candidate": "Y f411afaa50c3d5358b28c6ff6e5017cbd524e118",
+ "compared_with": "b3-win-smoke-2026-12-15/quality-comparison.json（X′）",
+ "rows": [
+  {
+   "file": "01_native",
+   "reference_chars": 90,
+   "default_langs_percent": 0.0,
+   "single_language_percent": null,
+   "mixed_four_percent": 0.0,
+   "x_prime": {
+    "default": 0.0,
+    "mixed": 0.0
+   }
+  },
+  {
+   "file": "02_繁中掃描",
+   "reference_chars": 60,
+   "default_langs_percent": 10.0,
+   "single_language_percent": null,
+   "mixed_four_percent": 6.7,
+   "x_prime": {
+    "default": 10.0,
+    "mixed": 6.8
+   },
+   "note": "「臺灣圖書館」→「靈灣圖」＋雜訊，與 X′ 相同"
+  },
+  {
+   "file": "03_english_scan",
+   "reference_chars": 107,
+   "default_langs_percent": 0.0,
+   "single_language_percent": null,
+   "mixed_four_percent": 0.0,
+   "x_prime": {
+    "default": 0.0,
+    "mixed": 0.0
+   }
+  },
+  {
+   "file": "04_japanese_scan",
+   "reference_chars": 51,
+   "default_langs_percent": null,
+   "single_language_percent": 0.0,
+   "mixed_four_percent": 0.0,
+   "x_prime": {
+    "default": 71.2,
+    "single": 0.0,
+    "mixed": 0.0
+   },
+   "note": "Y 這次沒有留下預設語言（繁中＋英）的日文輸出，不重測；選 jpn 僅標點與空白差異"
+  },
+  {
+   "file": "05_korean_scan",
+   "reference_chars": 52,
+   "default_langs_percent": null,
+   "single_language_percent": 11.5,
+   "mixed_four_percent": 19.2,
+   "x_prime": {
+    "default": 111.3,
+    "single": 11.5,
+    "mixed": 19.2
+   },
+   "note": "單選 kor：「아홉」→「아롭」且後半句被切碎，與 X′ 相同"
+  }
+ ],
+ "reading": "Y 的四語 OCR 結果與 X′ 數字相同（容許答案字元數差異），沒有退步，也沒有改善；已知的繁中字形誤認與韓文瑕疵仍在。"
+}
