@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-22",
+  "type": "ci-run",
+  "topic": "F7d 在 main 重建候選 Y 的 base 與 cpu 報告（不簽署、不上傳）",
+  "source_commit": "f411afaa50c3d5358b28c6ff6e5017cbd524e118",
+  "result": "success",
+  "accepted": true,
+  "keywords": [
+    "F7d",
+    "Y",
+    "f411afa",
+    "12f",
+    "content-equivalence"
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 3873,
+      "sha256": "4a4e72ef41b3a8afb0977dd8341de8b57f7547b9e6c7d990041cffe53955983c"
+    },
+    {
+      "path": "base-test-build-report.json",
+      "bytes": 141588,
+      "sha256": "86408dc464f9f41611ba7627282c1e7d098120627491a6c25dc7ec546fc3199c"
+    },
+    {
+      "path": "y-cpu-report.txt",
+      "bytes": 3644,
+      "sha256": "fc24f8e87d6f59f9affc0e865694f99239b28dddda70ea4d3d248946e1cdd83d"
+    }
+  ],
+  "note": "base 報告由 Checks 註解還原；cpu 簽署 job 未核准並取消；不是發布，未上傳任何產品；cpu run 整體為 cancelled（簽署 job 取消），以建置與報告 job 結論為準",
+  "run_ids": [
+    51012770148,
+    51015766800,
+    51012774112
+  ]
+}

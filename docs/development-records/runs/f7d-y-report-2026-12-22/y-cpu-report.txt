@@ -1,0 +1,49 @@
+固定候選 X 的 CPU 與測試通道基本包對照報告（只報告，不上傳、不簽署）
+候選來源（X）：f411afaa50c3d5358b28c6ff6e5017cbd524e118
+控制端提交（本工作流的 main 提交）：93023319ffc7bc10ecbab692030c2ea8654fb1a8
+審閱 SHA-256：base 28629a5dae40eb2bdd3eed3785846b83b1c50914ecf204b105b0555f788a2128；cpu 6b62eeda8276851da8d3a1538f5e82b1ea907edf5c663ec7be9b4b2a46779dfd
+
+檢查結果：
+1. [通過] review-base
+2. [通過] review-cpu
+3. [通過] X 保存的 base provenance 原件與審閱綁定
+4. [通過] X 保存的 base 子集還原與審閱一致
+5. [通過] X 保存的 cpu provenance 原件與審閱綁定
+6. [通過] X 保存的 cpu 子集還原與審閱一致
+7. [通過] rebuilt-cpu-load
+8. [通過] rebuilt-base-load
+9. [通過] cpu bundle 重建與 X 完整 inventory 逐項對照：counts=files:740,identical_files:734,changed_generated:6,archive_members:155
+10. [通過] descriptor-load
+11. [通過] cpu ZIP 內部一致性（與同次重建 bundle 比對）：members=741
+12. [通過] 測試通道基本包與 X 正式基本包的結構對照：added_pure_modules=1；changed_files=22；key_sha256=be8f55ea9d700a8e
+13. [通過] 旗標觀測（cpu_test_build.observe，預期 (F,T,T,F)）
+
+總結：全部檢查通過
+
+旗標觀測（cpu_test_build.observe）：
+- base：實際 [False, True, True, False]，預期 [False, True, True, False]，eligible=True
+  阻擋 redistribution_approved：[]
+  阻擋 release_ready：['base-clean-machine-manual']
+  阻擋 runtime_sbom_complete：['base-cpython', 'base-qt', 'base-wheels-cffi', 'base-wheels-cryptography', 'base-wheels-lxml', 'base-wheels-numpy', 'base-wheels-onnxruntime', 'base-wheels-pandas', 'base-wheels-pillow', 'base-wheels-pypdfium2']
+  阻擋 runtime_sbom_disclosed：[]
+- cpu：實際 [False, True, True, False]，預期 [False, True, True, False]，eligible=True
+  阻擋 redistribution_approved：[]
+  阻擋 release_ready：['cpu-clean-machine-manual']
+  阻擋 runtime_sbom_complete：['cpu-cpython', 'cpu-wheels']
+  阻擋 runtime_sbom_disclosed：[]
+- 整體 eligible：True
+publish_allowed：False（本報告不授權任何上傳；上傳另待使用者授權與 B3-13）
+
+已知限制與差異說明：
+- CPU ZIP 成員 741 個，重建 bundle inventory 740 個，差 1 個（NOTICE.txt，比對時已扣除並要求恰好一份）。12b2 紀錄的 741 個即此口徑。
+- 本次 ZIP sha256：7dbcf5cab65c38100f3cae6213461b1595f2064827f7a955c997c2fe9cf3c74c（X 的 ZIP 與描述檔未保存，無法逐位元組比對）。
+- 允許的生成檔差異：MarkItDownOCRWorker.exe（X 5599243 bytes，重建 5599243 bytes）
+- 允許的生成檔差異：_internal/base_library.zip（X 1333717 bytes，重建 1333717 bytes）
+- 允許的生成檔差異：_internal/numpy-2.5.4.dist-info/RECORD（X 113361 bytes，重建 113361 bytes）
+- 允許的生成檔差異：_internal/onnxruntime-1.31.1.dist-info/RECORD（X 60839 bytes，重建 60839 bytes）
+- 允許的生成檔差異：_internal/rapidocr_onnxruntime-1.4.4.dist-info/RECORD（X 4608 bytes，重建 4608 bytes）
+- 允許的生成檔差異：_internal/worker-assets/native/manifest.json（X 33072 bytes，重建 33072 bytes）
+- X 的 cpu ZIP 描述檔未保存，ZIP 只做內部一致性檢查。
+- 測試通道 PYZ 內容未解析；公鑰綁定為間接證明（PYZ 模組指紋與 test_channel.py 相同，且其公鑰與簽署端相同）。
+- 重建 provenance 以 GITHUB_SHA=X 產生，source_commit 為 X；實際執行的控制端提交見上。
+- build-profile.json 只能確認 test_channel 為 cpu-test 且內容已改變，X 的值未保存。
