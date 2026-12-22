@@ -15,7 +15,7 @@
 
 | 項目 | 說明 |
 | --- | --- |
-| Setup 檔 | 你用 1.0.0 自建的 `MarkItDownBase-Setup-1.0.0-windows-x64.exe`（大小與雜湊待建置後填入）；下方「本次自建值」是 Y 的 0.19.1 檔，只作紀錄。Y 的檔名為 `MarkItDownBase-Setup-1.0.0-windows-x64.exe`（建置步驟見 [build-manual-clean-machine.md](build-manual-clean-machine.md)，輸出在 `<output>\setup\`）。**2026-12-22 本次自建值**：大小 **102,542,240 bytes**，SHA-256 **`38ED9E091BB08FE95C3B26714FD5C9A9B8CEE4132135990546330C4872FED87D`**。它和 CI 的雜湊不同是預期的；若之後重新建置，雜湊會不同，要改記新值。**若雜湊是 `545A82E1…2338`，那是舊的 X′，不可使用** |
+| Setup 檔 | 你用 1.0.0 自建的 `MarkItDownBase-Setup-1.0.0-windows-x64.exe`（大小與雜湊待建置後填入）；下方「本次自建值」是 Y 的 0.19.1 檔，只作紀錄。Y 的檔名為 `MarkItDownBase-Setup-0.19.1-windows-x64.exe`（Preview 時代）（建置步驟見 [build-manual-clean-machine.md](build-manual-clean-machine.md)，輸出在 `<output>\setup\`）。**2026-12-22 本次自建值**：大小 **102,542,240 bytes**，SHA-256 **`38ED9E091BB08FE95C3B26714FD5C9A9B8CEE4132135990546330C4872FED87D`**。它和 CI 的雜湊不同是預期的；若之後重新建置，雜湊會不同，要改記新值。**若雜湊是 `545A82E1…2338`，那是舊的 X′，不可使用** |
 | 建置摘要 | 同時保留 `<output>\reports\build-only-summary.json`；其中的 commit 必須是 `f411afaa50c3d5358b28c6ff6e5017cbd524e118`。不含真實文件，可貼回 |
 | 搬運方式 | 建議用隨身碟。若用雲端，只放你自己的私人空間、不要開公開連結、測完刪除。這個 Setup 沒有簽章，也還沒有完成再散布的審查，**不要分享給別人** |
 | 測試檔 | 日常機的「PDF測試樣本」資料夾（原生 PDF、繁中、英文、日文、韓文各一份）。用同一批檔案，才能和日常機的結果對照。**不要把你的真實文件放進 repo 或貼給我** |

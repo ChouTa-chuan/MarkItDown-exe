@@ -208,6 +208,9 @@ def check(bundle,work,reports,*,iscc=None,previous_bundle=None):
 
         flags=['/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-','/DIR='+str(install)]
         # 並存前置：先放入合成的舊 Preview 登錄鍵、資料夾與捷徑（只存在於本次 CI 帳戶），再安裝新版。
+        # 保護：若本機已有真實的舊 Preview 登錄鍵或捷徑就拒絕，避免寫入合成資料後又被清除而覆蓋真實安裝。
+        if registration(OLD_PREVIEW_APP_ID) or old_shortcut.exists():
+            raise RuntimeError('Existing old Preview registration/shortcut; refusing to write synthetic data over it')
         old_location.mkdir(parents=True)
         (old_location/'synthetic-old-marker.txt').write_bytes(b'SYNTHETIC OLD PREVIEW MARKER')
         old_shortcut.write_bytes(b'')

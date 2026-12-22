@@ -1,6 +1,6 @@
 # 現況
 
-更新：2026-12-22（台北，F 收尾）｜程式 0.19.1／架構 0.4
+更新：2026-12-22（台北，F 收尾）｜程式 1.0.0／架構 0.4
 
 開工只需要讀 [AGENTS.md](AGENTS.md) 和這份檔案。測試數、里程碑等數字只記在 [docs/progress.json](docs/progress.json)（[進度頁](docs/progress.html)），這裡不重抄。要追溯過去的做法或失敗，查 [歷史索引](docs/history-index.md)。
 
