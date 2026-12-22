@@ -2,15 +2,15 @@
   "schema_version": 1,
   "profile": "base",
   "registry_entry": "base-microsoft",
-  "source_commit": "69d3a7c4655ebf5bcea5aa8023ff6e4e118023d8",
+  "source_commit": "f411afaa50c3d5358b28c6ff6e5017cbd524e118",
   "scope": "A13b 探測：以 b17d51b 的 A13b base 審閱為基準（CI run 44300296037，job 134787974381，observation_scope installed-source-reconstruction）；14 份複本逐檔與 A6 相同，根目錄 vcruntime140.dll、vcruntime140_1.dll 與官方 Redist 同名檔完整 sha256 相同；無法律批准或打包變更",
   "basis": {
-    "path": "docs/development-records/runs/b3-6d3-xp-review-2026-12-12/base-source-review.json",
-    "sha256": "45424dfa09db016af748486e152b733f72e94857d340d81a0751b80b6921a7ee"
+    "path": "docs/development-records/runs/f7a-y-review-2026-12-21/base-source-review.json",
+    "sha256": "28629a5dae40eb2bdd3eed3785846b83b1c50914ecf204b105b0555f788a2128"
   },
   "probe": {
-    "path": "docs/development-records/runs/b3-6d3-xp-observations-2026-12-12/microsoft-probe.json",
-    "sha256": "d019556541d7ab075b1ddc6f4a2f3724728c072acf7931853aaa93eb00d5cd38"
+    "path": "docs/development-records/runs/f7b-y-observations-2026-12-22/microsoft-probe.json",
+    "sha256": "682169964bcce65c1b967140ebbfa4840ced7000b0d71e7bc48c16ced1732325"
   },
   "lock": {
     "path": "packaging/profiles/base-windows-runtime.txt",

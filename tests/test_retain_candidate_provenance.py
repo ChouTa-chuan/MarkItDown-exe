@@ -16,8 +16,8 @@ sys.path.insert(0, str(ROOT/'scripts'))
 import candidate_review as review_module
 import retain_candidate_provenance as subject
 
-SOURCE = '69d3a7c4655ebf5bcea5aa8023ff6e4e118023d8'
-REVIEW_DIR = ROOT/'docs/development-records/runs/b3-6d3-xp-review-2026-12-12'
+SOURCE = 'f411afaa50c3d5358b28c6ff6e5017cbd524e118'
+REVIEW_DIR = ROOT/'docs/development-records/runs/f7a-y-review-2026-12-21'
 
 
 def sha_bytes(raw):

@@ -398,8 +398,8 @@ class CpuObserveTests(unittest.TestCase):
             build.check_review_dir(self.review_dir_with(README='x'))
 
     def test_real_review_directory_passes_the_observe_directory_rule(self):
-        """回歸：repo 內 b3-9-x-review 目錄（12f4 實跑的輸入）必須通過 observe 的目錄檢查。"""
-        real = ROOT/'docs/development-records/runs/b3-6d3-xp-review-2026-12-12'
+        """回歸：repo 內 f7a-y-review 目錄（候選 Y 的審閱目錄，12f4 實跑的輸入）必須通過 observe 的目錄檢查。"""
+        real = ROOT/'docs/development-records/runs/f7a-y-review-2026-12-21'
         build.check_review_dir(real, build.OBSERVE_EXTRA_REVIEW_FILES)
         with self.assertRaisesRegex(ValueError, 'Unexpected review file: README.md, manifest.json'):
             build.check_review_dir(real)

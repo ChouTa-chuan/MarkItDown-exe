@@ -32,7 +32,7 @@ on:
         required: false
         type: string
       prepare_test_build:
-        description: '組裝並對照固定候選 X′（69d3a7c）測試版'
+        description: '組裝並對照固定候選 Y（69d3a7c）測試版'
         required: false
         type: boolean
         default: false
@@ -46,9 +46,9 @@ on:
         required: false
         type: string
       saved_baseline_run:
-        # 已停用：基準固定為 X′ 的保存 provenance（run 49021511671，artifact retained-candidate-provenance）。
+        # 已停用：基準固定為 Y 的保存 provenance（run 50987319350，artifact retained-candidate-provenance）。
         # 腳本收到非空值會直接拒絕（不再接受舊的 b1b-fixed-baseline-report 試跑副本），填入即失敗，請留空。
-        description: '已停用，填入會被拒絕；請留空（基準固定為 X′ 的保存 provenance，run 49021511671）'
+        description: '已停用，填入會被拒絕；請留空（基準固定為 Y 的保存 provenance，run 50987319350）'
         required: false
         type: string
       retained_review:
@@ -260,8 +260,8 @@ jobs:
     timeout-minutes: 35
     env:
       # payload 與政策分開 checkout；不得把 workflow 的 SHA 改寫成 payload 的來源。
-      # B3-6d3e：固定候選 X′（69d3a7c）。舊 b17d51b 已由 X 取代，腳本也會明確拒絕它。
-      MARKITDOWN_CANDIDATE_SOURCE: 69d3a7c4655ebf5bcea5aa8023ff6e4e118023d8
+      # B3-6d3e：固定候選 Y（69d3a7c）。舊 b17d51b 已由 Y 取代，腳本也會明確拒絕它。
+      MARKITDOWN_CANDIDATE_SOURCE: f411afaa50c3d5358b28c6ff6e5017cbd524e118
     steps:
       # 還原固定審閱使用的工作區與建置路徑，避免本機 wheel 的 direct_url.json 因子資料夾重寫。
       - name: Checkout immutable application source
@@ -277,7 +277,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
-          # 固定候選 X 審閱記錄的 CPython 3.12.10（python312.dll PE 版本）；避免 minor 選擇器日後漂移。
+          # 固定候選 Y 審閱記錄的 CPython 3.12.10（python312.dll PE 版本）；避免 minor 選擇器日後漂移。
           python-version: '3.12.10'
       - name: Plan fixed source and validated OCR inputs
         id: plan
@@ -299,7 +299,7 @@ jobs:
           run-id: ${{ steps.plan.outputs.inputs_run }}
           name: ${{ steps.plan.outputs.inputs_name }}
           path: out/test-build-inputs
-      # 下載 X′ 的保存 provenance（retained-candidate-provenance，run 49021511671）。
+      # 下載 Y 的保存 provenance（retained-candidate-provenance，run 50987319350）。
       # artifact 內固定路徑為 raw/base-bundle-provenance.json 與 raw/cpu-bundle-provenance.json；
       # 腳本只打開 raw/base-bundle-provenance.json，不搜尋。解壓根目錄需為 artifact 的上傳根（actions/download-artifact@v4 行為）。
       - name: Download fixed baseline provenance reports
@@ -310,7 +310,7 @@ jobs:
           run-id: ${{ steps.plan.outputs.baseline_run }}
           name: ${{ steps.plan.outputs.baseline_artifact }}
           path: out/test-build-baseline
-      # 只核對不複製：原件已由 X 的保存 artifact 保留，不再另存一份新的基準 artifact。
+      # 只核對不複製：原件已由 Y 的保存 artifact 保留，不再另存一份新的基準 artifact。
       - name: Verify original provenance before rebuilding the bundle
         if: ${{ steps.plan.outputs.retained_review == 'false' }}
         working-directory: control
@@ -367,7 +367,7 @@ jobs:
         run: |
           python scripts/base_test_build.py --publish-page 3 --plan-file "$env:GITHUB_WORKSPACE/out/test-build-reports/plan.json" --reports "$env:GITHUB_WORKSPACE/out/test-build-reports"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      # 不再另存原始 provenance：X′ 的原件已由 retained-candidate-provenance 保留（run 49021511671，到期 2027-03-12），
+      # 不再另存原始 provenance：Y 的原件已由 retained-candidate-provenance 保留（run 50987319350，到期 2027-03-22），
       # 重複上傳只會多出一份 30 天的副本，且舊的 b1b-fixed-baseline-report 名稱已不再產生。
       # 產品目錄與報告目錄不可互用。
       - name: Upload test-build reports only

@@ -6,11 +6,12 @@
 出錯或需要追溯時：先用日期、主題或關鍵字在下表找到那一筆，再打開它的路徑。
 「來源」是當次受測的提交；「結果」只列該筆清單檔實際記錄的欄位，空白表示沒有記錄，不代表通過。
 
-共 228 筆。
+共 229 筆。
 
 | 日期 | 類型 | 主題 | 來源 | 結果 | 關鍵字 | 路徑 |
 | --- | --- | --- | --- | --- | --- | --- |
 | 2026-12-22 | 證據 | F7b 固定候選 Y 的 hosted 觀測（f7b-y） |  | 接受 | F7b、Y、f411afaa、Microsoft、cpu Microsoft probe、embedded runtime、CPU native observation、build tools audit、retained provenance、S1、S2 | [development-records/runs/f7b-y-observations-2026-12-22/README.md](development-records/runs/f7b-y-observations-2026-12-22/README.md) |
+| 2026-12-22 | 證據 | F7c 重綁到固定候選 Y（f411afa，2026-12-22） |  | 未接受 | F7c、Y、f411afa、rebind、candidate binding、known gaps | [development-records/runs/f7c-rebind-2026-12-22/README.md](development-records/runs/f7c-rebind-2026-12-22/README.md) |
 | 2026-12-21 | 證據 | F7a 固定候選 Y 的來源審閱（2026-12-21） |  | 未接受 | F7a、Y、f411afa、F7 | [development-records/runs/f7a-y-review-2026-12-21/README.md](development-records/runs/f7a-y-review-2026-12-21/README.md) |
 | 2026-12-21 | 現況存檔 | 現況 |  |  |  | [history/status/2026-12-21-f1-f6-merged.md](history/status/2026-12-21-f1-f6-merged.md) |
 | 2026-12-15 | 證據 | base 冒煙測試：日常機的新標準帳戶（2026-12-15） |  | 未接受、Windows已執行 | 冒煙測試、smoke、標準帳戶、base 安裝、自我檢查、OCR 語言、混合解碼、RAM 逾時、本機建置、build_windows_base_setup | [development-records/runs/b3-win-smoke-2026-12-15/README.md](development-records/runs/b3-win-smoke-2026-12-15/README.md) |

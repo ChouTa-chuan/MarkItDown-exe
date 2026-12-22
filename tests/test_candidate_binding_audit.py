@@ -410,19 +410,18 @@ class CandidateBindingRepositoryTests(unittest.TestCase):
 
     @unittest.skipUnless(sys.platform.startswith('linux'), '固定候選 CI 檢查使用 Linux')
     def test_x_manifest_known_blockers_are_explicit(self):
-        """B3-6d6：綁定清單位於 b3-6d6-cpu-microsoft-probe-2026-12-14 目錄（候選 X′＝69d3a7c4）。
-        B3-6d5 清單保留為歷史（其 cpu redist_probe 列仍指 base 探測 microsoft-probe.json），不再作為基準。
-        hosted 觀測 run 49082503964 產生了 cryptography 觀測（含 binary_path），base-wheels-cryptography 的
-        native-sha 列已通過；hosted run 49193899373 產生了 cpu 專用 Microsoft 探測，cpu redist_probe 列已通過，
-        不再是已知缺口。稽核不得通過；下列 2 列失敗是已知缺口，需要規劃者或使用者決定，不是可以放寬稽核規則的理由。
+        """F7c：綁定清單位於 f7c-rebind-2026-12-22 目錄（候選 Y＝f411afa）。
+        沿用 B3-6d6 的判定：hosted 觀測 run 49082503964 產生了 cryptography 觀測（含 binary_path），base-wheels-cryptography 的
+        native-sha 列已通過；cpu 專用 Microsoft 探測（F7b 的 cpu-microsoft-probe.json）使 cpu redist_probe 列已通過。
+        稽核不得通過；下列 2 列失敗是已知缺口，需要規劃者或使用者決定，不是可以放寬稽核規則的理由。
         這裡逐列明列，任何新增或消失的失敗都會被發現。未列入的失敗表示有新的綁定問題，必須回報，不能直接加進這個清單。
         已知缺口：
         1. base-qt 與目錄自身（/@catalog）：packaging/qt/.../catalog.json 沒有來源審閱鍵，稽核要求有，但 K2 禁止新增欄位（僅允許 source_commit 例外）。
            待後續以允許的方式處理，此兩列維持失敗。
         未跳過的條目只有兩種跳過理由：未啟用本地 Git 樹核對，或開放條目尚無證據（只記錄，不要求綁定）。
         """
-        manifest = audit.safe_json(ROOT/'docs/development-records/runs/b3-6d6-cpu-microsoft-probe-2026-12-14/candidate-binding-manifest.json')
-        self.assertEqual(manifest['source_commit'], '69d3a7c4655ebf5bcea5aa8023ff6e4e118023d8')
+        manifest = audit.safe_json(ROOT/'docs/development-records/runs/f7c-rebind-2026-12-22/candidate-binding-manifest.json')
+        self.assertEqual(manifest['source_commit'], 'f411afaa50c3d5358b28c6ff6e5017cbd524e118')
         r = audit.audit(ROOT, manifest)
         self.assertFalse(r['accepted'])
         self.assertFalse(r['completed'])
@@ -439,17 +438,17 @@ class CandidateBindingRepositoryTests(unittest.TestCase):
     def test_b3_9b2b_legacy_rebind_pairs_match_x_cpu_review(self):
         """B3-9b2b：舊證據（b3c notice-audit 67 對、libyaml-gap 2 對、b3a worker-originals 2 對）的候選 (path, sha256)
         必須逐一出現在 X cpu 審閱的 packages[].notices 或 native_files 中，不得略過任何一對。"""
-        data = audit.safe_json(ROOT/'docs/development-records/runs/b3-6d3e-rebind-2026-12-12/legacy-evidence-rebind.json')
-        review = audit.safe_json(ROOT/'docs/development-records/runs/b3-6d3-xp-review-2026-12-12/cpu-source-review.json')
-        self.assertEqual(data['source_commit'], '69d3a7c4655ebf5bcea5aa8023ff6e4e118023d8')
+        data = audit.safe_json(ROOT/'docs/development-records/runs/f7c-rebind-2026-12-22/legacy-evidence-rebind.json')
+        review = audit.safe_json(ROOT/'docs/development-records/runs/f7a-y-review-2026-12-21/cpu-source-review.json')
+        self.assertEqual(data['source_commit'], 'f411afaa50c3d5358b28c6ff6e5017cbd524e118')
         self.assertEqual(data['summary'], {'pairs': 71, 'candidate_notice_pairs': 36, 'native_file_pairs': 35, 'unmatched': 0})
         self.assertEqual(sum(len(legacy['pairs']) for legacy in data['legacy_files']), 71)
         self.assertEqual(rebind_mismatches(data, review), [])
 
     def test_b3_9b2b_rebind_recomputation_catches_tampered_pairs(self):
         """竄改候選對的摘要、路徑或類別，都必須被由 X 審閱重算的比對抓到，不能只看重綁檔自己的欄位。"""
-        data = audit.safe_json(ROOT/'docs/development-records/runs/b3-6d3e-rebind-2026-12-12/legacy-evidence-rebind.json')
-        review = audit.safe_json(ROOT/'docs/development-records/runs/b3-6d3-xp-review-2026-12-12/cpu-source-review.json')
+        data = audit.safe_json(ROOT/'docs/development-records/runs/f7c-rebind-2026-12-22/legacy-evidence-rebind.json')
+        review = audit.safe_json(ROOT/'docs/development-records/runs/f7a-y-review-2026-12-21/cpu-source-review.json')
         pairs = data['legacy_files'][0]['pairs']
         notice = next(p for p in pairs if p['kind'] == 'candidate-notice')
         native = next(p for p in pairs if p['kind'] == 'native-file')

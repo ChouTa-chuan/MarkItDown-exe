@@ -230,8 +230,7 @@ jobs:
     env:
       PYTHONUTF8: '1'
       # 固定候選 Y 與其保存 run（見 docs/development-records/runs/f7a-y-review-2026-12-21/README.md）；不由 input 改寫。
-      # 保存 run 尚未存在：待協調者在 hosted 產生 Y 的 provenance 保存 run 後填入；未填時下載步驟失敗（fail-closed），不沿用 X′ 的 49021511671。
-      # 保存 run 填入前，此 job 不得執行。
+      # 保存 run 50987319350（Y 的 provenance）已存在，見 f7b-y-observations-2026-12-22/README.md；不沿用 X′ 的 49021511671。
       EXPECTED_SOURCE: f411afaa50c3d5358b28c6ff6e5017cbd524e118
       RETAINED_RUN_ID: '50987319350'
     steps:

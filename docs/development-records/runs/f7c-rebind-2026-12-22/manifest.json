@@ -1,0 +1,75 @@
+{
+  "date": "2026-12-22",
+  "type": "rebind",
+  "topic": "F7c 登記表、目錄、證據與綁定清單重綁到固定候選 Y（f411afa）",
+  "source_commit": "f411afaa50c3d5358b28c6ff6e5017cbd524e118",
+  "result": "partial",
+  "accepted": false,
+  "keywords": [
+    "F7c",
+    "Y",
+    "f411afa",
+    "rebind",
+    "candidate binding",
+    "known gaps"
+  ],
+  "note": "來源 gates base／cpu rc 0 旗標 (F,T,T,F)；known-gaps 推導一致；綁定稽核 100 通過、2 已知失敗（Qt 目錄）、626 跳過（不加 --git），724／2／2（加 --git）；不是發布，未上傳，未簽署",
+  "run_ids": [
+    50716601512,
+    50716603500,
+    50987319350
+  ],
+  "job_ids": [],
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 5797,
+      "sha256": "75aab85188e8d4f5ee46b0f2ccccb1c83600f114a2819e2afb53e55e6dddd2c6"
+    },
+    {
+      "path": "candidate-binding-manifest.json",
+      "bytes": 294183,
+      "sha256": "219634a05fedb134c99674097196595ccde07ded499a4b1082a7b02654abbf49"
+    },
+    {
+      "path": "cpu-archives-evidence-assessment.json",
+      "bytes": 9055,
+      "sha256": "bb1a39aa38f3c6e320d33846e54adb44ea4c18ab96ce82963aea445a8deec1db"
+    },
+    {
+      "path": "cpu-origin-known-review.json",
+      "bytes": 50728,
+      "sha256": "3ea46ce1b04fbaf2fb57d361012f008350d212d64281586b27d7e58a0885ef4e"
+    },
+    {
+      "path": "cpu-origin-known-table.json",
+      "bytes": 9158,
+      "sha256": "6514b6b79084e804b51f3a84bc3916a55b4fb15530fbe4d56fbf9812a91573f4"
+    },
+    {
+      "path": "current-models.json",
+      "bytes": 14004,
+      "sha256": "53da437e232c64b5bb3e088080d12923812e2048779e80da28ed9a8c837da024"
+    },
+    {
+      "path": "evidence-assessment.json",
+      "bytes": 2633,
+      "sha256": "aee44265136b0a6fc84bbbe4ba2676f9b9743302636d8dcde2816050d3d63e1f"
+    },
+    {
+      "path": "legacy-evidence-rebind.json",
+      "bytes": 31270,
+      "sha256": "eb7eab27597f40587c6b92a7d63b8d708645d2754217f802831ad8e50baf24a5"
+    },
+    {
+      "path": "origin-known-review.json",
+      "bytes": 53349,
+      "sha256": "673b2097b7ea12352f2610c85715a37cb8b193a57db197d37e8626354c2ac938"
+    },
+    {
+      "path": "repo-notice-sources.json",
+      "bytes": 25825,
+      "sha256": "64642b93cc56aa8c67131283573e1c7ba1cfb99cae88fa2f903943a15d0941dc"
+    }
+  ]
+}

@@ -18,7 +18,7 @@ from native_identity import describe
 ROOT = Path(__file__).resolve().parents[1]
 BASIS = 'docs/development-records/runs/f7a-y-review-2026-12-21/cpu-source-review.json'
 MS_CATALOG = 'packaging/microsoft/cpu-windows.json'
-MS_REFERENCE = 'docs/development-records/runs/b3-6d6-cpu-microsoft-probe-2026-12-14/cpu-microsoft-probe.json'
+MS_REFERENCE = 'docs/development-records/runs/f7b-y-observations-2026-12-22/cpu-microsoft-probe.json'
 APIS = {
     'pyyaml/libyaml': ('yaml._yaml.get_version_string', {'yaml/_yaml.cp312-win_amd64.pyd'}),
     'opencv-python/opencv': ('cv2.getVersionString', {'cv2/cv2.pyd'}),

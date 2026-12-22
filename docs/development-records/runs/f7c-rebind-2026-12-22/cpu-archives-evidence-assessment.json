@@ -1,0 +1,189 @@
+{
+  "schema_version": 1,
+  "check": "b3-9b2b-cpu-archives-evidence-assessment",
+  "source_commit": "f411afaa50c3d5358b28c6ff6e5017cbd524e118",
+  "source_review": {
+    "path": "docs/development-records/runs/f7a-y-review-2026-12-21/cpu-source-review.json",
+    "sha256": "6b62eeda8276851da8d3a1538f5e82b1ea907edf5c663ec7be9b4b2a46779dfd"
+  },
+  "archives": {
+    "python_archive_summary": {
+      "base_library_members": 155,
+      "by_origin": {
+        "application": 14,
+        "distribution": 307,
+        "stdlib": 243,
+        "unknown": 0
+      },
+      "pure_modules": 564,
+      "unknown_modules": 0,
+      "unknown_names": []
+    },
+    "pure_modules_sha256": "f3b184e3d6f4b643a582b6ee518638ad03b816fbdeab8a302e1e5d339e30be6b",
+    "base_library": {
+      "file_path": "_internal/base_library.zip",
+      "x_file_bytes": 1333717,
+      "x_file_sha256": "95b3a73af5f148f7ffde5c953449440aacfe1b29a0b4620fcad27f8b472cc51d",
+      "a13b_file_sha256": "f68105838f643036ab43b847dea1e0220b3646a537515f7b1f7b32ccc4725abe",
+      "members": 155,
+      "members_canonical_sha256": "7fe9ba7a33885a25770920e0fb92d12a320d8f7ce989c1eeeca2c97a6b2adb94",
+      "members_equal_to_a13b": true,
+      "file_sha_change_cause": "未查證（Y 審閱的整檔雜湊與 X′ 不同；成員清單未於 Y 重新列舉，沿用 X 的成員比對結果）"
+    },
+    "pure_modules": {
+      "count": 564,
+      "a13b_count": 562,
+      "application_count": 14,
+      "a13b_application_count": 12,
+      "note": "F7c：Y 的應用程式模組數 14（X′ 為 13），總數 563→564；未逐列比對模組名的來源差異，本檔不推定。應用程式模組 desktop_app.process_flags 為 Y 新增（見 f7b 觀測 README）。"
+    },
+    "application_modules": {
+      "count": 14,
+      "all_match_x_tree": true,
+      "mismatched": [],
+      "rows": [
+        {
+          "module": "desktop_app",
+          "x_tree_path": "src/desktop_app/__init__.py",
+          "x_tree_bytes": 91,
+          "x_tree_sha256": "8e750dbc16a7fe88e1e076d9e8ee56dc6a9f79df36c3c96b22d2a93540ba831a",
+          "audit_source_bytes": 91,
+          "audit_source_sha256": "8e750dbc16a7fe88e1e076d9e8ee56dc6a9f79df36c3c96b22d2a93540ba831a",
+          "match": true
+        },
+        {
+          "module": "desktop_app.component_workers",
+          "x_tree_path": "src/desktop_app/component_workers/__init__.py",
+          "x_tree_bytes": 112,
+          "x_tree_sha256": "78663db812c7df81cec2130a6d12340162593f61dc3f2277bb389478f5b59d95",
+          "audit_source_bytes": 112,
+          "audit_source_sha256": "78663db812c7df81cec2130a6d12340162593f61dc3f2277bb389478f5b59d95",
+          "match": true
+        },
+        {
+          "module": "desktop_app.component_workers.geos_replacement",
+          "x_tree_path": "src/desktop_app/component_workers/geos_replacement.py",
+          "x_tree_bytes": 8751,
+          "x_tree_sha256": "de14544d16fb2aa6c1ebbc6a2ebf572b552637fc42786948ee2f2a76af03042b",
+          "audit_source_bytes": 8751,
+          "audit_source_sha256": "de14544d16fb2aa6c1ebbc6a2ebf572b552637fc42786948ee2f2a76af03042b",
+          "match": true
+        },
+        {
+          "module": "desktop_app.component_workers.protocol",
+          "x_tree_path": "src/desktop_app/component_workers/protocol.py",
+          "x_tree_bytes": 6409,
+          "x_tree_sha256": "7ae4ad18b690a5e74a18cbef7f43be1cfaa8bd473b5f83a62b08d06806fb5f2b",
+          "audit_source_bytes": 6409,
+          "audit_source_sha256": "7ae4ad18b690a5e74a18cbef7f43be1cfaa8bd473b5f83a62b08d06806fb5f2b",
+          "match": true
+        },
+        {
+          "module": "desktop_app.component_workers.server",
+          "x_tree_path": "src/desktop_app/component_workers/server.py",
+          "x_tree_bytes": 11175,
+          "x_tree_sha256": "50ac51ac20bb4141e42990d7bff62e4bcb19c2b16016b1c7e8a24f79ef0adb54",
+          "audit_source_bytes": 11175,
+          "audit_source_sha256": "50ac51ac20bb4141e42990d7bff62e4bcb19c2b16016b1c7e8a24f79ef0adb54",
+          "match": true
+        },
+        {
+          "module": "desktop_app.components",
+          "x_tree_path": "src/desktop_app/components/__init__.py",
+          "x_tree_bytes": 97,
+          "x_tree_sha256": "971b15e6d93ef124f58c84d1952087b2b062ced8c87deab4f0934dde2a1dcc3b",
+          "audit_source_bytes": 97,
+          "audit_source_sha256": "971b15e6d93ef124f58c84d1952087b2b062ced8c87deab4f0934dde2a1dcc3b",
+          "match": true
+        },
+        {
+          "module": "desktop_app.components.contracts",
+          "x_tree_path": "src/desktop_app/components/contracts.py",
+          "x_tree_bytes": 11151,
+          "x_tree_sha256": "703bb56c64f6253fc54eeb3096717a19e419ce55e1d23a310eb7b8f8e15f677a",
+          "audit_source_bytes": 11151,
+          "audit_source_sha256": "703bb56c64f6253fc54eeb3096717a19e419ce55e1d23a310eb7b8f8e15f677a",
+          "match": true
+        },
+        {
+          "module": "desktop_app.components.locks",
+          "x_tree_path": "src/desktop_app/components/locks.py",
+          "x_tree_bytes": 3038,
+          "x_tree_sha256": "ba0c967ea64a2e82b7138b130396ace1a0bb179582267008bb2764936fca004e",
+          "audit_source_bytes": 3038,
+          "audit_source_sha256": "ba0c967ea64a2e82b7138b130396ace1a0bb179582267008bb2764936fca004e",
+          "match": true
+        },
+        {
+          "module": "desktop_app.components.registry",
+          "x_tree_path": "src/desktop_app/components/registry.py",
+          "x_tree_bytes": 18471,
+          "x_tree_sha256": "a5d143afa88d6be434694d703f692404cf2614451971e54bff3a2b82eab3fdab",
+          "audit_source_bytes": 18471,
+          "audit_source_sha256": "a5d143afa88d6be434694d703f692404cf2614451971e54bff3a2b82eab3fdab",
+          "match": true
+        },
+        {
+          "module": "desktop_app.core",
+          "x_tree_path": "src/desktop_app/core.py",
+          "x_tree_bytes": 2164,
+          "x_tree_sha256": "ab0197a30ffceb23e542462c899c2f08e712dca131f656363ad4a2bb6d0665ee",
+          "audit_source_bytes": 2164,
+          "audit_source_sha256": "ab0197a30ffceb23e542462c899c2f08e712dca131f656363ad4a2bb6d0665ee",
+          "match": true
+        },
+        {
+          "module": "desktop_app.devices",
+          "x_tree_path": "src/desktop_app/devices.py",
+          "x_tree_bytes": 3430,
+          "x_tree_sha256": "44082c65ba6d0fc08d25917b4b3778a5007d35ed862c4731b663b50372f98d4a",
+          "audit_source_bytes": 3430,
+          "audit_source_sha256": "44082c65ba6d0fc08d25917b4b3778a5007d35ed862c4731b663b50372f98d4a",
+          "match": true
+        },
+        {
+          "module": "desktop_app.models",
+          "x_tree_path": "src/desktop_app/models.py",
+          "x_tree_bytes": 4088,
+          "x_tree_sha256": "6c7e8866d22e66d97c3c9dff7975242dfbc71b5fe2b49632ecd1bd688a3b540e",
+          "audit_source_bytes": 4088,
+          "audit_source_sha256": "6c7e8866d22e66d97c3c9dff7975242dfbc71b5fe2b49632ecd1bd688a3b540e",
+          "match": true
+        },
+        {
+          "module": "desktop_app.onnx_ocr",
+          "x_tree_path": "src/desktop_app/onnx_ocr.py",
+          "x_tree_bytes": 10690,
+          "x_tree_sha256": "d3b973f367a772f4fad7e5e32cf7cd1dd88151508fa2cabc25e6b7ef6018d2a0",
+          "audit_source_bytes": 10690,
+          "audit_source_sha256": "d3b973f367a772f4fad7e5e32cf7cd1dd88151508fa2cabc25e6b7ef6018d2a0",
+          "match": true
+        },
+        {
+          "module": "desktop_app.process_flags",
+          "x_tree_path": "src/desktop_app/process_flags.py",
+          "x_tree_bytes": 1260,
+          "x_tree_sha256": "fe1c55d14850ed23fc9e6ffd983e265457c65c43574061eaf6c946bc0f5c60f7",
+          "audit_source_bytes": 1260,
+          "audit_source_sha256": "fe1c55d14850ed23fc9e6ffd983e265457c65c43574061eaf6c946bc0f5c60f7",
+          "match": true
+        }
+      ]
+    },
+    "build_only": {
+      "pyz_sources": [],
+      "pyz_sources_empty": true,
+      "base_library_members": [],
+      "base_library_members_empty": true
+    },
+    "supporting_evidence": [
+      {
+        "path": "scripts/python_archive_inventory.py",
+        "sha256": "d10994fa9b9fc72970beed61a69da779e4b242a5c6db7adf70c58aea64c1024e",
+        "source_commit": "4807d0c8eb8e2b0fe65698f8d5489b12dafbda38"
+      }
+    ],
+    "evidence_boundary": "F7c：CArchive 外層只在 A13b 的 Windows 重建中驗證過；Y 之後 worker 腳本與應用程式有變動，本次未重跑 Windows 重建，不宣稱 Y 的外層已驗證。review-derived 規則只驗證內嵌於 Y cpu 審閱的檔案子集；完整 740 檔 inventory 僅在 hosted artifact（retained-candidate-provenance，run 50987319350）。這不是「全量驗證」。base_library 的 155 成員與 A13b 逐一相同（沿用 X 比對），整檔 sha 不同，成因未查證。應用程式 14 模組的雜湊已對 Y 樹逐一以 git show 重算比對。pure modules 564 只以 Y 審閱的 python_archive_summary 與 pure_modules_sha256 為準，未逐列重驗。PYZ 內部位元組未反編譯，不宣稱重新建置一致。"
+  },
+  "gate_flags_modified": false
+}

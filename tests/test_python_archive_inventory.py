@@ -303,7 +303,7 @@ class SchemaTwoAuditTests(unittest.TestCase):
 
     def test_default_basis_is_the_x_cpu_review_and_a13b_is_only_explicit(self):
         self.assertEqual(audit.BASIS.relative_to(audit.ROOT).as_posix(),
-                         'docs/development-records/runs/b3-6d3-xp-review-2026-12-12/cpu-source-review.json')
+                         'docs/development-records/runs/f7a-y-review-2026-12-21/cpu-source-review.json')
         self.assertNotEqual(audit.BASIS, audit.A13B_BASIS)
         raw_path = self.root/'raw.json'
         raw_path.write_bytes(self.raw)

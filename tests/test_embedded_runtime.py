@@ -147,14 +147,16 @@ class RuntimeObservationTests(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         scratch = Path(temporary.name)
-        # 目錄的 source_review 已綁 B3-6d3 候選 X′；運行期觀測（B3-6d3-xp）的 basis_review 仍指向 X 的審閱
-        # （b3-9-x-review-2026-12-10，basis_source 為 X），暫存副本需同時保留 X′ 與 X 兩份審閱。
+        # 目錄的 source_review 已綁候選 Y（F7c）；運行期觀測（f7b-y）的 basis_review 沿用 X′ 的審閱
+        # （b3-6d3-xp-review-2026-12-12，F7b 未改寫），另有 X 的審閱（b3-9-x-review-2026-12-10）。
+        # 暫存副本需同時保留 Y、X′ 與 X 三份審閱，否則 basis 指紋檢查會因缺檔而失敗。
         files = ('packaging/embedded/base-windows.json', 'packaging/profiles/base-windows-runtime.txt',
                  'packaging/redistribution/obligations.json',
                  'docs/development-records/runs/a13b-fixed-review-2026-11-18/base-source-review.json',
+                 'docs/development-records/runs/f7a-y-review-2026-12-21/base-source-review.json',
                  'docs/development-records/runs/b3-6d3-xp-review-2026-12-12/base-source-review.json',
                  'docs/development-records/runs/b3-9-x-review-2026-12-10/base-source-review.json',
-                 'docs/development-records/runs/b3-6d3-xp-observations-2026-12-12/embedded-runtime-decoded.json')
+                 'docs/development-records/runs/f7b-y-observations-2026-12-22/embedded-runtime-decoded.json')
         for name in files:
             (scratch/name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT/name, scratch/name)
@@ -163,7 +165,7 @@ class RuntimeObservationTests(unittest.TestCase):
         registry = json.loads((scratch/'packaging/redistribution/obligations.json').read_text(encoding='utf-8'))
         entries = registry['profiles']['base']['entries']
         report = json.loads((scratch/catalog['source_review']['path']).read_text(encoding='utf-8'))
-        evidence_path = 'docs/development-records/runs/b3-6d3-xp-observations-2026-12-12/embedded-runtime-decoded.json'
+        evidence_path = 'docs/development-records/runs/f7b-y-observations-2026-12-22/embedded-runtime-decoded.json'
         proof = json.loads((scratch/evidence_path).read_text(encoding='utf-8'))
         next(r for r in proof['records'] if r['component'] == 'lxml/libxml2')['binary']['sha256'] = '0'*64
         (scratch/evidence_path).write_text(json.dumps(proof, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
@@ -252,7 +254,7 @@ class CpuProfileObservationTests(unittest.TestCase):
             runtime.validate_report(self.proof, 'gpu')
 
     def test_schema_one_g4_evidence_still_validates_as_base_only(self):
-        path = ROOT/'docs/development-records/runs/b3-6d3-xp-observations-2026-12-12/embedded-runtime-decoded.json'
+        path = ROOT/'docs/development-records/runs/f7b-y-observations-2026-12-22/embedded-runtime-decoded.json'
         value = json.loads(path.read_text(encoding='utf-8'))
         self.assertEqual(value['schema_version'], 1)
         runtime.validate_report(value)
