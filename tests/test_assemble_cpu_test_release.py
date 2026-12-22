@@ -23,7 +23,7 @@ import cpu_test_channel_acceptance as acceptance
 import cpu_test_channel_rehearsal as rehearsal
 import make_cpu_test_build_records as records
 
-VERSION = '0.19.1'
+VERSION = '1.0.0'
 RUN = dict(commit='a' * 40, run_id='765', run_attempt='1')
 TEMPLATE = ROOT / 'packaging/cpu-test-channel/component-template.json'
 

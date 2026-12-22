@@ -186,3 +186,12 @@ PR 順序：本計畫 PR 合併後依序開 F8a、F8b（各自一個 PR），再
 ### 十二之二、乾淨機手冊關閉的影響（2026-12-22）
 
 `base-clean-machine-manual` 現在以 Y 的證據關閉（使用者原文「現在就關」，見 STATUS D 節）。因此第八節 Z-e 中「`base-clean-machine-manual` 先不關」與第九節對應的未驗證項作廢；Z-e 只補充 Y 證據沒涵蓋的項目。關閉 PR 動 `EXPECTED_FLAGS` 等 gate 腳本與測試，若與升版 PR 或 Z-c 改同一批常數衝突，回報總管。
+
+### 十二之三、升版 1.0.0 的實作與前版（協調者 2026-12-22，分兩個提交）
+
+- **提交一（去 Preview＋換 AppId，版號仍 0.19.1）**：`a87db4227906a4edd423b20a469650f0efa0dc63`。安裝程式名稱、路徑、開始功能表與 SetupMutex 去掉 Preview；AppId 換為 `{ABF68D18-C5DF-4930-9BA7-692A7B1F0AC6}`（新產生的 v4 GUID）。舊 Preview（`{DB61BCA4-…}`）與舊 Desktop 預覽（`{28905A59-…}`）各自獨立，新舊並存、互不升級，舊 Preview 需另行解除安裝。
+- **提交二（升 1.0.0）**：`pyproject.toml`、profiles、CPU 範本上限由 `<1.0.0` 放寬到 `<2.0.0`（只改 `app_versions` 一處）、`REVIEWED_TEMPLATE_SHA256` 更新為 `c5ab712e…e29`（仍不簽署）、隨包文字與文件版號。
+- **升級與回復的前版**：由 0.16 Preview（`990e600…`）改為提交一的完整 SHA `a87db42…63`，前版版號固定為 `0.19.1`（`check_windows_base_upgrade.py` 的 `PREVIOUS_COMMIT`／`PREVIOUS_VERSION`、`run_windows_base_ci.py`、workflow 的 checkout ref 同步）。升級與回復斷言保留；前版仍須是真實 source commit，不可改標現行 payload。
+- **轉換規則**：Inno 的版本比較為四段 packed 版本，0.19.1→1.0.0 不需特別處理；轉換規則以前版與現行 payload 的差異計算。
+- **凍結**：與第十二之一（c）一致，升版 PR 合併後到 Z-c 為止，不合併動隨包輸入的 PR。
+- **未在 Linux 驗證**：前版建置、原版與升級後的 Inno 安裝／回復，只有 hosted Windows CI（`windows-base-validation.yml`）才會執行。

@@ -46,7 +46,7 @@
 
 | 項目 | base 的實際值 |
 | --- | --- |
-| Setup 檔名 | `MarkItDownBase-Setup-0.19.1-windows-x64.exe`（目前檔名仍為 0.19.1，升版後改為 1.0.0） |
+| Setup 檔名 | `MarkItDownBase-Setup-1.0.0-windows-x64.exe`（Preview 時代為 0.19.1 檔名） |
 | 安裝位置（預設，每使用者） | `%LOCALAPPDATA%\Programs\MarkItDownBase`（舊 Preview 為 `MarkItDownBasePreview`，與新版並存，需另行解除安裝） |
 | 主程式 | `MarkItDownBase.exe` |
 | 開始功能表 | `MarkItDown Base` |

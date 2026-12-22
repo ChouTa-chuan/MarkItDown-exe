@@ -13,8 +13,10 @@ from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'scripts'))
 from base_install_catalog import create, CATALOG, ENTRY
+import base_install_catalog as catalog
 from base_install_transition import plan, write_rules
 import check_windows_base_upgrade as upgrade
+from desktop_app.components.contracts import Version
 from publish_windows_ci_summary import publish_annotation
 
 
@@ -129,6 +131,41 @@ class BaseUpgradeTests(unittest.TestCase):
             self.assertIsNone(metadata.version('sample-pkg'))
             old.rmdir();metadata.MetadataPathFinder.invalidate_caches()
             self.assertEqual(metadata.version('sample-pkg'),'2.0.0')
+
+
+class PreviousBaselinePinTests(unittest.TestCase):
+    """前版固定值的契約：前版＝去 Preview 的 commit 1（0.19.1、新 AppId），不再是 0.16 Preview。
+
+    Linux 只能鎖定常數與文字一致性；前版真的能建置、升級與回復，仍須 hosted Windows CI 實測。
+    """
+    OLD_PREVIEW_APP_ID='{DB61BCA4-7678-4BEA-9140-27B548460D75}'
+    OLD_DESKTOP_APP_ID='{28905A59-5D70-42DD-8C28-2D41A93E1B66}'
+    OLD_PREVIEW_COMMIT='990e600aed9e26011b77d46dfe5f9e5bb13ecc7a'
+
+    def test_previous_commit_is_a_full_forty_character_sha_not_a_branch(self):
+        self.assertRegex(upgrade.PREVIOUS_COMMIT,r'^[0-9a-f]{40}$')
+        self.assertNotEqual(upgrade.PREVIOUS_COMMIT,self.OLD_PREVIEW_COMMIT)
+
+    def test_previous_version_is_earlier_than_the_current_release(self):
+        import tomllib
+        current=tomllib.loads((ROOT/'pyproject.toml').read_text(encoding='utf-8'))['project']['version']
+        self.assertEqual(upgrade.PREVIOUS_VERSION,'0.19.1')
+        self.assertLess(Version.parse(upgrade.PREVIOUS_VERSION),Version.parse(current))
+
+    def test_current_installer_app_id_matches_catalog_and_differs_from_old_identities(self):
+        spec=(ROOT/'packaging/base-installer.iss').read_text(encoding='utf-8-sig')
+        self.assertIn('AppId={'+catalog.APP_ID,spec)
+        for old in (self.OLD_PREVIEW_APP_ID,self.OLD_DESKTOP_APP_ID):
+            self.assertNotEqual(catalog.APP_ID,old)
+
+    def test_ci_pins_use_the_same_previous_commit_and_version(self):
+        workflow=(ROOT/'.github/workflows/windows-base-validation.yml').read_text(encoding='utf-8')
+        controller=(ROOT/'scripts/run_windows_base_ci.py').read_text(encoding='utf-8')
+        self.assertIn('ref: '+upgrade.PREVIOUS_COMMIT,workflow)
+        self.assertIn("expected='"+upgrade.PREVIOUS_COMMIT+"'",controller)
+        self.assertIn("old['source_version']!='"+upgrade.PREVIOUS_VERSION+"'",controller)
+        self.assertNotIn(self.OLD_PREVIEW_COMMIT,workflow)
+        self.assertNotIn(self.OLD_PREVIEW_COMMIT,controller)
 
 
 if __name__=='__main__':unittest.main()

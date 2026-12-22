@@ -3,7 +3,7 @@
 這是供試用的測試版，正式版仍待大階段 C 驗收。請先登入 GitHub，從 Actions 執行頁面的 Artifacts 區下載 `MarkItDownBase-test-build`。下載期限為產出後 30 天。
 
 1. 完整解壓 ZIP，在該資料夾開啟 PowerShell。
-2. 執行 `certutil -hashfile ".\MarkItDownBase-Setup-0.19.1-windows-x64.exe" SHA256`。比對 `SHA256SUMS.txt` 的同名項目與 `BUILD-INFO.json` 的安裝包 SHA-256。若不一致，先停止安裝。
+2. 執行 `certutil -hashfile ".\MarkItDownBase-Setup-1.0.0-windows-x64.exe" SHA256`。比對 `SHA256SUMS.txt` 的同名項目與 `BUILD-INFO.json` 的安裝包 SHA-256。若不一致，先停止安裝。
 3. 開啟已核對的 Setup，依畫面提示安裝，完成後從開始功能表啟動。Setup 沒有數位簽章，Windows SmartScreen 會顯示警告。遇到組織的執行限制時請由管理員依規定處理。
 4. 移除前先關閉應用程式。在 Windows 11 開啟「設定 → 應用程式 → 已安裝的應用程式」，在 Windows 10 開啟「設定 → 應用程式 → 應用程式與功能」，選擇 MarkItDown 並按「解除安裝」。
 
