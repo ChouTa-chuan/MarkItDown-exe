@@ -4,6 +4,7 @@
 
 ## 更新中
 
+- 2026-12-22：F8a 快速模式空輸出偵測（`conversion.py`，未改 `core.py`）：PDF 無文字且無另存圖片改標失敗、不留輸出並建議改用精準；無文字但有另存圖片則完成並警告；新增 `tests/test_fast_empty_output.py`（11 項，本機 10 過、1 項 docx 因缺 mammoth 跳過）；`EXPECTED_TESTS` 2063→2074（待 CI 確認）；user-guide 快速模式說明同步。
 - 2026-12-22：STATUS D 節記錄使用者決定：升版時換掉 AppId（新舊並存）、base-clean-machine-manual 改用 Y 證據現在關閉（由 C 規劃）；只是記錄。
 - 2026-12-22：記錄使用者決定關閉 base-clean-machine-manual（文件，不改條目）：STATUS D 節新增使用者原文並存固定存檔；`obligations.json` 仍為 open，未改 `EXPECTED_FLAGS` 或任何測試，未上傳、未簽署。原因：實際關閉會使 base `release_ready` 變 true，與 (F,T,T,F) 預期旗標、cpu_test_build、assemble_cpu_test_release 與已存證 Y 報告衝突，時機與範圍待規劃；與 F8 計畫第 (6) 項（Z-e 後以 Z 證據關閉）有出入，待使用者確認。
 
