@@ -60,7 +60,7 @@ class BaseTestBuildTests(unittest.TestCase):
         return api
 
     def test_policy_accepts_fixed_candidate_x_and_refuses_legacy_or_other_commits(self):
-        # B3-12f1：政策綁固定候選 X，旗標 (F,T,T,F)；舊 b17d51b 與其他提交一律拒絕。
+        # B3-12f1：政策綁固定候選 Y，旗標 (F,T,T,F)；舊 b17d51b 與其他提交一律拒絕。
         result = build.policy(ROOT)
         self.assertEqual(result['flags'], dict(zip(build.FLAGS, (False, True, True, False))))
         self.assertEqual(result['flags'], build.EXPECTED_FLAGS)

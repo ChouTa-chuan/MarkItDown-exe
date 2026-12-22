@@ -77,7 +77,7 @@ def git_source(root):
 
 
 def policy(root=ROOT):
-    # B3-12f1：政策綁定固定候選 X。登記表與 X 審閱都必須等於 SOURCE；
+    # B3-12f1：政策綁定固定候選 Y。登記表與 Y 審閱都必須等於 SOURCE；
     # 舊候選 b17d51b（LEGACY_SOURCE）與其他任何提交一律拒絕，不沿用舊結果產生計畫。
     import redistribution_gates as gates
     require(SOURCE != LEGACY_SOURCE, 'Superseded B1b candidate b17d51b is refused; the base test build is bound to X')

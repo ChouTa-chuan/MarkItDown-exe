@@ -8,7 +8,7 @@
 
 Runner 從 run 50987319350 的保存 artifact `retained-candidate-provenance` 取出 `raw/base-bundle-provenance.json`（到期 2027-03-22T06:08:14Z），以 Y 審閱保存的 SHA-256 核對（`provenance_report_sha256` 以 `f7a-y-review-2026-12-21` 的審閱為準），再以原始 inventory 核對實際重建 bundle 的完整路徑、檔案指紋與純 Python 模組清單雜湊。只有 `base_content_equivalence.py` 中列出確切路徑及理由的生成檔可以有差異，每筆實際差異在 `CONTENT-EQUIVALENCE.json` 留下新舊指紋。標準庫 ZIP 的外層可因生成而不同，各成員的名稱、大小及 CRC 必須一致。 `MarkItDownBase.exe` 是 PyInstaller 重新生成的程式入口，列在生成檔例外清單中，沒有逐 byte 比對；固定程式來源、純 Python 模組清單雜湊與 Windows 驗收分別核對。OCR 來源收據也要用當次輸入重核。基準固定為上述保存 provenance；`saved_baseline_run` 已停用，填入非空值會被腳本拒絕，請留空。試跑只輸出文字報告，不再上傳舊的來源報告副本（`b1b-fixed-baseline-report`，已不再產生）。
 
-保存 provenance 於 **2027-03-12 20:19:24 UTC** 到期；到期後若仍無法取得保存的原始清單，可明確選 `retained_review: true`，用 repo 保存的分類、原生檔、原文、模組雜湊與檔案數查驗。此模式涵蓋的範圍較小，產品 README 與對照摘要都會揭露。已下載但雜湊不符的原始報告需查明原因，不能在同次執行改走退路。
+保存 provenance 於 **2027-03-22 06:08:14 UTC** 到期；到期後若仍無法取得保存的原始清單，可明確選 `retained_review: true`，用 repo 保存的分類、原生檔、原文、模組雜湊與檔案數查驗。此模式涵蓋的範圍較小，產品 README 與對照摘要都會揭露。已下載但雜湊不符的原始報告需查明原因，不能在同次執行改走退路。
 
 Hosted Windows 2022 執行四語 OCR、GUI、中文路徑、Qt 替換、安裝、修復與移除。實機、乾淨系統與人工驗收在大階段 C 執行。一般 PR CI 仍執行跨版本升級與中斷恢復。
 

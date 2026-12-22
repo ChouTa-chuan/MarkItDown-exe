@@ -32,7 +32,7 @@ on:
         required: false
         type: string
       prepare_test_build:
-        description: '組裝並對照固定候選 Y（69d3a7c）測試版'
+        description: '組裝並對照固定候選 Y（f411afa）測試版'
         required: false
         type: boolean
         default: false
@@ -260,7 +260,7 @@ jobs:
     timeout-minutes: 35
     env:
       # payload 與政策分開 checkout；不得把 workflow 的 SHA 改寫成 payload 的來源。
-      # B3-6d3e：固定候選 Y（69d3a7c）。舊 b17d51b 已由 Y 取代，腳本也會明確拒絕它。
+      # B3-6d3e：固定候選 Y（f411afa）。舊 b17d51b 已由 Y 取代，腳本也會明確拒絕它。
       MARKITDOWN_CANDIDATE_SOURCE: f411afaa50c3d5358b28c6ff6e5017cbd524e118
     steps:
       # 還原固定審閱使用的工作區與建置路徑，避免本機 wheel 的 direct_url.json 因子資料夾重寫。

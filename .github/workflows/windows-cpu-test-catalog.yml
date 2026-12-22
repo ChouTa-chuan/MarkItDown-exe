@@ -21,7 +21,7 @@ name: Windows CPU test catalog
 # 證據與邊界見 docs/development-records/runs/b3-12-impl-survey-2026-12/README.md 與 STATUS.md。
 #
 # B3-12f4 固定候選模式（只允許 main 的 workflow_dispatch，輸入 fixed_candidate_report 預設 false）：
-# - build_and_verify 的應用程式來源改為固定候選 Y（69d3a7c，根目錄），控制腳本與 packaging/cpu-test-channel 改由 control/
+# - build_and_verify 的應用程式來源改為固定候選 Y（f411afa，根目錄），控制腳本與 packaging/cpu-test-channel 改由 control/
 #   （本次 main 提交）提供；一般模式（PR、一般 dispatch）的路徑與改動前相同（CONTROL_DIR=.）。
 # - 同一個 build job 因此也產生 Y 的 cpu ZIP 與紀錄，sign_catalog 不變，簽署的即是 Y 建出的紀錄（需 Environment 核准）。
 # - 額外步驟以 cpu_fixed_candidate_report.py 比對 Y 保存的 provenance、重建 cpu bundle、cpu ZIP、測試通道基本包，
