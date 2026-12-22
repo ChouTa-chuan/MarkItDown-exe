@@ -145,6 +145,7 @@ def validate_reports(documents):
             and isinstance(base_isolation, dict) and base_isolation.get('accepted') is True
             and base_isolation.get('channel') == records.TEST_CHANNEL,
             '基本包的建置、隔離或安裝驗收不符。')
+    # 測試通道基本包報告的 release_ready 恆為 False；這與 gates 的 release_ready 旗標不同（後者 base 已為 True），不要混為一談。
     require(all(base.get(key) is False for key in ('setup_uploaded', 'zip_uploaded', 'release_ready', 'clean_machine_accepted')),
             '基本包報告的上傳或驗收旗標不符。')
 

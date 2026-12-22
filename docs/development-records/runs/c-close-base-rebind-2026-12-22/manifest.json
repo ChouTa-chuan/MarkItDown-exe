@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-22",
+  "type": "rebind-and-close",
+  "topic": "C-close：依使用者「現在就關」關閉 base-clean-machine-manual；綁定清單重綁（+6 列）；cpu 未關",
+  "source_commit": "f411afaa50c3d5358b28c6ff6e5017cbd524e118",
+  "keywords": [
+    "C-close",
+    "base-clean-machine-manual",
+    "stage-c",
+    "Y",
+    "f411afa",
+    "rebind",
+    "candidate binding",
+    "release_ready",
+    "Z-c",
+    "Z-e"
+  ],
+  "result": "partial",
+  "accepted": false,
+  "release_ready": {
+    "base": true,
+    "cpu": false
+  },
+  "closed": [
+    "base-clean-machine-manual (user_approved)"
+  ],
+  "still_open": [
+    "cpu-clean-machine-manual"
+  ],
+  "audit": {
+    "without_git": {
+      "passed": 101,
+      "failed": 2,
+      "skipped": 630
+    },
+    "with_git": {
+      "passed": 725,
+      "failed": 7,
+      "skipped": 1
+    },
+    "note": "--git 失敗 5 列為 stage-c 證據的時間順序缺口（Z-c 重綁後消失）；Qt 目錄 2 列為既有已知失敗"
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 5072,
+      "sha256": "cf04930697503a9c0a213d8946ba7fb46b4eccb0371f1ad86581e695da010153"
+    },
+    {
+      "path": "candidate-binding-manifest.json",
+      "bytes": 296479,
+      "sha256": "f2a4db3b17fb1e7a6557dd7ed2dfca6d84936bad509ba2bb7935ee0b9754757c"
+    }
+  ]
+}

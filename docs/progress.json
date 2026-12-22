@@ -2998,19 +2998,19 @@
             "id": "C1",
             "title": "乾淨 Windows 10／11 安裝與離線首次啟動",
             "status": "test",
-            "note": "證據已收集（stage-c-base-clean-machine-2026-12-22，附帶限制）；待使用者看過證據後確認才可關閉 base-clean-machine-manual；cpu 未測"
+            "note": "base 條目已依使用者 2026-12-22「現在就關」於 C-close 關閉（證據 stage-c-base-clean-machine-2026-12-22，附帶限制；候選 Z 尚未實機，Z-e 後須追加 Z 證據）；cpu 未測，cpu-clean-machine-manual 仍 open"
           },
           {
             "id": "C2",
             "title": "四語 OCR、中文路徑、修復與移除",
             "status": "test",
-            "note": "證據已收集（stage-c-base-clean-machine-2026-12-22，附帶限制）；待使用者看過證據後確認才可關閉 base-clean-machine-manual；cpu 未測"
+            "note": "base 條目已依使用者 2026-12-22「現在就關」於 C-close 關閉（證據 stage-c-base-clean-machine-2026-12-22，附帶限制；候選 Z 尚未實機，Z-e 後須追加 Z 證據）；cpu 未測，cpu-clean-machine-manual 仍 open"
           },
           {
             "id": "C3",
             "title": "人工操作：拖放、批次、預覽、RAM 設定",
             "status": "test",
-            "note": "證據已收集（stage-c-base-clean-machine-2026-12-22，附帶限制）；待使用者看過證據後確認才可關閉 base-clean-machine-manual；cpu 未測"
+            "note": "base 條目已依使用者 2026-12-22「現在就關」於 C-close 關閉（證據 stage-c-base-clean-machine-2026-12-22，附帶限制；候選 Z 尚未實機，Z-e 後須追加 Z 證據）；cpu 未測，cpu-clean-machine-manual 仍 open"
           }
         ]
       },

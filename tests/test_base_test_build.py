@@ -60,9 +60,9 @@ class BaseTestBuildTests(unittest.TestCase):
         return api
 
     def test_policy_accepts_fixed_candidate_x_and_refuses_legacy_or_other_commits(self):
-        # B3-12f1：政策綁固定候選 Y，旗標 (F,T,T,F)；舊 b17d51b 與其他提交一律拒絕。
+        # B3-12f1：政策綁固定候選 Y；2026-12-22 依使用者「現在就關」關閉 base-clean-machine-manual，旗標為 (F,T,T,T)。舊 b17d51b 與其他提交一律拒絕。
         result = build.policy(ROOT)
-        self.assertEqual(result['flags'], dict(zip(build.FLAGS, (False, True, True, False))))
+        self.assertEqual(result['flags'], dict(zip(build.FLAGS, (False, True, True, True))))
         self.assertEqual(result['flags'], build.EXPECTED_FLAGS)
         self.assertEqual(result['source_review']['path'], build.REVIEW)
         self.assertEqual(build.SOURCE, 'f411afaa50c3d5358b28c6ff6e5017cbd524e118')

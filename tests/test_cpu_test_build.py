@@ -422,12 +422,14 @@ class CpuObserveTests(unittest.TestCase):
             self.observe(vector_assess(vectors), control='xyz')
 
     def test_expected_flags_literal_and_publish_allowed_literal_in_observe_source(self):
-        """以 AST 讀取：EXPECTED_FLAGS 仍是 cpu (F,T,T,F)；observe 內 publish_allowed 只能是字面值 False。"""
+        """以 AST 讀取：EXPECTED_FLAGS 的 base 為 (F,T,T,T)、cpu 仍為 (F,T,T,F)；observe 內 publish_allowed 只能是字面值 False。"""
         tree = ast.parse(SCRIPT.read_text(encoding='utf-8'))
         assigns = [n for n in tree.body if isinstance(n, ast.Assign)
                    and any(isinstance(t, ast.Name) and t.id == 'EXPECTED_FLAGS' for t in n.targets)]
         self.assertEqual(len(assigns), 1)
-        self.assertEqual(ast.literal_eval(assigns[0].value)['cpu'], (False, True, True, False))
+        expected = ast.literal_eval(assigns[0].value)
+        self.assertEqual(expected['base'], (False, True, True, True))
+        self.assertEqual(expected['cpu'], (False, True, True, False))
         observe_fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'observe')
         keywords = [n for n in ast.walk(observe_fn) if isinstance(n, ast.keyword) and n.arg == 'publish_allowed']
         self.assertEqual(len(keywords), 1)

@@ -117,6 +117,7 @@ Z 的定義：F8a、F8b（與選定的 F8c）全部合併後的 main 合併提�
 - 「無文字」判定對真實掃描 PDF 的誤判率（要等 Z-e）。
 - Z-c「先改 `packaging/embedded` 的 `source_review` 再觀測」在中間狀態能否通過 gates 與測試。
 - `release_ready` 綁定 `stage-c-` 證據時，是否要求該證據對應現行候選（Y 或 Z），這影響 `base-clean-machine-manual` 要用 Y 或 Z 的證據關閉。
+  - 已由 C-close 依使用者決定關閉：base 以 Y 的 stage-c 證據關閉，Z-c 重綁帶 6 列（stage-c 5 檔＋decision archive 1 列，見 `c-close-base-rebind-2026-12-22`）。
 - 本計畫階段沒有跑任何測試或回歸。
 
 ## 十、待使用者決定
@@ -139,7 +140,7 @@ Z 的定義：F8a、F8b（與選定的 F8c）全部合併後的 main 合併提�
 3. F8b 照三項修正；夾具用合成檔，不把 918761 放進 repo。
 4. F8c 做：Delete 鍵與右鍵選單、預覽清除鈕、OCR 頁不存圖提示、輸出資料夾預設的輕量版（輸出欄空白時存回各檔的來源資料夾，不動 settings schema）。RAM 逾時重試、cpu 選項灰掉、安裝程式多語延後。
 5. 版號維持 0.19.1，手冊強調核對 SHA。
-6. ~~`base-clean-machine-manual` 等 Z-e 之後以 Z 證據關閉~~　**已被取代**：使用者 2026-12-22「現在就關」，以 Y 的 stage-c 證據關閉，由 C／planner 另列的關閉 PR 執行（改 gate 腳本與測試，不是隨包輸入，與 F8a／F8b 並行，在升版 PR 與固定 Z 之前合併）。Z-e 改為補充證據（Office 圖片、精準裁切、F8a、918761 完整度），不再是關閉依據。
+6. ~~`base-clean-machine-manual` 等 Z-e 之後以 Z 證據關閉~~　**已被取代**：（已由 C-close 依使用者決定關閉，Z-c 重綁帶這 6 列；Z-e 後仍須追加 Z 證據並請使用者確認一列新 D。）使用者 2026-12-22「現在就關」，以 Y 的 stage-c 證據關閉，由 C／planner 另列的關閉 PR 執行（改 gate 腳本與測試，不是隨包輸入，與 F8a／F8b 並行，在升版 PR 與固定 Z 之前合併）。Z-e 改為補充證據（Office 圖片、精準裁切、F8a、918761 完整度），不再是關閉依據。
 7. Z-e 採精簡全流程加新增項；合成測試包可提交進 repo。
 8. 精準模式裁切正面案例併入 Z-e。
 

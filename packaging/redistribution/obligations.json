@@ -1032,10 +1032,35 @@
             "乾淨 Windows 安裝與離線操作、四語／中文路徑／修復移除、人工操作的驗收紀錄",
             "ONNX 繁中、RAM 軟性預算、GPU 未驗等限制的使用者確認；hosted CI 不代替乾淨機與人工驗收"
           ],
-          "evidence": [],
-          "status": "open",
+          "evidence": [
+            {
+              "path": "docs/development-records/runs/stage-c-base-clean-machine-2026-12-22/README.md",
+              "sha256": "774d9c85cc44389f18af52cad40ee905d184ef73bfe1ab4e50ce74ebde053321"
+            },
+            {
+              "path": "docs/development-records/runs/stage-c-base-clean-machine-2026-12-22/manifest.json",
+              "sha256": "93caa640f6cab793b603b766a25e9b2a53c097b2be0dc2acc33bf9e9e8110b32"
+            },
+            {
+              "path": "docs/development-records/runs/stage-c-base-clean-machine-2026-12-22/base-selftest-clean-01.json",
+              "sha256": "038463ddcfefd245749630d6d6bbf9b7bb7a6be71a4f8b17ca679896eae9766f"
+            },
+            {
+              "path": "docs/development-records/runs/stage-c-base-clean-machine-2026-12-22/base-selftest-clean-02.json",
+              "sha256": "b48ea9485497812657f55aae5602bd230c7a3ce3db0c9e5c045409259ee9e1dd"
+            },
+            {
+              "path": "docs/development-records/runs/stage-c-base-clean-machine-2026-12-22/build-only-summary-excerpt.json",
+              "sha256": "43e42f7f566d18b4880d7f13ef1a82633eeb63ef181abed2ca3314ed84730402"
+            }
+          ],
+          "status": "user_approved",
           "requires_user_decision": true,
-          "decision_source": null,
+          "decision_source": {
+            "path": "docs/history/status/2026-12-22-base-clean-machine-closed.md",
+            "sha256": "425cd451749813d756eef4e560f9d5b84ebadae42f2cb633f6bee77e49ae47db",
+            "quote": "| 2026-12-22 | 使用者在對話中（經專案總管對話轉達，原文引用） | 升版 1.0.0＋去 Preview 時的安裝升級語意：「換掉 AppId」；新舊版並存，舊 Preview 版需手動解除安裝，手冊與 Z-e 要寫明。另一則：base-clean-machine-manual「現在就關」，用 Y 的證據關閉、不等 Z-e（由 C 對話規劃，會動 EXPECTED_FLAGS 等，順序由總管排；本列取代 [docs/f8-plan.md](docs/f8-plan.md) 第十一節第 6 項的「等 Z-e」）。升版 PR 開工前須先確認設定實際存放位置不含 Preview、不需搬移使用者資料；若需搬移或解除安裝行為有變化，停下回報 | 見 docs/f8-plan.md |"
+          },
           "gates": [
             "release_ready"
           ],

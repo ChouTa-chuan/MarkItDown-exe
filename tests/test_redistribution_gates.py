@@ -549,12 +549,14 @@ class GateTests(unittest.TestCase):
                 self.assertEqual(set(result['coverage']['native_files']), {x['file'] for x in native})
                 self.assertEqual(set(result['coverage']['review_reasons']), set(self.reports[profile]['review_reasons']))
                 self.assertTrue(result['unclosed_obligations'])
-                # 兩 profile 都不得宣告完整盤點或 release；base 與 cpu 的揭露與再散布由使用者決定推導為 true。
+                # 兩 profile 都不得宣告完整盤點；base 與 cpu 的揭露與再散布由使用者決定推導為 true。
                 self.assertIs(result['runtime_sbom_complete'], False)
-                self.assertIs(result['release_ready'], False)
         base = self.assess('base')
-        self.assertIs(base['runtime_sbom_disclosed'], True)
-        self.assertIs(base['redistribution_approved'], True)
+        # 2026-12-22 依使用者「現在就關」關閉 base-clean-machine-manual（Y 的 stage-c 證據），base 的 release_ready 因此精確為 True。
+        self.assertEqual(
+            (base['runtime_sbom_complete'], base['runtime_sbom_disclosed'], base['redistribution_approved'], base['release_ready']),
+            (False, True, True, True))
+        self.assertEqual(base['blocked_by_gate']['release_ready'], [])
         cpu = self.assess('cpu')
         # B3-11d：cpu-redistribution-decision 於 2026-12-11 經使用者 U2 決定轉為 user_approved，
         # cpu 的四旗標因此為 (complete F, disclosed T, redistribution T, release F)，與 cpu_test_build.EXPECTED_FLAGS 吻合。
@@ -630,9 +632,33 @@ class GateTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Missing packaged gap disclosure'):
             self.assess()
 
-    def test_clean_machine_acceptance_stays_open_after_the_decisions(self):
-        self.assertEqual(self.base_entry('base-clean-machine-manual')['status'], 'open')
-        self.assertIs(self.assess()['release_ready'], False)
+    def test_clean_machine_acceptance_is_closed_for_base_only_with_bound_evidence(self):
+        """2026-12-22 使用者「現在就關」：只關 base 的 base-clean-machine-manual。
+        證據與決定出處必須逐項綁定實檔（路徑、雜湊、D 節原文），cpu-clean-machine-manual 仍為 open。"""
+        entry = self.base_entry('base-clean-machine-manual')
+        self.assertEqual(entry['status'], 'user_approved')
+        self.assertEqual([ref['path'] for ref in entry['evidence']], [
+            'docs/development-records/runs/stage-c-base-clean-machine-2026-12-22/README.md',
+            'docs/development-records/runs/stage-c-base-clean-machine-2026-12-22/manifest.json',
+            'docs/development-records/runs/stage-c-base-clean-machine-2026-12-22/base-selftest-clean-01.json',
+            'docs/development-records/runs/stage-c-base-clean-machine-2026-12-22/base-selftest-clean-02.json',
+            'docs/development-records/runs/stage-c-base-clean-machine-2026-12-22/build-only-summary-excerpt.json',
+        ])
+        for ref in entry['evidence']:
+            with self.subTest(path=ref['path']):
+                self.assertEqual(hashlib.sha256((ROOT/ref['path']).read_bytes()).hexdigest(), ref['sha256'])
+        source = entry['decision_source']
+        self.assertEqual(source['path'], 'docs/history/status/2026-12-22-base-clean-machine-closed.md')
+        archive = (ROOT/source['path']).read_bytes()
+        self.assertEqual(hashlib.sha256(archive).hexdigest(), source['sha256'])
+        self.assertTrue(source['quote'].startswith('| 2026-12-22 | 使用者在對話中（經專案總管對話轉達，原文引用） | 升版'))
+        self.assertIn('「現在就關」', source['quote'])
+        self.assertIn(source['quote']+'\n', archive.decode('utf-8'))
+        self.assertEqual(self.base_entry('base-clean-machine-manual')['gates'], ['release_ready'])
+        cpu_manual = next(e for e in self.registry['profiles']['cpu']['entries'] if e['id'] == 'cpu-clean-machine-manual')
+        self.assertEqual(cpu_manual['status'], 'open')
+        self.assertIs(self.assess('base')['release_ready'], True)
+        self.assertIs(self.assess('cpu')['release_ready'], False)
 
 
     def test_a12b_origin_known_assessment_covers_the_preserved_rows(self):
@@ -954,7 +980,7 @@ class GateTests(unittest.TestCase):
         command = [sys.executable, str(ROOT/'scripts/redistribution_gates.py'), '--source-review', str(report), '--output', str(output)]
         result = subprocess.run(command, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertFalse(json.loads(output.read_text())['release_ready'])
+        self.assertTrue(json.loads(output.read_text())['release_ready'])
         old = output.read_bytes()
         self.assertNotEqual(subprocess.run(command, capture_output=True).returncode, 0)
         self.assertEqual(output.read_bytes(), old)
