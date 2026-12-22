@@ -60,13 +60,13 @@ class BaseTestBuildTests(unittest.TestCase):
         return api
 
     def test_policy_accepts_fixed_candidate_x_and_refuses_legacy_or_other_commits(self):
-        # B3-12f1：政策綁固定候選 X，旗標 (F,T,T,F)；舊 b17d51b 與其他提交一律拒絕。
+        # B3-12f1：政策綁固定候選 Y，旗標 (F,T,T,F)；舊 b17d51b 與其他提交一律拒絕。
         result = build.policy(ROOT)
         self.assertEqual(result['flags'], dict(zip(build.FLAGS, (False, True, True, False))))
         self.assertEqual(result['flags'], build.EXPECTED_FLAGS)
         self.assertEqual(result['source_review']['path'], build.REVIEW)
-        self.assertEqual(build.SOURCE, '69d3a7c4655ebf5bcea5aa8023ff6e4e118023d8')
-        self.assertIn('b3-6d3-xp-review-2026-12-12', build.REVIEW)
+        self.assertEqual(build.SOURCE, 'f411afaa50c3d5358b28c6ff6e5017cbd524e118')
+        self.assertIn('f7a-y-review-2026-12-21', build.REVIEW)
         with mock.patch.object(build, 'SOURCE', build.LEGACY_SOURCE), \
              self.assertRaisesRegex(ValueError, 'Superseded B1b candidate b17d51b'):
             build.policy(ROOT)
@@ -98,15 +98,15 @@ class BaseTestBuildTests(unittest.TestCase):
 
     def test_saved_baseline_run_is_refused_with_explanation_before_any_network_call(self):
         # 反例：舊的 saved_baseline_run（含原試跑 run 與舊 run 44295039865）一律拒絕；
-        # 訊息需說明基準已固定為 X 的保存 provenance，並點名已停用的舊 artifact 名稱。
-        for value in ('49021511671', '44295039865', '1'):
+        # 訊息需說明基準已固定為 Y 的保存 provenance，並點名已停用的舊 artifact 名稱。
+        for value in ('50987319350', '44295039865', '1'):
             with self.subTest(value=value):
                 with self.assertRaises(ValueError) as caught:
                     build.make_plan(baseline_run=value, api=lambda _:self.fail('Refusal must precede network access'))
                 message = str(caught.exception)
                 self.assertIn('保存基準已停用', message)
-                self.assertIn('X 的保存 provenance', message)
-                self.assertIn('run 49021511671', message)
+                self.assertIn('Y 的保存 provenance', message)
+                self.assertIn('run 50987319350', message)
                 self.assertIn('retained-candidate-provenance', message)
                 self.assertIn('b1b-fixed-baseline-report', message)
                 self.assertIn('請留空', message)
@@ -126,7 +126,7 @@ class BaseTestBuildTests(unittest.TestCase):
                  mock.patch.object(build.subprocess, 'check_output', side_effect=fake_check_output):
                 plan = build.make_plan(baseline_run=value, api=self.fake_api())
                 self.assertEqual(plan['baseline_run'], build.equivalence.BASELINE_RUN)
-                self.assertEqual(plan['baseline_run'], 49021511671)
+                self.assertEqual(plan['baseline_run'], 50987319350)
                 self.assertEqual(plan['baseline_artifact'], 'retained-candidate-provenance')
                 self.assertNotIn('b1b-fixed-baseline-report', json.dumps(plan, ensure_ascii=False))
                 self.assertFalse(plan['publish_requested'])
@@ -397,7 +397,7 @@ class BaseTestBuildTests(unittest.TestCase):
         workflow = self.load_workflow()
         job = workflow['jobs']['b1-test-build']
         self.assertEqual(job['env']['MARKITDOWN_CANDIDATE_SOURCE'], build.SOURCE)
-        self.assertEqual(build.SOURCE, '69d3a7c4655ebf5bcea5aa8023ff6e4e118023d8')
+        self.assertEqual(build.SOURCE, 'f411afaa50c3d5358b28c6ff6e5017cbd524e118')
         checkout = [s for s in job['steps'] if s.get('uses') == 'actions/checkout@v4'
                     and s.get('with', {}).get('ref') == '${{ env.MARKITDOWN_CANDIDATE_SOURCE }}']
         self.assertEqual(len(checkout), 1)
@@ -405,8 +405,8 @@ class BaseTestBuildTests(unittest.TestCase):
         section = text.split('  b1-test-build:')[1]
         self.assertNotIn(build.LEGACY_SOURCE, section)
         self.assertNotIn('44295039865', section)
-        self.assertIn('49021511671', text)
-        self.assertEqual(build.equivalence.BASELINE_RUN, 49021511671)
+        self.assertIn('50987319350', text)
+        self.assertEqual(build.equivalence.BASELINE_RUN, 50987319350)
         self.assertNotIn(build.LEGACY_SOURCE, build.REVIEW)
 
     def test_only_publish_path_uploads_installer_or_package_and_no_new_baseline_artifact(self):

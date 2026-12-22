@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-22",
+  "type": "ci-run",
+  "topic": "F7b 固定候選 Y 的 hosted 觀測（微軟探測、cpu 微軟探測、內嵌執行期、cpu 原生與建置工具稽核）",
+  "source_commit": "f411afaa50c3d5358b28c6ff6e5017cbd524e118",
+  "result": "success",
+  "accepted": true,
+  "keywords": [
+    "F7b",
+    "Y",
+    "f411afaa",
+    "Microsoft",
+    "cpu Microsoft probe",
+    "embedded runtime",
+    "CPU native observation",
+    "build tools audit",
+    "retained provenance",
+    "S1",
+    "S2"
+  ],
+  "note": "從 Checks 註解還原；觀測 workflow 位於 e039ce9（S1）並指向 Y 審閱；S2 稽核於 8d72df9；保留 artifact 未下載；不是發布",
+  "run_ids": [
+    50987319350,
+    50987751570
+  ],
+  "job_ids": [
+    157409334808,
+    157409333969,
+    157409334527,
+    157410711018
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 6078,
+      "sha256": "fb3edb26c8eb0b2eda317236bd84b4220b2ab57fa494eaab06fcb9edb58f4ccf"
+    },
+    {
+      "path": "cpu-build-tools-audit.json",
+      "bytes": 32869,
+      "sha256": "7b808f268be285a3c2cdc7946c7e35ea55f1b8ba485d11e49376d27f9564cd04"
+    },
+    {
+      "path": "cpu-embedded-runtime-decoded.json",
+      "bytes": 2687,
+      "sha256": "32c9d60401765cb1c0b4360ba75aa9a047b862b7fe241fc142fa386ed1c013d6"
+    },
+    {
+      "path": "cpu-microsoft-probe.json",
+      "bytes": 9781,
+      "sha256": "8dec7b5de4dbcdb54c253d5191262d27647c7001f848b1f61a0d4fd427340ba2"
+    },
+    {
+      "path": "cpu-native-observation.json",
+      "bytes": 7087,
+      "sha256": "f3011384d010fc1197c267f09918b744bc792c1498d85cdc6a60d7832a098325"
+    },
+    {
+      "path": "embedded-runtime-decoded.json",
+      "bytes": 3398,
+      "sha256": "5c513b79b1709502e36a6e28baa8f69f18f0f2250122fa116ffc523de9684e89"
+    },
+    {
+      "path": "microsoft-probe.json",
+      "bytes": 19538,
+      "sha256": "682169964bcce65c1b967140ebbfa4840ced7000b0d71e7bc48c16ced1732325"
+    }
+  ]
+}

@@ -3128,12 +3128,16 @@
           {
             "id": "F7b",
             "title": "觀測與 provenance 保存",
-            "status": "pending"
+            "status": "done",
+            "note": "run 50987319350（保存 provenance，到期 2027-03-22）；與 F7c 同一個 PR",
+            "pr": 150
           },
           {
             "id": "F7c",
             "title": "重綁登記表與稽核",
-            "status": "pending"
+            "status": "done",
+            "note": "義務狀態未動；綁定稽核 --git 失敗只剩 Qt 目錄 2 列；reviewer 已查驗",
+            "pr": 150
           },
           {
             "id": "F7d",

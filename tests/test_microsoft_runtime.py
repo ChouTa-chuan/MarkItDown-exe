@@ -301,7 +301,7 @@ class MicrosoftProbeTests(unittest.TestCase):
         import redistribution_gates as gates
         registry = gates.read_json(gates.REGISTRY)
         # 登記表綁 B3-9 候選 X（4807d0c）；探測基準為同一候選的審閱。A6 與 A10 的探測只作歷史輸入。
-        report = gates.read_json(ROOT/'docs/development-records/runs/b3-6d3-xp-review-2026-12-12/base-source-review.json')
+        report = gates.read_json(ROOT/'docs/development-records/runs/f7a-y-review-2026-12-21/base-source-review.json')
         result = gates.assess(report,registry)
         self.assertEqual(result['microsoft_catalogs'][0]['files'],14)
         self.assertFalse(result['runtime_sbom_complete'])

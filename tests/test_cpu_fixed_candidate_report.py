@@ -15,8 +15,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / 'scripts'
-REVIEW_DIR = ROOT / 'docs/development-records/runs/b3-6d3-xp-review-2026-12-12'
-X = '69d3a7c4655ebf5bcea5aa8023ff6e4e118023d8'
+REVIEW_DIR = ROOT / 'docs/development-records/runs/f7a-y-review-2026-12-21'
+X = 'f411afaa50c3d5358b28c6ff6e5017cbd524e118'
 
 
 def _load_driver():

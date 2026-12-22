@@ -112,9 +112,9 @@ jobs:
           EXPECTED_SOURCE: ${{ github.sha }}
         run: |
           New-Item -ItemType Directory -Force out/cpu-evidence-reports | Out-Null
-          & out/cpu-evidence-env/Scripts/python.exe scripts/cpu_native_observation.py --expected-source "$env:EXPECTED_SOURCE" --basis docs/development-records/runs/b3-6d3-xp-review-2026-12-12/cpu-source-review.json --output out/cpu-evidence-reports/cpu-native.json
+          & out/cpu-evidence-env/Scripts/python.exe scripts/cpu_native_observation.py --expected-source "$env:EXPECTED_SOURCE" --basis docs/development-records/runs/f7a-y-review-2026-12-21/cpu-source-review.json --output out/cpu-evidence-reports/cpu-native.json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      # B3-9b2b：cpu 專用的內嵌執行期觀測（schema 2，不含 lxml）；與上一步同一次 dispatch、同一個 X 的 checkout。
+      # B3-9b2b：cpu 專用的內嵌執行期觀測（schema 2，不含 lxml）；與上一步同一次 dispatch、同一個 Y 的 checkout。
       - name: Observe CPU embedded component version APIs against the fixed candidate
         shell: pwsh
         env:
@@ -146,7 +146,7 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
 
-  # 保存固定候選 X′ 的 provenance 子集（審閱改指 B3-6d-3 的 X′ 審閱）：hosted artifact 2026-12-17 到期，這個 job 只在手動指定 run 時執行。
+  # 保存固定候選 Y 的 provenance 子集（審閱改指 F7a 的 Y 審閱）：hosted artifact 2026-12-17 到期，這個 job 只在手動指定 run 時執行。
   # 只讀取兩份已報告的 JSON 並與庫內審閱的雜湊核對；不下載、不上傳 Setup、ZIP 或模型。
   retain-candidate-provenance:
     name: Retain fixed candidate provenance subsets
@@ -159,8 +159,8 @@ jobs:
       actions: read
     env:
       PYTHONUTF8: '1'
-      # 固定候選 X′（見 docs/development-records/runs/b3-6d3-xp-review-2026-12-12/README.md）；不由 input 改寫。
-      EXPECTED_SOURCE: 69d3a7c4655ebf5bcea5aa8023ff6e4e118023d8
+      # 固定候選 Y（main f411afa，見 docs/development-records/runs/f7a-y-review-2026-12-21/README.md）；不由 input 改寫。
+      EXPECTED_SOURCE: f411afaa50c3d5358b28c6ff6e5017cbd524e118
       BASE_RUN_ID: ${{ inputs.base_run_id }}
       CPU_RUN_ID: ${{ inputs.cpu_run_id }}
     steps:
@@ -201,7 +201,7 @@ jobs:
           mkdir -p out/retained/raw out/retained/subsets
           # 下載的報告只當資料讀取；腳本位於已檢出的庫內，輸出目錄不在 sys.path 上。
           for profile in base cpu; do
-            review="docs/development-records/runs/b3-6d3-xp-review-2026-12-12/${profile}-source-review.json"
+            review="docs/development-records/runs/f7a-y-review-2026-12-21/${profile}-source-review.json"
             provenance="out/source/${profile}/bundle-provenance.json"
             test -f "$provenance"
             cp "$provenance" "out/retained/raw/${profile}-bundle-provenance.json"
@@ -217,10 +217,10 @@ jobs:
           if-no-files-found: error
 
   # B3-9b2b：以固定候選 X 的保存 provenance 重新擷取 cpu 建置工具稽核（hosted artifact 2026-12-17 到期前的離線替代）。
-  # 責任：只讀 retained-candidate-provenance 與庫內 X 審閱；不上傳任何 artifact，結果只以 Checks 註解分片輸出。
+  # 責任：只讀 retained-candidate-provenance 與庫內 Y 審閱；不上傳任何 artifact，結果只以 Checks 註解分片輸出。
   # 無 secrets；只有手動 dispatch 且勾選 cpu_archive_audit 時執行，PR 與 push 事件都不會進入此 job。
   cpu-archive-audit:
-    name: CPU build tools audit from retained X′ provenance
+    name: CPU build tools audit from retained Y provenance
     if: github.event_name == 'workflow_dispatch' && inputs.cpu_archive_audit
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -229,9 +229,10 @@ jobs:
       actions: read
     env:
       PYTHONUTF8: '1'
-      # 固定候選 X′ 與其保存 run（見 docs/development-records/runs/b3-6d3-xp-review-2026-12-12/README.md；保存 run 49021511671）；不由 input 改寫。
-      EXPECTED_SOURCE: 69d3a7c4655ebf5bcea5aa8023ff6e4e118023d8
-      RETAINED_RUN_ID: '49021511671'
+      # 固定候選 Y 與其保存 run（見 docs/development-records/runs/f7a-y-review-2026-12-21/README.md）；不由 input 改寫。
+      # 保存 run 50987319350（Y 的 provenance）已存在，見 f7b-y-observations-2026-12-22/README.md；不沿用 X′ 的 49021511671。
+      EXPECTED_SOURCE: f411afaa50c3d5358b28c6ff6e5017cbd524e118
+      RETAINED_RUN_ID: '50987319350'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -250,7 +251,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          review="docs/development-records/runs/b3-6d3-xp-review-2026-12-12/cpu-source-review.json"
+          review="docs/development-records/runs/f7a-y-review-2026-12-21/cpu-source-review.json"
           raw="out/archive/raw/cpu-bundle-provenance.json"
           saved="out/archive/subsets/retained-cpu-subsets.json"
           test -f "$raw"

@@ -1,4 +1,4 @@
-"""B3-12f4：固定候選 X 的 CPU 與測試通道基本包文字報告（只報告，不上傳、不簽署）。
+"""B3-12f4：固定候選（F7c 起為 Y，f411afa）的 CPU 與測試通道基本包文字報告（只報告，不上傳、不簽署）。
 
 責任：在 hosted runner 上，把 X 建出的 cpu bundle、cpu ZIP 與測試通道基本包，分別與 X 保存的對照資料比對，
 再以 cpu_test_build.observe 寫出旗標觀測。所有比較都呼叫 12f3 的公開函式（cpu_content_equivalence）與
@@ -11,7 +11,7 @@ retain_candidate_provenance 的還原函式；本腳本只負責綁定輸入、�
 - 重建的 provenance 由工作流以 GITHUB_SHA=X 產生，因此其 source_commit 是 X；控制端提交另以 --control 記錄。
 
 設計原因：
-- 審閱的 SHA-256 寫死在本檔（來源：docs/development-records/runs/b3-6d3-xp-review-2026-12-12/manifest.json），
+- 審閱的 SHA-256 寫死在本檔（來源：docs/development-records/runs/f7a-y-review-2026-12-21/manifest.json），
   不採用輸入檔自帶的雜湊，避免拿到錯誤審閱時自我背書。
 - 報告只寫固定格式的中文結論與數字，不輸出審閱或產物內容。
 """
@@ -29,13 +29,13 @@ import retain_candidate_provenance as retained  # noqa: E402
 from python_archive_inventory import zip_members  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-# 固定候選 X（與 base_test_build.SOURCE、windows-cpu-test-catalog.yml 的 checkout 相同；測試會核對字面值）。
-CANDIDATE = '69d3a7c4655ebf5bcea5aa8023ff6e4e118023d8'
-REVIEW_DIR = ROOT / 'docs/development-records/runs/b3-6d3-xp-review-2026-12-12'
+# 固定候選 Y（f411afa，與 base_test_build.SOURCE、windows-cpu-test-catalog.yml 的 checkout 相同；測試會核對字面值）。
+CANDIDATE = 'f411afaa50c3d5358b28c6ff6e5017cbd524e118'
+REVIEW_DIR = ROOT / 'docs/development-records/runs/f7a-y-review-2026-12-21'
 # 來源：REVIEW_DIR/manifest.json 的 files 清單（base-source-review.json、cpu-source-review.json）。
 REVIEW_SHA256 = {
-    'base': '45424dfa09db016af748486e152b733f72e94857d340d81a0751b80b6921a7ee',
-    'cpu': '7358c96d6c2b3c3d8744c8d7a6f0fc887e6b2bb4b304a958427393e5c3380067',
+    'base': '28629a5dae40eb2bdd3eed3785846b83b1c50914ecf204b105b0555f788a2128',
+    'cpu': '6b62eeda8276851da8d3a1538f5e82b1ea907edf5c663ec7be9b4b2a46779dfd',
 }
 REVIEW_FILES = {'base': 'base-source-review.json', 'cpu': 'cpu-source-review.json'}
 # 與 packager 產物相同的檔名（scripts/package_cpu_worker.py）。
