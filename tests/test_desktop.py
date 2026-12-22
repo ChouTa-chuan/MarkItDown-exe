@@ -241,3 +241,150 @@ class FigureControlTests(unittest.TestCase):
         settings = self.window.preferences()
         self.assertTrue(settings.save_images_separately)
         self.assertFalse(settings.crop_figures)
+
+
+@unittest.skipUnless(importlib.util.find_spec("PySide6"), "Install desktop dependencies")
+class FileListWindowTests(unittest.TestCase):
+    """F8c：清單的 Delete 鍵、右鍵選單、轉換中鎖定；預覽清除鈕；輸出欄留空時存回來源資料夾。"""
+
+    @classmethod
+    def setUpClass(cls):
+        from PySide6.QtWidgets import QApplication
+        cls.app = QApplication.instance() or QApplication([])
+        from qt_support import release_test_widgets
+        cls.addClassCleanup(release_test_widgets, cls.app)
+
+    def setUp(self):
+        from desktop_app.desktop import Window
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+        self.window = Window(settings_path=self.root / "settings.json")
+        self.addCleanup(self.window.close)
+
+    def add_three(self):
+        paths = []
+        for name in ["甲.txt", "乙.txt", "丙.txt"]:
+            path = self.root / name
+            path.write_text("# 標題\n\n內容", encoding="utf-8")
+            paths.append(path)
+        self.window.add_sources([str(path) for path in paths])
+        return paths
+
+    def wait_for_job(self):
+        deadline = time.monotonic() + 30
+        while self.window.job.isRunning() and time.monotonic() < deadline:
+            self.app.processEvents()
+            time.sleep(0.01)
+        if self.window.job.isRunning():
+            self.window.cancel_batch()
+            self.window.job.wait(10000)
+            self.fail("Desktop worker timed out")
+        self.app.processEvents()
+
+    def test_delete_key_removes_selected_rows_in_sync(self):
+        from PySide6.QtCore import Qt
+        from PySide6.QtTest import QTest
+        paths = self.add_three()
+        tree = self.window.files
+        tree.topLevelItem(0).setSelected(True)
+        tree.topLevelItem(2).setSelected(True)
+        tree.setFocus()
+        self.app.processEvents()
+        QTest.keyClick(tree, Qt.Key.Key_Delete)
+        self.app.processEvents()
+        self.assertEqual(self.window.sources, [paths[1]])
+        self.assertEqual(tree.topLevelItemCount(), 1)
+        self.assertEqual(tree.topLevelItem(0).text(0), str(paths[1]))
+
+    def test_remove_with_nothing_selected_is_noop(self):
+        self.add_three()
+        self.window.remove_selected()
+        self.assertEqual(len(self.window.sources), 3)
+        self.assertEqual(self.window.files.topLevelItemCount(), 3)
+
+    def test_removal_and_clear_are_locked_while_running(self):
+        self.add_three()
+        self.window.files.topLevelItem(1).setSelected(True)
+        self.window.set_running(True)
+        self.window.remove_selected()
+        self.window.clear_sources()
+        self.assertEqual(len(self.window.sources), 3)
+        self.assertEqual(self.window.files.topLevelItemCount(), 3)
+        menu = self.window.build_file_menu()
+        self.addCleanup(menu.deleteLater)
+        self.assertFalse(any(action.isEnabled() for action in menu.actions()))
+        self.window.set_running(False)
+        self.assertTrue(all(action.isEnabled() for action in self.window.build_file_menu().actions()))
+
+    def test_context_menu_actions_reflect_selection_and_clear_works(self):
+        self.add_three()
+        menu = self.window.build_file_menu()
+        self.addCleanup(menu.deleteLater)
+        remove, clear = menu.actions()
+        self.assertEqual(remove.text(), "移除所選")
+        self.assertEqual(clear.text(), "清空清單")
+        self.assertFalse(remove.isEnabled())
+        self.assertTrue(clear.isEnabled())
+        self.window.files.topLevelItem(0).setSelected(True)
+        self.assertTrue(self.window.build_file_menu().actions()[0].isEnabled())
+        clear.trigger()
+        self.assertEqual(self.window.sources, [])
+        self.assertEqual(self.window.files.topLevelItemCount(), 0)
+
+    def test_remove_selected_from_menu_action(self):
+        paths = self.add_three()
+        self.window.files.topLevelItem(0).setSelected(True)
+        menu = self.window.build_file_menu()
+        self.addCleanup(menu.deleteLater)
+        menu.actions()[0].trigger()
+        self.assertEqual(self.window.sources, paths[1:])
+
+    def test_clear_preview_button_clears_only_preview(self):
+        self.add_three()
+        self.window.preview.setPlainText("已完成的內容")
+        self.window.clear_preview_button.click()
+        self.assertEqual(self.window.preview.toPlainText(), "")
+        self.assertEqual(len(self.window.sources), 3)
+
+    def test_clear_preview_while_running_does_not_touch_job(self):
+        self.window.preview.setPlainText("舊預覽")
+        self.window.set_running(True)
+        self.window.clear_preview_button.click()
+        self.assertEqual(self.window.preview.toPlainText(), "")
+        self.assertTrue(self.window.clear_preview_button.isEnabled())
+        self.window.set_running(False)
+
+    def test_blank_output_requires_sources_only(self):
+        self.window.output.setText("")
+        self.window.start()
+        self.assertIsNone(self.window.job)
+        self.assertIn("請加入文件", self.window.status.text())
+        self.assertIn("來源資料夾", self.window.status.text())
+        self.assertIn("來源資料夾", self.window.output.placeholderText())
+
+    def test_blank_output_saves_each_file_beside_its_source(self):
+        first_dir = self.root / "甲資料夾"
+        second_dir = self.root / "乙資料夾"
+        first_dir.mkdir()
+        second_dir.mkdir()
+        first = first_dir / "報告.txt"
+        second = second_dir / "說明.txt"
+        first.write_text("# 甲\n\n第一份", encoding="utf-8")
+        second.write_text("# 乙\n\n第二份", encoding="utf-8")
+        # 同名既有輸出：自動編號仍照常運作，不覆寫既有檔案。
+        (first_dir / "報告.md").write_text("既有內容", encoding="utf-8")
+        self.window.add_sources([str(first), str(second)])
+        self.window.output.setText("")
+        self.window.reserve.setValue(0)
+        self.window.auto_budget.setChecked(False)
+        self.window.budget.setValue(1024)
+        self.window.start()
+        self.wait_for_job()
+        self.assertEqual(self.window.files.topLevelItem(0).text(1), "完成")
+        self.assertEqual(self.window.files.topLevelItem(1).text(1), "完成")
+        self.assertEqual((first_dir / "報告.md").read_text(encoding="utf-8"), "既有內容")
+        self.assertEqual((first_dir / "報告(1).md").read_text(encoding="utf-8"), first.read_text(encoding="utf-8"))
+        self.assertEqual((second_dir / "說明.md").read_text(encoding="utf-8"), second.read_text(encoding="utf-8"))
+        self.assertEqual(sorted(p.name for p in self.root.rglob("*.md")),
+                         ["報告(1).md", "報告.md", "說明.md"])
