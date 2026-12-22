@@ -356,26 +356,27 @@ class RuleStrengthTests(unittest.TestCase):
         self.assert_no_region([_box(100, 300, 300, 400, "curve", False)])
 
     def test_narrow_group_is_rejected_by_minimum_side(self):
-        narrow = [_box(100, 100, 120, 230), _box(100, 240, 120, 370), _box(100, 380, 120, 510)]
+        # 外緣 8pt（F8b 由 4 調整）後，核心寬 18 → 外框寬 34 < 36，仍低於最小邊長；原先的寬 20 已達 36，不再適用。
+        narrow = [_box(100, 100, 118, 230), _box(100, 240, 118, 370), _box(100, 380, 118, 510)]
         self.assert_no_region(narrow)
         wide = [_box(100, 100, 160, 230), _box(100, 240, 160, 370), _box(100, 380, 160, 510)]
         regions, _ = pdf_figures.detect_regions(_page(wide))
         self.assertEqual(len(regions), 1)
 
-    def test_region_box_is_the_figure_plus_a_four_point_margin(self):
-        # 三根柱子間距 5pt（聚類可合併），核心框 (100, 400, 200, 510)，外加 4pt 外緣後應為 (96, 396, 204, 514)。
+    def test_region_box_is_the_figure_plus_an_eight_point_margin(self):
+        # 三根柱子間距 5pt（聚類可合併），核心框 (100, 400, 200, 510)，外加 8pt 外緣（F8b 由 4 調整）後應為 (92, 392, 208, 518)。
         objects = [_box(100, 400, 130, 460), _box(135, 400, 165, 510), _box(170, 400, 200, 480)]
         regions, _ = pdf_figures.detect_regions(_page(objects))
         self.assertEqual(len(regions), 1)
-        self.assertEqual(regions[0]["box"], (96, 396, 204, 514))
+        self.assertEqual(regions[0]["box"], (92, 392, 208, 518))
 
     def test_region_just_below_two_percent_of_the_page_is_rejected(self):
-        # 核心 44×140，外加外緣後 52×148 = 7696，約 1.6%（頁面 600×800）。
+        # 核心 44×140，外加 8pt 外緣後 60×156 = 9360，約 1.9%（頁面 600×800），仍低於 2%。
         short = [_box(100, 100, 112, 240), _box(116, 100, 128, 240), _box(132, 100, 144, 240)]
         self.assert_no_region(short)
 
     def test_region_just_above_two_percent_of_the_page_is_kept(self):
-        # 同樣的寬度，高度加到 208 後約 2.25%，應保留。
+        # 同樣的寬度，高度加到 208 後外框 60×224 = 13440，約 2.7%，應保留。
         tall = [_box(100, 100, 112, 300), _box(116, 100, 128, 300), _box(132, 100, 144, 300)]
         regions, _ = pdf_figures.detect_regions(_page(tall))
         self.assertEqual(len(regions), 1)
