@@ -343,8 +343,10 @@ class FileListWindowTests(unittest.TestCase):
     def test_clear_preview_button_clears_only_preview(self):
         self.add_three()
         self.window.preview.setPlainText("已完成的內容")
+        self.window.status.setText("狀態列原文")
         self.window.clear_preview_button.click()
         self.assertEqual(self.window.preview.toPlainText(), "")
+        self.assertEqual(self.window.status.text(), "狀態列原文")
         self.assertEqual(len(self.window.sources), 3)
 
     def test_clear_preview_while_running_does_not_touch_job(self):
