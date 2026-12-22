@@ -4,6 +4,7 @@
 
 ## 更新中
 
+- 2026-12-22：升版 1.0.0＋去 Preview＋換 AppId：基本包安裝程式 AppId 改為新產生的 `{ABF68D18-C5DF-4930-9BA7-692A7B1F0AC6}`，名稱、安裝位置、開始功能表與 SetupMutex 去掉 Preview；舊 Preview（`MarkItDownBasePreview`，舊 AppId）與新版並存、互不升級，需另行解除安裝；設定位置不變（不含 Preview，兩版共用）。版號改 1.0.0（pyproject、profile、測試與文件；cpu `COMPONENT_VERSION` 1.0.1 不動）。CPU 元件相容上限由 `<1.0.0` 放寬到 `<2.0.0`，因為 1.0.0 程式會被舊上限排除；範本雜湊更新為 `c5ab712e…`，仍未簽署、未上傳。`EXPECTED_TESTS` 2113→2124（新增 11 項安裝身分與並存判斷測試）。此處改動會使 Y 的綁定失效，已預期由 Z-c 重綁。Windows 升級／回復腳本仍以 0.16.0 舊 Preview 為前版，待規劃者決定（未在本 PR 改動）。`packaging/redistribution/obligations.json` 未動，其同義句與 `src/desktop_app/data/third-party.md` 可能不同步。
 - 2026-12-22：F8c 桌面介面小項：清單多選、Delete 鍵與右鍵選單移除所選／清空清單（轉換中鎖定）；預覽區「清除預覽」鈕；精準模式另存圖片且有 OCR 頁時摘要附提示（`conversion.precise_summary`）；輸出欄留空改存回各來源資料夾（新增 `file_list.py`）；新增 `tests/test_desktop_file_list.py`（12 項）與 `tests/test_desktop.py` 的 `FileListWindowTests`（9 項）；`EXPECTED_TESTS` 2074→2095（＝2074＋新增 21，待 CI 與 F8b 合併後調整）；user-guide 同步。
 - 2026-12-22：F8b 裁切框完整度（`pdf_figures.py`）：文字依水平間隙切成片語、未達門檻的小群（箭頭、斷開的鍵）距區域 24pt 內併入、外緣 4→8pt；不做區域對區域合併，關閉裁切時輸出不變；新增 15 測試，`EXPECTED_TESTS` 寫入 2078（2063＋15，待與另一 PR 合併後校正）。
 - 2026-12-22：F8a 快速模式空輸出偵測（`conversion.py`，未改 `core.py`）：PDF 無文字且無另存圖片改標失敗、不留輸出並建議改用精準；無文字但有另存圖片則完成並警告；新增 `tests/test_fast_empty_output.py`（11 項，本機 10 過、1 項 docx 因缺 mammoth 跳過）；`EXPECTED_TESTS` 2063→2074（待 CI 確認）；user-guide 快速模式說明同步。

@@ -50,7 +50,7 @@ class Fixture(unittest.TestCase):
         self.profile = 'base'
         self.inventory = synthetic_inventory()
         self.pure = synthetic_pure_modules()
-        self.report = dict(profile=self.profile, source_commit=SOURCE, source_version='0.19.1', accepted=True,
+        self.report = dict(profile=self.profile, source_commit=SOURCE, source_version='1.0.0', accepted=True,
                            host_platform='win32', inventory_reverified=True, redistribution_approved=False,
                            release_ready=False, candidate_inventory=self.inventory,
                            python_archives=dict(base_library=dict(path='_internal/base_library.zip'),

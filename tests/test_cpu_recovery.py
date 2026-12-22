@@ -93,12 +93,13 @@ class CPURecoveryTests(unittest.TestCase):
 
     def test_public_annotation_keeps_six_cases_under_limit_without_mutating_full_report(self):
         baseline=Path(__file__).resolve().parents[1]/'docs/development-records/runs/windows-cpu-upgrade-ci-2026-11-10/public-diagnostic.json'
-        value=json.loads(baseline.read_bytes());value['source_version']='0.19.1'
+        value=json.loads(baseline.read_bytes())
+        value['source_version']='1.0.0'
         # formatter專用合成資料，不當原生恢復證據；使用最大Windows PID估計公開註記長度。
         value['recovery']=dict(accepted=True,checks_passed=6,actual_frozen=True,controller_unchanged=True,
             windows_executed=True,transaction_checks_accepted=True,process_termination_executed=True,
             clean_machine_accepted=False,power_loss_accepted=False,os_reboot_executed=False,release_ready=False,
-            source_version='0.19.1',controller_native_packages=False,gpu_executed=False,
+            source_version='1.0.0',controller_native_packages=False,gpu_executed=False,
             traditional_chinese_quality_passed=False,cases=[dict(operation=operation,stage=stage,
                 maintenance_pid=2**32-1,recovery_pid=2**32-1,termination_exitcode=-15,
                 active_after_recover=active,validation=dict(version=active or '1.0.1',frozen=True))

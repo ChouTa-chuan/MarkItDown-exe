@@ -14,7 +14,7 @@
   "capabilities": ["ocr.onnx.cpu", "ocr.text.experimental"],
   "platforms": ["windows"],
   "architectures": ["x86_64"],
-  "app_versions": {"minimum": "0.5.0", "maximum_exclusive": "1.0.0"},
+  "app_versions": {"minimum": "0.5.0", "maximum_exclusive": "2.0.0"},
   "worker_protocols": {"minimum": "1.0.0", "maximum_exclusive": "2.0.0"},
   "dependencies": [],
   "resources": {"ram_mib": 768, "vram_mib": 0, "disk_mib": 2048},

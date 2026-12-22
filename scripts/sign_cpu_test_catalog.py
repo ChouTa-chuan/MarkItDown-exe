@@ -40,7 +40,7 @@ PLATFORM = 'windows'
 ARCHITECTURE = 'x86_64'
 SECRET_ENV = 'CPU_TEST_ED25519_PRIVATE_KEY_B64'
 # 已審閱範本的 SHA-256。範本任何一個位元組改變（含固定欄位）都會被拒，改範本時必須同時更新這裡並重新審閱。
-REVIEWED_TEMPLATE_SHA256 = 'b13f3b71e345a70afa239429af7b27a8b36b261f462280dbc4ce54106a2bbfe6'
+REVIEWED_TEMPLATE_SHA256 = 'c5ab712e74f0de3f43a3d3614e0f6fdfe9879a475579ad62ad9c7de3db287e29'
 TEMPLATE_KEYS = frozenset({
     'schema_version', 'component_id', 'version', 'kind', 'display_name', 'source_url', 'license_id',
     'license_path', 'package_sha256', 'download_bytes', 'unpacked_bytes', 'files', 'capabilities',

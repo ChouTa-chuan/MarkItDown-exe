@@ -30,15 +30,15 @@ class BaseTestBuildTests(unittest.TestCase):
             path.parent.mkdir(parents=True,exist_ok=True)
             path.write_bytes(data)
             return path
-        put(bundle, '_internal/desktop_app/data/build-profile.json', b'{"source_version":"0.19.1"}')
+        put(bundle, '_internal/desktop_app/data/build-profile.json', b'{"source_version":"1.0.0"}')
         native = put(bundle,'_internal/example.dll',b'SYNTHETIC native bytes, never executed')
         notice = put(bundle,'_internal/desktop_app/data/licenses/example/LICENSE.txt',b'SYNTHETIC original notice')
         for name in build.DISCLOSURES:
             data = b'{"schema_version":1,"accepted_gaps":{}}' if name.endswith('.json') else ('合成說明：'+name).encode()
             put(bundle,'_internal/desktop_app/data/licenses/'+name,data)
             put(candidate,'src/desktop_app/data/licenses/'+name,data)
-        installer = put(root,'MarkItDownBase-Setup-0.19.1-windows-x64.exe',b'SYNTHETIC installer bytes, never executed')
-        plan = dict(candidate_source=build.SOURCE,source_version='0.19.1',publish_allowed=False,
+        installer = put(root,'MarkItDownBase-Setup-1.0.0-windows-x64.exe',b'SYNTHETIC installer bytes, never executed')
+        plan = dict(candidate_source=build.SOURCE,source_version='1.0.0',publish_allowed=False,
                     approval_policy=dict(source_commit='c'*40,flags=build.EXPECTED_FLAGS))
         review = dict(selection=dict(source_commit=build.SOURCE),candidate=dict(sha256='0'*64),classification=dict(files=[]),
              classification_input=dict(report=dict(native_files=[dict(file='example.dll',bundled_sha256=build.digest(native))])),
@@ -114,7 +114,7 @@ class BaseTestBuildTests(unittest.TestCase):
     def test_empty_saved_baseline_run_keeps_the_fixed_provenance_plan(self):
         # 正例：空字串與 None 仍走原路徑，基準固定為 X 的保存 provenance，不再產生舊 artifact 名稱。
         fixed = dict(source_commit='c'*40, flags=build.EXPECTED_FLAGS)
-        git_show = b'[project]\nversion = "0.19.1"\n'
+        git_show = b'[project]\nversion = "1.0.0"\n'
         real_check_output = build.subprocess.check_output
         def fake_check_output(command, *args, **kwargs):
             if command[:2] == ['git', 'show']:
@@ -293,20 +293,20 @@ class BaseTestBuildTests(unittest.TestCase):
         reports=root/'build/reports'
         (reports/'installer').mkdir(parents=True)
         policy=dict(source_commit='a'*40)
-        build.write(root/'plan.json',dict(check='base-test-build-plan',approval_policy=policy,publish_requested=False,publish_allowed=False,retained_review=False,baseline_run=build.equivalence.BASELINE_RUN,source_version='0.19.1'))
+        build.write(root/'plan.json',dict(check='base-test-build-plan',approval_policy=policy,publish_requested=False,publish_allowed=False,retained_review=False,baseline_run=build.equivalence.BASELINE_RUN,source_version='1.0.0'))
         build.write(reports/'windows-build.json',dict(commit='a'*40,**{name:True for name in
                     ('build_verified','validation_accepted','installer_accepted','provenance_accepted','qt_replacement_accepted','overall_accepted')}))
         (root/'inputs').mkdir()
         (root/'inputs/build-evidence.json').write_text('{}')
-        installer=root/'build/installer-work/setup/MarkItDownBase-Setup-0.19.1-windows-x64.exe'
+        installer=root/'build/installer-work/setup/MarkItDownBase-Setup-1.0.0-windows-x64.exe'
         installer.parent.mkdir(parents=True)
         installer.write_bytes(b'SYNTHETIC installer, never executed')
-        lifecycle=dict(accepted=True,windows_executed=True,source_version='0.19.1',installer_sha256=build.digest(installer),
+        lifecycle=dict(accepted=True,windows_executed=True,source_version='1.0.0',installer_sha256=build.digest(installer),
                        install_verified=True,repair_verified=True,uninstall_verified=True)
         build.write(reports/'installer/installer-lifecycle.json',lifecycle)
         (reports/'acceptance').mkdir()
         build.write(reports/'acceptance/windows-acceptance.json',dict(accepted=True,windows_executed=True,checks_passed=5))
-        provenance=dict(source_commit='a'*40,accepted=True,profile='base',source_version='0.19.1')
+        provenance=dict(source_commit='a'*40,accepted=True,profile='base',source_version='1.0.0')
         build.write(reports/'bundle-provenance.json',provenance)
         with mock.patch.object(build.sys,'platform','win32'),mock.patch.dict(build.os.environ,{'GITHUB_ACTIONS':'true'}),\
              mock.patch.object(build,'policy',return_value=policy),mock.patch.object(build,'validate_inputs'),\
