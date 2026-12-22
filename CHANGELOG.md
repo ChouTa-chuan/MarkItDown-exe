@@ -5,6 +5,7 @@
 ## 更新中
 
 - 2026-12-22：F8c 桌面介面小項：清單多選、Delete 鍵與右鍵選單移除所選／清空清單（轉換中鎖定）；預覽區「清除預覽」鈕；精準模式另存圖片且有 OCR 頁時摘要附提示（`conversion.precise_summary`）；輸出欄留空改存回各來源資料夾（新增 `file_list.py`）；新增 `tests/test_desktop_file_list.py`（12 項）與 `tests/test_desktop.py` 的 `FileListWindowTests`（9 項）；`EXPECTED_TESTS` 2074→2095（＝2074＋新增 21，待 CI 與 F8b 合併後調整）；user-guide 同步。
+- 2026-12-22：F8b 裁切框完整度（`pdf_figures.py`）：文字依水平間隙切成片語、未達門檻的小群（箭頭、斷開的鍵）距區域 24pt 內併入、外緣 4→8pt；不做區域對區域合併，關閉裁切時輸出不變；新增 15 測試，`EXPECTED_TESTS` 寫入 2078（2063＋15，待與另一 PR 合併後校正）。
 - 2026-12-22：F8a 快速模式空輸出偵測（`conversion.py`，未改 `core.py`）：PDF 無文字且無另存圖片改標失敗、不留輸出並建議改用精準；無文字但有另存圖片則完成並警告；新增 `tests/test_fast_empty_output.py`（11 項，本機 10 過、1 項 docx 因缺 mammoth 跳過）；`EXPECTED_TESTS` 2063→2074（待 CI 確認）；user-guide 快速模式說明同步。
 - 2026-12-22：STATUS D 節記錄使用者決定：升版時換掉 AppId（新舊並存）、base-clean-machine-manual 改用 Y 證據現在關閉（由 C 規劃）；只是記錄。
 - 2026-12-22：記錄使用者決定關閉 base-clean-machine-manual（文件，不改條目）：STATUS D 節新增使用者原文並存固定存檔；`obligations.json` 仍為 open，未改 `EXPECTED_FLAGS` 或任何測試，未上傳、未簽署。原因：實際關閉會使 base `release_ready` 變 true，與 (F,T,T,F) 預期旗標、cpu_test_build、assemble_cpu_test_release 與已存證 Y 報告衝突，時機與範圍待規劃；與 F8 計畫第 (6) 項（Z-e 後以 Z 證據關閉）有出入，待使用者確認。
