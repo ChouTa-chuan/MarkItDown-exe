@@ -3067,7 +3067,7 @@
             "id": "F1",
             "title": "啟動不再出現 cmd 視窗",
             "status": "active",
-            "note": "做法 A 已合併（PR 137）；不彈窗實效待 F7e 在 Y 上實機確認"
+            "note": "做法 A 已合併（PR 137）；Y 實機（另一台，標準帳戶）無 cmd 視窗，見 docs/development-records/runs/stage-c-base-clean-machine-2026-12-22/README.md（證據不關閉條目，待使用者確認）"
           },
           {
             "id": "F2",
@@ -3081,7 +3081,7 @@
             "title": "Word／PowerPoint／Excel 圖片另存",
             "status": "done",
             "pr": 141,
-            "note": "已合併（PR 141）；掛鉤失敗退回原生並警告；docx／xlsx alt 無法取得；開關於 F6 才接上"
+            "note": "已合併（PR 141）；掛鉤失敗退回原生並警告；docx／xlsx alt 無法取得；開關於 F6 才接上；Word／PowerPoint／Excel 圖片另存沒有實機證據（C 證據中未測）"
           },
           {
             "id": "F3a",
@@ -3150,7 +3150,13 @@
             "id": "F7e",
             "title": "實體 Windows 冒煙確認",
             "status": "test",
-            "note": "已在另一台實機以 Y 自建 Setup 完成（與乾淨機驗收合併，證據 stage-c-base-clean-machine-2026-12-22）；待使用者確認"
+            "note": "已在另一台實機以 Y 自建 Setup 完成（與乾淨機驗收合併），結果見 docs/development-records/runs/stage-c-base-clean-machine-2026-12-22/README.md；由 C 證據取代，待使用者確認"
+          },
+          {
+            "id": "F8",
+            "title": "快速模式空檔警告與裁切框邊緣修正（是否出候選 Z）",
+            "status": "decide",
+            "note": "0 位元組空檔卻顯示完成（缺陷）與裁切框被截斷（918761.pdf 第 2 頁），是否做、是否出候選 Z 待使用者決定；未開工"
           }
         ]
       }
