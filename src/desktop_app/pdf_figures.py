@@ -38,7 +38,16 @@ CLUSTER_PAD = 6
 CELL = 64
 LABEL_REACH = 12
 LABEL_WIDTH_RATIO = 1.2
-OUTER_MARGIN = 4
+# 外緣由 4 調到 8pt（F8b）：pdfplumber 的圖形邊界不含線寬，箭頭頭部與較粗的線會被 4pt 切掉一截。
+OUTER_MARGIN = 8
+# 同一列內，相鄰字元的水平間隙超過 1.5 倍字高就切成不同片語（F8b）。一般字距與詞距遠小於此，
+# 不會把正常句子切碎；而化學式標籤與頁面另一側的正文之間通常有幾倍字高的空白，會被切開。
+LINE_GAP_RATIO = 1.5
+# 未通過評估的小群（箭頭、斷開的鍵）距已接受區域的核心 24pt 內，就併入該區域（F8b）。
+# 24pt 約為兩倍的 CLUSTER_PAD 加上一個字高，足以涵蓋箭頭與結構之間常見的空隙。
+ABSORB_REACH = 24
+# 被吸收的小群最長邊不得超過區域核心最長邊的 1.5 倍（F8b）：避免一條跨頁的正文分隔線把區域撐成整頁寬。
+ABSORB_SIZE_RATIO = 1.5
 BACKGROUND_RATIO = 0.85
 TABLE_OVERLAP = 0.5
 UNDERLINE_MAX_HEIGHT = 2
@@ -251,19 +260,40 @@ def _drop_isolated_rules(candidates, others):
 
 
 def _text_lines(chars):
-    """把字元依垂直中心分組成文字列（用於軸標與圖例的寬度判斷）。啟發式：中心距離小於字高一半即同列。"""
-    lines = []
+    """把字元切成「片語盒」（用於軸標、圖例與化學式標籤的寬度判斷），回傳盒子列表。
+
+    兩個步驟：
+    1. 依垂直中心分列（中心距離小於字高一半即同列）。
+    2. 同列內依水平間隙切段：相鄰字元的間隙超過 LINE_GAP_RATIO 倍字高就開新片語。
+
+    為什麼要切段：只分列的話，同一列上相距很遠的文字（例如化學式的 OH 與頁面另一側的正文）會被串成整頁寬，
+    超過「寬度不超過圖寬 1.2 倍」的併入門檻，連緊鄰圖的標籤也被擋在外面（F8b 實機症狀）。
+    """
+    rows = []
     for char in sorted(chars, key=lambda item: (item["top"] + item["bottom"]) / 2):
         center = (char["top"] + char["bottom"]) / 2
         height = max(char["bottom"] - char["top"], 1e-6)
-        box = (char["x0"], char["top"], char["x1"], char["bottom"])
-        if lines and center - lines[-1]["center"] <= 0.5 * height:
-            line = lines[-1]
-            line["center"] = center
-            line["box"] = _union(line["box"], box)
+        if rows and center - rows[-1]["center"] <= 0.5 * height:
+            rows[-1]["center"] = center
+            rows[-1]["chars"].append(char)
         else:
-            lines.append({"center": center, "box": box})
-    return [line["box"] for line in lines]
+            rows.append({"center": center, "chars": [char]})
+    boxes = []
+    for row in rows:
+        segment = None
+        for char in sorted(row["chars"], key=lambda item: item["x0"]):
+            box = (char["x0"], char["top"], char["x1"], char["bottom"])
+            height = max(char["bottom"] - char["top"], 1e-6)
+            if segment is not None and char["x0"] - segment["box"][2] <= LINE_GAP_RATIO * max(segment["height"], height):
+                segment["box"] = _union(segment["box"], box)
+                segment["height"] = height
+            else:
+                if segment is not None:
+                    boxes.append(segment["box"])
+                segment = {"box": box, "height": height}
+        if segment is not None:
+            boxes.append(segment["box"])
+    return boxes
 
 
 def _cluster(objects, checkpoint):
@@ -318,39 +348,99 @@ def _cluster(objects, checkpoint):
         items = new_items
 
 
-def _evaluate_cluster(core, members, width, height, index, lines):
-    """判斷一個聚類是否為圖表；是則回傳區域（視覺座標），否則回傳 None。"""
-    page_area = max(width * height, 1e-9)
-    core_area = _area(core)
-    if core_area <= 0:
-        return None
-    # 單一矩形裡裝著字：有框文字方塊，不是圖表。
-    if len(members) == 1 and members[0]["kind"] == "rect" and any(
-            _center_inside(char, core) for char in index.band(core[1], core[3])):
-        return None
-    curves = sum(member["kind"] == "curve" for member in members)
-    # 至少 3 個圖形物件；或含曲線且面積夠大（單一折線或曲線圖）。
-    if not (len(members) >= 3 or (curves >= 1 and core_area >= BIG_CURVE_RATIO * page_area)):
-        return None
-    # 框內字元面積過多就是文字區，不是圖表。
-    text_area = sum(_area((char["x0"], char["top"], char["x1"], char["bottom"]))
-                    for char in index.band(core[1], core[3]) if _center_inside(char, core))
-    if text_area / core_area >= MAX_TEXT_COVERAGE:
-        return None
+def _figure_box(core, width, height, lines):
+    """區域的顯示邊界：核心框併入 12pt 內、寬度不超過圖寬 1.2 倍的文字片語（軸標、圖例、化學式標籤），再外擴並裁到頁內。
+
+    寬度門檻是為了排除正文：整行正文即使緊鄰圖，寬度也遠超過圖寬，不併入（F8b 驗收 5）。
+    """
     box = core
     core_width = core[2] - core[0]
+    reach = _expand(core, LABEL_REACH)
     for line in lines:
-        # 軸標與圖例：12pt 內、寬度不超過圖寬 1.2 倍的文字列併入。較寬的文字列是正文，不併入。
-        if _touches(_expand(core, LABEL_REACH), line) and (line[2] - line[0]) <= LABEL_WIDTH_RATIO * core_width:
+        if _touches(reach, line) and (line[2] - line[0]) <= LABEL_WIDTH_RATIO * core_width:
             box = _union(box, line)
     box = _expand(box, OUTER_MARGIN)
-    box = (max(0.0, box[0]), max(0.0, box[1]), min(width, box[2]), min(height, box[3]))
-    if box[2] - box[0] < MIN_SIDE or box[3] - box[1] < MIN_SIDE:
-        return None
-    ratio = _area(box) / page_area
-    if not MIN_AREA_RATIO <= ratio <= MAX_AREA_RATIO:
-        return None
+    return (max(0.0, box[0]), max(0.0, box[1]), min(width, box[2]), min(height, box[3]))
+
+
+def _region_dict(box, members):
+    """區域的對外格式（detect_regions 的回傳項目）。"""
+    curves = sum(member["kind"] == "curve" for member in members)
     return {"box": box, "top": box[1], "members": len(members), "curves": curves}
+
+
+def _evaluate_cluster(core, members, width, height, index, lines):
+    """判斷一個聚類是否為圖表。回傳 (區域或 None, 是否為可吸收的小群)。
+
+    可吸收的小群：未通過圖表條件、但也不是文字區、有框文字或整頁底色的群，例如箭頭、斷開的鍵。
+    它們不單獨成圖，交給 _absorb_fragments 判斷是否併入附近的區域。文字區與有框文字永遠不吸收，
+    否則正文段落會被當成圖的一部分帶進裁切框。
+    """
+    page_area = max(width * height, 1e-9)
+    core_area = _area(core)
+    # 單一矩形裡裝著字：有框文字方塊，不是圖表，也不是可吸收的小群。
+    if len(members) == 1 and members[0]["kind"] == "rect" and any(
+            _center_inside(char, core) for char in index.band(core[1], core[3])):
+        return None, False
+    # 框內字元面積過多就是文字區，不是圖表，也不吸收。零面積的群無法計算比例，略過此檢查。
+    if core_area > 0:
+        text_area = sum(_area((char["x0"], char["top"], char["x1"], char["bottom"]))
+                        for char in index.band(core[1], core[3]) if _center_inside(char, core))
+        if text_area / core_area >= MAX_TEXT_COVERAGE:
+            return None, False
+    curves = sum(member["kind"] == "curve" for member in members)
+    # 至少 3 個圖形物件；或含曲線且面積夠大（單一折線或曲線圖）。不足者是箭頭或斷開的鍵，可吸收。
+    if not (len(members) >= 3 or (curves >= 1 and core_area >= BIG_CURVE_RATIO * page_area)):
+        return None, True
+    if core_area <= 0:
+        return None, True
+    box = _figure_box(core, width, height, lines)
+    ratio = _area(box) / page_area
+    # 超過面積上限的群是整頁級的版面元素（底色、大框），不是圖，也不吸收。
+    if ratio > MAX_AREA_RATIO:
+        return None, False
+    if box[2] - box[0] < MIN_SIDE or box[3] - box[1] < MIN_SIDE or ratio < MIN_AREA_RATIO:
+        return None, True
+    return _region_dict(box, members), False
+
+
+def _gap(a, b):
+    """兩個矩形之間的最短距離（相交或相接為 0）。"""
+    dx = max(0.0, b[0] - a[2], a[0] - b[2])
+    dy = max(0.0, b[1] - a[3], a[1] - b[3])
+    return math.hypot(dx, dy)
+
+
+def _longest(box):
+    return max(box[2] - box[0], box[3] - box[1])
+
+
+def _absorb_fragments(accepted, fragments, width, height, lines, page_area, checkpoint):
+    """把小群併入距離 ABSORB_REACH 內、最近的已接受區域（原地更新 accepted）。
+
+    設計原因：
+    - 只吸收小群，不做「區域對區域」的合併。兩個各自成立的圖表即使很近，也必須維持為兩張（例如並排的長條圖）；
+      箭頭與斷開的鍵本身不成圖，才需要靠近它的結構帶進裁切框。
+    - 合併後重新計算邊界（含文字片語與外緣），並檢查面積上限；超過就放棄這次吸收，保留原區域。
+    - 小群的最長邊受 ABSORB_SIZE_RATIO 限制，避免一條長線把區域撐開。
+    - 小群依輸入順序處理，已吸收的核心會成為後續判斷的依據（可能形成鏈狀吸收，但仍只吸收到單一區域）。
+    """
+    for core, members in fragments:
+        checkpoint()
+        candidates = [item for item in accepted
+                      if _gap(core, item["core"]) <= ABSORB_REACH
+                      and _longest(core) <= ABSORB_SIZE_RATIO * _longest(item["core"])]
+        if not candidates:
+            continue
+        best = min(candidates, key=lambda item: _gap(core, item["core"]))
+        merged_core = _union(best["core"], core)
+        merged_members = best["members"] + members
+        box = _figure_box(merged_core, width, height, lines)
+        if _area(box) / page_area > MAX_AREA_RATIO:
+            continue
+        best["core"] = merged_core
+        best["members"] = merged_members
+        best["region"] = _region_dict(box, merged_members)
 
 
 def detect_regions(page, checkpoint=lambda: None):
@@ -359,6 +449,7 @@ def detect_regions(page, checkpoint=lambda: None):
     page：dict，鍵為 width、height（視覺座標的頁面大小）、objects（rect／line／curve 的 dict，含 x0、x1、top、
     bottom、kind、fill）、chars（x0、x1、top、bottom、text）、tables（(x0, top, x1, bottom) 列表，表格與無框線表格）。
     回傳 (區域列表, 說明列表)。區域為 dict：box（視覺座標）、top、members、curves；依 top 排序，最多 8 個。
+    流程：過濾 → 聚類 → 逐群評估（通過者成區域）→ 把未通過的小群（箭頭、斷開的鍵）併入 24pt 內的區域（F8b）→ 上限。
     圖形物件超過 5000 個時整頁略過偵測，只回傳說明。
     """
     width, height = page["width"], page["height"]
@@ -388,12 +479,17 @@ def detect_regions(page, checkpoint=lambda: None):
     # 頁首頁尾細線：與其他保留物件相連才算圖表的一部分；孤立者丟棄。
     kept.extend(_drop_isolated_rules(header_candidates, kept))
     lines = _text_lines(page["chars"])
-    regions = []
+    accepted = []
+    fragments = []
     for core, members in _cluster(kept, checkpoint):
         checkpoint()
-        region = _evaluate_cluster(core, members, width, height, index, lines)
+        region, fragment = _evaluate_cluster(core, members, width, height, index, lines)
         if region is not None:
-            regions.append(region)
+            accepted.append({"core": core, "members": members, "region": region})
+        elif fragment:
+            fragments.append((core, members))
+    _absorb_fragments(accepted, fragments, width, height, lines, page_area, checkpoint)
+    regions = [item["region"] for item in accepted]
     notes = []
     if len(regions) > MAX_REGIONS_PER_PAGE:
         notes.append(NOTE_TOO_MANY_REGIONS)
