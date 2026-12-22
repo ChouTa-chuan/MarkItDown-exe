@@ -13,6 +13,7 @@
 """
 import os
 from pathlib import Path
+import re
 import shutil
 import tempfile
 
@@ -24,6 +25,33 @@ MAX_OUTPUT_PATH_UNITS = 259
 # 自動編號的最大號碼；超過時清楚失敗，而不是無止境地嘗試。
 MAX_NUMBERED_OUTPUTS = 9999
 ASSET_FOLDER_SUFFIX = "_images"
+
+# 快速模式（原生 MarkItDown，無 OCR）對掃描檔的空輸出偵測（F8a）。
+# 快速模式不做 OCR，純影像 PDF 常常只抽得出空白、換頁字元，或只剩圖片連結與說明列。
+# 「無文字」判定只看這些以外的內容；說明列前綴與 pdf_images.NOTE_PREFIX（「註」）一致，這裡直接寫死，
+# 避免為了一個常數在轉換流程一開始就載入 pdf_images。
+_FAST_NOTE_LINE_PREFIX = "> 註："
+_IMAGE_LINK_LINE = re.compile(r"^!\[[^\]]*\]\([^)]*\)$")
+
+
+class NoTextExtracted(RuntimeError):
+    """快速模式轉出的 PDF 沒有任何文字，而且也沒有可交付的另存圖片：標失敗，不產生任何輸出。
+
+    工作程序會以 `NoTextExtracted: 訊息` 的形式回報失敗（見 workers.py），訊息本身即是使用者看到的說明。
+    """
+
+
+def _markdown_has_text(markdown: str) -> bool:
+    """除了空白、換頁字元、圖片連結列與說明列之外，還有沒有任何文字。"""
+    for line in markdown.splitlines():
+        # str.splitlines 也會以換頁字元分列，strip 會去掉 \f 與其他空白。
+        stripped = line.strip()
+        if not stripped or stripped.startswith(_FAST_NOTE_LINE_PREFIX):
+            continue
+        if _IMAGE_LINK_LINE.match(stripped):
+            continue
+        return True
+    return False
 
 
 def convert_text(request: Request, checkpoint, progress=lambda stage: None, sink=None, collector=None):
@@ -102,8 +130,20 @@ def _convert_document(request, checkpoint, progress, collector, *, component_con
         pdf_images_converter.raise_if_cancelled()
     checkpoint()
     markdown = result.text_content
+    # 取消已在上面兩道檢查處理完畢；只有非取消的結果才判定空輸出，避免取消時改拋另一種例外。
+    warning = None
+    if request.source.suffix.lower() == ".pdf" and not _markdown_has_text(markdown):
+        # 只有 Markdown 真正引用了圖片（佔位存在）時，另存的圖片才算可交付的產物。
+        saved = collector.count if collector is not None and collector.placeholder in markdown else 0
+        if saved == 0:
+            # 在寫入暫存前拋出：不留 0 位元組的 .md、.conversion-* 暫存或 _images（收集器由 collecting 清除）。
+            raise NoTextExtracted("快速模式沒有取得任何文字（這份 PDF 可能是掃描檔或純影像），因此未產生輸出。"
+                                  "若為掃描檔，請改用精準模式（OCR）處理。")
+        # 有另存圖片時輸出不是空的（只剩圖片連結），仍照常提交，並以摘要通知使用者。
+        warning = f"快速模式沒有取得任何文字，只另存了 {saved} 張圖片；若為掃描檔請改用精準模式。"
     _write_chunks(request, (markdown[i:i+64*1024] for i in range(0, len(markdown), 64*1024)),
                   checkpoint, progress, sink=sink, collector=collector)
+    return warning
 
 
 def default_destination(directory: Path, source: Path) -> Path:
