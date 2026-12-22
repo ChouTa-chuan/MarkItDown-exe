@@ -6,6 +6,7 @@
 
 - 2026-12-22：記錄使用者決定關閉 base-clean-machine-manual（文件，不改條目）：STATUS D 節新增使用者原文並存固定存檔；`obligations.json` 仍為 open，未改 `EXPECTED_FLAGS` 或任何測試，未上傳、未簽署。原因：實際關閉會使 base `release_ready` 變 true，與 (F,T,T,F) 預期旗標、cpu_test_build、assemble_cpu_test_release 與已存證 Y 報告衝突，時機與範圍待規劃；與 F8 計畫第 (6) 項（Z-e 後以 Z 證據關閉）有出入，待使用者確認。
 
+- 2026-12-22：F8 計畫新增「1.0.0 路線」（docs/f8-plan.md 第十二節）：先產出堪用的 1.0.0（自建版號里程碑，不對外發布）、去掉 Preview 命名、免安裝版與安裝檔語言選擇延後到 1.0 之後；STATUS D 節記錄使用者原文。只是計畫與記錄。
 - 2026-12-22：新增 `docs/f8-plan.md`（F8 計畫：快速模式空輸出偵測、裁切框完整度、選配小項、F8d 測試包與手冊、候選 Z 的 Z-a～Z-e 與凍結規則、待使用者決定），STATUS A 節同步 main `9507140`；只是計畫，F8 未開工。
 - 文件：乾淨機測試手冊依第一次實機操作調整：第 0 節記入 2026-12-22 自建 Y 的大小與 SHA-256；第 1 節改為一次貼上的完整指令（含 python 商店捷徑、防毒、帳戶類型與一般權限檢查）；第 2 節路徑與安裝後確認；第 3 節改為「先斷網再自我檢查」並加計時；第 7 節記錄表補斷網時間點。
 - 2026-12-22：F 階段收尾（文件）：STATUS 記錄 F1～F7d 完成、F7e 由大階段 C 證據取代、F3 Office 圖片無實機證據、F8（空檔警告與裁切框修正）待使用者決定；更正「markitdown-desktop metadata 雜湊找不到」為已與 Y 審閱 packages 欄位相符；舊 STATUS 存 `docs/history/status/2026-12-22-f-closeout.md`；進度頁 F1／F3／F7e 備註改為連結 C 證據並新增 F8（decide）。不改義務狀態、不放寬稽核。

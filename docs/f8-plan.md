@@ -151,3 +151,33 @@ Z 的定義：F8a、F8b（與選定的 F8c）全部合併後的 main 合併提�
 - **協調**：F8d 手冊交 C 對話審一次操作順序；B 無動作。
 
 PR 順序：本計畫 PR 合併後依序開 F8a、F8b（各自一個 PR），再 F8c。遇到新未知元件、義務狀態要改或其他重大變更時停下回報。
+
+## 十二、1.0.0 路線（使用者 2026-12-22 補充）
+
+**目標**：先產出一版堪用的成品（版號 1.0.0，第一版）之後再滾動修正。使用者決定（原文見 STATUS D 節）：
+
+1. **1.0.0 的意思**：只是自建版號的里程碑，不對外發布；上傳、簽署、Release／tag、授權揭露等維持不做（B3-13 仍是先不上傳）。
+2. **去掉 Preview**：安裝程式名、安裝路徑 `%LOCALAPPDATA%\Programs\MarkItDownBasePreview`、開始功能表名稱等都去掉 Preview。使用者知道舊的測試版安裝會變成另一個程式，**不會被升級取代**，舊 Preview 版需另行移除（手冊與 Z-e 要提醒）。
+3. **免安裝版與安裝檔開頭選語言（中／日／韓）延後到 1.0 之後（1.0.x／1.1）**。完整做法需要程式介面多語、安裝多語語言檔需先確認授權（Inno 的繁中與韓文語言檔為非官方翻譯），屬打包變更，做之前再另外同意。
+
+**做法（總管建議，使用者「照總管建議」）**：F8a、F8b、F8c 範圍不變照做；它們全部合併後、固定 Z 之前，插入一個**「升版 1.0.0＋去 Preview」PR**，改 `pyproject.toml` 版號，以及 workflow、測試與文件中的 Setup 檔名（`MarkItDownBase-Setup-0.19.1-windows-x64.exe` → 1.0.0）、安裝路徑與開始功能表名稱、升級測試設定；cpu `COMPONENT_VERSION` 1.0.1 不動。此 PR 動隨包輸入，因此必須在 Z 固定之前合併；之後固定 Z 作為 1.0.0 候選，Z 凍結規則照舊。第八節「版號維持 0.19.1」的決定由此取代為 1.0.0。F8d 手冊與 Z-e 改用新名稱與新版號。
+
+**需先查清再做（升版 PR 開工前）**：Preview 字樣在 `packaging/`（`.iss`、spec）、`scripts/`、`.github/workflows/`、`tests/`、`docs/` 的分布；是否牽涉稽核綁定、義務狀態或證據雜湊（若牽涉，停下回報使用者）；升級測試（跨版本升級與中斷恢復）的版本設定；舊 Preview 安裝路徑與新路徑並存時自我檢查、修復、解除安裝的行為。
+
+### 十二之一、升版 PR 開工前補查（協調者 2026-12-22，依總管補充）
+
+**(a) 「Preview」出現處**（搜尋範圍：`git grep -i Preview`，排除 `docs/history/`、`docs/development-records/`、`vendor/`、鎖檔；以及 `MarkItDownBasePreview`、`MarkItDown Base Preview` 全文）。需要改名的（Z 固定前一次改完）：
+- `packaging/base-installer.iss`：`AppName`、`DefaultDirName`（`{localappdata}\Programs\MarkItDownBasePreview`）、`DefaultGroupName`、`SetupMutex`（`MarkItDownBasePreviewInstaller`）、`[Icons]` 開始功能表名稱，檔頭註解。
+- `scripts/check_windows_base_installer.py`：捷徑名稱 `MarkItDown Base Preview.lnk`（第 22 行）與「Existing preview registration」訊息。
+- 文件：`docs/clean-machine-test-manual.md`（6 處）、`docs/clean-machine-acceptance.md`（4 處）；舊證據目錄與 `docs/user-feedback-b3-win-smoke-2026-12-15.md` 的 Preview 路徑是歷史，**不改**。
+- 與命名無關、**不改**：`desktop.py` 的 `preview`（預覽區元件）、`settings.py` 與測試的 `update_channel='preview'`（更新通道值）、`windows-common.ps1` 與舊 `windows-installer.iss`／`windows-build.yml`（舊 MarkItDownDesktop 手動發行流程，不觸發也不動）、Qt `.gitmodules`。
+- 版號 0.19.1 出現處：`pyproject.toml`、`packaging/profiles/{base-closure,cpu-windows-closure}.json` 的 `source_version`、`scripts/cpu_content_equivalence.py` 的 `markitdown_desktop-0.19.1`，以及多個測試（`test_base_test_build.py`、`test_bundle_provenance.py`、`test_assemble_cpu_test_release.py` 等）與 Setup 檔名；cpu `COMPONENT_VERSION` 1.0.1 不動。
+
+**(b) 升級語意（需使用者決定，開工前停下問）**：`AppId` 目前為 `{DB61BCA4-7678-4BEA-9140-27B548460D75}`。
+- **AppId 沿用**：Inno 會把新版視為舊 Preview 的升級，`UsePreviousAppDir=yes` 沿用舊安裝路徑 `…\MarkItDownBasePreview`（路徑字樣仍含 Preview），開始功能表捷徑名稱改變後留下舊捷徑；與使用者「舊測試版會變成另一個程式、不會被升級取代」的說法不一致。
+- **AppId 改掉（建議）**：新舊並存，各自的安裝路徑、解除安裝項目與開始功能表獨立；使用者設定與輸出資料夾路徑不含 Preview（`git grep` 顯示 `src/` 沒有以 Preview 命名的資料路徑，設定位置待 coder 確認），因此不涉及使用者資料搬移；舊版需手動解除安裝。代價：`base-installer.iss` 的升級／過渡規則（`TransitionRules`、`PreviousVersion`）以 AppId 為單位，新 AppId 沒有舊版可升級，升級測試設定須以 1.0.0 之後的版本為準。
+- 若涉及使用者資料搬移或解除安裝行為變化，停下回報使用者決定，不自行處理。
+
+**(c) 綁定影響**：改名只動安裝程式腳本、檢查腳本與文件；`.iss` 與 `src/`／`pyproject.toml` 版號屬隨包輸入，會使 Y 的綁定失效，由 Z 的 Z-a～Z-c 一併重綁。manifest 路徑鍵或 `pure_modules` 指紋若受影響，在 Z-c 一併重綁；需動義務狀態或放寬 `EXPECTED_FLAGS` 就停下回報。
+**(d) 舊證據不改名**：Y 與更早的證據目錄名稱與內容不變，新手冊註明它們是 Preview 時代的路徑與檔名。
+**凍結規則**：自「升版 PR 合併」起算，到 Z-c（建議 Z-d）合併為止，main 不合併動隨包輸入的 PR。
