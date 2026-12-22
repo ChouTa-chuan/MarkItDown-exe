@@ -4,6 +4,8 @@
 
 ## 更新中
 
+- 大階段 C 證據：新增 `stage-c-base-clean-machine-2026-12-22`（Y 自建 Setup 在另一台實機新標準帳戶的乾淨機測試，與 F7e 合併）。變更：證據目錄（README、manifest、兩份自我檢查報告、建置摘要節錄、品質對照、樣本雜湊）、STATUS 與 D 節兩列使用者原文、進度頁備註。相對前版：首次在乾淨環境確認 Y 無 cmd 視窗、去副檔名與自動編號、PDF 圖片另存與快速模式裁切；四語 OCR 與 X′ 數字相同。驗證：只存證據；Windows 實機由使用者執行；未跑程式測試。未完成：Word／PowerPoint／Excel 圖片另存、精準模式裁切成功案例、RAM 不足逾時、cpu 皆未測；`base-clean-machine-manual` 維持未關閉，待使用者確認。
+
 - 2026-12-22：F7d 在 main 重建候選 Y 的 base 與 cpu 報告（只報告）：base run 51015766800（OCR 輸入 run 51012770148）內容對照 accepted、1,774 檔、生成檔差異 19 列；cpu run 51012774112 十三項檢查全過、簽署 job 未核准並取消；旗標 base／cpu 皆 (F,T,T,F)、publish_allowed False。新增 f7d-y-report-2026-12-22 證據目錄。不上傳、不簽署。
 - 2026-12-22：F7c 重綁到固定候選 Y（f411afa，未提交）：登記表（僅 source_commit、證據路徑與雜湊）、基本與 cpu 目錄（embedded、microsoft、qt catalog）、12f 建置與報告常數、known_gaps 與 workflow 改指 Y 的 F7a 審閱、F7b 觀測與保存 run 50987319350；新增 f7c-rebind-2026-12-22 證據目錄。綁定稽核 100 通過／2 已知失敗（Qt 目錄）／626 跳過（不加 --git），724／2／2（加 --git）；gates base 與 cpu 皆 rc 0、旗標 (F,T,T,F)；義務狀態、gates 與稽核規則未改。
 - 2026-12-22：F7b S1＋S2（觀測基準改指 Y，未提交）：`microsoft_runtime.py` 的 BASIS_PATH／CPU_BASIS_PATH、`cpu_native_observation.py` 與 `embedded_components.py` 的審閱路徑、`cpu_build_tools_audit.py` 的預設基準改指 F7a 的 Y 審閱（`f7a-y-review-2026-12-21`）；`microsoft-runtime-evidence.yml` 的 cpu 觀測、retain 保存 job 的 `EXPECTED_SOURCE`（f411afa）與審閱路徑、cpu-archive-audit 的來源與審閱改指 Y，保存 run 編號留待 hosted 產生後填入（`PENDING-Y-RETAIN-RUN`，未填前該 job 失敗）。登記表、隨包 JSON 與 known-gaps 仍綁 X′，重綁留待 F7c，故目錄一致性測試會明列失敗。
