@@ -1,4 +1,6 @@
-﻿; 獨立基本包開發驗證；與舊 MarkItDownDesktop 預覽安裝器使用不同 AppId。
+﻿; 獨立基本包安裝器（已去除 Preview 命名）。AppId 已換新，與舊 Preview 測試版
+; （AppId {DB61BCA4-…}，安裝於 MarkItDownBasePreview）及舊 MarkItDownDesktop 預覽安裝器（AppId {28905A59-…}）
+; 新舊並存、互不升級；舊 Preview 版需另行解除安裝。設定與元件資料位置不含 Preview，兩者共用。
 #ifndef BundleDir
   #error BundleDir is required
 #endif
@@ -19,12 +21,12 @@
 #endif
 
 [Setup]
-AppId={{DB61BCA4-7678-4BEA-9140-27B548460D75}
-AppName=MarkItDown Base Preview
+AppId={{ABF68D18-C5DF-4930-9BA7-692A7B1F0AC6}
+AppName=MarkItDown Base
 AppVersion={#AppVersion}
 AppPublisher=MarkItDown Desktop contributors
-DefaultDirName={localappdata}\Programs\MarkItDownBasePreview
-DefaultGroupName=MarkItDown Base Preview
+DefaultDirName={localappdata}\Programs\MarkItDownBase
+DefaultGroupName=MarkItDown Base
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64os
 ArchitecturesInstallIn64BitMode=x64os
@@ -35,7 +37,7 @@ Compression=lzma2/fast
 SolidCompression=yes
 WizardStyle=modern
 UsePreviousAppDir=yes
-SetupMutex=MarkItDownBasePreviewInstaller
+SetupMutex=MarkItDownBaseInstaller
 DisableProgramGroupPage=yes
 CloseApplications=yes
 RestartApplications=no
@@ -49,7 +51,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Source: "{#BundleDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; AfterInstall: BaseFileInstalled
 
 [Icons]
-Name: "{userprograms}\MarkItDown Base Preview"; Filename: "{app}\MarkItDownBase.exe"; WorkingDir: "{app}"
+Name: "{userprograms}\MarkItDown Base"; Filename: "{app}\MarkItDownBase.exe"; WorkingDir: "{app}"
 
 ; 不使用 InstallDelete／UninstallDelete；重新安裝只覆寫受管檔案，保留使用者檔案。
 
@@ -142,7 +144,7 @@ begin
       Result := 'A target file path is linked or replaced with a directory.'; exit;
     end;
   end;
-  if not RegKeyExists(HKCU64, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{DB61BCA4-7678-4BEA-9140-27B548460D75}_is1') then begin
+  if not RegKeyExists(HKCU64, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{ABF68D18-C5DF-4930-9BA7-692A7B1F0AC6}_is1') then begin
     if IsRecovery then begin
       Result := CheckObsoleteState;
       IsTransition := PreviousVersion <> '';
@@ -158,8 +160,8 @@ begin
       end;
     exit;
   end;
-  if not RegQueryStringValue(HKCU64, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{DB61BCA4-7678-4BEA-9140-27B548460D75}_is1', 'DisplayVersion', InstalledVersion) or
-     not RegQueryStringValue(HKCU64, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{DB61BCA4-7678-4BEA-9140-27B548460D75}_is1', 'InstallLocation', InstalledDir) then begin
+  if not RegQueryStringValue(HKCU64, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{ABF68D18-C5DF-4930-9BA7-692A7B1F0AC6}_is1', 'DisplayVersion', InstalledVersion) or
+     not RegQueryStringValue(HKCU64, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{ABF68D18-C5DF-4930-9BA7-692A7B1F0AC6}_is1', 'InstallLocation', InstalledDir) then begin
     Result := 'Existing registration is incomplete.'; exit;
   end;
   if CompareText(AddBackslash(ExpandFileName(InstalledDir)), AddBackslash(ExpandFileName(WizardDirValue))) <> 0 then begin
