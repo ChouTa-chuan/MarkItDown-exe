@@ -4,6 +4,7 @@
 
 ## 更新中
 
+- 2026-12-22：F8a 快速模式空輸出偵測（`conversion.py`，未改 `core.py`）：PDF 無文字且無另存圖片改標失敗、不留輸出並建議改用精準；無文字但有另存圖片則完成並警告；新增 `tests/test_fast_empty_output.py`（11 項，本機 10 過、1 項 docx 因缺 mammoth 跳過）；`EXPECTED_TESTS` 2063→2074（待 CI 確認）；user-guide 快速模式說明同步。
 - 2026-12-22：新增 `docs/f8-plan.md`（F8 計畫：快速模式空輸出偵測、裁切框完整度、選配小項、F8d 測試包與手冊、候選 Z 的 Z-a～Z-e 與凍結規則、待使用者決定），STATUS A 節同步 main `9507140`；只是計畫，F8 未開工。
 - 文件：乾淨機測試手冊依第一次實機操作調整：第 0 節記入 2026-12-22 自建 Y 的大小與 SHA-256；第 1 節改為一次貼上的完整指令（含 python 商店捷徑、防毒、帳戶類型與一般權限檢查）；第 2 節路徑與安裝後確認；第 3 節改為「先斷網再自我檢查」並加計時；第 7 節記錄表補斷網時間點。
 - 2026-12-22：F 階段收尾（文件）：STATUS 記錄 F1～F7d 完成、F7e 由大階段 C 證據取代、F3 Office 圖片無實機證據、F8（空檔警告與裁切框修正）待使用者決定；更正「markitdown-desktop metadata 雜湊找不到」為已與 Y 審閱 packages 欄位相符；舊 STATUS 存 `docs/history/status/2026-12-22-f-closeout.md`；進度頁 F1／F3／F7e 備註改為連結 C 證據並新增 F8（decide）。不改義務狀態、不放寬稽核。
