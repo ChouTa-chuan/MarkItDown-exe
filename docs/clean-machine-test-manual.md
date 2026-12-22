@@ -12,7 +12,7 @@
 
 | 項目 | 說明 |
 | --- | --- |
-| Setup 檔 | 你用 Y 自建的 `MarkItDownBase-Setup-0.19.1-windows-x64.exe`（建置步驟見 [build-manual-clean-machine.md](build-manual-clean-machine.md)，輸出在 `<output>\setup\`）。大小與 SHA-256 **待填（Y 自建）**：建置完在建置機執行 `Get-FileHash` 與 `(Get-Item).Length`，記在第 7 節。它和 CI 產生的雜湊不會相同，這是預期的 |
+| Setup 檔 | 你用 Y 自建的 `MarkItDownBase-Setup-0.19.1-windows-x64.exe`（建置步驟見 [build-manual-clean-machine.md](build-manual-clean-machine.md)，輸出在 `<output>\setup\`）。**2026-12-22 本次自建值**：大小 **102,542,240 bytes**，SHA-256 **`38ED9E091BB08FE95C3B26714FD5C9A9B8CEE4132135990546330C4872FED87D`**。它和 CI 的雜湊不同是預期的；若之後重新建置，雜湊會不同，要改記新值。**若雜湊是 `545A82E1…2338`，那是舊的 X′，不可使用** |
 | 建置摘要 | 同時保留 `<output>\reports\build-only-summary.json`；其中的 commit 必須是 `f411afaa50c3d5358b28c6ff6e5017cbd524e118`。不含真實文件，可貼回 |
 | 搬運方式 | 建議用隨身碟。若用雲端，只放你自己的私人空間、不要開公開連結、測完刪除。這個 Setup 沒有簽章，也還沒有完成再散布的審查，**不要分享給別人** |
 | 測試檔 | 日常機的「PDF測試樣本」資料夾（原生 PDF、繁中、英文、日文、韓文各一份）。用同一批檔案，才能和日常機的結果對照。**不要把你的真實文件放進 repo 或貼給我** |
@@ -24,39 +24,79 @@
 
 ## 1. 確認這台電腦夠乾淨
 
-目的：確認結果不是被你裝過的開發工具影響。在**這台電腦**的 PowerShell（一般權限就好）貼上：
+目的：確認結果不是被你裝過的開發工具影響。在**這台電腦**的 PowerShell（一般權限就好）整段貼上：
 
 ```powershell
-python --version
-py --version
-git --version
-where.exe iscc
-wsl --status
-Get-ItemProperty HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*,HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\* | Where-Object { $_.DisplayName -match 'Visual C\+\+|Python|Git|Inno|Visual Studio' } | Select-Object DisplayName, DisplayVersion
-[System.Environment]::OSVersion.VersionString
-(Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory/1GB
-Get-CimInstance Win32_VideoController | Select-Object Name
+Write-Output "=== A. 開發工具（找不到就是沒有；路徑含 WindowsApps 代表只是 Microsoft Store 捷徑，也算沒有）==="
+foreach ($c in 'python','py','git','iscc','wsl') {
+  $cmd = Get-Command $c -ErrorAction SilentlyContinue
+  if ($cmd) { "{0}: 找到 -> {1}" -f $c, $cmd.Source } else { "{0}: 找不到" -f $c }
+}
+foreach ($c in 'python','py','git') {
+  $cmd = Get-Command $c -ErrorAction SilentlyContinue
+  if ($cmd -and $cmd.Source -notmatch 'WindowsApps') { "{0} 版本: {1}" -f $c, ((& $cmd.Source --version) 2>&1 | Out-String).Trim() }
+}
+"Inno Setup 預設路徑存在: " + (Test-Path 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe')
+"WSL 狀態:"
+wsl --status 2>&1
+
+Write-Output "`n=== B. 已安裝的相關軟體 ==="
+Get-ItemProperty HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*,HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\* -ErrorAction SilentlyContinue |
+  Where-Object { $_.DisplayName -match 'Visual C\+\+|Python|Git|Inno|Visual Studio|Build Tools' } |
+  Select-Object DisplayName, DisplayVersion | Sort-Object DisplayName | Format-Table -AutoSize
+
+Write-Output "`n=== C. 機器條件 ==="
+$os = Get-CimInstance Win32_OperatingSystem
+$cs = Get-CimInstance Win32_ComputerSystem
+"Windows: {0}，版本 {1}，組建 {2}" -f $os.Caption, $os.Version, $os.BuildNumber
+"CPU: " + ((Get-CimInstance Win32_Processor | Select-Object -First 1).Name)
+"RAM (GB): " + [math]::Round($cs.TotalPhysicalMemory/1GB,1)
+"廠牌／型號（VM 通常顯示 Virtual／VMware／Microsoft Corporation）: {0} / {1}" -f $cs.Manufacturer, $cs.Model
+"顯示卡:"
+Get-CimInstance Win32_VideoController | Select-Object Name, DriverVersion | Format-Table -AutoSize
+
+Write-Output "`n=== D. 防毒軟體 ==="
+$av = Get-CimInstance -Namespace root\SecurityCenter2 -ClassName AntiVirusProduct -ErrorAction SilentlyContinue
+if ($av) { $av | Select-Object displayName | Format-Table -AutoSize } else { "查不到防毒產品" }
+try { Get-MpComputerStatus | Select-Object AMServiceEnabled, RealTimeProtectionEnabled, AntivirusEnabled | Format-List } catch { "無法讀取 Defender 狀態" }
+
+Write-Output "`n=== E. 目前帳戶類型 ==="
+"帳戶屬於系統管理員群組: " + [bool](whoami /groups | Select-String 'S-1-5-32-544')
+"本視窗是否以系統管理員身分執行: " + ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+"本機帳戶清單:"
+Get-LocalUser | Select-Object Name, Enabled | Format-Table -AutoSize
 ```
 
 觀察點與判定：
 
-- `python`、`py`、`git`、`iscc` 都應該找不到（出現「無法辨識」或開啟 Microsoft Store 才算沒有）。有的話，**先記錄**，再決定要不要換機器或換帳戶；不要為了測試去解除安裝。
-- 「Visual C++」有沒有裝：兩種都有價值，請記錄。沒裝最好（能驗證 Setup 自帶執行階段），但不是失敗條件。
-- 記錄 Windows 組建號（要 10.0.18362 以上，否則 Setup 會拒絕安裝）、RAM、顯示卡（有 NVIDIA 也記一下，這輪不測 GPU）。
+- `python`（只有 Store 捷徑也算沒有）、`py`、`git`、`iscc`、WSL 都應該沒有。有的話，**先記錄**，再決定要不要換機器或換帳戶；不要為了測試去解除安裝。
+- 「Visual C++」有沒有裝：兩種都有價值，請記錄。沒裝最好（能驗證 Setup 自帶執行階段），有裝則證據要註明「無法驗證不靠系統 VC++」。
+- 記錄 Windows 組建號（要 10.0.18362 以上，否則 Setup 會拒絕安裝；預覽組建也要註明）、RAM、顯示卡（有 NVIDIA 也記一下，這輪不測 GPU）。RAM 很大（例如 64 GB）時，4.8 的「RAM 不足逾時」幾乎無法重現。
 - 防毒軟體：記錄是 Windows Defender 還是第三方；第三方防毒可能攔截未簽章的 Setup，被攔要記錄攔截訊息，不要關防毒。
-- 帳戶類型：用**標準使用者**安裝。若這台只有管理員帳戶，請新增一個標準帳戶（設定 → 帳戶 → 其他使用者）。
+- **帳戶類型**：用**標準使用者**安裝。若 E 區顯示目前帳戶屬於管理員群組，請新增標準帳戶：設定 → 帳戶 → 其他使用者 → 新增帳戶，選「我沒有這位人員的登入資訊」→「新增沒有 Microsoft 帳戶的使用者」，取名（例如 `cleantest`）並設密碼，不要改成管理員。登出後用新帳戶登入，後面全部在新帳戶做。**不要**使用名稱含 Sandbox 的帳戶。
+- **用一般權限開 PowerShell**：開始功能表搜尋 PowerShell 直接按 Enter，不要右鍵「以系統管理員身分執行」。用下面兩條確認：第一條要 `False`，第二條要沒有輸出或只有含 `Group used for deny only` 的一行。
+
+```powershell
+([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+whoami /groups | Select-String 'S-1-5-32-544'
+```
 
 ---
 
 ## 2. 安裝（標準帳戶）
 
-1. 切到標準帳戶，把 Setup 放到桌面或下載資料夾。
+1. 切到標準帳戶，把 Setup 放到該帳戶桌面的 `setup` 資料夾（或其他自己的資料夾）。
 2. 核對雜湊：
 
 ```powershell
-Get-FileHash "$env:USERPROFILE\Desktop\MarkItDownBase-Setup-0.19.1-windows-x64.exe" -Algorithm SHA256
-(Get-Item "$env:USERPROFILE\Desktop\MarkItDownBase-Setup-0.19.1-windows-x64.exe").Length
+$setup = "$env:USERPROFILE\Desktop\setup\MarkItDownBase-Setup-0.19.1-windows-x64.exe"
+Get-ChildItem "$env:USERPROFILE\Desktop\setup" | Select-Object Name, Length
+Test-Path $setup
+Get-FileHash $setup -Algorithm SHA256
+(Get-Item $setup).Length
 ```
+
+   上面假設你把 Setup 放在標準帳戶桌面的 `setup` 資料夾；放別處就改 `$setup`。**標準帳戶通常讀不到別的使用者資料夾**，請先把檔案複製到標準帳戶自己的資料夾再核對。
 
    **必須**與第 0 節完全相同，不同就停止，不要安裝。
 3. 雙擊執行，用預設路徑。
@@ -66,30 +106,43 @@ Get-FileHash "$env:USERPROFILE\Desktop\MarkItDownBase-Setup-0.19.1-windows-x64.e
 - 有沒有 SmartScreen 警告（日常機沒出現）。出現「未知的發行者」是預期，可以選「其他資訊 → 仍要執行」，記錄即可。
 - 有沒有要求管理員密碼（**不應該有**；有的話記為不通過）。
 - 安裝畫面是英文（正常）；安裝用時；是否成功結束。
-- 安裝到 `%LOCALAPPDATA%\Programs\MarkItDownBasePreview`，開始功能表有 `MarkItDown Base Preview`。
+- 安裝到 `%LOCALAPPDATA%\Programs\MarkItDownBasePreview`，開始功能表有 `MarkItDown Base Preview`。安裝完先**不要開程式**，用下面兩條確認後直接進第 3 節：
+
+```powershell
+Test-Path "$env:LOCALAPPDATA\Programs\MarkItDownBasePreview\MarkItDownBase.exe"
+Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter "*MarkItDown*" | Select-Object FullName
+```
 
 ---
 
-## 3. 自我檢查
+## 3. 斷網，然後自我檢查
+
+**先斷網再做自我檢查**：自我檢查本身就會啟動這個程式，等於第一次啟動。拔網路線、關 Wi-Fi，並確認瀏覽器打不開任何網頁。**建議在斷網前先把這份手冊的網頁開好（或印出來），斷網後就不用再連線**。從這裡到第 4 節結束都保持斷網。
 
 ```powershell
 $exe = "$env:LOCALAPPDATA\Programs\MarkItDownBasePreview\MarkItDownBase.exe"
 $report = "$env:USERPROFILE\Desktop\base-selftest-clean-01.json"
+$sw = [Diagnostics.Stopwatch]::StartNew()
 $p = Start-Process -FilePath $exe -ArgumentList '--self-test','--report',"`"$report`"" -Wait -PassThru
-$p.ExitCode
+$sw.Stop()
+"結束碼: " + $p.ExitCode
+"用時(秒): " + [math]::Round($sw.Elapsed.TotalSeconds)
+Test-Path $report
+Get-Content $report -Encoding UTF8
 ```
 
-**為什麼不用 `& exe` 加 `$LASTEXITCODE`**：Y 改成視窗模式（`console=False`）後，PowerShell 直接執行視窗程式時不會等它結束，`$LASTEXITCODE` 不可靠（可能是舊值或空白）。`Start-Process -Wait -PassThru` 才會等到結束並取得 `.ExitCode`。自我檢查可能要跑一陣子（四語 OCR），視窗不會出現是正常的，請耐心等 PowerShell 回到提示字元。
+**為什麼不用 `& exe` 加 `$LASTEXITCODE`**：Y 改成視窗模式（`console=False`）後，PowerShell 直接執行視窗程式時不會等它結束，`$LASTEXITCODE` 不可靠（可能是舊值或空白）。`Start-Process -Wait -PassThru` 才會等到結束並取得 `.ExitCode`。自我檢查可能要跑一陣子（四語 OCR），過程不會出現視窗是正常的，請耐心等 PowerShell 回到提示字元。若跳出對話框，把文字原樣記下。
 
 - 報告檔名必須是**新的**，檔案已存在會被拒絕。
-- 結束碼 `0` 正常，`1` 有檢查失敗，`3` 安裝未完成。結束碼以 `$p.ExitCode` 為準；若這條命令沒有任何輸出就回來，改記「`$p.ExitCode` 的值」與報告檔是否存在。
-- 打開報告，確認 `complete` 是 `true`，`native_ocr_verified` 是 `true`。把整份 JSON 貼回來。
+- 結束碼 `0` 正常，`1` 有檢查失敗，`3` 安裝未完成。結束碼以 `$p.ExitCode` 為準。
+- 確認報告的 `complete` 是 `true`、`native_ocr_verified` 是 `true`。把整份 JSON 貼回來。
+- 記錄自我檢查期間有沒有 cmd 視窗閃過。
 
 ---
 
 ## 4. 離線轉換（斷網後做）
 
-斷網：拔網路線、關 Wi-Fi，並確認瀏覽器打不開網頁。**第一次啟動就要在斷網下**。
+已在第 3 節斷網，這一節保持斷網。
 
 | # | 項目 | 做法 | 觀察點 |
 | --- | --- | --- | --- |
@@ -145,7 +198,7 @@ build-only-summary.json 的 commit 是 f411afaa…：是／否
 
 第 1 節 機器夠乾淨：＿＿＿（有哪些開發工具）
 第 2 節 安裝：SmartScreen＿＿＿ 管理員提示＿＿＿ 用時＿＿＿ 安裝路徑與開始功能表＿＿＿
-第 3 節 自我檢查：`$p.ExitCode`＿＿＿ complete＿＿＿ native_ocr_verified＿＿＿ （貼 JSON）
+第 3 節 斷網時間點（第一次啟動前已斷網：是／否）＿＿＿ 自我檢查：`$p.ExitCode`＿＿＿ 用時＿＿＿ complete＿＿＿ native_ocr_verified＿＿＿ （貼 JSON）
 第 4.1 離線啟動＿＿＿（有無 cmd 視窗：＿＿＿ 關閉後有無殘留程序：＿＿＿） 4.2 原生 PDF＿＿＿（檔名是否去副檔名：＿＿＿） 4.3 繁中英文 OCR＿＿＿ 4.4 日文＿＿＿ 4.5 韓文＿＿＿
 第 4.6 中文路徑＿＿＿ 4.7 重複輸出＿＿＿（有無自動編號、有無 FileExistsError：＿＿＿） 4.8 RAM 設定＿＿＿ 各 OCR 用時＿＿＿
 第 4.9 圖片另存：Word＿＿＿ PPT／Excel＿＿＿ PDF＿＿＿ （不勾無資料夾：＿＿＿ 連結可顯示：＿＿＿ 自動編號資料夾：＿＿＿ 重開後勾選仍在：＿＿＿）
