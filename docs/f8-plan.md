@@ -185,3 +185,7 @@ PR 順序：本計畫 PR 合併後依序開 F8a、F8b（各自一個 PR），再
 ### 十二之二、乾淨機手冊關閉的影響（2026-12-22）
 
 `base-clean-machine-manual` 現在以 Y 的證據關閉（使用者原文「現在就關」，見 STATUS D 節）。因此第八節 Z-e 中「`base-clean-machine-manual` 先不關」與第九節對應的未驗證項作廢；Z-e 只補充 Y 證據沒涵蓋的項目。關閉 PR 動 `EXPECTED_FLAGS` 等 gate 腳本與測試，若與升版 PR 或 Z-c 改同一批常數衝突，回報總管。
+
+### 十二之三、Z-c 檢查清單補充（總管，2026-12-22，使用者 Allow 轉達）
+
+由 reviewer 核對：(a) `c-close-base-rebind` 的 5 列加決定封存列重綁到 Z；(b) `--git` 稽核在 Z 重綁後 BAD_GIT 預期歸零，只剩 Qt 目錄 2 列（K2 例外），出現其他列就停下回報、不解釋成通過；(c) Z 報告中 base 旗標 (F,T,T,T)、cpu (F,T,T,F) 仍成立，`PUBLIC_UPLOAD_ENABLED`／`CPU_PUBLIC_UPLOAD_ENABLED` 仍為字面值 False；(d) 文字說明 `release_ready` 依 Y 證據、Z 尚未實機，Z-e 後才追加。F8d 手冊等升版與 Z 固定後再寫（新名稱、新路徑、舊 Preview 並存步驟），交 C 審操作順序。`cpu-clean-machine-manual` 不排，列為 1.0 之後與簽署一起另案。
