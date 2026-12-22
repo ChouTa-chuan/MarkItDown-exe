@@ -3142,7 +3142,9 @@
           {
             "id": "F7d",
             "title": "base 重建與 cpu 報告（不簽署、不上傳）",
-            "status": "pending"
+            "status": "done",
+            "note": "base run 51015766800 accepted；cpu run 51012774112 十三項全過；簽署 job 取消；旗標皆 (F,T,T,F)",
+            "pr": 151
           },
           {
             "id": "F7e",

@@ -29,7 +29,7 @@
       "sha256": "fc24f8e87d6f59f9affc0e865694f99239b28dddda70ea4d3d248946e1cdd83d"
     }
   ],
-  "note": "base 報告由 Checks 註解還原；cpu 簽署 job 未核准並取消；不是發布，未上傳任何產品",
+  "note": "base 報告由 Checks 註解還原；cpu 簽署 job 未核准並取消；不是發布，未上傳任何產品；cpu run 整體為 cancelled（簽署 job 取消），以建置與報告 job 結論為準",
   "run_ids": [
     51012770148,
     51015766800,
