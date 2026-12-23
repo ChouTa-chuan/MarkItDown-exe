@@ -128,7 +128,8 @@ def run(output, previous_source=None):
         call('previous-profiles', [old_python, previous/'scripts/cpu_worker_profiles.py'])
         call('previous-pip-check', [old_python, '-m', 'pip', 'check'])
         old_assets = output/'previous-assets'
-        call('previous-assets', [old_python, previous/'scripts/prepare_worker_assets.py', '--output', old_assets])
+        # 前版（提交 2）的 prepare_worker_assets.py 已要求 --models；沿用本次已取得、雜湊固定的同一組模型。
+        call('previous-assets', [old_python, previous/'scripts/prepare_worker_assets.py', '--output', old_assets, '--models', models])
         env['MARKITDOWN_WORKER_ASSETS'] = str(old_assets)
         call('previous-pyinstaller', [old_python, '-m', 'PyInstaller', '--noconfirm', '--clean', '--distpath', output/'previous-dist',
             '--workpath', output/'previous-work', previous/'packaging/ocr-worker.spec'])
