@@ -11,7 +11,11 @@ import tomllib
 import traceback
 
 ROOT = Path(__file__).resolve().parents[1]
-PREVIOUS_SOURCE = 'fd69854ee19ba031362750072e22a92bf5463a7c'
+# 前版 CPU 原始碼：提交 22eff21（應用程式 1.0.0，CPU 元件 1.0.1，範本相容上限 <2.0.0）。
+PREVIOUS_SOURCE = '22eff211a4ac65bdc3847c357831f8116ee88fcb'
+PREVIOUS_APPLICATION_VERSION = '1.0.0'
+PREVIOUS_COMPONENT_VERSION = '1.0.1'
+CURRENT_COMPONENT_VERSION = '1.0.2'
 
 
 def public_summary(result):
@@ -48,7 +52,7 @@ def verify_previous_source(directory):
         return subprocess.check_output(['git', '-C', str(directory), *args], text=True, timeout=30).strip()
     if git('rev-parse', 'HEAD') != PREVIOUS_SOURCE or git('status', '--porcelain'):
         raise ValueError('Previous CPU source must be the clean pinned commit')
-    if tomllib.loads((directory/'pyproject.toml').read_text())['project']['version'] != '0.18.1':
+    if tomllib.loads((directory/'pyproject.toml').read_text())['project']['version'] != PREVIOUS_APPLICATION_VERSION:
         raise ValueError('Previous application version mismatch')
     return directory
 
@@ -124,7 +128,8 @@ def run(output, previous_source=None):
         call('previous-profiles', [old_python, previous/'scripts/cpu_worker_profiles.py'])
         call('previous-pip-check', [old_python, '-m', 'pip', 'check'])
         old_assets = output/'previous-assets'
-        call('previous-assets', [old_python, previous/'scripts/prepare_worker_assets.py', '--output', old_assets])
+        # 前版（提交 2）的 prepare_worker_assets.py 已要求 --models；沿用本次已取得、雜湊固定的同一組模型。
+        call('previous-assets', [old_python, previous/'scripts/prepare_worker_assets.py', '--output', old_assets, '--models', models])
         env['MARKITDOWN_WORKER_ASSETS'] = str(old_assets)
         call('previous-pyinstaller', [old_python, '-m', 'PyInstaller', '--noconfirm', '--clean', '--distpath', output/'previous-dist',
             '--workpath', output/'previous-work', previous/'packaging/ocr-worker.spec'])
@@ -135,7 +140,7 @@ def run(output, previous_source=None):
         upgrade = json.loads((reports/'cpu-upgrade.json').read_text(encoding='utf-8'))
         if (not upgrade['accepted'] or upgrade['checks_passed'] != 8 or not upgrade['windows_executed']
                 or not upgrade['actual_frozen'] or not upgrade['controller_unchanged']
-                or upgrade['previous_version'] != '1.0.0' or upgrade['current_version'] != '1.0.1'):
+                or upgrade['previous_version'] != PREVIOUS_COMPONENT_VERSION or upgrade['current_version'] != CURRENT_COMPONENT_VERSION):
             raise RuntimeError('Actual CPU cross-version acceptance incomplete')
         call('process-recovery-acceptance', [control, ROOT/'scripts/check_cpu_recovery_acceptance.py',
             '--previous-package', old_package, '--package', package, '--report', reports/'cpu-recovery.json'])

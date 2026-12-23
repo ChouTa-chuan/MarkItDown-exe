@@ -48,7 +48,7 @@ from desktop_app.settings import ComponentPreference, Settings, save_settings  #
 
 REPORT_CHECK = 'cpu-test-in-app-acceptance'
 COMPONENT_ID = 'onnx-cpu-ocr'
-COMPONENT_VERSION = '1.0.1'
+COMPONENT_VERSION = '1.0.2'
 KEY = (COMPONENT_ID, COMPONENT_VERSION)
 CATALOG_NAME = 'cpu-test-catalog.json'
 SECRET_ENV = 'CPU_TEST_ED25519_PRIVATE_KEY_B64'

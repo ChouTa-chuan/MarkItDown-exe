@@ -46,10 +46,10 @@
 
 | 項目 | base 的實際值 |
 | --- | --- |
-| Setup 檔名 | `MarkItDownBase-Setup-0.19.1-windows-x64.exe` |
-| 安裝位置（預設，每使用者） | `%LOCALAPPDATA%\Programs\MarkItDownBasePreview` |
+| Setup 檔名 | `MarkItDownBase-Setup-1.0.0-windows-x64.exe`（Preview 時代為 0.19.1 檔名） |
+| 安裝位置（預設，每使用者） | `%LOCALAPPDATA%\Programs\MarkItDownBase`（舊 Preview 為 `MarkItDownBasePreview`，與新版並存，需另行解除安裝） |
 | 主程式 | `MarkItDownBase.exe` |
-| 開始功能表 | `MarkItDown Base Preview` |
+| 開始功能表 | `MarkItDown Base` |
 | 最低 Windows | 10.0.18362（Windows 10 1903）；先前寫的 1809 是舊 Desktop 預覽的門檻 |
 | 解除安裝程式 | 安裝目錄內的 `unins000.exe`，或「設定 → 應用程式」 |
 | 安裝介面語言 | 英文（程式介面為繁體中文） |
@@ -59,7 +59,7 @@
 3. 內建自我檢查，輸出到**新**檔案（檔案已存在會被拒絕）。在 PowerShell：
 
 ```powershell
-$exe = "$env:LOCALAPPDATA\Programs\MarkItDownBasePreview\MarkItDownBase.exe"
+$exe = "$env:LOCALAPPDATA\Programs\MarkItDownBase\MarkItDownBase.exe"
 $report = "$env:USERPROFILE\Desktop\base-selftest-01.json"
 $p = Start-Process -FilePath $exe -ArgumentList '--self-test','--report',"`"$report`"" -Wait -PassThru
 $p.ExitCode
@@ -68,7 +68,7 @@ $p.ExitCode
    Y 起程式為視窗模式（`console=False`），PowerShell 直接執行不會等它結束，`$LASTEXITCODE` 不可靠，所以改用 `Start-Process -Wait -PassThru` 讀 `.ExitCode`。
 
    `0` 表示四語健康與內含掃描 PDF 檢查通過，`1` 表示有檢查失敗，`3` 表示安裝未完成、需重跑 Setup。報告裡的 `complete` 要是 `true`。
-4. **離線首次啟動**：斷網後從開始功能表開 `MarkItDown Base Preview`，確認能開啟、介面為繁體中文。
+4. **離線首次啟動**：斷網後從開始功能表開 `MarkItDown Base`，確認能開啟、介面為繁體中文。
 5. 離線轉換（每項記錄通過與否、結果是否合理）：
    - 原生 PDF。
    - 掃描 PDF 或圖片的 OCR：繁中、英文、日文、韓文各一份（用你自己的測試檔，內容不要放進 repo）。

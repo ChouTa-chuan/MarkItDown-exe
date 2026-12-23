@@ -131,7 +131,7 @@ class InventoryTests(unittest.TestCase):
         notice=self.write('_internal/assets/LICENSE.txt',b'original')
         self.write('_internal/assets/bootloader/COPYING.txt',b'bootloader')
         self.write('_internal/assets/python/LICENSE.txt',b'python')
-        packages=[dict(name='markitdown-desktop',version='0.19.1',metadata_path='_internal/assets/METADATA',
+        packages=[dict(name='markitdown-desktop',version='1.0.0',metadata_path='_internal/assets/METADATA',
             metadata_sha256=sha256(meta),notices=[dict(path='_internal/assets/LICENSE.txt',sha256=sha256(notice))])]
         loader=dict(prefix='bootloader',version='6.22.3',files={'COPYING.txt':sha256(self.root/'_internal/assets/bootloader/COPYING.txt')})
         return packages,loader
@@ -170,7 +170,7 @@ class InventoryTests(unittest.TestCase):
         report=self.run_inventory(packages,loader)
         notice=next(r for r in report['files'] if r['path']=='_internal/assets/LICENSE.txt')
         self.assertEqual(notice['role'],'original-notice')
-        self.assertEqual(notice['owners'][0]['version'],'0.19.1')
+        self.assertEqual(notice['owners'][0]['version'],'1.0.0')
         self.assertEqual(notice['sha256'],packages[0]['notices'][0]['sha256'])
 
     def test_missing_or_changed_package_reference_is_rejected(self):

@@ -98,7 +98,7 @@ def records_from_zip(zip_path, members, *, run_id='7', attempt='1', commit=COMMI
                            sha256=hashlib.sha256(source.read(info.filename)).hexdigest())
                       for info in sorted(source.infolist(), key=lambda item: item.filename)]
     common = dict(schema_version=1, run_id=run_id, run_attempt=attempt, commit=commit,
-                  template_sha256=template_sha, component_id='onnx-cpu-ocr', version='1.0.1',
+                  template_sha256=template_sha, component_id='onnx-cpu-ocr', version='1.0.2',
                   platform='windows', architecture='x86_64', package=package)
     build = dict(common, record='build', producer='build_and_verify', files=built_files)
     verify = dict(common, record='verify', producer='verify_zip_independent', files=read_files)

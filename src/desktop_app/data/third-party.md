@@ -18,7 +18,7 @@
 - LGPL 路徑需保留動態函式庫替換能力、通知、對應來源取得方式及所需修改資訊；不可把單一封裝方式當成自動合規。
 - Cobble：wheel 缺授權全文，保留官方 README 的 BSD-2-Clause 宣告、作者 metadata 及標準 BSD 文字；不代填未知著作權聲明。
 - Magika 補充文件是固定官方來源的標準 Apache-2.0 原文，不宣稱該提交是本 wheel 的對應來源版本。
-- Windows 基本包與 CPU 候選已在 hosted CI 建置及驗收；原生 DLL／MS runtime、Qt 義務、再散布與乾淨機／人工驗收仍是交付門檻。這份清單不是法律認證。
+- Windows 基本包與 CPU 候選已在 hosted CI 建置及驗收；基本包乾淨機驗收已完成（見開發紀錄 stage-c-base-clean-machine-2026-12-22，單一實機、預覽組建），CPU 元件尚未做乾淨機驗收。原生 DLL／MS runtime、Qt 義務與再散布仍是交付門檻。這份清單不是法律認證。
 
 ## 鎖定套件
 

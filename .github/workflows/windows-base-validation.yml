@@ -136,7 +136,7 @@ jobs:
       - name: Checkout genuine previous base source
         uses: actions/checkout@v4
         with:
-          ref: 990e600aed9e26011b77d46dfe5f9e5bb13ecc7a
+          ref: a87db4227906a4edd423b20a469650f0efa0dc63
           path: out/previous-source
           persist-credentials: false
       - uses: actions/setup-python@v5

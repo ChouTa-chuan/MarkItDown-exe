@@ -10,7 +10,7 @@ from desktop_app.native_assets import file_hash
 CATALOG = 'base-install-catalog.json'
 ENTRY = 'MarkItDownBase.exe'
 PENDING = '.markitdown-install.pending'
-APP_ID = '{DB61BCA4-7678-4BEA-9140-27B548460D75}'
+APP_ID = '{ABF68D18-C5DF-4930-9BA7-692A7B1F0AC6}'
 MAX_FILES = 20000
 
 

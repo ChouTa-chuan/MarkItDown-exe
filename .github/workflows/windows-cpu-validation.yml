@@ -40,7 +40,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with:
-          ref: fd69854ee19ba031362750072e22a92bf5463a7c
+          ref: 22eff211a4ac65bdc3847c357831f8116ee88fcb
           path: out/previous-cpu-source
       - uses: actions/setup-python@v5
         with:

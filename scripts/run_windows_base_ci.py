@@ -68,10 +68,10 @@ def main():
         previous_bundle=None
         if args.previous_source is not None:
             # 以前版原 controller／spec 獨立建置，不能把目前 payload 改版本字串充當歷史版本。
-            expected='990e600aed9e26011b77d46dfe5f9e5bb13ecc7a'
+            expected='a87db4227906a4edd423b20a469650f0efa0dc63'
             observed=subprocess.run(['git','-C',str(args.previous_source),'rev-parse','HEAD'],capture_output=True,
                                     text=True,check=True,timeout=20).stdout.strip()
-            if observed!=expected:raise ValueError('前版必須是固定的實際 0.16 source commit。')
+            if observed!=expected:raise ValueError('前版必須是固定的實際 source commit（commit 1，0.19.1）。')
             previous_output=args.output/'previous-build'
             try:
                 call('previous-base-build',[sys.executable,args.previous_source/'scripts/run_windows_base_ci.py',
@@ -85,7 +85,7 @@ def main():
                         target.parent.mkdir(parents=True,exist_ok=True)
                         shutil.copyfile(path,target)
             old=json.loads((previous_output/'reports/acceptance/windows-acceptance.json').read_text(encoding='utf-8'))
-            if not old['accepted'] or old['source_version']!='0.16.0':raise ValueError('前版實際建置驗收失敗。')
+            if not old['accepted'] or old['source_version']!='0.19.1':raise ValueError('前版實際建置驗收失敗。')
             previous_bundle=previous_output/'dist/MarkItDownBase'
         venv = args.output/'build-venv'
         call('create-venv', [sys.executable, '-m', 'venv', venv])
