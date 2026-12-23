@@ -410,10 +410,11 @@ class CandidateBindingRepositoryTests(unittest.TestCase):
 
     @unittest.skipUnless(sys.platform.startswith('linux'), '固定候選 CI 檢查使用 Linux')
     def test_x_manifest_known_blockers_are_explicit(self):
-        """C-close：綁定清單位於 c-close-base-rebind-2026-12-22 目錄（候選 Y＝f411afa），在 F7c 清單 722 列之上新增 6 列。
-        新增列為 base-clean-machine-manual 的 5 個 stage-c 證據檔（x-tree-blob）與 1 個 decision archive（decision-archive）。
-        `--git` 下 stage-c 5 列為 BAD_GIT，是因為這些提交晚於 Y（已知時間順序缺口），Z-c 重綁後消失，不當作通過；
-        不加 --git 時這 5 列為「未執行」。測試只驗預設（不加 --git）的結果，未新增失敗。
+        """F8z-bc：綁定清單位於 f8z-rebind-2026-12-23 目錄（候選 Z＝adee77e），由 c-close 的 728 列逐列重生：
+        路徑依 f7a→f8z-review、f7b→f8z-observations、f7c→f8z-rebind 對照，摘要依工作樹重算，列數維持 728。
+        base-clean-machine-manual 的 5 個 stage-c 證據檔（x-tree-blob）與 1 個 decision archive 照原樣帶入（Y 的實機證據）。
+        `--git` 下 stage-c 5 列與 decision archive 均通過（Z 的樹已含這些提交）；不加 --git 時這 5 列為「未執行」。
+        測試只驗預設（不加 --git）的結果，未新增失敗；--git 的結果另記於 f8z-rebind 的 README。
         F7c 原說明如下（清單與規則不變）：
         沿用 B3-6d6 的判定：hosted 觀測 run 49082503964 產生了 cryptography 觀測（含 binary_path），base-wheels-cryptography 的
         native-sha 列已通過；cpu 專用 Microsoft 探測（F7b 的 cpu-microsoft-probe.json）使 cpu redist_probe 列已通過。
@@ -424,8 +425,8 @@ class CandidateBindingRepositoryTests(unittest.TestCase):
            待後續以允許的方式處理，此兩列維持失敗。
         未跳過的條目只有兩種跳過理由：未啟用本地 Git 樹核對，或開放條目尚無證據（只記錄，不要求綁定）。
         """
-        manifest = audit.safe_json(ROOT/'docs/development-records/runs/c-close-base-rebind-2026-12-22/candidate-binding-manifest.json')
-        self.assertEqual(manifest['source_commit'], 'f411afaa50c3d5358b28c6ff6e5017cbd524e118')
+        manifest = audit.safe_json(ROOT/'docs/development-records/runs/f8z-rebind-2026-12-23/candidate-binding-manifest.json')
+        self.assertEqual(manifest['source_commit'], 'adee77e6ddb569de5444ba299319e82885da7652')
         r = audit.audit(ROOT, manifest)
         self.assertFalse(r['accepted'])
         self.assertFalse(r['completed'])
@@ -442,17 +443,17 @@ class CandidateBindingRepositoryTests(unittest.TestCase):
     def test_b3_9b2b_legacy_rebind_pairs_match_x_cpu_review(self):
         """B3-9b2b：舊證據（b3c notice-audit 67 對、libyaml-gap 2 對、b3a worker-originals 2 對）的候選 (path, sha256)
         必須逐一出現在 X cpu 審閱的 packages[].notices 或 native_files 中，不得略過任何一對。"""
-        data = audit.safe_json(ROOT/'docs/development-records/runs/f7c-rebind-2026-12-22/legacy-evidence-rebind.json')
-        review = audit.safe_json(ROOT/'docs/development-records/runs/f7a-y-review-2026-12-21/cpu-source-review.json')
-        self.assertEqual(data['source_commit'], 'f411afaa50c3d5358b28c6ff6e5017cbd524e118')
+        data = audit.safe_json(ROOT/'docs/development-records/runs/f8z-rebind-2026-12-23/legacy-evidence-rebind.json')
+        review = audit.safe_json(ROOT/'docs/development-records/runs/f8z-review-2026-12-23/cpu-source-review.json')
+        self.assertEqual(data['source_commit'], 'adee77e6ddb569de5444ba299319e82885da7652')
         self.assertEqual(data['summary'], {'pairs': 71, 'candidate_notice_pairs': 36, 'native_file_pairs': 35, 'unmatched': 0})
         self.assertEqual(sum(len(legacy['pairs']) for legacy in data['legacy_files']), 71)
         self.assertEqual(rebind_mismatches(data, review), [])
 
     def test_b3_9b2b_rebind_recomputation_catches_tampered_pairs(self):
         """竄改候選對的摘要、路徑或類別，都必須被由 X 審閱重算的比對抓到，不能只看重綁檔自己的欄位。"""
-        data = audit.safe_json(ROOT/'docs/development-records/runs/f7c-rebind-2026-12-22/legacy-evidence-rebind.json')
-        review = audit.safe_json(ROOT/'docs/development-records/runs/f7a-y-review-2026-12-21/cpu-source-review.json')
+        data = audit.safe_json(ROOT/'docs/development-records/runs/f8z-rebind-2026-12-23/legacy-evidence-rebind.json')
+        review = audit.safe_json(ROOT/'docs/development-records/runs/f8z-review-2026-12-23/cpu-source-review.json')
         pairs = data['legacy_files'][0]['pairs']
         notice = next(p for p in pairs if p['kind'] == 'candidate-notice')
         native = next(p for p in pairs if p['kind'] == 'native-file')

@@ -8,14 +8,14 @@ from candidate_inventory import verify_inventory
 from candidate_review import MAX_SOURCE_REPORT, canonical
 from python_archive_inventory import zip_members
 
-# F7c：對照基準改為 Y 的保存 provenance（run 50987319350，到期 2027-03-22T06:08:14Z；取代 B3-12f1 的 X′ run 49021511671）。
+# F8z-bc：對照基準改為 Z 的保存 provenance（run 51272198709，到期 2027-03-23T07:04:55Z；取代 F7c 的 Y run 50987319350）。
 # 同一 artifact 內同時有 base 與 cpu 兩份 provenance，必須依 profile 取固定路徑，不搜尋。
-BASELINE_RUN = 50987319350
+BASELINE_RUN = 51272198709
 BASELINE_ARTIFACT = 'retained-candidate-provenance'
 PROVENANCE_PATHS = {'base': 'raw/base-bundle-provenance.json', 'cpu': 'raw/cpu-bundle-provenance.json'}
 SAVED_ARTIFACT = 'b1b-fixed-baseline-report'
-# 保存 artifact 到期（2027-03-22T06:08:14Z）後，才允許改用 repo 內較弱的證據退路。
-DEADLINE = datetime(2027, 3, 22, 6, 8, 14, tzinfo=timezone.utc)
+# 保存 artifact 到期（2027-03-23T07:04:55Z）後，才允許改用 repo 內較弱的證據退路。
+DEADLINE = datetime(2027, 3, 23, 7, 4, 55, tzinfo=timezone.utc)
 DATA = '_internal/desktop_app/data/'
 # 僅准許已說明的確切路徑。分類或副檔名相同不能自動成為例外。
 GENERATED = {

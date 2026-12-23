@@ -138,12 +138,12 @@ class ContentEquivalenceTests(unittest.TestCase):
         self.review.update(classification=dict(files=kept), packages=[],
                            classification_input=dict(report=dict(native_files=[],candidate_inventory=dict(files=[]))))
         kwargs = dict(bundle=self.bundle,rebuilt=self.rebuilt(),review=self.review,original=None)
-        # 保存 artifact 到期（2027-03-22T06:08:14Z）前，不得改用 repo 內較弱的證據退路。
+        # 保存 artifact 到期（2027-03-23T07:04:55Z）前，不得改用 repo 內較弱的證據退路。
         with self.assertRaisesRegex(ValueError,'after the baseline deadline'):
             compare(**kwargs,now=datetime(2026,12,10,tzinfo=timezone.utc))
         with self.assertRaisesRegex(ValueError,'after the baseline deadline'):
-            compare(**kwargs,now=datetime(2027,3,22,6,8,13,tzinfo=timezone.utc))
-        after = datetime(2027,3,22,6,8,14,tzinfo=timezone.utc)
+            compare(**kwargs,now=datetime(2027,3,23,7,4,54,tzinfo=timezone.utc))
+        after = datetime(2027,3,23,7,4,55,tzinfo=timezone.utc)
         result = compare(**kwargs,now=after)
         self.assertEqual(result['mode'],'retained-review')
         self.assertFalse(result['full_path_set_verified'])
@@ -154,10 +154,10 @@ class ContentEquivalenceTests(unittest.TestCase):
             compare(self.bundle,self.rebuilt(),self.review,None,now=after)
 
     def test_baseline_constants_point_to_retained_x_provenance(self):
-        self.assertEqual(BASELINE_RUN, 50987319350)
+        self.assertEqual(BASELINE_RUN, 51272198709)
         self.assertEqual(BASELINE_ARTIFACT, 'retained-candidate-provenance')
         self.assertEqual(PROVENANCE_PATHS, {'base':'raw/base-bundle-provenance.json','cpu':'raw/cpu-bundle-provenance.json'})
-        self.assertEqual(DEADLINE, datetime(2027,3,22,6,8,14,tzinfo=timezone.utc))
+        self.assertEqual(DEADLINE, datetime(2027,3,23,7,4,55,tzinfo=timezone.utc))
 
     def test_base_and_cpu_provenance_are_selected_by_exact_profile_path(self):
         # 同一保存 artifact 內 base 與 cpu 並存：各 profile 只取自己的固定路徑。

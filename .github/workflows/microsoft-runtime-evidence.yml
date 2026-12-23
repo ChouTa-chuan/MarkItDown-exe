@@ -230,7 +230,7 @@ jobs:
     env:
       PYTHONUTF8: '1'
       # 固定候選 Z 與其保存 run（見 docs/development-records/runs/f8z-review-2026-12-23/README.md）；不由 input 改寫。
-      # 保存 run 尚未存在：待協調者在 hosted 產生 Z 的 provenance 保存 run 後填入；未填時下載步驟失敗（fail-closed），不沿用 Y 的 50987319350。
+      # 保存 run 為 51272198709（Z 的 provenance，S1）；未填時下載步驟失敗（fail-closed），不沿用 Y 的 50987319350。
       # 保存 run 填入前，此 job 不得執行。
       EXPECTED_SOURCE: adee77e6ddb569de5444ba299319e82885da7652
       RETAINED_RUN_ID: '51272198709'
