@@ -4,7 +4,7 @@
 
 ## 更新中
 
-- STATUS D 節記錄 reviewer 對 Intel IPP、libiconv、libgfortran 授權的核實結果（不改隨包檔）。補查後 IPP 版本與 libiconv 靜態併入的證據已補齊並取代原「證據不足」。
+- STATUS D 節記錄 reviewer 對 Intel IPP、libiconv、libgfortran 授權的核實結果（不改隨包檔）。補查後 IPP 版本與 libiconv 靜態併入的證據已補齊並取代原「證據不足」。另記錄使用者選定 libiconv 履行路徑 A、對應原始碼先固定 winlibs；隨包檔不改，補件併入候選 Z。
 
 - STATUS D 節記錄使用者 2026-12-23 對 B 階段待決清單的回覆（B3-13 維持不上傳、不放寬上傳限制、B4 改採自建安裝包、維持不簽署）；progress.json B4 note 同步，B4 狀態不改。
 
