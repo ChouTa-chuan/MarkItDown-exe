@@ -8,8 +8,8 @@
     "sha256": "3e6f43f67a4d514a963284d79490987c9a8dcd3db08ed2f77188e1d04d7e99f0"
   },
   "source_review": {
-    "path": "docs/development-records/runs/f7a-y-review-2026-12-21/base-source-review.json",
-    "sha256": "28629a5dae40eb2bdd3eed3785846b83b1c50914ecf204b105b0555f788a2128"
+    "path": "docs/development-records/runs/f8z-review-2026-12-23/base-source-review.json",
+    "sha256": "cb93807e81358978086a26f18a4e642e034de6f163b940bcf9a89f6e9c8e8290"
   },
   "inventory": {
     "path": "src/desktop_app/data/licenses/windows/inventory.json",

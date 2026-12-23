@@ -16,7 +16,7 @@ from candidate_review import canonical, check_source
 from native_identity import describe
 
 ROOT = Path(__file__).resolve().parents[1]
-BASIS = 'docs/development-records/runs/f7a-y-review-2026-12-21/cpu-source-review.json'
+BASIS = 'docs/development-records/runs/f8z-review-2026-12-23/cpu-source-review.json'
 MS_CATALOG = 'packaging/microsoft/cpu-windows.json'
 MS_REFERENCE = 'docs/development-records/runs/f7b-y-observations-2026-12-22/cpu-microsoft-probe.json'
 APIS = {
