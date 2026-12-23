@@ -4,6 +4,7 @@
 
 ## 更新中
 
+- F8 Z-c：證據、登記表、五個目錄、腳本常數、workflow 12f 常數與測試字面值重綁到固定候選 Z（adee77e），證據於 docs/development-records/runs/f8z-rebind-2026-12-23；義務狀態零變動，`--git` 稽核 730 通過、失敗只剩 Qt 目錄 2 列（K2）；base 旗標 (F,T,T,T) 依 Y 的 stage-c 實機證據，Z 尚未實機驗收；不是發布。
 - F8 Z-b：固定候選 Z 的 hosted 觀測（微軟探測、內嵌執行期、cpu 原生、建置工具稽核）存證於 docs/development-records/runs/f8z-observations-2026-12-23；與 Y 逐項相同，Y 遺留的內嵌執行期基準與 base_library 成員兩項已解決；不是發布。
 - F8 Z-a：固定候選 Z（adee77e，PR 164 合併提交）的 base／cpu 來源審閱存證於 docs/development-records/runs/f8z-review-2026-12-23；未知元件不變，known-gaps 預檢與 Y 逐位元組相同；登記表與目錄仍綁 Y，重綁在 Z-c；不是發布。
 - 2026-12-23：CPU 元件版本 1.0.1→1.0.2（使用者答「同意升到 1.0.2」）。原因：CPU 範本內容改變（相容上限已放寬到 `<2.0.0`），PR 164 hosted Windows `cpu-component` 以固定舊提交 fd69854（範本上限 `<1.0.0`）在 1.0.0 主程式下判定不相容。CPU 跨版升級的前版原始碼改固定為 `22eff211a4ac65bdc3847c357831f8116ee88fcb`（應用程式 1.0.0、CPU 元件 1.0.1）；`run_windows_cpu_ci.py` 與 `windows-cpu-validation.yml` 同步改指，前版應用程式版號核對改為 1.0.0，跨版與回復的版號對改為 1.0.1→1.0.2。`protocol.py` 的 `COMPONENT_VERSION` 改 1.0.2，`SUPPORTED_COMPONENT_VERSIONS` 加入 1.0.2（1.0.0、1.0.1 仍保留接受）；`protocol.py` 屬 cpu worker 隨包輸入，既有 cpu 綁定會失效，預期由 Z-c 重綁。範本只改 `version` 一處，`REVIEWED_TEMPLATE_SHA256` 改為 `940f60ad…ac46b`（仍未簽署、未上傳）。檢查強度不變，未放寬任何旗標或稽核。`EXPECTED_TESTS` 2128→2131（新增 3 項前版固定值測試）。

@@ -1,6 +1,6 @@
 # 現況
 
-更新：2026-12-22（台北，F 收尾）｜程式 1.0.0／架構 0.4
+更新：2026-12-23（台北，F8 Z-c 重綁）｜程式 1.0.0／架構 0.4
 
 開工只需要讀 [AGENTS.md](AGENTS.md) 和這份檔案。測試數、里程碑等數字只記在 [docs/progress.json](docs/progress.json)（[進度頁](docs/progress.html)），這裡不重抄。要追溯過去的做法或失敗，查 [歷史索引](docs/history-index.md)。
 
@@ -13,6 +13,7 @@
 | `main` | 同步 `9507140`（PR 152、154 亦已合併；F1～F7d 全部合併：F1～F6＝PR 137、139、140、141、142、143、144、145；F7a＝147、F7b＋F7c＝150、F7d＝151；PR 153 大階段 C 證據亦已合併）。B3-6d 全部完成。 |
 | 本輪分支 | 開啟中的 PR：GPT 的 PR 83（未動）；F8 計畫分支 `claude/f8-plan`（非編號、純文件，不合併直到使用者說）；C-close 分支 `claude/c-close-base-manual`（依使用者 2026-12-22「現在就關」關閉 base-clean-machine-manual，基於 origin/main `0fd2bb7`，待協調者提交開 PR）。固定 Y 分支 `claude/f7a-y-f411afa`、固定 X′ 分支 `claude/b3-6d3-x-69d3a7c` 與固定 X 分支不再推進。 |
 | 下一棒 | B3 工程階段完成；B3-13 暫不上傳（使用者 2026-12-12）。稽核 `--git` 已知失敗只剩 Qt 目錄 2 列（K2 例外，Qt 目錄是隨包位元組，不得加來源審閱鍵）。**B4 與大階段 C 缺正式交付途徑**，需使用者決定上傳（B3-13）或另定方式；乾淨機驗收（base、cpu）需使用者的 Windows 機器（**base 已於 C-close 依使用者決定關閉，僅 cpu 待測；Z 尚未實機**）。X′ 保存 provenance 2027-03-12T20:19:24Z 到期，已排 2027-02-03 提醒請使用者決定。 |
+| 固定來源 | **Z ＝ `adee77e6ddb569de5444ba299319e82885da7652`**（F8：main 在 PR 164 合併後的提交，程式 1.0.0、AppId 換新、CPU 元件 1.0.2；取代 Y 為現行候選）：審閱 [f8z-review](docs/development-records/runs/f8z-review-2026-12-23/README.md)（base run 51266570926、cpu run 51266574645；artifact 2026-12-30 到期）；觀測與保存 provenance [f8z-observations](docs/development-records/runs/f8z-observations-2026-12-23/README.md)（run 51272198709，artifact 17636671820，到期 2027-03-23T07:04:55Z）；重綁 [f8z-rebind](docs/development-records/runs/f8z-rebind-2026-12-23/README.md)（分支 `claude/f8z-bc` 的 PR，待合併）。固定分支 `claude/f8z-adee77e` 不再推進；**Z-d／Z-e 必須從該固定分支建置，不得從 main**（Z-c 合併後 main 的 Qt 目錄 `source_commit` 與 Z 位元組不同，K2）。**base 旗標預期 (F,T,T,T)、cpu (F,T,T,F)，base 的 release_ready 依據是 Y 的 stage-c 實機證據；Z 本身尚未在乾淨機驗收，Z-e 之前不得對外宣稱可交付。上傳旗標維持字面 False。** 前一提交 a87db42（去 Preview＋換 AppId）與 22eff21 仍在 main 歷史。**Z 凍結**：Z-c（建議含 Z-d）合併前，main 不合併改動隨包輸入的 PR。下方 Y 為前一候選（歷史）。 |
 | 固定來源 | **Y ＝ `f411afaa50c3d5358b28c6ff6e5017cbd524e118`**（F7a～d，取代 X′ 為現行候選）：審閱 [f7a-y-review](docs/development-records/runs/f7a-y-review-2026-12-21/README.md)（base run 50716601512、cpu run 50716603500）；觀測與保存 provenance [f7b-y-observations](docs/development-records/runs/f7b-y-observations-2026-12-22/README.md)（run 50987319350，artifact 17516657525，到期 2027-03-22T06:08:14Z）；重綁 [f7c-rebind](docs/development-records/runs/f7c-rebind-2026-12-22/README.md)。固定分支 `claude/f7a-y-f411afa` 不再推進。下方 X′ 為前一候選（歷史）。
 | 固定來源 | **X′ ＝ `69d3a7c4655ebf5bcea5aa8023ff6e4e118023d8`**（B3-6d-3；審閱 [b3-6d3-xp-review](docs/development-records/runs/b3-6d3-xp-review-2026-12-12/README.md)：base run 49018963787、cpu run 49018965626；保存 provenance run 49021511671，artifact 16636901959，到期 2027-03-12T20:19:24Z）。X ＝ `4807d0c8…` 與其 provenance（到期 2027-03-10）不再被 main 引用，只留歷史證據。 |
 
