@@ -4,6 +4,8 @@
 
 ## 更新中
 
+- STATUS D 節記錄 reviewer 對 Intel IPP、libiconv、libgfortran 授權的核實結果（不改隨包檔）。
+
 - STATUS D 節記錄使用者 2026-12-23 對 B 階段待決清單的回覆（B3-13 維持不上傳、不放寬上傳限制、B4 改採自建安裝包、維持不簽署）；progress.json B4 note 同步，B4 狀態不改。
 
 - 2026-12-22：C-close，依使用者「現在就關」關閉 base-clean-machine-manual：`obligations.json` 的 base 條目改 `user_approved`，證據為 stage-c-base-clean-machine-2026-12-22（五檔，雜湊綁定），決定出處為固定存檔 `docs/history/status/2026-12-22-base-clean-machine-closed.md`。相對前版：`EXPECTED_FLAGS` base 由 (F,T,T,F) 改 (F,T,T,T)，cpu 仍 (F,T,T,F)；`cpu_fixed_candidate_report`、`redistribution_gates`、`assemble_cpu_test_release` 只改標籤與註解，邏輯未改；相關測試改為精確等式（未放寬斷言、未改測試總數）；新增綁定清單 `c-close-base-rebind-2026-12-22`（F7c 722 列＋6 列，F7c 原檔不動）。驗證：gates 實測 base (F,T,T,T)、cpu (F,T,T,F)，cpu 只被 cpu-clean-machine-manual 擋；綁定稽核不加 `--git` 為 通過 101／失敗 2（Qt 既有）／未執行 630，加 `--git` 為 725／7／1（多 5 列為 stage-c 時間順序缺口）；相關測試模組通過，失敗僅既有環境項。未完成：Z 尚未實機（改版號、去 Preview、換 AppId 未在乾淨機測）；Z-c 重綁帶這 6 列；Z-e 後追加 Z 證據並請使用者確認新 D 列；cpu-clean-machine-manual 仍 open；Office 圖片另存與精準裁切補測併入 Z。未上傳、未簽署、未建立 Release 或 tag。
