@@ -6,9 +6,10 @@ from .geos_replacement import valid_record
 
 PROTOCOL = '1.0.0'
 COMPONENT_ID = 'onnx-cpu-ocr'
-COMPONENT_VERSION = '1.0.1'
+COMPONENT_VERSION = '1.0.2'
 # 只加入實際驗證且共用此協定的版本；不能因major相同就信任未知引擎。
-SUPPORTED_COMPONENT_VERSIONS = frozenset(('1.0.0','1.0.1'))
+# 1.0.2 為目前建置版（範本內容改變，見 CHANGELOG）；1.0.0、1.0.1 為先前已驗證的版本，仍保留接受。
+SUPPORTED_COMPONENT_VERSIONS = frozenset(('1.0.0','1.0.1','1.0.2'))
 MAX_FRAME = 16384
 MAX_INPUT = 64*1024**2
 MAX_RESULT = 8*1024**2

@@ -29,9 +29,9 @@ from desktop_app.resources import MIB,Policy
 from check_cpu_worker_acceptance import environment
 from cpu_lifecycle_acceptance import require,rejected,digest
 
-CASES=(('upgrade','published','1.0.0'),('upgrade','committed','1.0.1'),
-       ('repair','old_moved','1.0.1'),('repair','published','1.0.1'),
-       ('remove','old_moved','1.0.1'),('remove','committed',None))
+CASES=(('upgrade','published','1.0.1'),('upgrade','committed','1.0.2'),
+       ('repair','old_moved','1.0.2'),('repair','published','1.0.2'),
+       ('remove','old_moved','1.0.2'),('remove','committed',None))
 
 
 def receive(process,connection,timeout=180):
@@ -97,7 +97,7 @@ def recovery_child(factory,validator,root,public,catalog,new,archive,expected,to
 def exercise(factory,validator,public,catalog,old,new,packages,root,report_path):
     """Linux可用合成元件驗證程序／交易；只有外層Windows CLI能接受原生OCR結果。"""
     root=Path(root);report_path=Path(report_path);require(not report_path.exists(),'Use a fresh recovery report')
-    require(str(old.version)=='1.0.0' and str(new.version)=='1.0.1','Unexpected recovery component pair')
+    require(str(old.version)=='1.0.1' and str(new.version)=='1.0.2','Unexpected recovery component pair')
     context=multiprocessing.get_context('spawn')
     report=dict(accepted=False,windows_executed=False,checks_passed=0,cases=[],
         process_termination_executed=False,transaction_checks_accepted=False,

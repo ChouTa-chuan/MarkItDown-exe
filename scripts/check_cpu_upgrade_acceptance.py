@@ -105,7 +105,7 @@ def acceptance(previous_package,package,report_path):
     require(not any(before['native_available'].values()),'Controller must not contain OCR/Qt')
     old=ComponentSpec.from_dict(json.loads((previous_package/'component.json').read_bytes()))
     new=ComponentSpec.from_dict(json.loads((package/'component.json').read_bytes()))
-    require(old.key==('onnx-cpu-ocr','1.0.0') and new.key==('onnx-cpu-ocr','1.0.1'),'Unexpected package versions')
+    require(old.key==('onnx-cpu-ocr','1.0.1') and new.key==('onnx-cpu-ocr','1.0.2'),'Unexpected package versions')
     require(old.package_sha256!=new.package_sha256,'Packages must differ')
     key=Ed25519PrivateKey.generate();now=datetime.now(timezone.utc)
     stamp=lambda value:value.strftime('%Y-%m-%dT%H:%M:%SZ')
@@ -144,11 +144,11 @@ def acceptance(previous_package,package,report_path):
         with patch.dict(os.environ,{'PATH':''}):
             result=exercise(manager,catalog,old,new,archives,root,report_path,ocr,healths)
     require(environment()==before,'Controller package environment changed')
-    require(versions==['1.0.0','1.0.0','1.0.1','1.0.0','1.0.1'],'Actual version sequence incomplete')
+    require(versions==['1.0.1','1.0.1','1.0.2','1.0.1','1.0.2'],'Actual version sequence incomplete')
     result.update(accepted=True,source_version=metadata.version('markitdown-desktop'),windows_executed=True,
-        previous_version='1.0.0',current_version='1.0.1',actual_ocr_versions=versions,
+        previous_version='1.0.1',current_version='1.0.2',actual_ocr_versions=versions,
         actual_frozen=True,controller_unchanged=True,controller_native_packages=False,
-        package_sha256={'1.0.0':old.package_sha256,'1.0.1':new.package_sha256},gpu_executed=False,
+        package_sha256={'1.0.1':old.package_sha256,'1.0.2':new.package_sha256},gpu_executed=False,
         traditional_chinese_quality_passed=False,cross_version_executed=True)
     report_path.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     return result

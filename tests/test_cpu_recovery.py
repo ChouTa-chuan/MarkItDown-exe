@@ -44,8 +44,8 @@ def exit_before_handshake(connection):
 class CPURecoveryTests(unittest.TestCase):
     def setUp(self):
         temporary=tempfile.TemporaryDirectory();self.addCleanup(temporary.cleanup);self.root=Path(temporary.name)
-        self.old,old_archive=bundle(self.root/'packages',version='1.0.0')
-        self.new,new_archive=bundle(self.root/'packages',version='1.0.1')
+        self.old,old_archive=bundle(self.root/'packages',version='1.0.1')
+        self.new,new_archive=bundle(self.root/'packages',version='1.0.2')
         key=Ed25519PrivateKey.generate();self.public=key.public_key().public_bytes_raw()
         self.catalog=sign(key,[self.old,self.new]);self.packages={self.old.key:old_archive,self.new.key:new_archive}
         self.report=self.root/'report.json'
@@ -58,7 +58,7 @@ class CPURecoveryTests(unittest.TestCase):
         self.assertEqual(result['checks_passed'],6);self.assertTrue(result['transaction_checks_accepted'])
         self.assertTrue(result['process_termination_executed']);self.assertFalse(result['accepted'])
         self.assertFalse(result['windows_executed']);self.assertFalse(result['power_loss_accepted'])
-        self.assertEqual([case['active_after_recover'] for case in result['cases']],['1.0.0','1.0.1','1.0.1','1.0.1','1.0.1',None])
+        self.assertEqual([case['active_after_recover'] for case in result['cases']],['1.0.1','1.0.2','1.0.2','1.0.2','1.0.2',None])
         for case in result['cases']:
             self.assertNotEqual(case['termination_exitcode'],0)
             self.assertTrue(case['lock_rejected_while_alive'] and case['cache_unchanged'] and case['idempotent'])
@@ -102,7 +102,7 @@ class CPURecoveryTests(unittest.TestCase):
             source_version='1.0.0',controller_native_packages=False,gpu_executed=False,
             traditional_chinese_quality_passed=False,cases=[dict(operation=operation,stage=stage,
                 maintenance_pid=2**32-1,recovery_pid=2**32-1,termination_exitcode=-15,
-                active_after_recover=active,validation=dict(version=active or '1.0.1',frozen=True))
+                active_after_recover=active,validation=dict(version=active or '1.0.2',frozen=True))
                 for operation,stage,active in __import__('check_cpu_recovery_acceptance').CASES])
         original=json.dumps(value,sort_keys=True);brief=public_summary(value)
         self.assertLess(len(json.dumps(brief,ensure_ascii=False,separators=(',',':')).encode()),4000)

@@ -44,7 +44,7 @@ KEY_NAME = 'ephemeral-ed25519'
 REPORT_CHECK = 'cpu-test-channel-rehearsal'
 SECRET_ENV = 'CPU_TEST_ED25519_PRIVATE_KEY_B64'
 COMPONENT_ID = 'onnx-cpu-ocr'
-COMPONENT_VERSION = '1.0.1'
+COMPONENT_VERSION = '1.0.2'
 
 
 class RehearsalError(Exception):

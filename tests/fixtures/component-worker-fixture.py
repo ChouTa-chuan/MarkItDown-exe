@@ -10,7 +10,7 @@ import time
 
 parser=argparse.ArgumentParser();parser.add_argument('--job-directory',type=Path,required=True)
 parser.add_argument('--guard');parser.add_argument('--scenario',default='valid')
-parser.add_argument('--component-version',default='1.0.1');parser.add_argument('--result-version');args=parser.parse_args()
+parser.add_argument('--component-version',default='1.0.2');parser.add_argument('--result-version');args=parser.parse_args()
 scenario=args.scenario;protocol='1.0.0';output=sys.stdout.buffer
 def emit(kind,**values):
     output.write((json.dumps(dict(protocol=protocol,type=kind,**values))+'\n').encode());output.flush()

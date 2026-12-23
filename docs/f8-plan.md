@@ -195,3 +195,20 @@ PR 順序：本計畫 PR 合併後依序開 F8a、F8b（各自一個 PR），再
 - **轉換規則**：Inno 的版本比較為四段 packed 版本，0.19.1→1.0.0 不需特別處理；轉換規則以前版與現行 payload 的差異計算。
 - **凍結**：與第十二之一（c）一致，升版 PR 合併後到 Z-c 為止，不合併動隨包輸入的 PR。
 - **未在 Linux 驗證**：前版建置、原版與升級後的 Inno 安裝／回復，只有 hosted Windows CI（`windows-base-validation.yml`）才會執行。
+
+### 十二之四、CPU 元件升到 1.0.2 與前版改指（協調者 2026-12-23）
+
+**原因**：PR 164 的 hosted Windows `cpu-component` 失敗。CPU 跨版驗收的前版固定為舊提交 `fd69854`，其 CPU 範本主程式版本上限為 `<1.0.0`，在 1.0.0 主程式下判定「元件與目前主程式版本不相容」。使用者答「同意升到 1.0.2」（經專案總管轉達，見 STATUS D 節 2026-12-23 列）。
+
+**變更**：
+- CPU 元件 `COMPONENT_VERSION` 1.0.1→1.0.2（`src/desktop_app/component_workers/protocol.py`；`SUPPORTED_COMPONENT_VERSIONS` 加入 1.0.2，1.0.0、1.0.1 仍保留接受）。範本內容改變（相容上限已是 `<2.0.0`），故元件版本一併更新。
+- 範本 `packaging/cpu-test-channel/component-template.json` 只改 `version` 一處，`REVIEWED_TEMPLATE_SHA256` 由 `c5ab712e…e29` 改為 `940f60ad…ac46b`。`git diff` 相對提交 `22eff21` 只有 `version` 一行。仍未簽署、未上傳。
+- 前版改指提交 `22eff211a4ac65bdc3847c357831f8116ee88fcb`（應用程式 1.0.0、CPU 元件 1.0.1、範本上限 `<2.0.0`）。`scripts/run_windows_cpu_ci.py` 與 `.github/workflows/windows-cpu-validation.yml` 同步改指；前版應用程式版號核對改為 1.0.0；跨版與回復的版號對改為 1.0.1→1.0.2。
+- 檢查強度不變：跨版 8 案、回復 6 案、原功能 13 項的斷言與旗標不變，只換版號字面值與前版提交。
+
+**對 Z 的影響**：
+- `protocol.py` 屬 cpu worker 隨包輸入，既有 cpu 綁定會失效，預期由 Z-c 重綁。Z 的 cpu 元件版本為 1.0.2（不再是 1.0.1）。
+- 固定 Z 的 cpu 範本雜湊以 `940f60ad…ac46b` 為準；簽署腳本的版本常數同步為 1.0.2。
+- 本次不簽署，`cpu-test-catalog.json` 不產生。若 Z 階段需要簽署，另行規劃與授權。
+
+**未在 Linux 驗證**：前版建置（commit `22eff21` 的 PyInstaller 與 `package_cpu_worker.py`）、新版 1.0.2 的 frozen 執行、跨版與回復的原生 OCR，只有 hosted Windows CI（`windows-cpu-validation.yml`）才會執行。

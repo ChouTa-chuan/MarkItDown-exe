@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "component_id": "onnx-cpu-ocr",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "kind": "engine",
   "display_name": "ONNX CPU OCR（測試通道，繁體品質未達標）",
   "source_url": "https://example.invalid/markitdown-development/onnx-cpu-ocr-development.zip",

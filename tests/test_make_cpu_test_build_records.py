@@ -131,7 +131,7 @@ class TemplateTest(RecordTestCase):
         self.assertEqual(self.template['sha256'], signer.REVIEWED_TEMPLATE_SHA256)
         self.assertEqual(self.template['disk_mib'], 2048)
         self.assertEqual((self.template['platform'], self.template['architecture']), ('windows', 'x86_64'))
-        self.assertEqual(self.template['version'], '1.0.1')
+        self.assertEqual(self.template['version'], '1.0.2')
 
     def test_rejects_template_for_another_component(self):
         data = json.loads(TEMPLATE.read_text(encoding='utf-8'))
@@ -339,7 +339,7 @@ class VerifyAndCompareTest(RecordTestCase):
             'commit': lambda r: r.update(commit='b' * 40),
             'template_sha256': lambda r: r.update(template_sha256='c' * 64),
             'component_id': lambda r: r.update(component_id='onnx-other'),
-            'version': lambda r: r.update(version='1.0.2'),
+            'version': lambda r: r.update(version='1.0.3'),
             'platform': lambda r: r.update(platform='linux'),
             'architecture': lambda r: r.update(architecture='arm64'),
             'package': lambda r: r['package'].update(sha256='d' * 64),
@@ -411,7 +411,7 @@ class SignerContractTest(RecordTestCase):
             revoked_keys=frozenset(), allowed_origins=(test_channel.ALLOWED_ORIGIN,),
             max_validity_seconds=test_channel.MAX_VALIDITY_SECONDS, offline_only=True)
         verified = CatalogVerifier(temp_policy, clock=lambda: NOW).load(envelope)
-        component = verified.component('onnx-cpu-ocr', '1.0.1')
+        component = verified.component('onnx-cpu-ocr', '1.0.2')
         self.assertEqual(component.package_sha256, build['package']['sha256'])
         self.assertEqual(component.download_bytes, build['package']['bytes'])
         with self.assertRaises(CatalogError):
