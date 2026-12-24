@@ -4,6 +4,8 @@
 
 ## 更新中
 
+- B4（base 部分）依使用者 2026-12-24「兩題都同意」標完成：綁定 Y 自建 Setup SHA-256 `38ed9e09…ed87d`，限制照寫；cpu 延後、Z 尚未實機。STATUS D 節記原文，progress.json B4 改 done。
+
 - F8 Z-c：證據、登記表、五個目錄、腳本常數、workflow 12f 常數與測試字面值重綁到固定候選 Z（adee77e），證據於 docs/development-records/runs/f8z-rebind-2026-12-23；義務狀態零變動，`--git` 稽核 730 通過、失敗只剩 Qt 目錄 2 列（K2）；base 旗標 (F,T,T,T) 依 Y 的 stage-c 實機證據，Z 尚未實機驗收；不是發布。
 - F8 Z-b：固定候選 Z 的 hosted 觀測（微軟探測、內嵌執行期、cpu 原生、建置工具稽核）存證於 docs/development-records/runs/f8z-observations-2026-12-23；與 Y 逐項相同，Y 遺留的內嵌執行期基準與 base_library 成員兩項已解決；不是發布。
 - F8 Z-a：固定候選 Z（adee77e，PR 164 合併提交）的 base／cpu 來源審閱存證於 docs/development-records/runs/f8z-review-2026-12-23；未知元件不變，known-gaps 預檢與 Y 逐位元組相同；登記表與目錄仍綁 Y，重綁在 Z-c；不是發布。
