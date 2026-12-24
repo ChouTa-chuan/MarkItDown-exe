@@ -20,3 +20,13 @@
 - cpu run 因取消而整體狀態為 cancelled；成功與否以建置與報告 job 的結論為準。
 - 重建的 Setup 與 ZIP 沒有保存或上傳；cpu 的 Z ZIP 沒有可逐位元組比對的前版。
 - 沒有簽署、沒有 Release 或 tag。
+
+## 驗收逐項核對（依專案總管 2026-12-24 要求）
+
+- Z-c 已合併：PR 167（main `3f36fe8`），本次重建的控制端提交即為該合併提交。
+- base `pure_modules_sha256` ＝ `381949d5…a5e1`，等於 Z-c 的指紋（f8z-rebind／Z 審閱）。
+- `CONTENT-EQUIVALENCE` accepted（`full-inventory`，`full_path_set_verified: true`）。
+- cpu 13 項檢查全部通過。
+- `publish_allowed: False`；`package_upload_allowed`、`public_upload_enabled` 皆 false。
+- 未上傳任何 Setup、worker 或模型；未簽署；未建立 Release 或 tag。
+- **cpu run 51501560118 取消原因：依使用者 2026-12-12「先不簽署」，簽署 job 在等待 Environment 核准時，協調者取消整個 run（比照 Y 的 F7d 先例）。** 這不是失敗；成功與否以建置與報告 job 159162365643 的結論（success）為準。
