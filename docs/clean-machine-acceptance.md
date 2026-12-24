@@ -23,7 +23,7 @@
 
 使用者 2026-12-14 選 A（自己建置，仍不上傳）。對照 `.github/workflows/windows-base-validation.yml` 與 `scripts/run_windows_base_ci.py` 後，發現 A 沒有現成的單一指令：
 
-- 候選版（2026-12-21 起改為 Y `f411afaa50c3d5358b28c6ff6e5017cbd524e118`；下方歷史查證針對 X′ `69d3a7c4655ebf5bcea5aa8023ff6e4e118023d8`）的基本包不是用 `packaging/build-windows.ps1` 建的。那支腳本建的是舊的 Desktop 開發預覽（`desktop.spec`、`windows-installer.iss`），不是 base 候選。
+- 候選版（2026-12-24 起為 Z `adee77e6ddb569de5444ba299319e82885da7652`，固定分支 `claude/f8z-adee77e`；2026-12-21 至 12-23 為 Y `f411afaa…`；下方歷史查證針對 X′ `69d3a7c4655ebf5bcea5aa8023ff6e4e118023d8`）的基本包不是用 `packaging/build-windows.ps1` 建的。那支腳本建的是舊的 Desktop 開發預覽（`desktop.spec`、`windows-installer.iss`），不是 base 候選。
 - base 候選走 `scripts/run_windows_base_ci.py --inputs <輸入> --output <輸出> --installer`。`--inputs` 是原生 OCR 候選與模型，目前由 CI 的 Linux 工作（ubuntu-24.04，`scripts/fetch_windows_ci_inputs.py` 加 `scripts/build_minimal_native.py`，需 cmake、ninja）產生，再以隔日到期的 CI artifact 傳給 Windows 工作。在你的機器上要自行重現這一段，需要 Linux 或 WSL 環境，並能連到固定的官方來源。
 - `run_windows_base_ci.py --installer` 是為可拋棄的 CI 機設計，會真的安裝、修復、移除，並拒絕已有安裝或捷徑的機器。要在你的機器上用，要放在可拋棄的建置機，不能放在日常機器。
 - cpu 另走 `windows-cpu-validation.yml` 的 `scripts/run_windows_cpu_ci.py`，同樣是 CI 導向。
@@ -65,7 +65,7 @@ $p = Start-Process -FilePath $exe -ArgumentList '--self-test','--report',"`"$rep
 $p.ExitCode
 ```
 
-   Y 起程式為視窗模式（`console=False`），PowerShell 直接執行不會等它結束，`$LASTEXITCODE` 不可靠，所以改用 `Start-Process -Wait -PassThru` 讀 `.ExitCode`。
+   Y 起（Z 亦同）程式為視窗模式（`console=False`），PowerShell 直接執行不會等它結束，`$LASTEXITCODE` 不可靠，所以改用 `Start-Process -Wait -PassThru` 讀 `.ExitCode`。
 
    `0` 表示四語健康與內含掃描 PDF 檢查通過，`1` 表示有檢查失敗，`3` 表示安裝未完成、需重跑 Setup。報告裡的 `complete` 要是 `true`。
 4. **離線首次啟動**：斷網後從開始功能表開 `MarkItDown Base`，確認能開啟、介面為繁體中文。
@@ -73,7 +73,7 @@ $p.ExitCode
    - 原生 PDF。
    - 掃描 PDF 或圖片的 OCR：繁中、英文、日文、韓文各一份（用你自己的測試檔，內容不要放進 repo）。
    - 路徑和檔名含中文的輸入與輸出。
-   - Y 新增：不應出現 cmd 視窗；重複轉換自動編號（`名稱(1).md`）；輸出檔名去原副檔名；圖片另存與 PDF 版面裁切（預設關）。細節見 [clean-machine-test-manual.md](clean-machine-test-manual.md) 4.1、4.7、4.9、4.10。
+   - Y 起新增（F1～F6）：不應出現 cmd 視窗；重複轉換自動編號（`名稱(1).md`）；輸出檔名去原副檔名；圖片另存與 PDF 版面裁切（預設關）。Z 另增 F8a～F8c（快速模式空輸出偵測、裁切框完整度、檔案清單與介面小項）。細節見 [clean-machine-test-manual.md](clean-machine-test-manual.md) 4.1、4.7、4.9～4.13。
 6. RAM 設定：確認可調整並生效（RAM 為軟性預算，不是硬上限）。
 7. **修復**：重新執行同版 Setup，確認修復成功、設定與資料保留。
 8. **移除**：解除安裝，確認安裝目錄受管檔案移除、開始功能表消失、使用者設定與輸出保留。
@@ -104,6 +104,6 @@ $p.ExitCode
 
 ## 5. 還沒有的東西
 
-- 乾淨機的操作表已改為對照候選 Y（版號 0.19.1），尚未在 Windows 逐字驗證；`docs/windows-acceptance.md` 內的部分檔名與版號仍是舊的（例如 0.1.0）。
+- 乾淨機的操作表已改為對照候選 Z（版號 1.0.0），尚未在 Windows 逐字驗證；`docs/windows-acceptance.md` 內的部分檔名與版號仍是舊的（例如 0.1.0）。
 - 取得 Setup 的方式（第 0 節）尚未決定。
 - cpu 驗收需要的簽署目錄尚未產生。

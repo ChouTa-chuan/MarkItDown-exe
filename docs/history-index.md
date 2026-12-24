@@ -6,10 +6,11 @@
 出錯或需要追溯時：先用日期、主題或關鍵字在下表找到那一筆，再打開它的路徑。
 「來源」是當次受測的提交；「結果」只列該筆清單檔實際記錄的欄位，空白表示沒有記錄，不代表通過。
 
-共 241 筆。
+共 242 筆。
 
 | 日期 | 類型 | 主題 | 來源 | 結果 | 關鍵字 | 路徑 |
 | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 | 證據 | F8 乾淨機測試包（2026-12-24） |  | 未接受 | F8、F8a、F8b、F3、F5a、Z、adee77e、乾淨機、測試包、合成檔 | [development-records/runs/f8-clean-machine-kit-2026-12-24/README.md](development-records/runs/f8-clean-machine-kit-2026-12-24/README.md) |
 | 2026-12-23 | 證據 | F8 Z-b 固定候選 Z 的 hosted 觀測（f8z-bc） |  | 未接受 | F8、Z、Z-b、adee77e、observations | [development-records/runs/f8z-observations-2026-12-23/README.md](development-records/runs/f8z-observations-2026-12-23/README.md) |
 | 2026-12-23 | 證據 | F8 bc-3／bc-4：把證據、登記表、目錄、常數、workflow 與測試重綁到固定候選 Z（adee77e，2026-12-23） |  | 未接受 | F8、Z、Z-c、bc-3、bc-4、adee77e、rebind、candidate binding、known gaps | [development-records/runs/f8z-rebind-2026-12-23/README.md](development-records/runs/f8z-rebind-2026-12-23/README.md) |
 | 2026-12-23 | 證據 | F8 Z-a 固定候選 Z 的來源審閱（2026-12-23） |  | 未接受 | F8、Z、Z-a、adee77e | [development-records/runs/f8z-review-2026-12-23/README.md](development-records/runs/f8z-review-2026-12-23/README.md) |
