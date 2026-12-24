@@ -1,15 +1,17 @@
 # 自行建置 base Setup 與 cpu ZIP（供乾淨機驗收）
 
-**2026-12-21 起乾淨機驗收改用新候選 Y（`f411afaa50c3d5358b28c6ff6e5017cbd524e118`）**，下文的 X′ 一律以 Y 取代（使用者 2026-12-21 決定，見 STATUS D 節）。建置腳本 `scripts/build_windows_base_setup.py` 已在 Y 的 commit 內，不必另外複製。X′ 的舊指令保留在歷史版本。
+**2026-12-24 起乾淨機驗收改用候選 Z（`adee77e6ddb569de5444ba299319e82885da7652`，固定分支 `claude/f8z-adee77e`，程式版本 1.0.0）**。建置一律使用 Z 的 SHA 或固定分支，**不要用 `main`**（`main` 的 Qt 目錄內容與 Z 不同，建出來的不是 Z）。建置腳本 `scripts/build_windows_base_setup.py` 已在 Z 的 commit 內，不必另外複製。
+
+歷史指令（僅供查證，不可用於 Z）：X′ 時代（`69d3a7c4…`）與 Y 時代（`f411afaa…`，版號 0.19.1，Preview 檔名）的指令已不適用；Y 的操作紀錄見 [stage-c-base-clean-machine-2026-12-22](development-records/runs/stage-c-base-clean-machine-2026-12-22/README.md)。
 
 2026-12-14 整理，依使用者選擇「A. 自己建置，仍不上傳」。這份手冊**只依現有腳本與 workflow 整理，沒有在 Windows 實測過**；每一步標明來源，實際跑的時候遇到與手冊不符的地方請回報，不要硬改腳本。搭配 [clean-machine-acceptance.md](clean-machine-acceptance.md) 使用。
 
 ## 先決限制
 
-- 建置結果是 Y（`f411afaa50c3d5358b28c6ff6e5017cbd524e118`）的**重新建置**。專案不承諾安裝包逐位元可重現，你建出的 Setup 雜湊不會等於 CI 的雜湊。驗收結論只代表「你這次建出的、記下雜湊的那一份」。
+- 建置結果是 Z（`adee77e6ddb569de5444ba299319e82885da7652`）的**重新建置**。專案不承諾安裝包逐位元可重現，你建出的 Setup 雜湊不會等於 CI 的雜湊。驗收結論只代表「你這次建出的、記下雜湊的那一份」。
 - 建置與驗收分開：**建置機**（要裝 Python、WSL、Inno Setup，且會被自動測試真的安裝／移除一次）與**乾淨機**（只拿到 Setup，不裝任何開發工具）是兩台。
 - 不上傳：Setup、ZIP、模型都只留在你自己的機器。不要放進 repo、不要當 CI artifact、不要貼到公開位置。
-- 取得來源：`git clone` 後 `git checkout f411afaa50c3d5358b28c6ff6e5017cbd524e118`，核對 `git rev-parse HEAD` 是這 40 碼。
+- 取得來源：`git clone` 後，用固定分支 `git checkout claude/f8z-adee77e`（或直接 `git checkout adee77e6ddb569de5444ba299319e82885da7652`），核對 `git rev-parse HEAD` 是 `adee77e6ddb569de5444ba299319e82885da7652` 這 40 碼。
 
 ## 建置機需求
 
@@ -22,7 +24,7 @@
 
 ## 步驟 1：在 WSL 建原生 OCR 輸入（來源：windows-base-validation.yml 的 native-inputs 工作）
 
-在 WSL 內、同一個 checkout（Y）的根目錄：
+在 WSL 內、同一個 checkout（Z）的根目錄：
 
 ```bash
 mkdir -p out/ci-logs
@@ -47,21 +49,21 @@ cp out/build-evidence.json out/transfer/build-evidence.json
 
 **不要用 `scripts/run_windows_base_ci.py --installer`。** 它內含的安裝測試與 Qt 替換驗收只肯在 GitHub 的可拋棄 CI 帳戶執行（會真的安裝再移除程式），在你的電腦上會被拒絕，也不可偽造環境變數繞過。改用只建置、不安裝的 `scripts/build_windows_base_setup.py`。
 
-此腳本已在 Y 的 commit 內，直接使用；工作樹不得有任何修改或未追蹤檔，否則腳本拒絕建置。
+此腳本已在 Z 的 commit 內，直接使用；工作樹不得有任何修改或未追蹤檔，否則腳本拒絕建置。
 
-前置：已裝 Python 3.12 x64、Git、Inno Setup 6.3+；`D:\TOOL\TEST\inputs` 已放好步驟 1 的輸出；Y checkout 在 `D:\TOOL\TEST\src`。
+前置：已裝 Python 3.12 x64、Git、Inno Setup 6.3+；`D:\TOOL\TEST\inputs` 已放好步驟 1 的輸出；Z checkout 在 `D:\TOOL\TEST\src`。
 
 ```powershell
 cd D:\TOOL\TEST\src
 git fetch origin
-git checkout f411afaa50c3d5358b28c6ff6e5017cbd524e118
-python scripts\build_windows_base_setup.py --inputs D:\TOOL\TEST\inputs --output D:\TOOL\TEST\out-y --expect-commit f411afaa50c3d5358b28c6ff6e5017cbd524e118
+git checkout adee77e6ddb569de5444ba299319e82885da7652
+python scripts\build_windows_base_setup.py --inputs D:\TOOL\TEST\inputs --output D:\TOOL\TEST\out-z --expect-commit adee77e6ddb569de5444ba299319e82885da7652
 ```
 
 - `--output` 要放在 `src` 之外，而且必須不存在。
 - 腳本先檢查 commit、工作樹乾淨與 ISCC 是否存在，才開始耗時的建置。
 - 它做：建 venv、鎖雜湊安裝、PyInstaller、catalog 與規則、Inno 編譯。**不安裝、不碰登錄檔與開始功能表、不上傳、不簽署。**
-- 產物：`D:\TOOL\TEST\out-base\setup\MarkItDownBase-Setup-<版本>-windows-x64.exe` 與 `reports\build-only-summary.json`（commit、Setup 雜湊、略過了哪些步驟）。
+- 產物：`D:\TOOL\TEST\out-z\setup\MarkItDownBase-Setup-1.0.0-windows-x64.exe` 與 `out-z\reports\build-only-summary.json`（commit 必須是 `adee77e6…`、Setup 雜湊、略過了哪些步驟）。
 - **略過的步驟**：Qt 替換驗收、安裝／修復／移除、升級與回復測試，這些只有 CI 做。摘要會標「略過」，不算通過。離線驗收 `check_windows_base.py` 預設也略過；`--run-acceptance` 可開啟，但它會啟動程式視窗，Qt 的資料夾可能寫到你真正的 `%LOCALAPPDATA%\MarkItDownDesktop`，環境變數重導擋不住，開啟前請自行評估。
 - `reports\bundle-provenance.json` 的 `source_commit` 會是 null（本機沒有 `GITHUB_SHA`），真正的來源 commit 看 `build-only-summary.json`。
 - 記下 Setup 的 SHA-256：`Get-FileHash <Setup> -Algorithm SHA256`。

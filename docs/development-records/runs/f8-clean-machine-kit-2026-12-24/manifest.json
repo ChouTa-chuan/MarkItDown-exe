@@ -1,0 +1,93 @@
+{
+  "date": "2026-12-24",
+  "type": "synthetic-test-kit",
+  "topic": "F8d 候選 Z 乾淨機補充測試包（合成檔，不含使用者文件）",
+  "source_commit": "3f36fe891b896413dda6849039dca6e32369c39e",
+  "candidate": "adee77e6ddb569de5444ba299319e82885da7652",
+  "result": "generated-and-reproduced-on-linux; Windows 實機未驗證",
+  "accepted": false,
+  "keywords": [
+    "F8",
+    "F8a",
+    "F8b",
+    "F3",
+    "F5a",
+    "Z",
+    "adee77e",
+    "乾淨機",
+    "測試包",
+    "合成檔"
+  ],
+  "generator": {
+    "make_kit": "make_kit.py",
+    "python": "3.13 (system)",
+    "pillow": "13.0.0",
+    "reportlab_checked": [
+      "5.0.1 (generated)",
+      "4.4.9 (PDF bytes identical)"
+    ],
+    "python_docx": "1.2.0",
+    "python_pptx": "1.0.2",
+    "openpyxl": "3.1.5",
+    "mammoth_for_linux_check": "1.13.0"
+  },
+  "reproducibility": "同一環境連跑兩次 sha256 相同；reportlab 4.4.9 重跑四份 PDF 位元組相同",
+  "files": [
+    {
+      "path": "kit-docx-2images.docx",
+      "bytes": 43630,
+      "sha256": "d0c9cdf88f26114032cc7cc669a4c22576beda0894d0b481c495deacd6efde04"
+    },
+    {
+      "path": "kit-pptx-2images.pptx",
+      "bytes": 36219,
+      "sha256": "f3b55b3db6eab9f78ca17def076744e32bc7d2b7e19523c7796b53863e492cb9"
+    },
+    {
+      "path": "kit-xlsx-2images.xlsx",
+      "bytes": 12551,
+      "sha256": "8e3f269b35e0ae5b889e93fbc8614ab43d7248b88bdcc003b0f75125de6ae262"
+    },
+    {
+      "path": "kit-text-vector-chart.pdf",
+      "bytes": 1590,
+      "sha256": "d83980e67cbb1f5c42a1a8983b901ae7882710a5da6b7caf8d4a0e7a6b892560"
+    },
+    {
+      "path": "kit-chemistry-labels.pdf",
+      "bytes": 1751,
+      "sha256": "5f5076bed1dbd9b6abfc566ac804e46dfdfa3a1c0fa6ca1f4641c96e0fdf7e5b"
+    },
+    {
+      "path": "kit-image-only.pdf",
+      "bytes": 12131,
+      "sha256": "996df2a6ad6f34b715add36967ab314bf7dda2b998db13cbb2efb799f39fbdf9"
+    },
+    {
+      "path": "kit-text-plus-image.pdf",
+      "bytes": 7096,
+      "sha256": "b5961bb8a4c970de7ccd6ba5dd86af96fbf2d1f44ded3f594fe94746b6212f1e"
+    },
+    {
+      "path": "make_kit.py",
+      "bytes": 14275,
+      "sha256": "63986d71e0df3f805eb9bbf32668993ba0176a039046f6b5460fa29ec847471f"
+    },
+    {
+      "path": "check_kit_on_linux.py",
+      "bytes": 3919,
+      "sha256": "1a493163c120b2f9c79cb5b3b8d9952403d90264083d2fc34efbda4a90633258"
+    },
+    {
+      "path": "linux-check-results.json",
+      "bytes": 10074,
+      "sha256": "dae3b75fefe2cd78efa51cf314ad3f6b264759692c0df727524963b40441a6d0"
+    },
+    {
+      "path": "README.md",
+      "bytes": 8572,
+      "sha256": "6f4f655f8523773558aebdfc841aa7d8cf230e5c5b3cc6021344f678b9fb6928"
+    }
+  ],
+  "note": "只存在 repo 的合成檔與腳本；Setup、使用者真實文件與 918761.pdf 不入庫"
+}
