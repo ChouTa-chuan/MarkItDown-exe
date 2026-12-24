@@ -23,7 +23,7 @@ from candidate_review import canonical
 
 ROOT = Path(__file__).resolve().parents[1]
 # B3-9b2b 起的預設基準：固定候選 Y（F7a）的 cpu 審閱（與 microsoft-runtime-evidence.yml 的 cpu 觀測相同）。
-BASIS = ROOT/'docs/development-records/runs/f7a-y-review-2026-12-21/cpu-source-review.json'
+BASIS = ROOT/'docs/development-records/runs/f8z-review-2026-12-23/cpu-source-review.json'
 # A13b 的舊基準，只為重現既有結果而保留，不是預設。
 A13B_BASIS = ROOT/'docs/development-records/runs/a13b-fixed-review-2026-11-18/cpu-source-review.json'
 LICENSE_INVENTORY = ROOT/'src/desktop_app/data/licenses/windows/inventory.json'

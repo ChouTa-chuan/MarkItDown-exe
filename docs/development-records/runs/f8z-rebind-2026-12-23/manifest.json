@@ -1,0 +1,79 @@
+{
+  "date": "2026-12-23",
+  "type": "rebind",
+  "topic": "F8 bc-3／bc-4 登記表、目錄、證據與綁定清單重綁到固定候選 Z（adee77e）",
+  "source_commit": "adee77e6ddb569de5444ba299319e82885da7652",
+  "result": "partial",
+  "accepted": false,
+  "keywords": [
+    "F8",
+    "Z",
+    "Z-c",
+    "bc-3",
+    "bc-4",
+    "adee77e",
+    "rebind",
+    "candidate binding",
+    "known gaps"
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 8770,
+      "sha256": "513c497f25459957d7f9235e393f7340b092e347342ef1cab5188b5e9514f975"
+    },
+    {
+      "path": "candidate-binding-manifest.json",
+      "bytes": 296425,
+      "sha256": "b3cef87cb324d4a990533648bb4781f1185222b1015e409ca32a551cbc334b5e"
+    },
+    {
+      "path": "cpu-archives-evidence-assessment.json",
+      "bytes": 9022,
+      "sha256": "4ca08d80a81bff73c5bd3590b761087da5a26d49076a7ec010b6012f99220425"
+    },
+    {
+      "path": "cpu-origin-known-review.json",
+      "bytes": 51303,
+      "sha256": "e02546ce4e71565a2d0b00140744d247758553b6d23116941cb6f67fb35c9c0d"
+    },
+    {
+      "path": "cpu-origin-known-table.json",
+      "bytes": 9168,
+      "sha256": "b41115de3c123cade1e13cf2dd565fa1324ef66d1f13ca43d2e35fe3a942e39e"
+    },
+    {
+      "path": "current-models.json",
+      "bytes": 14002,
+      "sha256": "761aebe24088226810f3a40227039cd08ed1837b2decad67245f30bfa1964c91"
+    },
+    {
+      "path": "evidence-assessment.json",
+      "bytes": 2712,
+      "sha256": "38a73b25e4a36566aae43afa7e3541de1004841611549f9bffbbe341c50d432e"
+    },
+    {
+      "path": "legacy-evidence-rebind.json",
+      "bytes": 31300,
+      "sha256": "c73a5426c88b88c211738de633512155df436ffd5c903ee50282ab698e831e59"
+    },
+    {
+      "path": "origin-known-review.json",
+      "bytes": 54023,
+      "sha256": "5f7026367bfe4c322a101614cf122a0431689ea6fba807afb05ef80a1b368322"
+    },
+    {
+      "path": "repo-notice-sources.json",
+      "bytes": 25823,
+      "sha256": "c2afed707db6802ab16ae4713aab6809398c2a5a9f044c80a690344099d0796b"
+    }
+  ],
+  "note": "來源 gates base rc 0 (F,T,T,T)、cpu rc 0 (F,T,T,F)；known-gaps 兩 profile 一致；綁定稽核不加 --git 101／2／630，加 --git 730／2／1；失敗僅 Qt 目錄 2 列（已知缺口）；不是發布，未上傳，未簽署",
+  "run_ids": [
+    51266570926,
+    51266574645,
+    51272198709,
+    51272680715
+  ],
+  "job_ids": []
+}

@@ -570,8 +570,8 @@ if __name__ == '__main__':
 
 class FixedCandidateStepTest(WorkflowCase):
     """B3-12f4：固定候選 X 模式。只在 main 的 workflow_dispatch 且輸入為 true 時啟用；其餘情況與改動前相同。"""
-    X = 'f411afaa50c3d5358b28c6ff6e5017cbd524e118'
-    RETAINED_RUN = '50987319350'
+    X = 'adee77e6ddb569de5444ba299319e82885da7652'
+    RETAINED_RUN = '51272198709'
     FIXED_PREFIX = 'fixed-candidate mode'
 
     def fixed_steps(self):
@@ -644,7 +644,7 @@ class FixedCandidateStepTest(WorkflowCase):
                 self.assertIn('env.FIXED_CANDIDATE', str(step.get('if', '')))
 
     def test_retained_provenance_is_downloaded_by_its_pinned_run_and_name_only_in_fixed_mode(self):
-        download = next(s for s in self.build_steps() if s.get('name', '').startswith('Download retained Y provenance'))
+        download = next(s for s in self.build_steps() if s.get('name', '').startswith('Download retained Z provenance'))
         self.assertEqual(download['with']['name'], 'retained-candidate-provenance')
         self.assertEqual(download['with']['run-id'], self.RETAINED_RUN)
         self.assertEqual(download['with']['path'], 'out/x-retained')
@@ -661,7 +661,7 @@ class FixedCandidateStepTest(WorkflowCase):
         self.assertIn('--profile base', lines[1])
 
     def test_report_step_runs_driver_from_the_controller_and_writes_only_to_upload_dir(self):
-        step = next(s for s in self.build_steps() if s.get('name', '').startswith('Compare Y provenance'))
+        step = next(s for s in self.build_steps() if s.get('name', '').startswith('Compare Z provenance'))
         run = step['run']
         self.assertIn('"$CONTROL_DIR/scripts/cpu_fixed_candidate_report.py"', run)
         self.assertIn('--candidate ' + self.X, run)
@@ -682,7 +682,7 @@ class FixedCandidateStepTest(WorkflowCase):
         records_upload = next(s for s in upload_steps(self.jobs[BUILD_JOB]) if s['with']['name'] == 'cpu-test-build-records')
         self.assertEqual(records_upload['if'], 'success()')
         steps = self.build_steps()
-        compare = next(i for i, s in enumerate(steps) if s.get('name', '').startswith('Compare Y provenance'))
+        compare = next(i for i, s in enumerate(steps) if s.get('name', '').startswith('Compare Z provenance'))
         check = next(i for i, s in enumerate(steps) if 'check-artifact' in str(s.get('run', '')))
         self.assertLess(compare, check)
 

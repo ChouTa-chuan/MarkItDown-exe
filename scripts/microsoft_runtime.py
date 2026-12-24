@@ -22,8 +22,8 @@ from native_identity import describe
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG_PATH = 'packaging/microsoft/base-windows.json'
-BASIS_PATH = 'docs/development-records/runs/f7a-y-review-2026-12-21/base-source-review.json'
-CPU_BASIS_PATH = 'docs/development-records/runs/f7a-y-review-2026-12-21/cpu-source-review.json'
+BASIS_PATH = 'docs/development-records/runs/f8z-review-2026-12-23/base-source-review.json'
+CPU_BASIS_PATH = 'docs/development-records/runs/f8z-review-2026-12-23/cpu-source-review.json'
 MAX_BYTES = 256 * 1024
 MAX_ENCODED = 8 * 2900
 FLAGS = ('runtime_sbom_complete', 'redistribution_approved', 'release_ready')

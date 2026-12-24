@@ -26,11 +26,11 @@ import check_test_channel_isolation as isolation_check
 
 ROOT = Path(__file__).resolve().parents[1]
 REPOSITORY = 'ChouTa-chuan/MarkItDown-exe'
-# F7c：基本包測試版改綁固定候選 Y（f411afa，F7 新候選，隨包位元組已固定）。
-SOURCE = 'f411afaa50c3d5358b28c6ff6e5017cbd524e118'
+# F8z-bc：基本包測試版改綁固定候選 Z（adee77e，PR 164 合併提交，隨包位元組已固定）。
+SOURCE = 'adee77e6ddb569de5444ba299319e82885da7652'
 # 舊 B1b 候選（A13b）已被 X 取代；政策明確拒絕，不得以它產生計畫或對照基準。
 LEGACY_SOURCE = 'b17d51bc99f8402f16b99f98bbe3b3370530bc6c'
-REVIEW = 'docs/development-records/runs/f7a-y-review-2026-12-21/base-source-review.json'
+REVIEW = 'docs/development-records/runs/f8z-review-2026-12-23/base-source-review.json'
 RETENTION_DAYS = 30
 # 只在 B1b 核准的公開期間開啟。完成一次公開後另開 PR 關回。
 PUBLIC_UPLOAD_ENABLED = False
@@ -150,7 +150,7 @@ def make_plan(input_run=None, *, publish=False, baseline_run=None, retained_revi
     # 基準已固定為 X 的保存 provenance。舊的 saved_baseline_run 會指向已不再產生的試跑副本
     # （b1b-fixed-baseline-report），下載步驟才失敗且原因不清；此處直接拒絕並說明現況。
     require(baseline_run in (None, ''),
-            '保存基準已停用：基準固定為 Y 的保存 provenance（run '+str(equivalence.BASELINE_RUN)+'，artifact '
+            '保存基準已停用：基準固定為 Z 的保存 provenance（run '+str(equivalence.BASELINE_RUN)+'，artifact '
             +equivalence.BASELINE_ARTIFACT+'），不再接受舊的試跑副本（b1b-fixed-baseline-report）；saved_baseline_run 請留空')
     check_publish_request(publish)
     require(not retained_review or (not baseline_run and datetime.now(timezone.utc) >= equivalence.DEADLINE),

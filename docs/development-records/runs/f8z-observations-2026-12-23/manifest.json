@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-23",
+  "type": "ci-run",
+  "topic": "F8 Z-b 固定候選 Z 的 hosted 觀測（微軟、內嵌執行期、cpu 原生、建置工具稽核）",
+  "source_commit": "adee77e6ddb569de5444ba299319e82885da7652",
+  "result": "success",
+  "accepted": false,
+  "keywords": [
+    "F8",
+    "Z",
+    "Z-b",
+    "adee77e",
+    "observations"
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 3731,
+      "sha256": "735f96a9bb208f55d83219fef7154affe5c07237aa70774b6cb92d8cc87a7ce1"
+    },
+    {
+      "path": "cpu-build-tools-audit.json",
+      "bytes": 32845,
+      "sha256": "73a40698c754d3eab1ec83e643e8e920f43cbd7adac9f900a6dca01591fc3ea9"
+    },
+    {
+      "path": "cpu-embedded-runtime-decoded.json",
+      "bytes": 2681,
+      "sha256": "e8bcb7c93889827f1dc257d9777e738890b0ebf644157229561b0fed6f7a6a51"
+    },
+    {
+      "path": "cpu-microsoft-probe.json",
+      "bytes": 9781,
+      "sha256": "12e4297b2cc0986219d19b48812b6ec1fbc9c4864d91f1f54a908eb1f1b13cd0"
+    },
+    {
+      "path": "cpu-native-observation.json",
+      "bytes": 7087,
+      "sha256": "5867b42924e3123994edf00c81273cfc7ef22b7d34e53a4a95363a08e3935e3a"
+    },
+    {
+      "path": "embedded-runtime-decoded.json",
+      "bytes": 3392,
+      "sha256": "52993a8666ccfebd90892e3910fb94b68ca438a3ca9f61460981f9001445bd74"
+    },
+    {
+      "path": "microsoft-probe.json",
+      "bytes": 19538,
+      "sha256": "24ce50f3faae1bad84787ba913ec2d086a87a8a798b7ac2d97c799d7441f4753"
+    }
+  ],
+  "note": "由 Checks 註解還原；觀測 workflow 提交 8b90211；不是發布，未上傳任何產品",
+  "run_ids": [
+    51272198709,
+    51272680715
+  ]
+}

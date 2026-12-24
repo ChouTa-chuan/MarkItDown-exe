@@ -2,18 +2,18 @@
   "schema_version": 1,
   "profile": "cpu",
   "registry_entry": "cpu-microsoft",
-  "source_commit": "f411afaa50c3d5358b28c6ff6e5017cbd524e118",
+  "source_commit": "adee77e6ddb569de5444ba299319e82885da7652",
   "basis": {
-    "path": "docs/development-records/runs/f7a-y-review-2026-12-21/cpu-source-review.json",
-    "sha256": "6b62eeda8276851da8d3a1538f5e82b1ea907edf5c663ec7be9b4b2a46779dfd"
+    "path": "docs/development-records/runs/f8z-review-2026-12-23/cpu-source-review.json",
+    "sha256": "d92c75daa9700010cd22052a9f30842b02fadb43fb1c0a323adb84c347fd9ca3"
   },
   "redist_probe": {
-    "path": "docs/development-records/runs/f7b-y-observations-2026-12-22/cpu-microsoft-probe.json",
-    "sha256": "8dec7b5de4dbcdb54c253d5191262d27647c7001f848b1f61a0d4fd427340ba2"
+    "path": "docs/development-records/runs/f8z-observations-2026-12-23/cpu-microsoft-probe.json",
+    "sha256": "12e4297b2cc0986219d19b48812b6ec1fbc9c4864d91f1f54a908eb1f1b13cd0"
   },
   "observation": {
-    "path": "docs/development-records/runs/f7b-y-observations-2026-12-22/cpu-native-observation.json",
-    "sha256": "f3011384d010fc1197c267f09918b744bc792c1498d85cdc6a60d7832a098325"
+    "path": "docs/development-records/runs/f8z-observations-2026-12-23/cpu-native-observation.json",
+    "sha256": "5867b42924e3123994edf00c81273cfc7ef22b7d34e53a4a95363a08e3935e3a"
   },
   "legal_approval": false,
   "files": [

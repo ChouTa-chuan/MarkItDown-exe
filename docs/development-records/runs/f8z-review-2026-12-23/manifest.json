@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-23",
+  "type": "ci-run",
+  "topic": "F8 Z-a 固定候選 Z 的來源審閱（base 與 cpu）",
+  "source_commit": "adee77e6ddb569de5444ba299319e82885da7652",
+  "result": "success",
+  "accepted": false,
+  "keywords": [
+    "F8",
+    "Z",
+    "Z-a",
+    "adee77e"
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 2352,
+      "sha256": "416f4512e85152056f6ae212de1e021970d3ed499ee05380adcc4be2fb4d4dc3"
+    },
+    {
+      "path": "base-source-review.json",
+      "bytes": 351846,
+      "sha256": "cb93807e81358978086a26f18a4e642e034de6f163b940bcf9a89f6e9c8e8290"
+    },
+    {
+      "path": "cpu-source-review.json",
+      "bytes": 384812,
+      "sha256": "d92c75daa9700010cd22052a9f30842b02fadb43fb1c0a323adb84c347fd9ca3"
+    }
+  ],
+  "note": "審閱由 Checks 註解分片還原；不是發布，未上傳任何產品",
+  "run_ids": [
+    51266570926,
+    51266574645
+  ]
+}
