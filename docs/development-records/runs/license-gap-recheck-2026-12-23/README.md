@@ -26,3 +26,8 @@
 - 只看了固定版本的 PyPI 檔案與 main 的 licenses，未比對 Y 逐位元；未做 Windows 執行期觀測。
 - libiconv 的 winlibs 提交與 GNU 官方 1.17.1 tarball 是否等價、函式庫檔頭是否為「LGPL 2.1 或更新」尚未確認。
 - 本目錄只存文字與雜湊，下載檔未保存。
+
+## 本機測試備註
+
+- 本 PR 只動文件與進度資料；執行 `tests/test_history_index.py` 與進度相關測試（5 個）通過。
+- `tests/test_assemble_cpu_test_release.py` 在本機（含乾淨 main）收集失敗：`ModuleNotFoundError: No module named 'psutil'`（以 CI 相同的 `PYTHONPATH=src:tests` 執行也一樣）。原因是本機環境未安裝 psutil，與本 PR 無關；STATUS 與 CLAUDE.md 既有的本機已知限制（缺 libEGL、`test_a12b_origin_known_assessment_covers_the_preserved_rows` 失敗、markitdown-desktop metadata 缺失）**沒有**記載這一項，這是新發現的本機缺件，CI 環境有安裝。
