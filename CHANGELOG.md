@@ -4,6 +4,7 @@
 
 ## 更新中
 
+- F8 Z-d：在 main 重建候選 Z 的 base 與 cpu 報告（base run 51501557577、cpu run 51501560118，簽署 job 取消），存證於 docs/development-records/runs/f8z-report-2026-12-23；base 內容對照 1,774 檔、cpu 13 項全過、旗標 base (F,T,T,T)／cpu (F,T,T,F)；不是發布，Z 尚未實機驗收。
 - B4（base 部分）依使用者 2026-12-24「兩題都同意」標完成：綁定 Y 自建 Setup SHA-256 `38ed9e09…ed87d`，限制照寫；cpu 延後、Z 尚未實機。STATUS D 節記原文，progress.json B4 改 done。
 
 - F8 Z-c：證據、登記表、五個目錄、腳本常數、workflow 12f 常數與測試字面值重綁到固定候選 Z（adee77e），證據於 docs/development-records/runs/f8z-rebind-2026-12-23；義務狀態零變動，`--git` 稽核 730 通過、失敗只剩 Qt 目錄 2 列（K2）；base 旗標 (F,T,T,T) 依 Y 的 stage-c 實機證據，Z 尚未實機驗收；不是發布。

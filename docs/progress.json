@@ -3163,7 +3163,7 @@
             "id": "F8",
             "title": "快速模式空檔警告與裁切框邊緣修正（是否出候選 Z）",
             "status": "active",
-            "note": "使用者 2026-12-22 決定開工並出候選 Z；計畫見 docs/f8-plan.md；F8a、F8b、F8c、升版 1.0.0＋去 Preview＋換 AppId（PR 164）已合併；候選 Z＝adee77e 已固定，Z-a、Z-b 存證與 Z-c 重綁已通過 reviewer 查驗（PR 待 CI／合併）；其後 Z-d 重建報告、F8d 乾淨機組件與手冊、Z-e 使用者實機補測；使用者休假至元旦後，期間只推進到 F8d，Z-e 等使用者"
+            "note": "使用者 2026-12-22 決定開工並出候選 Z；計畫見 docs/f8-plan.md；F8a、F8b、F8c、升版 1.0.0＋去 Preview＋換 AppId（PR 164）已合併；候選 Z＝adee77e 已固定，Z-a、Z-b 存證與 Z-c 重綁已通過 reviewer 查驗（PR 待 CI／合併）；Z-d 重建報告已完成（base run 51501557577、cpu run 51501560118，PR 待合併）；其後 F8d 乾淨機組件與手冊、Z-e 使用者實機補測；使用者休假至元旦後，期間只推進到 F8d，Z-e 等使用者"
           }
         ]
       }
