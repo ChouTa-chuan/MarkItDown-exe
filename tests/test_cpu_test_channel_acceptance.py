@@ -37,9 +37,9 @@ TEMPLATE = ROOT / 'packaging' / 'cpu-test-channel' / 'component-template.json'
 PUBLISHED = ROOT / 'packaging' / 'cpu-test-channel' / 'published-revisions.json'
 COMMIT = 'a' * 40
 RUN_ID = '77'
-KEY = ('onnx-cpu-ocr', '1.0.1')
+KEY = ('onnx-cpu-ocr', '1.0.2')
 # 測試用主機：平台與架構對應範本的 windows／x86_64；應用程式版本落在範本允許區間內。
-HOST = HostContext('windows', 'x86_64', Version.parse('0.19.1'), Version.parse('1.0.0'))
+HOST = HostContext('windows', 'x86_64', Version.parse('1.0.0'), Version.parse('1.0.0'))
 # 實測的「未配對 ZIP」與「健康失敗」類別；測試鎖定它們，避免改成別的原因仍被算作通過。
 UNPAIRED_CLASS = 'IntegrityError'
 TAMPER_CLASS = 'IntegrityError'
@@ -449,7 +449,7 @@ class FrozenCheckTests(AcceptanceFixture):
         self.assertIn('--ocr-backend', argv)
         self.assertEqual(argv[argv.index('--ocr-backend') + 1], 'managed_cpu')
         self.assertEqual(argv[argv.index('--component-id') + 1], 'onnx-cpu-ocr')
-        self.assertEqual(argv[argv.index('--component-version') + 1], '1.0.1')
+        self.assertEqual(argv[argv.index('--component-version') + 1], '1.0.2')
         settings_path = Path(argv[argv.index('--settings') + 1])
         self.assertEqual(settings_path.parent, self.data)
         settings = load_settings(settings_path)

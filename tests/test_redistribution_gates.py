@@ -45,7 +45,7 @@ def evidence_commit(path):
 class GateTests(unittest.TestCase):
     def setUp(self):
         self.registry = gates.read_json(gates.REGISTRY)
-        path = ROOT/'docs/development-records/runs/f7a-y-review-2026-12-21'
+        path = ROOT/'docs/development-records/runs/f8z-review-2026-12-23'
         self.reports = {p:gates.read_json(path/(p+'-source-review.json')) for p in ('base', 'cpu')}
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
@@ -175,7 +175,7 @@ class GateTests(unittest.TestCase):
             self.assertEqual(profile, 'base')
             raw['native_files'][0]['distributions'] = [dict(name='sample', version='1')]
             lock = self.write('packaging/profiles/base-windows-runtime.txt', 'sample==1 --hash=sha256:'+'f'*64+'\n')
-            source = self.write('docs/development-records/runs/f7a-y-review-2026-12-21/base-source-review.json',
+            source = self.write('docs/development-records/runs/f8z-review-2026-12-23/base-source-review.json',
                                 json.dumps(self.reports[profile]))
             inventory = self.write('src/desktop_app/data/licenses/windows/inventory.json', '{"files":{}}')
             def component(cid, kind, unknown=False):
@@ -709,9 +709,10 @@ class GateTests(unittest.TestCase):
             committed_sha256(commit, '../outside')
 
     def test_a13c_attribution_and_engineering_pins_match_the_current_candidate(self):
-        """已關閉的工程義務也要對到當前候選 Y（F7c）；來源 hash 變動不能只靠舊快照通過。
-        F7c：證明改放在 f7c-rebind-2026-12-22（候選 Y），與 a13c 的差異只能是明列的 4 條路徑。"""
-        folder = ROOT/'docs/development-records/runs/f7c-rebind-2026-12-22'
+        """已關閉的工程義務也要對到當前候選 Z（F8z-bc）；來源 hash 變動不能只靠舊快照通過。
+        F8z-bc：證明改放在 f8z-rebind-2026-12-23（候選 Z），與 a13c 的差異只能是明列的 5 條路徑。
+        第 5 條 _internal/desktop_app/data/third-party.md 是 Z 的真實變更（PR 164 改寫基本包乾淨機敘述，見 git diff f411afa adee77e）。"""
+        folder = ROOT/'docs/development-records/runs/f8z-rebind-2026-12-23'
         old_proof = gates.read_json(ROOT/'docs/development-records/runs/a13c-source-attribution-2026-11-19/origin-known-review.json')
         proof = gates.read_json(folder/'origin-known-review.json')
         report = self.reports['base']
@@ -746,7 +747,8 @@ class GateTests(unittest.TestCase):
             '_internal/base_library.zip',
             '_internal/desktop_app/data/licenses/installed/manifest.json',
             '_internal/desktop_app/data/licenses/native/manifest.json',
-            '_internal/desktop_app/data/licenses/native/python-modules.json'})
+            '_internal/desktop_app/data/licenses/native/python-modules.json',
+            '_internal/desktop_app/data/third-party.md'})
         assessment = gates.read_json(folder/'evidence-assessment.json')
         self.assertEqual(assessment['source_commit'], source)
         self.assertEqual(assessment['archives']['pure_modules_sha256'], report['pure_modules_sha256'])
@@ -975,7 +977,7 @@ class GateTests(unittest.TestCase):
             gates.read_json(path)
 
     def test_cli_reads_real_evidence_and_refuses_overwrite_or_partial_output(self):
-        report = ROOT/'docs/development-records/runs/f7a-y-review-2026-12-21/base-source-review.json'
+        report = ROOT/'docs/development-records/runs/f8z-review-2026-12-23/base-source-review.json'
         output = self.temp/'gates.json'
         command = [sys.executable, str(ROOT/'scripts/redistribution_gates.py'), '--source-review', str(report), '--output', str(output)]
         result = subprocess.run(command, capture_output=True, text=True)

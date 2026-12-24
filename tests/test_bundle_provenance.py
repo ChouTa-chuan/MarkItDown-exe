@@ -43,8 +43,8 @@ class ProvenanceTests(unittest.TestCase):
         notice='installed/markitdown-desktop/original/LICENSE.txt'
         meta='installed/markitdown-desktop/METADATA'
         self.write(self.assets/notice, b'original fixture notice')
-        self.write(self.assets/meta, b'Name: markitdown-desktop\nVersion: 0.19.1\n')
-        self.installed=dict(packages=[dict(name='markitdown-desktop',version='0.19.1',notice_files=[notice])],
+        self.write(self.assets/meta, b'Name: markitdown-desktop\nVersion: 1.0.0\n')
+        self.installed=dict(packages=[dict(name='markitdown-desktop',version='1.0.0',notice_files=[notice])],
                             files={p:sha256(self.assets/p) for p in (notice,meta)})
         for relative in ('inventory.json', 'supplemental/sources.json'):
             self.write(self.assets/'licenses/windows'/relative, (WINDOWS_LICENSES/relative).read_bytes())
@@ -87,7 +87,7 @@ class ProvenanceTests(unittest.TestCase):
         self.write(path,json.dumps(value).encode())
 
     def check(self):
-        return audit(self.bundle,'cpu','0.19.1')
+        return audit(self.bundle,'cpu','1.0.0')
 
     def test_worker_notice_pins_match_b3a_evidence_and_originals(self):
         # B3a 的歸檔證據和實際建置用的固定值必須指向同一份原文。
@@ -526,7 +526,7 @@ class ProvenanceTests(unittest.TestCase):
         from qt_components import stage as stage_qt_components
         stage_qt_components(Path(__file__).resolve().parents[1], assets)
         self.save(assets/'licenses/installed/manifest.json',installed)
-        profile=dict(source_version='0.19.1',runtime_packages={'cryptography':'50.0.2'},local_packages={'markitdown-desktop':'0.19.1'},
+        profile=dict(source_version='1.0.0',runtime_packages={'cryptography':'50.0.2'},local_packages={'markitdown-desktop':'1.0.0'},
                      assets={p.relative_to(assets).as_posix():sha256(p) for p in assets.rglob('*') if p.is_file()})
         self.save(assets/'build-profile.json',profile)
         self.write(self.bundle/'MarkItDownBase.exe',b'base fixture entry')
@@ -544,13 +544,13 @@ class ProvenanceTests(unittest.TestCase):
                 path.write_bytes(content)
             self.refresh_base_fixture(assets,profile,installed)
             with self.assertRaisesRegex(ValueError,'OpenSSL original missing or changed'):
-                audit(self.bundle,'base','0.19.1')
+                audit(self.bundle,'base','1.0.0')
 
     def test_base_crypto_binary_must_match_observed_runtime(self):
         self.base_fixture()
         (self.bundle/'_internal/cryptography/hazmat/bindings/synthetic').write_bytes(b'different runtime')
         with self.assertRaisesRegex(ValueError,'OpenSSL runtime differs'):
-            audit(self.bundle,'base','0.19.1')
+            audit(self.bundle,'base','1.0.0')
 
     def test_base_qt_original_is_required_even_after_asset_hashes_are_rebuilt(self):
         from qt_components import load_catalog, STAGED
@@ -560,14 +560,14 @@ class ProvenanceTests(unittest.TestCase):
         path.unlink()
         self.refresh_base_fixture(assets, profile, installed)
         with self.assertRaisesRegex(ValueError, 'Qt original missing'):
-            audit(self.bundle, 'base', '0.19.1')
+            audit(self.bundle, 'base', '1.0.0')
 
     def test_base_runtime_and_original_metadata_are_checked(self):
         assets,profile=self.base_fixture()
-        self.assertTrue(audit(self.bundle,'base','0.19.1')['accepted'])
+        self.assertTrue(audit(self.bundle,'base','1.0.0')['accepted'])
         profile['local_packages']['extra']='1'
         self.save(assets/'build-profile.json',profile)
-        with self.assertRaisesRegex(ValueError,'Runtime package list mismatch'):audit(self.bundle,'base','0.19.1')
+        with self.assertRaisesRegex(ValueError,'Runtime package list mismatch'):audit(self.bundle,'base','1.0.0')
 
     def refresh_base_fixture(self, assets, profile, installed):
         """反例先重綁全部資產 hash，確保測到原文／套件契約而不是舊 hash。"""
@@ -578,7 +578,7 @@ class ProvenanceTests(unittest.TestCase):
 
     def test_base_own_mit_reference_closes_only_its_package_notice_gap(self):
         assets, profile = self.base_fixture()
-        report = audit(self.bundle, 'base', '0.19.1')
+        report = audit(self.bundle, 'base', '1.0.0')
         own = next(p for p in report['packages'] if p['name'] == 'markitdown-desktop')
         expected = '_internal/desktop_app/data/'+OWN_LICENSE
         self.assertEqual([p['path'] for p in own['notices']], [expected])
@@ -596,7 +596,7 @@ class ProvenanceTests(unittest.TestCase):
         (assets/OWN_LICENSE).unlink()
         self.refresh_base_fixture(assets, profile, installed)
         with self.assertRaisesRegex(ValueError, 'Own MIT license not covered'):
-            audit(self.bundle, 'base', '0.19.1')
+            audit(self.bundle, 'base', '1.0.0')
 
     def test_base_changed_own_mit_is_rejected_after_asset_hashes_are_rebuilt(self):
         assets, profile = self.base_fixture()
@@ -604,7 +604,7 @@ class ProvenanceTests(unittest.TestCase):
         (assets/OWN_LICENSE).write_bytes(b'changed notice')
         self.refresh_base_fixture(assets, profile, installed)
         with self.assertRaisesRegex(ValueError, 'Own MIT original differs'):
-            audit(self.bundle, 'base', '0.19.1')
+            audit(self.bundle, 'base', '1.0.0')
 
     def test_base_missing_or_duplicate_own_binding_is_rejected_after_rehash(self):
         assets, profile = self.base_fixture()
@@ -614,7 +614,7 @@ class ProvenanceTests(unittest.TestCase):
                 installed['packages'][0]['notice_files'] = notices
                 self.refresh_base_fixture(assets, profile, installed)
                 with self.assertRaisesRegex(ValueError, 'own MIT notice binding'):
-                    audit(self.bundle, 'base', '0.19.1')
+                    audit(self.bundle, 'base', '1.0.0')
 
     def test_base_own_mit_cannot_clear_another_package_notice_gap(self):
         assets, profile = self.base_fixture()
@@ -631,14 +631,14 @@ class ProvenanceTests(unittest.TestCase):
                 other.update(name='foreign', version='1', **references)
                 self.refresh_base_fixture(assets, profile, installed)
                 with self.assertRaisesRegex(ValueError, 'bound to another package'):
-                    audit(self.bundle, 'base', '0.19.1')
+                    audit(self.bundle, 'base', '1.0.0')
 
     def test_base_requires_python_module_manifest_in_asset_fingerprints(self):
         assets,profile=self.base_fixture()
         del profile['assets']['licenses/native/python-modules.json']
         self.save(assets/'build-profile.json',profile)
         with self.assertRaisesRegex(ValueError,'not covered by asset fingerprints'):
-            audit(self.bundle,'base','0.19.1')
+            audit(self.bundle,'base','1.0.0')
 
     def test_base_rejects_setuptools_even_with_valid_asset_hash_but_cpu_is_unchanged(self):
         # 排除檢查需真的接到建置後 audit；即使有人重算資產 hash 也不能放回建置工具。
@@ -648,12 +648,12 @@ class ProvenanceTests(unittest.TestCase):
         self.assertTrue(self.check()['accepted'])
         assets, profile = self.base_fixture()
         with self.assertRaisesRegex(ValueError, 'Build-only modules present'):
-            audit(self.bundle, 'base', '0.19.1')
+            audit(self.bundle, 'base', '1.0.0')
         path = assets/'licenses/native/python-modules.json'
         self.save(path, dict(schema_version=1, modules=self.modules[:-1]))
         profile['assets']['licenses/native/python-modules.json'] = sha256(path)
         self.save(assets/'build-profile.json', profile)
-        result = audit(self.bundle, 'base', '0.19.1')
+        result = audit(self.bundle, 'base', '1.0.0')
         self.assertTrue(result['python_archives']['summary']['build_only_modules_absent'])
 
     def test_final_base_inventory_includes_generated_installer_catalog(self):
@@ -662,10 +662,10 @@ class ProvenanceTests(unittest.TestCase):
         assets,profile=self.base_fixture()
         profile.update(id='base',platform='windows',native_ocr_integrated=True)
         self.save(assets/'build-profile.json',profile)
-        before=audit(self.bundle,'base','0.19.1')['candidate_inventory']
-        create(self.bundle,'0.19.1')
+        before=audit(self.bundle,'base','1.0.0')['candidate_inventory']
+        create(self.bundle,'1.0.0')
         with self.assertRaisesRegex(ValueError,'differs'):verify_inventory(self.bundle,before)
-        after=audit(self.bundle,'base','0.19.1')['candidate_inventory']
+        after=audit(self.bundle,'base','1.0.0')['candidate_inventory']
         self.assertEqual(after['summary']['files'],before['summary']['files']+1)
         self.assertIn(CATALOG,[row['path'] for row in after['files']])
         self.assertTrue(verify_inventory(self.bundle,after))

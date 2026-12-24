@@ -18,7 +18,9 @@ from desktop_app.components.registry import _chain
 from desktop_app.native_assets import file_hash
 
 ROOT = Path(__file__).resolve().parents[1]
-PREVIOUS_COMMIT = '990e600aed9e26011b77d46dfe5f9e5bb13ecc7a'
+PREVIOUS_COMMIT = 'a87db4227906a4edd423b20a469650f0efa0dc63'
+# 前版＝去 Preview 的 commit 1（版號 0.19.1、新 AppId）；前版必須是真實 source commit，不可改標現行 payload。
+PREVIOUS_VERSION = '0.19.1'
 
 
 def check(bundle, previous_bundle, previous_source, setup, work, reports, *, iscc=None):
@@ -84,10 +86,10 @@ def check(bundle, previous_bundle, previous_source, setup, work, reports, *, isc
     try:
         observed = subprocess.run(['git', '-C', str(previous_source), 'rev-parse', 'HEAD'],
                                   capture_output=True, text=True, check=True, timeout=20).stdout.strip()
-        if observed != PREVIOUS_COMMIT: raise ValueError('Previous source must be the pinned real 0.16 commit')
+        if observed != PREVIOUS_COMMIT: raise ValueError('Previous source must be the pinned real previous commit')
         old, new = [json.loads((p/CATALOG).read_text(encoding='utf-8')) for p in (previous_bundle, bundle)]
         verify(previous_bundle, old); verify(bundle, new)
-        if old['app_version'] != '0.16.0' or Version.parse(old['app_version']) >= Version.parse(new['app_version']):
+        if old['app_version'] != PREVIOUS_VERSION or Version.parse(old['app_version']) >= Version.parse(new['app_version']):
             raise ValueError('Use a genuine earlier app version, not a relabeled current payload')
         result.update(source_version=new['app_version'], previous_version=old['app_version'], previous_commit=observed)
         for label, path in [('previous', previous_bundle/CATALOG), ('target', bundle/CATALOG)]:
@@ -128,7 +130,7 @@ def check(bundle, previous_bundle, previous_source, setup, work, reports, *, isc
         call('install-previous', [previous_setup, *flags, '/DIR='+str(install), '/LOG='+str(reports/'previous-inno.log')])
         note.write_bytes(b'KEEP UNKNOWN DOCUMENT THROUGH UPGRADE AND ROLLBACK'); expected_user[note] = file_hash(note)
         full_acceptance('previous-acceptance', old)
-        result['checks'].append('Original 0.16 installer and actual old application pass ten installed checks')
+        result['checks'].append('Original previous installer and actual previous application pass ten installed checks')
         # 真正破壞一個將被移除的舊檔，再還原 catalog；拒絕時不能偷偷覆寫其他前版 bytes。
         obsolete = plan(new, old)['obsolete_files']
         if not obsolete: raise RuntimeError('Fixture must include a real removed owned file between builds')
@@ -192,7 +194,7 @@ def check(bundle, previous_bundle, previous_source, setup, work, reports, *, isc
         result['checks'].append('Different-directory upgrade is rejected before replacing the previous application')
         call('upgrade', [setup, *flags, '/LOG='+str(reports/'upgrade-inno.log')])
         upgraded = full_acceptance('upgraded-acceptance', new)
-        # 0.16 的自檢讀實際 distribution metadata，防止只驗 Setup／registry 的版本標籤。
+        # 前版的自檢讀實際 distribution metadata，防止只驗 Setup／registry 的版本標籤。
         actual = json.loads((reports/'upgraded-acceptance/full-self-test.json').read_text(encoding='utf-8'))
         if actual.get('app_version') != new['app_version']: raise RuntimeError('Running app metadata does not match upgraded source')
         result['upgraded_app_checks'] = upgraded['checks_passed']; result['upgrade_verified'] = True

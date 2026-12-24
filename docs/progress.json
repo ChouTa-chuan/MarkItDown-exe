@@ -1,7 +1,7 @@
 {
   "updated": "2026-12-16",
   "environment": "Linux 完整回歸（CI，預期 1909 項，PR 137 的 Linux 完整回歸通過）與 hosted Windows base／cpu 驗證；2026-12-15 日常機新標準帳戶冒煙測試（非乾淨機，見 b3-win-smoke-2026-12-15）。",
-  "tests_passed": 2060,
+  "tests_passed": 2131,
   "headline": "B3 工程階段完成（固定候選 X′＝69d3a7c，只報告、未上傳、未簽署，cpu 旗標 (F,T,T,F)）；2026-12-15 已做日常機新帳戶冒煙測試（非乾淨機）；已規劃大階段 F（cmd 視窗修正與圖片獨立儲存，排在 X′ 交付之後），F1 做法已同意、待實作",
   "blocker": "B3-13 暫不上傳（使用者 2026-12-12），B4 與大階段 C 缺正式交付途徑；cpu runtime_sbom_complete 擋於 cpu-cpython／cpu-wheels，release_ready 擋於乾淨機驗收；稽核 `--git` 另有 2 列已知失敗（Qt 目錄×2，K2 例外）。",
   "next": "選做事項已完成。B4 與大階段 C 缺交付途徑，待使用者決定（B3-13 暫不上傳）。X′ 保存 provenance 2027-03-12T20:19:24Z 到期，早於此請使用者決定。 另規劃大階段 F（cmd 視窗修正與圖片獨立儲存，排在 X′ 交付之後）：F1 待使用者同意；F2 起依計畫；F7 等 X′ 交付確認。",
@@ -263,7 +263,7 @@
     "2026-12-15 已在日常機新建標準帳戶做 base 冒煙測試（非乾淨機，不關閉乾淨機項目）；RAM 偏低時轉檔逾時失敗，見 b3-win-smoke-2026-12-15。",
     "本頁為可離線開啟的資料快照，不會自動連線取得最新狀態。"
   ],
-  "tests_run": 2063,
+  "tests_run": 2131,
   "tests_expected_failures": 0,
   "component_rollout": {
     "version": "0.4",
@@ -1326,7 +1326,7 @@
     "isolated_process_exit": 1
   },
   "tests_failed": 0,
-  "tests_skipped": 3,
+  "tests_skipped": 0,
   "latest_test_build_readiness": {
     "source_version": "0.19.1",
     "tested_source": "cb8f24d8dbbb937c9f1dadeadfe5c93a702650f1",
@@ -3162,7 +3162,7 @@
             "id": "F8",
             "title": "快速模式空檔警告與裁切框邊緣修正（是否出候選 Z）",
             "status": "active",
-            "note": "使用者 2026-12-22 決定開工並出候選 Z；計畫見 docs/f8-plan.md；F8a 已合併（PR 159）；F8b 已通過 reviewer 查驗（PR 待 CI）；其後 F8c、升版 1.0.0＋去 Preview、候選 Z"
+            "note": "使用者 2026-12-22 決定開工並出候選 Z；計畫見 docs/f8-plan.md；F8a、F8b、F8c、升版 1.0.0＋去 Preview＋換 AppId（PR 164）已合併；候選 Z＝adee77e 已固定，Z-a、Z-b 存證與 Z-c 重綁已通過 reviewer 查驗（PR 待 CI／合併）；其後 Z-d 重建報告、F8d 乾淨機組件與手冊、Z-e 使用者實機補測；使用者休假至元旦後，期間只推進到 F8d，Z-e 等使用者"
           }
         ]
       }

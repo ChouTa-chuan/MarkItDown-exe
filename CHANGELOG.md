@@ -4,6 +4,11 @@
 
 ## 更新中
 
+- F8 Z-c：證據、登記表、五個目錄、腳本常數、workflow 12f 常數與測試字面值重綁到固定候選 Z（adee77e），證據於 docs/development-records/runs/f8z-rebind-2026-12-23；義務狀態零變動，`--git` 稽核 730 通過、失敗只剩 Qt 目錄 2 列（K2）；base 旗標 (F,T,T,T) 依 Y 的 stage-c 實機證據，Z 尚未實機驗收；不是發布。
+- F8 Z-b：固定候選 Z 的 hosted 觀測（微軟探測、內嵌執行期、cpu 原生、建置工具稽核）存證於 docs/development-records/runs/f8z-observations-2026-12-23；與 Y 逐項相同，Y 遺留的內嵌執行期基準與 base_library 成員兩項已解決；不是發布。
+- F8 Z-a：固定候選 Z（adee77e，PR 164 合併提交）的 base／cpu 來源審閱存證於 docs/development-records/runs/f8z-review-2026-12-23；未知元件不變，known-gaps 預檢與 Y 逐位元組相同；登記表與目錄仍綁 Y，重綁在 Z-c；不是發布。
+- 2026-12-23：CPU 元件版本 1.0.1→1.0.2（使用者答「同意升到 1.0.2」）。原因：CPU 範本內容改變（相容上限已放寬到 `<2.0.0`），PR 164 hosted Windows `cpu-component` 以固定舊提交 fd69854（範本上限 `<1.0.0`）在 1.0.0 主程式下判定不相容。CPU 跨版升級的前版原始碼改固定為 `22eff211a4ac65bdc3847c357831f8116ee88fcb`（應用程式 1.0.0、CPU 元件 1.0.1）；`run_windows_cpu_ci.py` 與 `windows-cpu-validation.yml` 同步改指，前版應用程式版號核對改為 1.0.0，跨版與回復的版號對改為 1.0.1→1.0.2。`protocol.py` 的 `COMPONENT_VERSION` 改 1.0.2，`SUPPORTED_COMPONENT_VERSIONS` 加入 1.0.2（1.0.0、1.0.1 仍保留接受）；`protocol.py` 屬 cpu worker 隨包輸入，既有 cpu 綁定會失效，預期由 Z-c 重綁。範本只改 `version` 一處，`REVIEWED_TEMPLATE_SHA256` 改為 `940f60ad…ac46b`（仍未簽署、未上傳）。檢查強度不變，未放寬任何旗標或稽核。`EXPECTED_TESTS` 2128→2131（新增 3 項前版固定值測試）。
+
 - 授權補查證據目錄（license-gap-recheck-2026-12-23）、STATUS C 節新增「授權補件（上傳前）」待辦、progress.json 新增 B3-L pending；只動非隨包檔，候選 Z 不含補件。
 
 - STATUS D 節記錄 reviewer 對 Intel IPP、libiconv、libgfortran 授權的核實結果（不改隨包檔）。補查後 IPP 版本與 libiconv 靜態併入的證據已補齊並取代原「證據不足」。另記錄使用者選定 libiconv 履行路徑 A、對應原始碼先固定 winlibs；隨包檔不改，補件併入候選 Z。
@@ -12,6 +17,7 @@
 
 - 2026-12-22：C-close，依使用者「現在就關」關閉 base-clean-machine-manual：`obligations.json` 的 base 條目改 `user_approved`，證據為 stage-c-base-clean-machine-2026-12-22（五檔，雜湊綁定），決定出處為固定存檔 `docs/history/status/2026-12-22-base-clean-machine-closed.md`。相對前版：`EXPECTED_FLAGS` base 由 (F,T,T,F) 改 (F,T,T,T)，cpu 仍 (F,T,T,F)；`cpu_fixed_candidate_report`、`redistribution_gates`、`assemble_cpu_test_release` 只改標籤與註解，邏輯未改；相關測試改為精確等式（未放寬斷言、未改測試總數）；新增綁定清單 `c-close-base-rebind-2026-12-22`（F7c 722 列＋6 列，F7c 原檔不動）。驗證：gates 實測 base (F,T,T,T)、cpu (F,T,T,F)，cpu 只被 cpu-clean-machine-manual 擋；綁定稽核不加 `--git` 為 通過 101／失敗 2（Qt 既有）／未執行 630，加 `--git` 為 725／7／1（多 5 列為 stage-c 時間順序缺口）；相關測試模組通過，失敗僅既有環境項。未完成：Z 尚未實機（改版號、去 Preview、換 AppId 未在乾淨機測）；Z-c 重綁帶這 6 列；Z-e 後追加 Z 證據並請使用者確認新 D 列；cpu-clean-machine-manual 仍 open；Office 圖片另存與精準裁切補測併入 Z。未上傳、未簽署、未建立 Release 或 tag。
 
+- 2026-12-22：升版 1.0.0＋去 Preview＋換 AppId：基本包安裝程式 AppId 改為新產生的 `{ABF68D18-C5DF-4930-9BA7-692A7B1F0AC6}`，名稱、安裝位置、開始功能表與 SetupMutex 去掉 Preview；舊 Preview（`MarkItDownBasePreview`，舊 AppId）與新版並存、互不升級，需另行解除安裝；設定位置不變（不含 Preview，兩版共用）。版號改 1.0.0（pyproject、profile、測試與文件；cpu `COMPONENT_VERSION` 1.0.1 不動）。CPU 元件相容上限由 `<1.0.0` 放寬到 `<2.0.0`，因為 1.0.0 程式會被舊上限排除；範本雜湊更新為 `c5ab712e…`，仍未簽署、未上傳。`EXPECTED_TESTS` 2113→2128（新增 11 項安裝身分與並存判斷測試，提交一；4 項前版固定值測試，提交二）。升級與回復的前版改為提交一（`a87db42…63`，0.19.1，新 AppId），不再是 0.16 Preview `990e600…`；前版 SHA、版號與 workflow checkout 同步指向提交一，升級與回復斷言保留。此處改動會使 Y 的綁定失效，已預期由 Z-c 重綁。`packaging/redistribution/obligations.json` 未動，其同義句與 `src/desktop_app/data/third-party.md` 可能不同步。
 - 2026-12-22：F8c 桌面介面小項：清單多選、Delete 鍵與右鍵選單移除所選／清空清單（轉換中鎖定）；預覽區「清除預覽」鈕；精準模式另存圖片且有 OCR 頁時摘要附提示（`conversion.precise_summary`）；輸出欄留空改存回各來源資料夾（新增 `file_list.py`）；新增 `tests/test_desktop_file_list.py`（12 項）與 `tests/test_desktop.py` 的 `FileListWindowTests`（9 項）；`EXPECTED_TESTS` 2074→2095（＝2074＋新增 21，待 CI 與 F8b 合併後調整）；user-guide 同步。
 - 2026-12-22：F8b 裁切框完整度（`pdf_figures.py`）：文字依水平間隙切成片語、未達門檻的小群（箭頭、斷開的鍵）距區域 24pt 內併入、外緣 4→8pt；不做區域對區域合併，關閉裁切時輸出不變；新增 15 測試，`EXPECTED_TESTS` 寫入 2078（2063＋15，待與另一 PR 合併後校正）。
 - 2026-12-22：F8a 快速模式空輸出偵測（`conversion.py`，未改 `core.py`）：PDF 無文字且無另存圖片改標失敗、不留輸出並建議改用精準；無文字但有另存圖片則完成並警告；新增 `tests/test_fast_empty_output.py`（11 項，本機 10 過、1 項 docx 因缺 mammoth 跳過）；`EXPECTED_TESTS` 2063→2074（待 CI 確認）；user-guide 快速模式說明同步。

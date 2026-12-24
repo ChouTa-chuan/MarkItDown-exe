@@ -118,7 +118,7 @@ GENERATED_CPU = {
 }
 # 測試通道基本包的允許生成檔。RECORD 與 manifest 等沿用 B3-9 K4 基本包的實測路徑；承載檔與 profile 另有專門理由。
 _BASE_RECORDS = ('cffi-2.1.1', 'charset_normalizer-3.5.2', 'idna-3.20', 'mammoth-1.13.0', 'markdownify-1.2.3',
-                 'markitdown-0.1.9', 'markitdown_desktop-0.19.1', 'numpy-2.5.4', 'onnxruntime-1.31.1',
+                 'markitdown-0.1.9', 'markitdown_desktop-1.0.0', 'numpy-2.5.4', 'onnxruntime-1.31.1',
                  'pdfplumber-0.11.9', 'pypdfium2-5.14.0', 'pyside6_essentials-6.12.0')
 BASE_GENERATED = {
     BASE_LIBRARY: GENERATED_CPU[BASE_LIBRARY],

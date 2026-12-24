@@ -16,8 +16,8 @@ sys.path.insert(0, str(ROOT/'scripts'))
 import candidate_review as review_module
 import retain_candidate_provenance as subject
 
-SOURCE = 'f411afaa50c3d5358b28c6ff6e5017cbd524e118'
-REVIEW_DIR = ROOT/'docs/development-records/runs/f7a-y-review-2026-12-21'
+SOURCE = 'adee77e6ddb569de5444ba299319e82885da7652'
+REVIEW_DIR = ROOT/'docs/development-records/runs/f8z-review-2026-12-23'
 
 
 def sha_bytes(raw):
@@ -50,7 +50,7 @@ class Fixture(unittest.TestCase):
         self.profile = 'base'
         self.inventory = synthetic_inventory()
         self.pure = synthetic_pure_modules()
-        self.report = dict(profile=self.profile, source_commit=SOURCE, source_version='0.19.1', accepted=True,
+        self.report = dict(profile=self.profile, source_commit=SOURCE, source_version='1.0.0', accepted=True,
                            host_platform='win32', inventory_reverified=True, redistribution_approved=False,
                            release_ready=False, candidate_inventory=self.inventory,
                            python_archives=dict(base_library=dict(path='_internal/base_library.zip'),

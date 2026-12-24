@@ -96,7 +96,7 @@ def package(bundle, output):
         arch = 'x86_64'
     elif arch in ('aarch64', 'arm64'):
         arch = 'arm64'
-    bounds = dict(minimum='0.5.0', maximum_exclusive='1.0.0')
+    bounds = dict(minimum='0.5.0', maximum_exclusive='2.0.0')
     spec = ComponentSpec.from_dict(dict(schema_version=1, component_id=wire.COMPONENT_ID, version=wire.COMPONENT_VERSION,
         kind='engine', display_name='ONNX CPU OCR（開發選配，繁體品質未達標）',
         source_url='https://example.invalid/markitdown-development/onnx-cpu-ocr-development.zip',

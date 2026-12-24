@@ -4,15 +4,18 @@
 
 **範圍**：只測 base（基本包）。cpu 選配元件目前沒有簽署的目錄，無法測，這次不做。
 **重要**：日常機的冒煙測試**不算**乾淨機驗收（那台有 Python、Git、VS Build Tools、WSL）。這次測的結果，才能拿去申請關閉 `base-clean-machine-manual`。
-**版本**：這次測的是**新候選 Y**（main `f411afaa50c3d5358b28c6ff6e5017cbd524e118`，版號仍是 0.19.1）自建的 Setup，不是先前的 X′。Y 含 F1～F6：啟動不彈 cmd 視窗、重複轉換自動編號、輸出檔名去掉原副檔名、新增「另存圖片」與「版面裁切」兩個預設關閉的開關。這份測試同時當作 F7e 的實機冒煙。用 X′ 測出來的結果關不掉 Y 的條目。
+**版本**：**1.0.0 起以新名稱與新 AppId 自建的 `MarkItDownBase-Setup-1.0.0-windows-x64.exe` 為準**（見下方附註）。下方 2026-12-22 的數字是候選 Y（main `f411afaa50c3d5358b28c6ff6e5017cbd524e118`，版號 0.19.1，Preview 時代檔名）的已完成紀錄，只作對照、不能用來核對 1.0.0。Y 是自建的 Setup，不是先前的 X′。Y 含 F1～F6：啟動不彈 cmd 視窗、重複轉換自動編號、輸出檔名去掉原副檔名、新增「另存圖片」與「版面裁切」兩個預設關閉的開關。這份測試同時當作 F7e 的實機冒煙。用 X′ 測出來的結果關不掉 Y 的條目。
 
 ---
 
 ## 0. 要先準備的東西
 
+> **去 Preview 後的命名與並存（2026-12-22）**：程式名稱去掉 Preview，安裝位置、開始功能表與安裝程式身分都換新，與舊 Preview 測試版（`MarkItDownBasePreview`／`MarkItDown Base Preview`，舊安裝程式身分）**並存、互不升級**。舊 Preview 版不會被 1.0.0 取代，需自行到「設定 → 應用程式」解除安裝。設定與元件資料位置不變（`%LOCALAPPDATA%\MarkItDownDesktop\MarkItDownDesktop\`），不含 Preview，兩版共用同一份設定與元件資料。文中提到的 `MarkItDownBasePreview`、`MarkItDown Base Preview` 與 0.19.1 檔名，是 Preview 時代的路徑與檔名，只用於對照舊紀錄。
+
+
 | 項目 | 說明 |
 | --- | --- |
-| Setup 檔 | 你用 Y 自建的 `MarkItDownBase-Setup-0.19.1-windows-x64.exe`（建置步驟見 [build-manual-clean-machine.md](build-manual-clean-machine.md)，輸出在 `<output>\setup\`）。**2026-12-22 本次自建值**：大小 **102,542,240 bytes**，SHA-256 **`38ED9E091BB08FE95C3B26714FD5C9A9B8CEE4132135990546330C4872FED87D`**。它和 CI 的雜湊不同是預期的；若之後重新建置，雜湊會不同，要改記新值。**若雜湊是 `545A82E1…2338`，那是舊的 X′，不可使用** |
+| Setup 檔 | 你用 1.0.0 自建的 `MarkItDownBase-Setup-1.0.0-windows-x64.exe`（大小與雜湊待建置後填入）；下方「本次自建值」是 Y 的 0.19.1 檔，只作紀錄。Y 的檔名為 `MarkItDownBase-Setup-0.19.1-windows-x64.exe`（Preview 時代）（建置步驟見 [build-manual-clean-machine.md](build-manual-clean-machine.md)，輸出在 `<output>\setup\`）。**2026-12-22 本次自建值**：大小 **102,542,240 bytes**，SHA-256 **`38ED9E091BB08FE95C3B26714FD5C9A9B8CEE4132135990546330C4872FED87D`**。它和 CI 的雜湊不同是預期的；若之後重新建置，雜湊會不同，要改記新值。**若雜湊是 `545A82E1…2338`，那是舊的 X′，不可使用** |
 | 建置摘要 | 同時保留 `<output>\reports\build-only-summary.json`；其中的 commit 必須是 `f411afaa50c3d5358b28c6ff6e5017cbd524e118`。不含真實文件，可貼回 |
 | 搬運方式 | 建議用隨身碟。若用雲端，只放你自己的私人空間、不要開公開連結、測完刪除。這個 Setup 沒有簽章，也還沒有完成再散布的審查，**不要分享給別人** |
 | 測試檔 | 日常機的「PDF測試樣本」資料夾（原生 PDF、繁中、英文、日文、韓文各一份）。用同一批檔案，才能和日常機的結果對照。**不要把你的真實文件放進 repo 或貼給我** |
@@ -89,7 +92,7 @@ whoami /groups | Select-String 'S-1-5-32-544'
 2. 核對雜湊：
 
 ```powershell
-$setup = "$env:USERPROFILE\Desktop\setup\MarkItDownBase-Setup-0.19.1-windows-x64.exe"
+$setup = "$env:USERPROFILE\Desktop\setup\MarkItDownBase-Setup-1.0.0-windows-x64.exe"
 Get-ChildItem "$env:USERPROFILE\Desktop\setup" | Select-Object Name, Length
 Test-Path $setup
 Get-FileHash $setup -Algorithm SHA256
@@ -106,10 +109,10 @@ Get-FileHash $setup -Algorithm SHA256
 - 有沒有 SmartScreen 警告（日常機沒出現）。出現「未知的發行者」是預期，可以選「其他資訊 → 仍要執行」，記錄即可。
 - 有沒有要求管理員密碼（**不應該有**；有的話記為不通過）。
 - 安裝畫面是英文（正常）；安裝用時；是否成功結束。
-- 安裝到 `%LOCALAPPDATA%\Programs\MarkItDownBasePreview`，開始功能表有 `MarkItDown Base Preview`。安裝完先**不要開程式**，用下面兩條確認後直接進第 3 節：
+- 安裝到 `%LOCALAPPDATA%\Programs\MarkItDownBase`，開始功能表有 `MarkItDown Base`。（若日常機裝過舊 Preview，它會留在 `MarkItDownBasePreview`，兩者並存屬預期。）安裝完先**不要開程式**，用下面兩條確認後直接進第 3 節：
 
 ```powershell
-Test-Path "$env:LOCALAPPDATA\Programs\MarkItDownBasePreview\MarkItDownBase.exe"
+Test-Path "$env:LOCALAPPDATA\Programs\MarkItDownBase\MarkItDownBase.exe"
 Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter "*MarkItDown*" | Select-Object FullName
 ```
 
@@ -120,7 +123,7 @@ Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Recurse -Fil
 **先斷網再做自我檢查**：自我檢查本身就會啟動這個程式，等於第一次啟動。拔網路線、關 Wi-Fi，並確認瀏覽器打不開任何網頁。**建議在斷網前先把這份手冊的網頁開好（或印出來），斷網後就不用再連線**。從這裡到第 4 節結束都保持斷網。
 
 ```powershell
-$exe = "$env:LOCALAPPDATA\Programs\MarkItDownBasePreview\MarkItDownBase.exe"
+$exe = "$env:LOCALAPPDATA\Programs\MarkItDownBase\MarkItDownBase.exe"
 $report = "$env:USERPROFILE\Desktop\base-selftest-clean-01.json"
 $sw = [Diagnostics.Stopwatch]::StartNew()
 $p = Start-Process -FilePath $exe -ArgumentList '--self-test','--report',"`"$report`"" -Wait -PassThru
@@ -146,7 +149,7 @@ Get-Content $report -Encoding UTF8
 
 | # | 項目 | 做法 | 觀察點 |
 | --- | --- | --- | --- |
-| 4.1 | 離線啟動 | 開始功能表開 `MarkItDown Base Preview` | 能開、介面是繁體中文；**不應出現黑色 cmd 視窗**（工作列也不應多出主控台圖示）；開啟用時；關閉視窗後程式確實結束（工作管理員無殘留 `MarkItDownBase.exe`） |
+| 4.1 | 離線啟動 | 開始功能表開 `MarkItDown Base` | 能開、介面是繁體中文；**不應出現黑色 cmd 視窗**（工作列也不應多出主控台圖示）；開啟用時；關閉視窗後程式確實結束（工作管理員無殘留 `MarkItDownBase.exe`） |
 | 4.2 | 原生 PDF | 加入原生 PDF，輸出到新資料夾，轉換 | 完成；輸出的 .md 內容與原文一致；**輸出檔名去掉原副檔名**（`01_native.pdf` → `01_native.md`，X′ 是 `01_native.pdf.md`） |
 | 4.3 | 繁中＋英文 OCR | 用預設語言轉繁中、英文掃描檔 | 完成；輸出開頭有 `source-ocr-languages`；繁中有少數字誤認屬已知（例如「臺」可能被認錯） |
 | 4.4 | 日文 | 語言選「日文」再轉日文檔 | 日文內容應大致正確（日常機：選日文後只有標點與空白差異）；**用預設語言轉日文會是亂碼，這是已知，不是失敗** |
@@ -168,11 +171,11 @@ Get-Content $report -Encoding UTF8
 ## 5. 修復與移除
 
 1. **修復**：重新執行**同一個**Setup，一路預設。觀察：能完成、設定與資料保留（設定值還在、輸出檔還在；包含「另存圖片」勾選狀態）。
-2. **解除安裝**：設定 → 應用程式 → `MarkItDown Base Preview` → 解除安裝。觀察：
+2. **解除安裝**：設定 → 應用程式 → `MarkItDown Base` → 解除安裝。觀察：
    - 安裝目錄內的程式檔移除。
    - 開始功能表項目消失。
    - 你的設定與輸出檔保留。
-   - 日常機會留下一個**空的** `MarkItDownBasePreview` 資料夾，這是已知小問題（低優先），記錄是否相同。
+   - 日常機會留下一個**空的** `MarkItDownBase` 資料夾，這是已知小問題（低優先），記錄是否相同（Preview 版的同類問題見 [user-feedback](user-feedback-b3-win-smoke-2026-12-15.md)）。
 3. 若要再做重開機項目，請先重新安裝一次（見第 6 節）。
 
 ---

@@ -30,15 +30,15 @@ class BaseTestBuildTests(unittest.TestCase):
             path.parent.mkdir(parents=True,exist_ok=True)
             path.write_bytes(data)
             return path
-        put(bundle, '_internal/desktop_app/data/build-profile.json', b'{"source_version":"0.19.1"}')
+        put(bundle, '_internal/desktop_app/data/build-profile.json', b'{"source_version":"1.0.0"}')
         native = put(bundle,'_internal/example.dll',b'SYNTHETIC native bytes, never executed')
         notice = put(bundle,'_internal/desktop_app/data/licenses/example/LICENSE.txt',b'SYNTHETIC original notice')
         for name in build.DISCLOSURES:
             data = b'{"schema_version":1,"accepted_gaps":{}}' if name.endswith('.json') else ('合成說明：'+name).encode()
             put(bundle,'_internal/desktop_app/data/licenses/'+name,data)
             put(candidate,'src/desktop_app/data/licenses/'+name,data)
-        installer = put(root,'MarkItDownBase-Setup-0.19.1-windows-x64.exe',b'SYNTHETIC installer bytes, never executed')
-        plan = dict(candidate_source=build.SOURCE,source_version='0.19.1',publish_allowed=False,
+        installer = put(root,'MarkItDownBase-Setup-1.0.0-windows-x64.exe',b'SYNTHETIC installer bytes, never executed')
+        plan = dict(candidate_source=build.SOURCE,source_version='1.0.0',publish_allowed=False,
                     approval_policy=dict(source_commit='c'*40,flags=build.EXPECTED_FLAGS))
         review = dict(selection=dict(source_commit=build.SOURCE),candidate=dict(sha256='0'*64),classification=dict(files=[]),
              classification_input=dict(report=dict(native_files=[dict(file='example.dll',bundled_sha256=build.digest(native))])),
@@ -65,8 +65,8 @@ class BaseTestBuildTests(unittest.TestCase):
         self.assertEqual(result['flags'], dict(zip(build.FLAGS, (False, True, True, True))))
         self.assertEqual(result['flags'], build.EXPECTED_FLAGS)
         self.assertEqual(result['source_review']['path'], build.REVIEW)
-        self.assertEqual(build.SOURCE, 'f411afaa50c3d5358b28c6ff6e5017cbd524e118')
-        self.assertIn('f7a-y-review-2026-12-21', build.REVIEW)
+        self.assertEqual(build.SOURCE, 'adee77e6ddb569de5444ba299319e82885da7652')
+        self.assertIn('f8z-review-2026-12-23', build.REVIEW)
         with mock.patch.object(build, 'SOURCE', build.LEGACY_SOURCE), \
              self.assertRaisesRegex(ValueError, 'Superseded B1b candidate b17d51b'):
             build.policy(ROOT)
@@ -98,15 +98,15 @@ class BaseTestBuildTests(unittest.TestCase):
 
     def test_saved_baseline_run_is_refused_with_explanation_before_any_network_call(self):
         # 反例：舊的 saved_baseline_run（含原試跑 run 與舊 run 44295039865）一律拒絕；
-        # 訊息需說明基準已固定為 Y 的保存 provenance，並點名已停用的舊 artifact 名稱。
-        for value in ('50987319350', '44295039865', '1'):
+        # 訊息需說明基準已固定為 Z 的保存 provenance，並點名已停用的舊 artifact 名稱。
+        for value in ('51272198709', '44295039865', '1'):
             with self.subTest(value=value):
                 with self.assertRaises(ValueError) as caught:
                     build.make_plan(baseline_run=value, api=lambda _:self.fail('Refusal must precede network access'))
                 message = str(caught.exception)
                 self.assertIn('保存基準已停用', message)
-                self.assertIn('Y 的保存 provenance', message)
-                self.assertIn('run 50987319350', message)
+                self.assertIn('Z 的保存 provenance', message)
+                self.assertIn('run 51272198709', message)
                 self.assertIn('retained-candidate-provenance', message)
                 self.assertIn('b1b-fixed-baseline-report', message)
                 self.assertIn('請留空', message)
@@ -114,7 +114,7 @@ class BaseTestBuildTests(unittest.TestCase):
     def test_empty_saved_baseline_run_keeps_the_fixed_provenance_plan(self):
         # 正例：空字串與 None 仍走原路徑，基準固定為 X 的保存 provenance，不再產生舊 artifact 名稱。
         fixed = dict(source_commit='c'*40, flags=build.EXPECTED_FLAGS)
-        git_show = b'[project]\nversion = "0.19.1"\n'
+        git_show = b'[project]\nversion = "1.0.0"\n'
         real_check_output = build.subprocess.check_output
         def fake_check_output(command, *args, **kwargs):
             if command[:2] == ['git', 'show']:
@@ -126,7 +126,7 @@ class BaseTestBuildTests(unittest.TestCase):
                  mock.patch.object(build.subprocess, 'check_output', side_effect=fake_check_output):
                 plan = build.make_plan(baseline_run=value, api=self.fake_api())
                 self.assertEqual(plan['baseline_run'], build.equivalence.BASELINE_RUN)
-                self.assertEqual(plan['baseline_run'], 50987319350)
+                self.assertEqual(plan['baseline_run'], 51272198709)
                 self.assertEqual(plan['baseline_artifact'], 'retained-candidate-provenance')
                 self.assertNotIn('b1b-fixed-baseline-report', json.dumps(plan, ensure_ascii=False))
                 self.assertFalse(plan['publish_requested'])
@@ -293,20 +293,20 @@ class BaseTestBuildTests(unittest.TestCase):
         reports=root/'build/reports'
         (reports/'installer').mkdir(parents=True)
         policy=dict(source_commit='a'*40)
-        build.write(root/'plan.json',dict(check='base-test-build-plan',approval_policy=policy,publish_requested=False,publish_allowed=False,retained_review=False,baseline_run=build.equivalence.BASELINE_RUN,source_version='0.19.1'))
+        build.write(root/'plan.json',dict(check='base-test-build-plan',approval_policy=policy,publish_requested=False,publish_allowed=False,retained_review=False,baseline_run=build.equivalence.BASELINE_RUN,source_version='1.0.0'))
         build.write(reports/'windows-build.json',dict(commit='a'*40,**{name:True for name in
                     ('build_verified','validation_accepted','installer_accepted','provenance_accepted','qt_replacement_accepted','overall_accepted')}))
         (root/'inputs').mkdir()
         (root/'inputs/build-evidence.json').write_text('{}')
-        installer=root/'build/installer-work/setup/MarkItDownBase-Setup-0.19.1-windows-x64.exe'
+        installer=root/'build/installer-work/setup/MarkItDownBase-Setup-1.0.0-windows-x64.exe'
         installer.parent.mkdir(parents=True)
         installer.write_bytes(b'SYNTHETIC installer, never executed')
-        lifecycle=dict(accepted=True,windows_executed=True,source_version='0.19.1',installer_sha256=build.digest(installer),
+        lifecycle=dict(accepted=True,windows_executed=True,source_version='1.0.0',installer_sha256=build.digest(installer),
                        install_verified=True,repair_verified=True,uninstall_verified=True)
         build.write(reports/'installer/installer-lifecycle.json',lifecycle)
         (reports/'acceptance').mkdir()
         build.write(reports/'acceptance/windows-acceptance.json',dict(accepted=True,windows_executed=True,checks_passed=5))
-        provenance=dict(source_commit='a'*40,accepted=True,profile='base',source_version='0.19.1')
+        provenance=dict(source_commit='a'*40,accepted=True,profile='base',source_version='1.0.0')
         build.write(reports/'bundle-provenance.json',provenance)
         with mock.patch.object(build.sys,'platform','win32'),mock.patch.dict(build.os.environ,{'GITHUB_ACTIONS':'true'}),\
              mock.patch.object(build,'policy',return_value=policy),mock.patch.object(build,'validate_inputs'),\
@@ -397,7 +397,7 @@ class BaseTestBuildTests(unittest.TestCase):
         workflow = self.load_workflow()
         job = workflow['jobs']['b1-test-build']
         self.assertEqual(job['env']['MARKITDOWN_CANDIDATE_SOURCE'], build.SOURCE)
-        self.assertEqual(build.SOURCE, 'f411afaa50c3d5358b28c6ff6e5017cbd524e118')
+        self.assertEqual(build.SOURCE, 'adee77e6ddb569de5444ba299319e82885da7652')
         checkout = [s for s in job['steps'] if s.get('uses') == 'actions/checkout@v4'
                     and s.get('with', {}).get('ref') == '${{ env.MARKITDOWN_CANDIDATE_SOURCE }}']
         self.assertEqual(len(checkout), 1)
@@ -405,8 +405,8 @@ class BaseTestBuildTests(unittest.TestCase):
         section = text.split('  b1-test-build:')[1]
         self.assertNotIn(build.LEGACY_SOURCE, section)
         self.assertNotIn('44295039865', section)
-        self.assertIn('50987319350', text)
-        self.assertEqual(build.equivalence.BASELINE_RUN, 50987319350)
+        self.assertIn('51272198709', text)
+        self.assertEqual(build.equivalence.BASELINE_RUN, 51272198709)
         self.assertNotIn(build.LEGACY_SOURCE, build.REVIEW)
 
     def test_only_publish_path_uploads_installer_or_package_and_no_new_baseline_artifact(self):
