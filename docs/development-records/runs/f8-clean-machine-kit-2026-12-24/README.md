@@ -40,7 +40,7 @@
 | kit-text-plus-image.pdf，快速，不另存 | 完成，**沒有警告**，`.md` 只有正文，0 個圖片連結 |
 | kit-text-plus-image.pdf，快速，另存圖片 | 完成，**沒有警告**（因為有文字），另存 1 張 img-0001.png，`.md` 內 1 個連結 |
 
-注意：kit-text-plus-image.pdf 的預期與計畫文字不同。計畫寫「完成加警告」，但 F8a 的程式只在「沒有任何文字」時才發警告（見 `conversion.py` 的 `_markdown_has_text`），這份檔有文字層，所以不會警告。這是依程式行為記錄的結果，不是失敗；Windows 實機要照這裡的預期核對。
+注意：f8-plan 只要求「純影像加另存」才警告；kit-text-plus-image.pdf 是對照用。F8a 的程式只在「沒有任何文字」時才發警告（見 `conversion.py` 的 `_markdown_has_text`），這份檔有文字層，所以不會警告。這是依程式行為記錄的結果，不是失敗；Windows 實機要照這裡的預期核對。
 
 精準模式對純影像 PDF 會進入 OCR 路徑。本機 Linux 的 `Request` 預設 OCR 後端是 tesseract 且沒有安裝，所以兩個精準組合都失敗（「本頁需要 OCR，但找不到 Tesseract」）。這是本機環境造成的，不代表 Windows 安裝包上的結果；安裝包實際使用的 OCR 後端不同，精準模式的 OCR 結果以 Windows 實機為準，不在本測試包的預期範圍內。
 
@@ -70,14 +70,14 @@ Office 檔的精準與快速兩種品質走同一條 markitdown 路徑，核對�
 | kit-chemistry-labels.pdf，精準，另存＋裁切 | 完成，**裁切 2 區域**：「第 1 頁：已裁切 2 個向量圖表區域」。img-0001.png 含左環與紫色 OH（完整）；img-0002.png 含箭頭、右環與紫色 COOH（完整） |
 | kit-chemistry-labels.pdf，快速，另存＋裁切 | 完成，裁切 2 區域（與精準的區域數相同） |
 
-img-0002.png 的上緣會露出一小段**同列正文**的字形（正文 "Reaction scheme text continues…" 的上半），框的位置與沒有正文時相同。F8b 的測試只斷言框不變，沒有斷言框內不含正文字形。這是目前行為的觀察，記為已知限制，請 Windows 實機時照實記錄（見限制）。
+img-0002.png 的上緣可見**同列正文**的字形（約一整行 "Reaction scheme text continues…" 文字，部分被切），框的位置與沒有正文時相同。另外，兩個環的中央各有一小段短線，是合成檔的雙鍵繪圖殘留，不是化學結構，不影響判定。F8b 的測試只斷言框不變，沒有斷言框內不含正文字形。這是目前行為的觀察，記為已知限制，請 Windows 實機時照實記錄（見限制）。
 
 ## 限制與未驗證
 
 - 本次只在 Linux 上跑專案程式；**Windows 的顯示、安裝包內的執行環境與 OCR 元件都未驗證**，預期結果只能當對照。
 - 精準模式的 OCR 路徑（純影像 PDF）在本機沒有 Tesseract，未驗證。
-- kit-chemistry-labels.pdf 的 img-0002.png 上緣有同列正文的字形（見上）。
+- kit-chemistry-labels.pdf 的 img-0002.png 上緣可見約一整行同列正文（部分被切，見上）；兩環中央的短線是合成檔的雙鍵繪圖殘留。兩者都是已知觀察，不判不通過。
 - 不另存時，docx 的 `.md` 內會出現 `![](data:image/png;base64...)` 佔位字樣（markitdown 既有行為，不是檔案），手冊 4.9 已寫明不以它當成連結。
-- kit-text-plus-image.pdf 不會觸發 F8a 警告（有文字即不警告），與計畫文字不同，見上。
+- kit-text-plus-image.pdf 不會觸發 F8a 警告（有文字即不警告）；它是對照用，見上。
 - 這些合成檔只代表「可辨識、可重現」的情況，不代表真實掃描、真實 Office 文件或真實論文 PDF 的品質。
 - 不含任何使用者文件；918761.pdf 的完整度另由手冊的實機步驟處理，不放進 repo。

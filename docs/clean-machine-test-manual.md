@@ -24,14 +24,14 @@ Y 的結果只作對照，**不能拿來核對 Z**。Z 的 Setup 要由你用 Z 
 
 ## 0. 要先準備的東西
 
-> **去 Preview 後的命名與並存**：程式名稱去掉 Preview，安裝位置、開始功能表與安裝程式身分都換新，與舊 Preview 測試版（`MarkItDownBasePreview`／`MarkItDown Base Preview`）**並存、互不升級**。舊 Preview 版不會被 1.0.0 取代，需自行到「設定 → 應用程式」解除安裝（見第 2 節 2.1）。設定與元件資料的位置由程式名稱決定，兩版目前**共用**同一份（`%LOCALAPPDATA%\MarkItDownDesktop\MarkItDownDesktop\`，內含 `settings.json`）。文中提到的 `MarkItDownBasePreview`、`MarkItDown Base Preview` 與 0.19.1 檔名，是 Preview 時代的路徑與檔名，只用於對照舊紀錄。
+> **去 Preview 後的命名與並存**：程式名稱去掉 Preview，安裝位置、開始功能表與安裝程式身分都換新，與舊 Preview 測試版（`MarkItDownBasePreview`／`MarkItDown Base Preview`）**並存、互不升級**。舊 Preview 版不會被 1.0.0 取代，需自行到「設定 → 應用程式」解除安裝（見第 6.1 節）。設定與元件資料的位置由程式名稱決定，兩版目前**共用**同一份（`%LOCALAPPDATA%\MarkItDownDesktop\MarkItDownDesktop\`，內含 `settings.json`）。文中提到的 `MarkItDownBasePreview`、`MarkItDown Base Preview` 與 0.19.1 檔名，是 Preview 時代的路徑與檔名，只用於對照舊紀錄。
 
 | 項目 | 說明 |
 | --- | --- |
 | Setup 檔 | 你用 Z 自建的 `MarkItDownBase-Setup-1.0.0-windows-x64.exe`。建置步驟見 [build-manual-clean-machine.md](build-manual-clean-machine.md)，輸出在 `<output>\setup\`。**建置後把 `Get-FileHash` 的結果記在第 7 節**（大小與 SHA-256 會因建置環境而不同，這是正常的）。**不要**使用 `545A82E1…2338`（舊的 X′），也不要使用 Y 的 0.19.1 檔（`38ED9E…`） |
 | 建置摘要 | `<output>\reports\build-only-summary.json`。其中的 commit 必須是 `adee77e6ddb569de5444ba299319e82885da7652`，不是 `main` 的任何 SHA。不含真實文件，可貼回 |
 | 搬運方式 | 建議用隨身碟。若用雲端，只放你自己的私人空間、不要開公開連結、測完刪除。這個 Setup 沒有簽章，也還沒有完成再散布的審查，**不要分享給別人** |
-| 測試包 | 從 repo 的 `docs/development-records/runs/f8-clean-machine-kit-2026-12-24/` 下載下表的 7 個檔案，以及 `manifest.json`，放在同一個資料夾（例如桌面的 `kit`）。**不需要 Python**。這些全是自製的合成檔，不含任何真實文件 |
+| 測試包 | 從 repo 的 `docs/development-records/runs/f8-clean-machine-kit-2026-12-24/` 下載下表的 7 個檔案，以及 `manifest.json`，放在同一個資料夾（例如桌面的 `kit`）。**下載位置**：F8d 合併前在分支 `claude/f8d-kit`，合併後在 `main` 的同一路徑。**下載的是測試包，不是 Z 的程式來源**（程式來源是固定分支 `claude/f8z-adee77e`，見第 0 節上方的建置說明）。**不需要 Python**。這些全是自製的合成檔，不含任何真實文件 |
 | 918761.pdf | 你手上的公開論文 PDF（開放存取）。**只在 4.12 使用**，SHA-256 應以 `929eca0a` 開頭；不要把它放進 repo 或貼給我 |
 | 日常機的測試樣本 | 「PDF測試樣本」資料夾（原生 PDF、繁中、英文、日文、韓文各一份）。用同一批檔案，才能和日常機的結果對照。**不要把你的真實文件放進 repo 或貼給我** |
 | 這份手冊 | 印出來或開在另一個視窗，邊測邊填第 7 節的記錄表 |
@@ -129,6 +129,7 @@ Get-FileHash $setup -Algorithm SHA256
 Get-ChildItem "$env:USERPROFILE\Desktop\kit" | Get-FileHash -Algorithm SHA256 | Format-Table Hash, Path -AutoSize
 ```
 
+   上面 `kit` 那一行會連 `manifest.json` 一起列出。`manifest.json` 不是測試檔，它本身沒有要比對的數字，核對時忽略它那一行即可。
    上面假設你把檔案放在標準帳戶桌面的 `setup` 與 `kit` 資料夾；放別處就改路徑。Setup 的 SHA-256 必須與你建置時記下的一致，測試包的 SHA-256 必須與第 0 節表格一致。**任一不同就停止，不要安裝或測試。**
 3. 雙擊執行，用預設路徑。
 
@@ -137,28 +138,27 @@ Get-ChildItem "$env:USERPROFILE\Desktop\kit" | Get-FileHash -Algorithm SHA256 | 
 - 有沒有 SmartScreen 警告（日常機沒出現）。出現「未知的發行者」是預期，可以選「其他資訊 → 仍要執行」，記錄即可。
 - 有沒有要求管理員密碼（**不應該有**；有的話記為不通過）。
 - 安裝畫面是英文（正常）；安裝用時；是否成功結束。
-- 安裝到 `%LOCALAPPDATA%\Programs\MarkItDownBase`，開始功能表有 `MarkItDown Base`。安裝完先**不要開程式**，用下面兩條確認後直接進第 3 節：
+- 安裝到 `%LOCALAPPDATA%\Programs\MarkItDownBase`，開始功能表有 `MarkItDown Base`。安裝完先**不要開程式**（新版與舊 Preview 都一樣），用下面兩條確認後直接進第 3 節：
 
 ```powershell
 Test-Path "$env:LOCALAPPDATA\Programs\MarkItDownBase\MarkItDownBase.exe"
 Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter "*MarkItDown*" | Select-Object FullName
 ```
 
-### 2.1 舊 Preview 並存（只在這台電腦曾裝過舊 Preview 時做）
+### 2.1 舊 Preview 確認（只在這台電腦曾裝過舊 Preview 時做；不開程式）
 
-這台電腦若**從來沒裝過**舊 Preview（`MarkItDownBasePreview`），請勾選「不適用」並跳到第 3 節。
+這台電腦若**從來沒裝過**舊 Preview（`MarkItDownBasePreview`），請勾選「不適用」。
 
-1. 確認兩者都在：
+1. 只確認兩者的程式檔都在（用指令，**不要開任何一版**）：
 
 ```powershell
 Test-Path "$env:LOCALAPPDATA\Programs\MarkItDownBasePreview\MarkItDownBase.exe"
 Test-Path "$env:LOCALAPPDATA\Programs\MarkItDownBase\MarkItDownBase.exe"
 ```
 
-   兩行都應該是 `True`。新版與舊 Preview 各自有安裝目錄與開始功能表項目。
-2. 在「設定 → 應用程式」中，應該能看到 `MarkItDown Base` 與舊 Preview（名稱含 `MarkItDown Base Preview`）兩個項目。
-3. **只解除安裝舊 Preview**，再確認新版仍然能開啟、能完成一次轉換（原生 PDF 即可）。解除安裝舊 Preview 後，新版的程式檔與開始功能表項目不應消失。
-4. 記錄：兩版並存是否正常；解除安裝舊 Preview 後新版是否正常；兩版的設定是否互相影響（例如在新版改了某個設定，舊版是否跟著變）。**這是程式設計上的共用設定，不是失敗**，但請如實記錄你看到的結果。
+   兩行都應該是 `True`。
+2. 在「設定 → 應用程式」中，應該能看到 `MarkItDown Base` 與舊 Preview（名稱含 `MarkItDown Base Preview`）兩個項目。只看清單，不要解除安裝。
+3. 並存的實際測試（開啟兩版、解除安裝舊 Preview）放在第 6.1 節，那是在第一次啟動與斷網之後做。
 
 ---
 
@@ -242,7 +242,7 @@ Get-Content $report -Encoding UTF8
 | `kit-text-plus-image.pdf`（有文字層加一張圖） | 快速，**不勾**另存 | 完成，**沒有警告**（這份有文字，不屬於空輸出）；`.md` 有正文，沒有圖片連結 |
 | `kit-text-plus-image.pdf` | 快速，**勾選**另存 | 完成，**沒有警告**；`名稱_images` 內 1 張圖 |
 
-注意：`kit-text-plus-image.pdf` 的預期與計畫文字不同（計畫寫「完成加警告」）；實際程式只在「完全沒有文字」時發警告，所以這份檔不會有警告。請照實記錄你看到的結果，這是我們要核對的行為。
+注意：計畫（f8-plan）只要求「純影像加另存」才警告；`kit-text-plus-image.pdf` 是對照用，因為有文字層，所以**不警告**，這是正確的。請照實記錄你看到的結果。
 
 ### 4.12 裁切完整度與化學式頁（F8b）的預期
 
@@ -251,7 +251,7 @@ Get-Content $report -Encoding UTF8
 | `kit-chemistry-labels.pdf` | 精準，勾選另存與裁切 | 完成；`.md` 內註記「第 1 頁：已裁切 **2 個**向量圖表區域」；`名稱_images` 內 2 張圖 |
 | 同上 | 快速，勾選另存與裁切 | 同上：2 個區域、2 張圖 |
 | 同上，`img-0001.png` | — | 左邊的六角環與**紫色 OH 完整**，沒有被切半 |
-| 同上，`img-0002.png` | — | 中間的**箭頭**、右邊的六角環與**紫色 COOH 完整**。圖的**上緣可能露出一小段同列正文的字形**（"Reaction scheme text…" 的上半），這是已知觀察，請記錄，不以此判不通過 |
+| 同上，`img-0002.png` | — | 中間的**箭頭**、右邊的六角環與**紫色 COOH 完整**。圖的**上緣可見同列正文的字形**（約一整行 "Reaction scheme text…" 文字，部分被切），這是已知觀察，請記錄，**不以此判不通過**。另外，兩個環的中央各有一小段短線，是合成檔的雙鍵繪圖殘留，不是化學結構，不影響判定 |
 | 918761.pdf 第 2 頁，快速，勾選另存與裁切 | — | 註記為「第 2 頁」的裁切圖中，**OH 與右側結構是否完整入鏡**（前一輪的截斷是 OH 被切半、右側結構沒有入鏡）。仍截斷就記為**已知限制**，不阻擋 Z；請寫下截斷的是哪一部分 |
 
 ### 4.13 F8c 介面小項
@@ -264,7 +264,7 @@ Get-Content $report -Encoding UTF8
 | (b) 多選移除 | 按住 `Ctrl` 點選兩列（或拖曳選取多列），在選取的列上按右鍵，選「移除所選」 | 選取的多列一起移除，清單保留其他列 |
 | (c) 右鍵清空 | 右鍵清單的空白處或任一列，選「清空清單」 | 清單全部清空 |
 | (d) 清除預覽 | 轉換一次後，按「清除預覽」 | 預覽區清空；已輸出的 .md 與圖片資料夾**不受影響** |
-| (e) 轉換中鎖定 | 開始轉換後（轉換中），嘗試按 `Delete`、右鍵「移除所選」、「清空清單」、按「清除預覽」 | 清單的移除與清空都**不應生效**；「清除預覽」只清空預覽，不影響進行中的工作 |
+| (e) 轉換中鎖定 | 開始轉換後（轉換中），嘗試按 `Delete`、右鍵「移除所選」、「清空清單」、按「清除預覽」。**若轉換太快、來不及操作**，可改用較大的檔或同時加入多個 OCR 檔以拉長轉換時間；仍做不出來就記「無法重現」，不要為此改檔案或設定 | 清單的移除與清空都**不應生效**；「清除預覽」只清空預覽，不影響進行中的工作 |
 | (f) 另存與 OCR 提示 | 勾選「另存圖片」 | 介面出現說明「輸出會多一個 <檔名>_images 資料夾；裁切可能誤判圖片；掃描（OCR）頁不存整頁圖片。」 |
 | (g) 輸出資料夾留空 | 輸出資料夾**留空**（不選），把 `來源A` 與 `來源B` 的檔案都加入清單，開始轉換 | 每個 .md 存回**它自己的來源資料夾**：`來源A` 的 .md 在 `來源A`，`來源B` 的 .md 在 `來源B`。同名既有檔案**不覆寫**，會自動加上 `(1)`、`(2)` |
 | (h) 留空但沒有文件 | 清單全部清空後按開始 | 不開始，並顯示「請加入文件；輸出資料夾留空時，結果存回各檔案的來源資料夾。」 |
@@ -282,14 +282,26 @@ Get-Content $report -Encoding UTF8
    - 開始功能表項目消失。
    - 你的設定與輸出檔保留。
    - 日常機會留下一個**空的** `MarkItDownBase` 資料夾，這是已知小問題（低優先），記錄是否相同。
-   - 若這台有舊 Preview，它不會因此被移除（見 2.1）。
+   - 若這台有舊 Preview，它不會因此被移除（見 6.1）。
 3. 若要再做重開機項目，請先重新安裝一次（見第 6 節）。
 
 ---
 
-## 6. 重開機後轉換（日常機沒測，這次一定要做）
+## 6. 離線的後續項目（仍保持斷網）
 
-1. 確認 Setup 已安裝（若第 5 節已解除安裝，就重新安裝）。
+### 6.1 舊 Preview 並存測試（只在這台電腦曾裝過舊 Preview 時做）
+
+前提：仍保持斷網；新版已安裝（若第 5 節已解除安裝新版，先依第 2 節重新安裝）；第 3 節的自我檢查已完成，程式已有第一次啟動。
+
+1. **兩版都在**（已在第 2.1 節確認）。開新版，改一個設定（例如輸出資料夾或另存圖片的勾選），關閉新版。
+2. 開舊 Preview，看剛才那個設定是否也變了，然後關閉舊 Preview。記錄是否相同。**設定共用是程式設計，不是失敗**，請如實記錄你看到的結果。
+3. 在「設定 → 應用程式」解除安裝**舊 Preview**（只解除安裝舊版）。
+4. 確認新版的程式檔與開始功能表項目仍在（用第 2 節的 `Test-Path` 與開始功能表指令，只檢查新版那一行）。
+5. 開新版，完成一次轉換（原生 PDF 即可）。觀察：能正常開啟、轉換成功。
+
+### 6.2 重開機後轉換（日常機沒測，這次一定要做）
+
+1. 確認 Setup 已安裝（若第 5 節或第 6.1 節的步驟後新版已被解除安裝，就重新安裝，見第 2 節）。
 2. **重新開機**。
 3. 斷網下開啟程式，完成一次轉換（原生 PDF 即可）。
 4. 觀察：能正常開啟、轉換成功、沒有跳出缺少元件的訊息。
@@ -309,7 +321,7 @@ build-only-summary.json 的 commit 是 adee77e6…：是／否
 
 第 1 節 機器夠乾淨：＿＿＿（有哪些開發工具）
 第 2 節 安裝：SmartScreen＿＿＿ 管理員提示＿＿＿ 用時＿＿＿ 安裝路徑與開始功能表＿＿＿
-  2.1 舊 Preview 並存：不適用／並存＿＿＿ 解除安裝舊 Preview 後新版正常＿＿＿ 兩版設定是否互相影響＿＿＿
+  2.1 舊 Preview 確認（只看檔案與設定清單，未開程式）：不適用／並存＿＿＿
 第 3 節 斷網時間點（第一次啟動前已斷網：是／否）＿＿＿ 自我檢查：`$p.ExitCode`＿＿＿ 用時＿＿＿ complete＿＿＿ native_ocr_verified＿＿＿ （貼 JSON）
 第 4.1 離線啟動＿＿＿（有無 cmd 視窗：＿＿＿ 關閉後有無殘留程序：＿＿＿） 4.2 原生 PDF＿＿＿（檔名是否去副檔名：＿＿＿） 4.3 繁中英文 OCR＿＿＿ 4.4 日文＿＿＿ 4.5 韓文＿＿＿
 第 4.6 中文路徑＿＿＿ 4.7 重複輸出＿＿＿（有無自動編號、有無 FileExistsError：＿＿＿） 4.8 RAM 設定＿＿＿ 各 OCR 用時＿＿＿
@@ -319,7 +331,8 @@ build-only-summary.json 的 commit 是 adee77e6…：是／否
 第 4.12 裁切完整度（F8b）：化學式頁精準＿＿＿ 快速＿＿＿（OH、COOH、箭頭是否完整：＿＿＿；上緣同列正文字形：＿＿＿） 918761 第 2 頁快速＿＿＿（OH 與右側結構：＿＿＿）
 第 4.13 F8c：(a)＿＿＿ (b)＿＿＿ (c)＿＿＿ (d)＿＿＿ (e)＿＿＿ (f)＿＿＿ (g)＿＿＿ (h)＿＿＿ (i)＿＿＿
 第 5 節 修復＿＿＿ 解除安裝＿＿＿（殘留資料夾？）
-第 6 節 重開機後轉換＿＿＿
+第 6.1 舊 Preview 並存：不適用／兩版設定是否互相影響＿＿＿ 解除安裝舊 Preview 後新版正常（開啟、轉換）＿＿＿
+第 6.2 重開機後轉換＿＿＿
 其他觀察（異常訊息或對話框、卡頓）：＿＿＿
 ```
 

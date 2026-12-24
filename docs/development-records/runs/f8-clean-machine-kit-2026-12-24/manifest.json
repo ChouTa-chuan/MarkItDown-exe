@@ -85,8 +85,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 8325,
-      "sha256": "8835fa06476b96b195d16b2b82ba3b868fff2fe87d05bfa2bb1f6105539a268e"
+      "bytes": 8572,
+      "sha256": "6f4f655f8523773558aebdfc841aa7d8cf230e5c5b3cc6021344f678b9fb6928"
     }
   ],
   "note": "只存在 repo 的合成檔與腳本；Setup、使用者真實文件與 918761.pdf 不入庫"
