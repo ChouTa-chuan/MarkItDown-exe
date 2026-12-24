@@ -6,7 +6,7 @@
 出錯或需要追溯時：先用日期、主題或關鍵字在下表找到那一筆，再打開它的路徑。
 「來源」是當次受測的提交；「結果」只列該筆清單檔實際記錄的欄位，空白表示沒有記錄，不代表通過。
 
-共 242 筆。
+共 243 筆。
 
 | 日期 | 類型 | 主題 | 來源 | 結果 | 關鍵字 | 路徑 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -14,6 +14,7 @@
 | 2026-12-23 | 證據 | F8 bc-3／bc-4：把證據、登記表、目錄、常數、workflow 與測試重綁到固定候選 Z（adee77e，2026-12-23） |  | 未接受 | F8、Z、Z-c、bc-3、bc-4、adee77e、rebind、candidate binding、known gaps | [development-records/runs/f8z-rebind-2026-12-23/README.md](development-records/runs/f8z-rebind-2026-12-23/README.md) |
 | 2026-12-23 | 證據 | F8 Z-d 在 main 重建候選 Z 的 base 與 cpu 報告（2026-12-23／24，只報告） |  | 接受 | F8、Z-d、Z、adee77e、12f、content-equivalence | [development-records/runs/f8z-report-2026-12-23/README.md](development-records/runs/f8z-report-2026-12-23/README.md) |
 | 2026-12-23 | 證據 | F8 Z-a 固定候選 Z 的來源審閱（2026-12-23） |  | 未接受 | F8、Z、Z-a、adee77e | [development-records/runs/f8z-review-2026-12-23/README.md](development-records/runs/f8z-review-2026-12-23/README.md) |
+| 2026-12-23 | 證據 | 授權缺口補查（Intel IPP、libiconv、libgfortran），2026-12-23 |  | 未接受 | Intel IPP、ippicv、2026.0.0、libiconv、LGPL 2.1、lxml、etree.pyd、libgfortran、GCC-exception-3.1、授權補件、上傳前 | [development-records/runs/license-gap-recheck-2026-12-23/README.md](development-records/runs/license-gap-recheck-2026-12-23/README.md) |
 | 2026-12-23 | 現況存檔 | 現況 |  |  |  | [history/status/2026-12-23-before-z-rebind.md](history/status/2026-12-23-before-z-rebind.md) |
 | 2026-12-22 | 證據 | C-close：base-clean-machine-manual 依使用者決定關閉，綁定清單重綁（2026-12-22） |  | 未接受 | C-close、base-clean-machine-manual、stage-c、Y、f411afa、rebind、candidate binding、release_ready、Z-c、Z-e | [development-records/runs/c-close-base-rebind-2026-12-22/README.md](development-records/runs/c-close-base-rebind-2026-12-22/README.md) |
 | 2026-12-22 | 證據 | F7b 固定候選 Y 的 hosted 觀測（f7b-y） |  | 接受 | F7b、Y、f411afaa、Microsoft、cpu Microsoft probe、embedded runtime、CPU native observation、build tools audit、retained provenance、S1、S2 | [development-records/runs/f7b-y-observations-2026-12-22/README.md](development-records/runs/f7b-y-observations-2026-12-22/README.md) |

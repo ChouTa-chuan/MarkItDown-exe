@@ -5,10 +5,15 @@
 ## 更新中
 
 - F8 Z-d：在 main 重建候選 Z 的 base 與 cpu 報告（base run 51501557577、cpu run 51501560118，簽署 job 取消），存證於 docs/development-records/runs/f8z-report-2026-12-23；base 內容對照 1,774 檔、cpu 13 項全過、旗標 base (F,T,T,T)／cpu (F,T,T,F)；不是發布，Z 尚未實機驗收。
+- B4（base 部分）依使用者 2026-12-24「兩題都同意」標完成：綁定 Y 自建 Setup SHA-256 `38ed9e09…ed87d`，限制照寫；cpu 延後、Z 尚未實機。STATUS D 節記原文，progress.json B4 改 done。
+
 - F8 Z-c：證據、登記表、五個目錄、腳本常數、workflow 12f 常數與測試字面值重綁到固定候選 Z（adee77e），證據於 docs/development-records/runs/f8z-rebind-2026-12-23；義務狀態零變動，`--git` 稽核 730 通過、失敗只剩 Qt 目錄 2 列（K2）；base 旗標 (F,T,T,T) 依 Y 的 stage-c 實機證據，Z 尚未實機驗收；不是發布。
 - F8 Z-b：固定候選 Z 的 hosted 觀測（微軟探測、內嵌執行期、cpu 原生、建置工具稽核）存證於 docs/development-records/runs/f8z-observations-2026-12-23；與 Y 逐項相同，Y 遺留的內嵌執行期基準與 base_library 成員兩項已解決；不是發布。
 - F8 Z-a：固定候選 Z（adee77e，PR 164 合併提交）的 base／cpu 來源審閱存證於 docs/development-records/runs/f8z-review-2026-12-23；未知元件不變，known-gaps 預檢與 Y 逐位元組相同；登記表與目錄仍綁 Y，重綁在 Z-c；不是發布。
 - 2026-12-23：CPU 元件版本 1.0.1→1.0.2（使用者答「同意升到 1.0.2」）。原因：CPU 範本內容改變（相容上限已放寬到 `<2.0.0`），PR 164 hosted Windows `cpu-component` 以固定舊提交 fd69854（範本上限 `<1.0.0`）在 1.0.0 主程式下判定不相容。CPU 跨版升級的前版原始碼改固定為 `22eff211a4ac65bdc3847c357831f8116ee88fcb`（應用程式 1.0.0、CPU 元件 1.0.1）；`run_windows_cpu_ci.py` 與 `windows-cpu-validation.yml` 同步改指，前版應用程式版號核對改為 1.0.0，跨版與回復的版號對改為 1.0.1→1.0.2。`protocol.py` 的 `COMPONENT_VERSION` 改 1.0.2，`SUPPORTED_COMPONENT_VERSIONS` 加入 1.0.2（1.0.0、1.0.1 仍保留接受）；`protocol.py` 屬 cpu worker 隨包輸入，既有 cpu 綁定會失效，預期由 Z-c 重綁。範本只改 `version` 一處，`REVIEWED_TEMPLATE_SHA256` 改為 `940f60ad…ac46b`（仍未簽署、未上傳）。檢查強度不變，未放寬任何旗標或稽核。`EXPECTED_TESTS` 2128→2131（新增 3 項前版固定值測試）。
+
+- 授權補查證據目錄（license-gap-recheck-2026-12-23）、STATUS C 節新增「授權補件（上傳前）」待辦、progress.json 新增 B3-L pending；只動非隨包檔，候選 Z 不含補件。
+
 - STATUS D 節記錄 reviewer 對 Intel IPP、libiconv、libgfortran 授權的核實結果（不改隨包檔）。補查後 IPP 版本與 libiconv 靜態併入的證據已補齊並取代原「證據不足」。另記錄使用者選定 libiconv 履行路徑 A、對應原始碼先固定 winlibs；隨包檔不改，補件併入候選 Z。
 
 - STATUS D 節記錄使用者 2026-12-23 對 B 階段待決清單的回覆（B3-13 維持不上傳、不放寬上傳限制、B4 改採自建安裝包、維持不簽署）；progress.json B4 note 同步，B4 狀態不改。
