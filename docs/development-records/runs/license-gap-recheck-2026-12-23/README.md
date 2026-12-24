@@ -29,5 +29,5 @@
 
 ## 本機測試備註
 
-- 本 PR 只動文件與進度資料；執行 `tests/test_history_index.py` 與進度相關測試（5 個）通過。
+- 本 PR 只動文件與進度資料；執行 `tests/test_history_index.py`（5 個）通過；其餘引用 progress.json 的測試檔在本機因缺 psutil 或 PyInstaller 無法收集，**未執行**（reviewer 清點為 25 個檔案：23 個缺 psutil、2 個缺 PyInstaller）。
 - `tests/test_assemble_cpu_test_release.py` 在本機（含乾淨 main）收集失敗：`ModuleNotFoundError: No module named 'psutil'`（以 CI 相同的 `PYTHONPATH=src:tests` 執行也一樣）。原因是本機環境未安裝 psutil，與本 PR 無關；STATUS 與 CLAUDE.md 既有的本機已知限制（缺 libEGL、`test_a12b_origin_known_assessment_covers_the_preserved_rows` 失敗、markitdown-desktop metadata 缺失）**沒有**記載這一項，這是新發現的本機缺件，CI 環境有安裝。
