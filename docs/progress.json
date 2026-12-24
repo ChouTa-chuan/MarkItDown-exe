@@ -2996,21 +2996,29 @@
         "items": [
           {
             "id": "C1",
-            "title": "乾淨 Windows 10／11 安裝與離線首次啟動",
+            "title": "乾淨 Windows 11 安裝與離線首次啟動（base）",
+            "status": "done",
+            "note": "Windows 10 未測，僅 Win11 預覽組建（10.0.26300）一台單一標準帳戶、機器已有 VC++、候選 Z 尚未實機。Y 自建 Setup：安裝 1 分鐘內、斷網首次啟動（間接證據：由網路事件與檔案時間推算，無啟動日誌）、自我檢查結束碼 0、無 cmd 視窗；base 條目已依使用者 2026-12-22「現在就關」於 C-close 關閉（證據 stage-c-base-clean-machine-2026-12-22）；Z-e 後須追加 Z 證據；cpu 未測",
+            "pr": 153
+          },
+          {
+            "id": "C1b",
+            "title": "乾淨 Windows 10 安裝與離線首次啟動（base）",
             "status": "test",
-            "note": "base 條目已依使用者 2026-12-22「現在就關」於 C-close 關閉（證據 stage-c-base-clean-machine-2026-12-22，附帶限制；候選 Z 尚未實機，Z-e 後須追加 Z 證據）；cpu 未測，cpu-clean-machine-manual 仍 open"
+            "note": "需使用者在 Windows 10 實機測試；目前沒有 Win10 證據"
           },
           {
             "id": "C2",
             "title": "四語 OCR、中文路徑、修復與移除",
-            "status": "test",
-            "note": "base 條目已依使用者 2026-12-22「現在就關」於 C-close 關閉（證據 stage-c-base-clean-machine-2026-12-22，附帶限制；候選 Z 尚未實機，Z-e 後須追加 Z 證據）；cpu 未測，cpu-clean-machine-manual 仍 open"
+            "status": "done",
+            "note": "Y 實機通過，限制：日文需手動選語言（預設繁中＋英會亂碼）、韓文有誤字（與 X′ 相同，單選 kor 字元錯誤率約 11.5%）、繁中預設約 10%；解除安裝留下空的根資料夾；證據 stage-c-base-clean-machine-2026-12-22；Z-e 後須追加 Z 證據；cpu 未測",
+            "pr": 153
           },
           {
             "id": "C3",
             "title": "人工操作：拖放、批次、預覽、RAM 設定",
             "status": "test",
-            "note": "base 條目已依使用者 2026-12-22「現在就關」於 C-close 關閉（證據 stage-c-base-clean-machine-2026-12-22，附帶限制；候選 Z 尚未實機，Z-e 後須追加 Z 證據）；cpu 未測，cpu-clean-machine-manual 仍 open"
+            "note": "部分已測（證據 stage-c-base-clean-machine-2026-12-22）：RAM 設定改手動預算與保留量後轉換成功（預算限制效果未驗證）、預覽區存在（顯示結果未獨立記錄）；**未驗證**：RAM 自動切換（證據檔未記錄）、拖放、批次（多檔）、預覽清除與紀錄（F8c 已加清除鈕，尚未在 Windows 驗證）、檔案清單 Delete 鍵與右鍵選單（F8c，同左）、RAM 不足逾時（本機 64 GB）；Z-e 補測"
           }
         ]
       },
