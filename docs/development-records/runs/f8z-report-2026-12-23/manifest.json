@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-24",
+  "type": "ci-run",
+  "topic": "F8 Z-d 在 main 重建候選 Z 的 base 與 cpu 報告（不簽署、不上傳）",
+  "source_commit": "adee77e6ddb569de5444ba299319e82885da7652",
+  "result": "success",
+  "accepted": true,
+  "keywords": [
+    "F8",
+    "Z-d",
+    "Z",
+    "adee77e",
+    "12f",
+    "content-equivalence"
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 3139,
+      "sha256": "c92ffea867528ad7a23d8adf71fef6d5df11a477176833878dce6615b6060a4e"
+    },
+    {
+      "path": "base-test-build-report.json",
+      "bytes": 141585,
+      "sha256": "a86e946ef69d7327915cf4d1fbec4a72986e2a0a93de0728a418c3471178e5da"
+    },
+    {
+      "path": "z-cpu-report.txt",
+      "bytes": 2228,
+      "sha256": "4c4587da25678728cfacf3494d7837073086d1d4415727b0d5df11724338d5a6"
+    }
+  ],
+  "note": "base run 51501557577；cpu run 51501560118（簽署 job 取消）；不是發布，未上傳任何產品",
+  "run_ids": [
+    51501557577,
+    51501560118
+  ]
+}

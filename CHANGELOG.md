@@ -4,6 +4,7 @@
 
 ## 更新中
 
+- F8 Z-d：在 main 重建候選 Z 的 base 與 cpu 報告（base run 51501557577、cpu run 51501560118，簽署 job 取消），存證於 docs/development-records/runs/f8z-report-2026-12-23；base 內容對照 1,774 檔、cpu 13 項全過、旗標 base (F,T,T,T)／cpu (F,T,T,F)；不是發布，Z 尚未實機驗收。
 - F8 Z-c：證據、登記表、五個目錄、腳本常數、workflow 12f 常數與測試字面值重綁到固定候選 Z（adee77e），證據於 docs/development-records/runs/f8z-rebind-2026-12-23；義務狀態零變動，`--git` 稽核 730 通過、失敗只剩 Qt 目錄 2 列（K2）；base 旗標 (F,T,T,T) 依 Y 的 stage-c 實機證據，Z 尚未實機驗收；不是發布。
 - F8 Z-b：固定候選 Z 的 hosted 觀測（微軟探測、內嵌執行期、cpu 原生、建置工具稽核）存證於 docs/development-records/runs/f8z-observations-2026-12-23；與 Y 逐項相同，Y 遺留的內嵌執行期基準與 base_library 成員兩項已解決；不是發布。
 - F8 Z-a：固定候選 Z（adee77e，PR 164 合併提交）的 base／cpu 來源審閱存證於 docs/development-records/runs/f8z-review-2026-12-23；未知元件不變，known-gaps 預檢與 Y 逐位元組相同；登記表與目錄仍綁 Y，重綁在 Z-c；不是發布。
